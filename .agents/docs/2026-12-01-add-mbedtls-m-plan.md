@@ -1,6 +1,6 @@
 # 收录 mcpplibs.mwrap.mbedtls 3.6.8(mbedtls-m)
 
-> PR: 待开
+> PR: https://github.com/mcpplibs/mcpp-index/pull/935
 > 日期:2026-12-01
 > 背景:gitxxx(Sunrisepeak/gitxxx)需要 sha256/HMAC,索引里没有模块化的哈希 API(wuffs-m 只包了 crc32/adler32,tinyhttps 未导出 sha256),而 `compat.mbedtls` 已在索引中。按 mwrap 规范为 Mbed TLS 的哈希接口做模块包装,再登记进索引。
 
