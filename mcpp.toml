@@ -62,6 +62,7 @@ members = [
     "tests/mwrap/godot-math",
     "tests/mwrap/godot-sdk",
     "tests/mwrap/onnxruntime-sdk",
+    "tests/mwrap/mbedtls-hashes",
     "tests/examples/abseil",
     "tests/examples/archive",
     "tests/examples/argparse",
