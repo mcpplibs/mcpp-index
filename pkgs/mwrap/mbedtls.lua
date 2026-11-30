@@ -1,4 +1,6 @@
--- Immutable upstream-aligned mwrap source release (mbedtls-m mwrap-3.6.8).
+-- Immutable upstream-aligned mwrap source release (mbedtls-m mwrap-3.6.8;
+-- mwrap-3.6.8.1 is a wrapper revision: each hash group its own sub-module, as
+-- the mwrap spec names them, the root re-exporting the six).
 -- GLOBAL only: the CN mirror under mcpp-res is a maintainer's step; the
 -- plain string form is what the lint allows until then (docs/cn-mirror.md).
 --
@@ -25,17 +27,29 @@ package = {
                 url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8/mbedtls-m-3.6.8.tar.gz",
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
             },
+            ["3.6.8.1"] = {
+                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                sha256 = "bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94",
+            },
         },
         macosx = {
             ["3.6.8"] = {
                 url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8/mbedtls-m-3.6.8.tar.gz",
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
             },
+            ["3.6.8.1"] = {
+                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                sha256 = "bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94",
+            },
         },
         windows = {
             ["3.6.8"] = {
                 url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8/mbedtls-m-3.6.8.tar.gz",
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
+            },
+            ["3.6.8.1"] = {
+                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                sha256 = "bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94",
             },
         },
     },
