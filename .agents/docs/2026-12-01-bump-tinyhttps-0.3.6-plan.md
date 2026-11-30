@@ -14,8 +14,8 @@ the release commit for [#26](https://github.com/mcpplibs/tinyhttps/pull/26)); th
 | Upstream | `https://github.com/mcpplibs/tinyhttps` |
 | Tag | `0.3.6` (annotated, commit `9b57ebe`) |
 | Tarball | `archive/refs/tags/0.3.6.tar.gz` |
-| sha256 (checked twice, and against the mirror's download) | `174b4347c8fc17ad42161e7b468a7995bfe7339d7baa10fdac58ab7ac9bd3ba4` |
-| Wrap dir | `tinyhttps-0.3.6/` (GitHub names it after the tag object) |
+| sha256 (checked twice, and against the mirror's download) | `a9d72f53a8ad88daff573657fdf3d90e8f0f877866ebbe7878cfd124894950a5` |
+| Wrap dir | `tinyhttps-0.3.6/` (the `archive/refs/tags` form, as every earlier entry) |
 | CN mirror | `https://gitcode.com/mcpp-res/tinyhttps/releases/download/0.3.6/tinyhttps-0.3.6.tar.gz` — the same tarball uploaded, same sha256 |
 | License | Apache-2.0 (unchanged) |
 
@@ -45,8 +45,11 @@ behaviour — every request on Windows working — is the end of a total failure
 ## Verification
 
 - `mcpp xpkg parse pkgs/t/tinyhttps.lua` -> `parse OK`, `0.3.6` on the three platforms.
-- The mirror asset was downloaded back from gitcode and hashed: `174b4347…bd3ba4`, the same as
-  the GitHub archive.
+- The mirror asset was downloaded back from gitcode and hashed: `a9d72f53…950a5`, the same as
+  the GitHub archive, twice.
+- Note: `api.github.com/repos/.../tarball/0.3.6` is a different byte stream (the root is named
+  after the tag object, `mcpplibs-tinyhttps-7079d6a/`); the descriptor names the `archive/refs/tags`
+  URL, so the hash and the mirror are that form's. The two trees compare equal.
 - Upstream's own CI for the release commit (mcpplibs/tinyhttps#27): 10/10, gcc and llvm on Linux,
   macOS and Windows, plus the OpenKal images; `tests/test_winsock_start.cpp` is the first socket of
   its process and checks the flag both ways.
