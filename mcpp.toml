@@ -189,6 +189,7 @@ members = [
     "tests/examples/robin-map",
     "tests/examples/safeint",
     "tests/examples/safeint-c-api",
+    "tests/examples/type-safe",
     "tests/examples/sdl2",
     "tests/examples/sdl3",
     "tests/examples/box2d",
