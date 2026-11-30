@@ -36,3 +36,10 @@
 
 - `*_self_test` 函数由头文件声明并导出,但 `compat.mbedtls` 未以 `MBEDTLS_SELF_TEST_C` 构建,链接它们会失败;`tests/linked.cpp` 说明了这一点,文档要求在 `#if defined(MBEDTLS_SELF_TEST_C)` 下调用。
 - 版本尾号:首个 mwrap 身份直接用上游版本 `3.6.8`,后续包装修订才加 `.1`。
+
+## 3.6.8.1(2026-12-01,wrapper 修订)
+
+- 起因:首个消费者(xgit)按 README 写 `import mcpplibs.mwrap.mbedtls.sha256;`,得到 "module not found":各算法组在 mwrap-3.6.8 里是根模块的**分区**(`mcpplibs.mwrap.mbedtls:sha256`),只能经根模块导入,与 README 和 mwrap 规范(根模块 + 子模块 `mcpplibs.mwrap.<lib>.<group>`,docs/zh/mwrap.md)都不一致。
+- 修复:mcpplibs/mbedtls-m#1——`tools/generate.py` 生成 `export module mcpplibs.mwrap.mbedtls.<group>;`,根模块 `export import` 六个子模块(根的导入方不变);`tests/submodule_test.cpp` 只导入 `.sha256`。CI 6/6 通过,squash 合入,tag/release `mwrap-3.6.8.1`。
+- 来源:release 资产 `mbedtls-m-3.6.8.1.tar.gz`(GitHub `archive/refs/tags/mwrap-3.6.8.1.tar.gz` 原样上传;下载两次 sha256 一致,资产回读一致):`bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94`。
+- 索引:三平台加 `["3.6.8.1"]`(GLOBAL 字符串 url,CN 镜像仍为维护者步骤);`tests/mwrap/mbedtls-hashes` 升到 3.6.8.1,新增 `tests/submodule.cpp` 只导入 `.sha256`,钉住子模块契约。`mcpp xpkg parse` 通过。
