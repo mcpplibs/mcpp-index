@@ -1,0 +1,9 @@
+[package]
+name = "robin-map-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+robin-map = "1.4.1"
+
+[indices]
+compat = { path = "../../.." }
