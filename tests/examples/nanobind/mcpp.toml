@@ -1,0 +1,12 @@
+[package]
+name = "nanobind-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+nanobind = "3.1.0"
+
+[indices]
+compat = { path = "../../.." }
+
+[xlings.workspace]
+"xim:python" = "3.13.12"

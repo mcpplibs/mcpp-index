@@ -1,0 +1,10 @@
+[package]
+name = "type-safe-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+type-safe = "0.2.4"
+
+# Test the descriptor in this checkout, not the published index.
+[indices]
+compat = { path = "../../.." }
