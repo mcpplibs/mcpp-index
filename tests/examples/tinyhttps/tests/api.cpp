@@ -3,6 +3,14 @@ import mcpplibs.tinyhttps;
 
 int main() {
     using namespace mcpplibs::tinyhttps;
+    // 0.3.6: Winsock is started at the first socket, wherever that is, so
+    // the first request on Windows no longer fails with nothing saying why.
+    // Read before any request runs (the sends below start it too): the flag
+    // is false, then true after the call, which is idempotent.
+    const bool notStarted = !Socket::platform_started();
+    Socket::ensure_platform_started();
+    Socket::ensure_platform_started();
+    const bool started = Socket::platform_started();
 
     const auto request = HttpRequest::post("https://example.invalid/data", "{\"ok\":true}");
     const auto proxy = parse_proxy_url("http://127.0.0.1:8088/path");
@@ -62,6 +70,8 @@ int main() {
                  && !cancelledDownload.ok()
                  && extraUnset                     // 0.3.5
                  && extra.extraCaFile == "/etc/corp/root-ca.pem"
-                 && connectOver != nullptr;
+                 && connectOver != nullptr
+                 && notStarted                      // 0.3.6
+                 && started;
     return ok ? 0 : 1;
 }
