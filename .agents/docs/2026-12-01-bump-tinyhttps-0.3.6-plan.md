@@ -37,7 +37,9 @@ behaviour — every request on Windows working — is the end of a total failure
 
 - `pkgs/t/tinyhttps.lua`: added `["0.3.6"]` to `xpm.linux`, `xpm.macosx` and `xpm.windows`
   (GLOBAL + CN table, one sha256), every earlier entry kept as it was.
-- `tests/examples/tinyhttps/mcpp.toml`: `tinyhttps = "0.3.6"`.
+- `tests/examples/tinyhttps/mcpp.toml`: the dependency is named in full, `mcpplibs.tinyhttps = "0.3.6"`
+  (it was the short `tinyhttps`): the updater's `scan` job finds a bump's consumer by the full name
+  (`tests/autoupdate/ci.py::direct_member`), and with the short key it reports "no candidate consumer".
 - `tests/examples/tinyhttps/tests/api.cpp`: a 0.3.6 check, read before any request in the
   program (the sends below it start Winsock too): `platform_started()` is false, then true after
   `ensure_platform_started()`, called twice to show it is idempotent.
