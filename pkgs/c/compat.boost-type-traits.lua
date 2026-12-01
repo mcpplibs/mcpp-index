@@ -30,20 +30,35 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/type_traits/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/type_traits/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-type-traits/releases/download/1.92.0/boost-type-traits-1.92.0.tar.gz",
+                },
                 sha256 = "ee6c4d3d993f9138d9a77c57c3d91111aafed79add4f09f4e0a7effcfcdc0cae",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/type_traits/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/type_traits/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-type-traits/releases/download/1.92.0/boost-type-traits-1.92.0.tar.gz",
+                },
                 sha256 = "ee6c4d3d993f9138d9a77c57c3d91111aafed79add4f09f4e0a7effcfcdc0cae",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/type_traits/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/type_traits/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-type-traits/releases/download/1.92.0/boost-type-traits-1.92.0.tar.gz",
+                },
                 sha256 = "ee6c4d3d993f9138d9a77c57c3d91111aafed79add4f09f4e0a7effcfcdc0cae",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
