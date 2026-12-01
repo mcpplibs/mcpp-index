@@ -17,8 +17,13 @@ package = {
     xpm = {
         linux = {
             ["2.0.3"] = {
-                url    = "https://github.com/chenshuo/muduo/archive/refs/tags/v2.0.3.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/chenshuo/muduo/archive/refs/tags/v2.0.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/muduo/releases/download/2.0.3/muduo-2.0.3.tar.gz",
+                },
                 sha256 = "5e90c2f07074ed5ab9347959edc8d387e40a57fbffb92e4a99cfb9a230851371",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

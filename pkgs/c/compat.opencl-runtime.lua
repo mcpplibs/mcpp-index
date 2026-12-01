@@ -76,8 +76,13 @@ package = {
             -- A new key because install() output is baked into the installed
             -- payload.
             ["2026.09.11"] = {
-                url    = "https://raw.githubusercontent.com/KhronosGroup/OpenCL-ICD-Loader/v2026.05.29/README.md",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/OpenCL-ICD-Loader/v2026.05.29/README.md",
+                    CN = "https://gitcode.com/mcpp-res/opencl-runtime/releases/download/2026.09.11/opencl-runtime-2026.09.11.md",
+                },
                 sha256 = "b332515b9a0bc266ad94fe6e951f0ef7a988ccb9e933068faf0fd8ba3cfde805",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.09.10"] = {
                 url    = "https://raw.githubusercontent.com/KhronosGroup/OpenCL-ICD-Loader/v2026.05.29/README.md",

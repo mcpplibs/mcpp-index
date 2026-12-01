@@ -103,20 +103,35 @@ package = {
     xpm = {
         linux = {
             ["2.2.0"] = {
-                url    = "https://github.com/pocketpy/pocketpy/archive/refs/tags/v2.2.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/pocketpy/pocketpy/archive/refs/tags/v2.2.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/pocketpy/releases/download/2.2.0/pocketpy-2.2.0.tar.gz",
+                },
                 sha256 = "c67cb6a1422abe26114219d2e58441cbb3625bae6b25901d5b7f6f46b23ae8b3",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["2.2.0"] = {
-                url    = "https://github.com/pocketpy/pocketpy/archive/refs/tags/v2.2.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/pocketpy/pocketpy/archive/refs/tags/v2.2.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/pocketpy/releases/download/2.2.0/pocketpy-2.2.0.tar.gz",
+                },
                 sha256 = "c67cb6a1422abe26114219d2e58441cbb3625bae6b25901d5b7f6f46b23ae8b3",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["2.2.0"] = {
-                url    = "https://github.com/pocketpy/pocketpy/archive/refs/tags/v2.2.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/pocketpy/pocketpy/archive/refs/tags/v2.2.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/pocketpy/releases/download/2.2.0/pocketpy-2.2.0.tar.gz",
+                },
                 sha256 = "c67cb6a1422abe26114219d2e58441cbb3625bae6b25901d5b7f6f46b23ae8b3",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
