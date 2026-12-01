@@ -1,0 +1,9 @@
+[package]
+name = "hev-lwip-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+hev-lwip = "2.2.1.12"
+
+[indices]
+compat = { path = "../../.." }

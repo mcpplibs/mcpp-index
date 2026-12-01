@@ -1,0 +1,58 @@
+package = {
+    spec = "1",
+    namespace = "compat",
+    name = "hev-lwip",
+    description = "Hev lwIP fork with transparent TCP and UDP support",
+    licenses = { "BSD-3-Clause" },
+    repo = "https://github.com/heiher/lwip",
+    type = "package",
+
+    extensions = {
+        autoupdate = {
+            tag = "${version}",
+            url = "https://github.com/heiher/lwip/archive/refs/tags/${tag}.tar.gz",
+        },
+    },
+
+    xpm = {
+        linux = {
+            ["2.2.1.12"] = {
+                url = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
+                sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
+            },
+        },
+        macosx = {
+            ["2.2.1.12"] = {
+                url = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
+                sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
+            },
+        },
+        windows = {
+            ["2.2.1.12"] = {
+                url = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
+                sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
+            },
+        },
+    },
+
+    mcpp = {
+        language = "c++23",
+        import_std = false,
+        c_standard = "c11",
+        include_dirs = { "*/src/include", "*/src/ports/include" },
+        sources = {
+            "*/src/core/*.c", "*/src/core/ipv4/*.c", "*/src/core/ipv6/*.c",
+            "*/src/netif/ethernet.c", "*/src/ports/lib/mem.c",
+        },
+        linux = {
+            cflags = { "-D_DEFAULT_SOURCE" },
+            sources = { "*/src/ports/unix/lib/sys_arch.c" },
+        },
+        macosx = { sources = { "*/src/ports/unix/lib/sys_arch.c" } },
+        windows = {
+            sources = { "*/src/ports/win32/lib/sys_arch.c" },
+            ldflags = { "-ladvapi32", "-lws2_32" },
+        },
+        targets = { ["hev-lwip"] = { kind = "lib" } },
+    },
+}
