@@ -95,6 +95,7 @@ members = [
     "tests/examples/catch2-v2-main",
     "tests/examples/capi-lua",
     "tests/examples/cjson",
+    "tests/examples/hev-lwip",
     "tests/examples/cmdline",
     "tests/examples/cmp-module",
     "tests/examples/cli11",
