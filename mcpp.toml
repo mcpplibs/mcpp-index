@@ -139,6 +139,7 @@ members = [
     "tests/examples/huxerui-localnetwork",
     "tests/examples/huxerui-qrcode",
     "tests/examples/huxerui-archive",
+    "tests/examples/huxerui-git",
     "tests/examples/huxerui-terminal",
     "tests/examples/gmp-gmpxx",
     "tests/examples/gsl",
@@ -325,6 +326,8 @@ members = [
     "tests/examples/utf8proc",
     "tests/examples/zxing-cpp",
     "tests/examples/utfcpp",
+    "tests/examples/simdjson",
+    "tests/examples/simdjson-nothreads",
     "tests/examples/pugixml",
 ]
 
