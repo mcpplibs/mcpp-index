@@ -35,20 +35,35 @@ package = {
             ["3.0.28a"] = {
                 -- No verified mcpp-res release is available: use the upstream
                 -- archive directly rather than fabricating a CN mirror table.
-                url    = "https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28a.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28a.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/safeint/releases/download/3.0.28a/safeint-3.0.28a.tar.gz",
+                },
                 sha256 = "9e652d065a3cef80623287d5dc61edcf6a95ddab38a9dfeb34f155261fc9cef7",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["3.0.28a"] = {
-                url    = "https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28a.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28a.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/safeint/releases/download/3.0.28a/safeint-3.0.28a.tar.gz",
+                },
                 sha256 = "9e652d065a3cef80623287d5dc61edcf6a95ddab38a9dfeb34f155261fc9cef7",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["3.0.28a"] = {
-                url    = "https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28a.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/dcleblanc/SafeInt/archive/refs/tags/3.0.28a.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/safeint/releases/download/3.0.28a/safeint-3.0.28a.tar.gz",
+                },
                 sha256 = "9e652d065a3cef80623287d5dc61edcf6a95ddab38a9dfeb34f155261fc9cef7",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

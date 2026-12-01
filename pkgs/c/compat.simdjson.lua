@@ -1,7 +1,12 @@
 local versions = {
     ["5.3.0"] = {
-        url    = "https://github.com/simdjson/simdjson/archive/refs/tags/v5.3.0.tar.gz",
+        url    = {
+            GLOBAL = "https://github.com/simdjson/simdjson/archive/refs/tags/v5.3.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/simdjson/releases/download/5.3.0/simdjson-5.3.0.tar.gz",
+        },
         sha256 = "5e59df8bd3fa760937e6a2ca68193399c85b52b5042716700b149a734737dced",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 
