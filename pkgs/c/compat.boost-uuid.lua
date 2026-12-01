@@ -41,20 +41,35 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/uuid/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/uuid/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-uuid/releases/download/1.92.0/boost-uuid-1.92.0.tar.gz",
+                },
                 sha256 = "a5fca6d0499b7e47e7bbdf59afb1aaf6876d7788b27c3c6b2bbacfc795234e35",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/uuid/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/uuid/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-uuid/releases/download/1.92.0/boost-uuid-1.92.0.tar.gz",
+                },
                 sha256 = "a5fca6d0499b7e47e7bbdf59afb1aaf6876d7788b27c3c6b2bbacfc795234e35",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/uuid/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/uuid/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-uuid/releases/download/1.92.0/boost-uuid-1.92.0.tar.gz",
+                },
                 sha256 = "a5fca6d0499b7e47e7bbdf59afb1aaf6876d7788b27c3c6b2bbacfc795234e35",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
