@@ -33,20 +33,35 @@ package = {
     xpm = {
         linux = {
             ["25"] = {
-                url    = "https://github.com/apache/arrow-adbc/releases/download/apache-arrow-adbc-25/apache-arrow-adbc-25.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/apache/arrow-adbc/releases/download/apache-arrow-adbc-25/apache-arrow-adbc-25.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/arrow-adbc/releases/download/25/arrow-adbc-25.tar.gz",
+                },
                 sha256 = "de2910f951eeb3c57d882e621a32d133580cc6b0ad01ac25056f4ac709b8b2c0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["25"] = {
-                url    = "https://github.com/apache/arrow-adbc/releases/download/apache-arrow-adbc-25/apache-arrow-adbc-25.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/apache/arrow-adbc/releases/download/apache-arrow-adbc-25/apache-arrow-adbc-25.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/arrow-adbc/releases/download/25/arrow-adbc-25.tar.gz",
+                },
                 sha256 = "de2910f951eeb3c57d882e621a32d133580cc6b0ad01ac25056f4ac709b8b2c0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["25"] = {
-                url    = "https://github.com/apache/arrow-adbc/releases/download/apache-arrow-adbc-25/apache-arrow-adbc-25.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/apache/arrow-adbc/releases/download/apache-arrow-adbc-25/apache-arrow-adbc-25.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/arrow-adbc/releases/download/25/arrow-adbc-25.tar.gz",
+                },
                 sha256 = "de2910f951eeb3c57d882e621a32d133580cc6b0ad01ac25056f4ac709b8b2c0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

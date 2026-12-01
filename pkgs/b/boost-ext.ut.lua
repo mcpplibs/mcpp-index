@@ -96,20 +96,35 @@ package = {
     xpm = {
         linux = {
             ["2.3.1"] = {
-                url    = "https://github.com/boost-ext/ut/archive/refs/tags/v2.3.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boost-ext/ut/archive/refs/tags/v2.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ut/releases/download/2.3.1/ut-2.3.1.tar.gz",
+                },
                 sha256 = "e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["2.3.1"] = {
-                url    = "https://github.com/boost-ext/ut/archive/refs/tags/v2.3.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boost-ext/ut/archive/refs/tags/v2.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ut/releases/download/2.3.1/ut-2.3.1.tar.gz",
+                },
                 sha256 = "e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["2.3.1"] = {
-                url    = "https://github.com/boost-ext/ut/archive/refs/tags/v2.3.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boost-ext/ut/archive/refs/tags/v2.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ut/releases/download/2.3.1/ut-2.3.1.tar.gz",
+                },
                 sha256 = "e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
