@@ -28,20 +28,35 @@ package = {
     xpm = {
         linux = {
             ["3.45.3"] = {
-                url    = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
+                url    = {
+                    GLOBAL = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
+                    CN = "https://gitcode.com/mcpp-res/sqlite3/releases/download/3.45.3/sqlite3-3.45.3.zip",
+                },
                 sha256 = "ea170e73e447703e8359308ca2e4366a3ae0c4304a8665896f068c736781c651",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["3.45.3"] = {
-                url    = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
+                url    = {
+                    GLOBAL = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
+                    CN = "https://gitcode.com/mcpp-res/sqlite3/releases/download/3.45.3/sqlite3-3.45.3.zip",
+                },
                 sha256 = "ea170e73e447703e8359308ca2e4366a3ae0c4304a8665896f068c736781c651",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["3.45.3"] = {
-                url    = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
+                url    = {
+                    GLOBAL = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
+                    CN = "https://gitcode.com/mcpp-res/sqlite3/releases/download/3.45.3/sqlite3-3.45.3.zip",
+                },
                 sha256 = "ea170e73e447703e8359308ca2e4366a3ae0c4304a8665896f068c736781c651",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

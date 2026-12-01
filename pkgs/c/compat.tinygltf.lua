@@ -31,8 +31,13 @@ package = {
                 sha256 = "b7e953f13a30d7b6fd677e484de35febde954143a265da15dacd92ed171c73e6",
             },
             ["3.1.0"] = {
-                url    = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tinygltf/releases/download/3.1.0/tinygltf-3.1.0.tar.gz",
+                },
                 sha256 = "6e3043d1353d31daa4a06b17606bc9f4c46bf8f047bddffe1a63a6a79446182e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -41,8 +46,13 @@ package = {
                 sha256 = "b7e953f13a30d7b6fd677e484de35febde954143a265da15dacd92ed171c73e6",
             },
             ["3.1.0"] = {
-                url    = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tinygltf/releases/download/3.1.0/tinygltf-3.1.0.tar.gz",
+                },
                 sha256 = "6e3043d1353d31daa4a06b17606bc9f4c46bf8f047bddffe1a63a6a79446182e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -51,8 +61,13 @@ package = {
                 sha256 = "b7e953f13a30d7b6fd677e484de35febde954143a265da15dacd92ed171c73e6",
             },
             ["3.1.0"] = {
-                url    = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tinygltf/releases/download/3.1.0/tinygltf-3.1.0.tar.gz",
+                },
                 sha256 = "6e3043d1353d31daa4a06b17606bc9f4c46bf8f047bddffe1a63a6a79446182e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

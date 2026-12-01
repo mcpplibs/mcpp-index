@@ -22,20 +22,35 @@ package = {
     xpm = {
         linux = {
             ["0.2.4"] = {
-                url    = "https://github.com/foonathan/type_safe/archive/refs/tags/v0.2.4.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/foonathan/type_safe/archive/refs/tags/v0.2.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/type-safe/releases/download/0.2.4/type-safe-0.2.4.tar.gz",
+                },
                 sha256 = "a631d03c18c65726b3d1b7d41ac5806e9121367afe10dd2f408a2d75e144b734",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["0.2.4"] = {
-                url    = "https://github.com/foonathan/type_safe/archive/refs/tags/v0.2.4.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/foonathan/type_safe/archive/refs/tags/v0.2.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/type-safe/releases/download/0.2.4/type-safe-0.2.4.tar.gz",
+                },
                 sha256 = "a631d03c18c65726b3d1b7d41ac5806e9121367afe10dd2f408a2d75e144b734",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["0.2.4"] = {
-                url    = "https://github.com/foonathan/type_safe/archive/refs/tags/v0.2.4.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/foonathan/type_safe/archive/refs/tags/v0.2.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/type-safe/releases/download/0.2.4/type-safe-0.2.4.tar.gz",
+                },
                 sha256 = "a631d03c18c65726b3d1b7d41ac5806e9121367afe10dd2f408a2d75e144b734",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
