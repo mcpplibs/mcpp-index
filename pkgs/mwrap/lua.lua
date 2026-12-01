@@ -22,8 +22,13 @@ package = {
     xpm = {
         linux = {
             ["5.4.7.1"] = {
-                url = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-lua/releases/download/5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                },
                 sha256 = "1636a90c2bce110625a325b7633ddf3f85a850c03ad0c1be75e82d79709465ea",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["5.4.7"] = {
                 url = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7/lua-m-5.4.7.tar.gz",
@@ -32,8 +37,13 @@ package = {
         },
         macosx = {
             ["5.4.7.1"] = {
-                url = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-lua/releases/download/5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                },
                 sha256 = "1636a90c2bce110625a325b7633ddf3f85a850c03ad0c1be75e82d79709465ea",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["5.4.7"] = {
                 url = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7/lua-m-5.4.7.tar.gz",
@@ -42,8 +52,13 @@ package = {
         },
         windows = {
             ["5.4.7.1"] = {
-                url = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-lua/releases/download/5.4.7.1/lua-m-5.4.7.1.tar.gz",
+                },
                 sha256 = "1636a90c2bce110625a325b7633ddf3f85a850c03ad0c1be75e82d79709465ea",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["5.4.7"] = {
                 url = "https://github.com/mcpplibs/lua-m/releases/download/mwrap-5.4.7/lua-m-5.4.7.tar.gz",

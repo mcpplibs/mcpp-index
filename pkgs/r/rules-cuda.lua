@@ -45,22 +45,37 @@ package = {
     xpm = {
         linux = {
             ["0.1.0"] = {
-                url    = "https://github.com/mcpp-community/mcpp/archive/refs/tags/v2026.9.5.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp/archive/refs/tags/v2026.9.5.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/rules-cuda/releases/download/0.1.0/rules-cuda-0.1.0.tar.gz",
+                },
                 sha256 = "3f75ad445478ee4d4e9c38e3ee00cc9522b01218154b1d6b0811107ff82088bd",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["latest"] = { ref = "0.1.0" },
         },
         macosx = {
             ["0.1.0"] = {
-                url    = "https://github.com/mcpp-community/mcpp/archive/refs/tags/v2026.9.5.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp/archive/refs/tags/v2026.9.5.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/rules-cuda/releases/download/0.1.0/rules-cuda-0.1.0.tar.gz",
+                },
                 sha256 = "3f75ad445478ee4d4e9c38e3ee00cc9522b01218154b1d6b0811107ff82088bd",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["latest"] = { ref = "0.1.0" },
         },
         windows = {
             ["0.1.0"] = {
-                url    = "https://github.com/mcpp-community/mcpp/archive/refs/tags/v2026.9.5.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp/archive/refs/tags/v2026.9.5.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/rules-cuda/releases/download/0.1.0/rules-cuda-0.1.0.tar.gz",
+                },
                 sha256 = "3f75ad445478ee4d4e9c38e3ee00cc9522b01218154b1d6b0811107ff82088bd",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["latest"] = { ref = "0.1.0" },
         },

@@ -28,8 +28,13 @@ package = {
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
             },
             ["3.6.8.1"] = {
-                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-mbedtls/releases/download/3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                },
                 sha256 = "bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -38,8 +43,13 @@ package = {
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
             },
             ["3.6.8.1"] = {
-                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-mbedtls/releases/download/3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                },
                 sha256 = "bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -48,8 +58,13 @@ package = {
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
             },
             ["3.6.8.1"] = {
-                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-mbedtls/releases/download/3.6.8.1/mbedtls-m-3.6.8.1.tar.gz",
+                },
                 sha256 = "bcd9eb19871be089bf1add6672941425eab92a0310ec236a63115ca0b3a15e94",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
