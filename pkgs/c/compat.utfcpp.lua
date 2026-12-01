@@ -1,7 +1,12 @@
 local versions = {
     ["5.0.0"] = {
-        url    = "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.0.tar.gz",
+        url    = {
+            GLOBAL = "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/utfcpp/releases/download/5.0.0/utfcpp-5.0.0.tar.gz",
+        },
         sha256 = "42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 
