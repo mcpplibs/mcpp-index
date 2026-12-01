@@ -110,8 +110,13 @@ package = {
     xpm = {
         linux = {
             ["2.4.5"] = {
-                url    = "https://github.com/bytecodealliance/wasm-micro-runtime/archive/refs/tags/WAMR-2.4.5.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/bytecodealliance/wasm-micro-runtime/archive/refs/tags/WAMR-2.4.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/wamr/releases/download/2.4.5/wamr-2.4.5.tar.gz",
+                },
                 sha256 = "1ab09d51099f276ca4a1d6629f6b589aab2bd0caa01445e05031a4bed22c199b",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

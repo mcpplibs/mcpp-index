@@ -1,7 +1,12 @@
 local versions = {
     ["12.1.0"] = {
-        url = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.1.0.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.1.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/websocket/releases/download/12.1.0/websocket-12.1.0.tar.gz",
+        },
         sha256 = "55f3a5d3a1a2c5f19d737c24e6aced28d1200f8f5deb45ecd8e5d46f765b5288",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

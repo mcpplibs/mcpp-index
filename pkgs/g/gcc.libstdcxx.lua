@@ -50,8 +50,13 @@ package = {
                 -- Nothing downloaded matters: the content is the tree
                 -- install() links. A stable, tiny anchor keeps the entry
                 -- well-formed, as compat.sycl-runtime does.
-                url    = "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.1.0/COPYING.RUNTIME",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.1.0/COPYING.RUNTIME",
+                    CN = "https://gitcode.com/mcpp-res/libstdcxx/releases/download/16.1.0.1/libstdcxx-16.1.0.1.txt",
+                },
                 sha256 = "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["latest"] = { ref = "16.1.0.1" },
         },

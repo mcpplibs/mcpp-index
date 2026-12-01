@@ -1,7 +1,12 @@
 local versions = {
     ["14.3.0"] = {
-        url    = "https://github.com/xtensor-stack/xsimd/archive/refs/tags/14.3.0.tar.gz",
+        url    = {
+            GLOBAL = "https://github.com/xtensor-stack/xsimd/archive/refs/tags/14.3.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/xsimd/releases/download/14.3.0/xsimd-14.3.0.tar.gz",
+        },
         sha256 = "b3d50e7a73fbf4642ceef30131c93414901d69eee41c2a5302db650b03e2c792",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

@@ -338,8 +338,13 @@ package = {
             -- -DEUI_LINUX_TOUCH_X11=1, and optional `plot` feature (see top note).
             -- No CN mirror yet — plain-string GLOBAL url.
             ["0.6.5"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.5.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.5/eui-neo-0.6.5.tar.gz",
+                },
                 sha256 = "b77b40341e4f6089bc3ad19dc9be723f461a83436d3b580a7ef50c2cd4d4e587",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -413,8 +418,13 @@ package = {
             -- -DEUI_LINUX_TOUCH_X11=1, and optional `plot` feature (see top note).
             -- No CN mirror yet — plain-string GLOBAL url.
             ["0.6.5"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.5.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.5/eui-neo-0.6.5.tar.gz",
+                },
                 sha256 = "b77b40341e4f6089bc3ad19dc9be723f461a83436d3b580a7ef50c2cd4d4e587",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -488,8 +498,13 @@ package = {
             -- -DEUI_LINUX_TOUCH_X11=1, and optional `plot` feature (see top note).
             -- No CN mirror yet — plain-string GLOBAL url.
             ["0.6.5"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.5.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.5/eui-neo-0.6.5.tar.gz",
+                },
                 sha256 = "b77b40341e4f6089bc3ad19dc9be723f461a83436d3b580a7ef50c2cd4d4e587",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
