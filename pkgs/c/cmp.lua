@@ -19,20 +19,35 @@ package = {
     xpm = {
         linux = {
             ["0.1.0"] = {
-                url    = "https://github.com/mcpplibs/cmp/releases/download/v0.1.0/cmp-0.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmp/releases/download/v0.1.0/cmp-0.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/cmp/releases/download/0.1.0/cmp-0.1.0.tar.gz",
+                },
                 sha256 = "17ab5e1e8fdef278d1e82eb62f0387a04e4e6d01f35408af1295de80304de1b9",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["0.1.0"] = {
-                url    = "https://github.com/mcpplibs/cmp/releases/download/v0.1.0/cmp-0.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmp/releases/download/v0.1.0/cmp-0.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/cmp/releases/download/0.1.0/cmp-0.1.0.tar.gz",
+                },
                 sha256 = "17ab5e1e8fdef278d1e82eb62f0387a04e4e6d01f35408af1295de80304de1b9",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["0.1.0"] = {
-                url    = "https://github.com/mcpplibs/cmp/releases/download/v0.1.0/cmp-0.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmp/releases/download/v0.1.0/cmp-0.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/cmp/releases/download/0.1.0/cmp-0.1.0.tar.gz",
+                },
                 sha256 = "17ab5e1e8fdef278d1e82eb62f0387a04e4e6d01f35408af1295de80304de1b9",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
