@@ -139,6 +139,7 @@ members = [
     "tests/examples/huxerui-localnetwork",
     "tests/examples/huxerui-qrcode",
     "tests/examples/huxerui-archive",
+    "tests/examples/huxerui-map",
     "tests/examples/huxerui-git",
     "tests/examples/huxerui-terminal",
     "tests/examples/gmp-gmpxx",
