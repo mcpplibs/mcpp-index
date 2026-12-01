@@ -1,0 +1,8 @@
+[package]
+name = "boost-libs"
+version = "1.92.0"
+description = "Consume the immutable Boost wrapper: header-only Optional, compiled JSON and Filesystem with their exceptions, the version constants, the side header beside the import"
+
+# A selection, not the package's 51-library default closure.
+[dependencies]
+mcpplibs.mwrap.boost = { version = "1.92.0", default-features = false, features = ["optional", "json", "filesystem", "version"] }

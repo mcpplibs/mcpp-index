@@ -506,6 +506,27 @@ def main():
                 assert b"Apache License" in (roots[0] / "LICENSE").read_bytes()
                 assert b"mcpp-community" in (roots[0] / "NOTICE").read_bytes()
                 print(f"Verified {len(declared)} byte-identical wrapper/SDL license files", flush=True)
+            elif identity == "mcpplibs.mwrap.boost":
+                # Boost (BSL-1.0) is vendored and compiled into the program. Three
+                # components have notices, each in its own directory: the wrapper,
+                # Boost, and the wrapper this one continues.
+                sources = [path for store in (home / "xpkgs", home / "registry/data/xpkgs")
+                           for path in store.glob(f"mcpplibs.mwrap-x-boost/{version}/*/src/boost.cppm")]
+                assert len(sources) == 1, sources
+                source = sources[0].parent.parent
+                declared = tomllib.loads((source / "mcpp.toml").read_text(encoding="utf-8"))["runtime"]["deploy"]
+                roots = list(relocated.rglob("licenses/boost"))
+                assert len(roots) == 1, f"Missing Boost runtime license tree: {roots}"
+                for entry in declared:
+                    notice = source / entry["from"]
+                    copied = roots[0].parent.parent / entry["to"] / notice.name
+                    assert copied.is_file() and copied.read_bytes() == notice.read_bytes(), copied
+                for component in ("boost/LICENSE_1_0.txt", "boost-module/LICENSE"):
+                    assert b"Boost Software License" in (roots[0] / "upstream" / component).read_bytes(), component
+                assert b"Apache License" in (roots[0] / "wrapper/LICENSE").read_bytes()
+                notice = (roots[0] / "wrapper/NOTICE").read_bytes()
+                assert b"mcpp-community" in notice and b"Boost Software License" in notice
+                print(f"Verified {len(declared)} byte-identical wrapper/Boost license files", flush=True)
             elif identity in STATIC_NOTICES:
                 # A statically linked library whose notices the package
                 # deploys beside the wrapper's (libc-m: the wrapper's only).
