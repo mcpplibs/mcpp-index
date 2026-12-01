@@ -16,20 +16,35 @@ package = {
     xpm = {
         linux = {
             ["2.5.0"] = {
-                url = "https://github.com/mpusz/mp-units/archive/refs/tags/v2.5.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mpusz/mp-units/archive/refs/tags/v2.5.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mp-units/releases/download/2.5.0/mp-units-2.5.0.tar.gz",
+                },
                 sha256 = "a6bd48bee699f11f0ed5b04b8c5006d15f76e6d898e058db3880554d2e47a400",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["2.5.0"] = {
-                url = "https://github.com/mpusz/mp-units/archive/refs/tags/v2.5.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mpusz/mp-units/archive/refs/tags/v2.5.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mp-units/releases/download/2.5.0/mp-units-2.5.0.tar.gz",
+                },
                 sha256 = "a6bd48bee699f11f0ed5b04b8c5006d15f76e6d898e058db3880554d2e47a400",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["2.5.0"] = {
-                url = "https://github.com/mpusz/mp-units/archive/refs/tags/v2.5.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mpusz/mp-units/archive/refs/tags/v2.5.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mp-units/releases/download/2.5.0/mp-units-2.5.0.tar.gz",
+                },
                 sha256 = "a6bd48bee699f11f0ed5b04b8c5006d15f76e6d898e058db3880554d2e47a400",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

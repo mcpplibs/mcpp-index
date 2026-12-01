@@ -28,8 +28,13 @@ package = {
     xpm = {
         linux = {
             ["1.17.0.1"] = {
-                url = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-libvpx/releases/download/1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                },
                 sha256 = "6073e1a86ecd153804c102b1a3d2e0408d8595a10046c86a97f3c687524da734",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.17.0"] = {
                 url = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0/libvpx-m-1.17.0.tar.gz",
@@ -38,8 +43,13 @@ package = {
         },
         macosx = {
             ["1.17.0.1"] = {
-                url = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-libvpx/releases/download/1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                },
                 sha256 = "6073e1a86ecd153804c102b1a3d2e0408d8595a10046c86a97f3c687524da734",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.17.0"] = {
                 url = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0/libvpx-m-1.17.0.tar.gz",
@@ -48,8 +58,13 @@ package = {
         },
         windows = {
             ["1.17.0.1"] = {
-                url = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-libvpx/releases/download/1.17.0.1/libvpx-m-1.17.0.1.tar.gz",
+                },
                 sha256 = "6073e1a86ecd153804c102b1a3d2e0408d8595a10046c86a97f3c687524da734",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.17.0"] = {
                 url = "https://github.com/mcpplibs/libvpx-m/releases/download/mwrap-1.17.0/libvpx-m-1.17.0.tar.gz",
