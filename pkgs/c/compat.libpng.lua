@@ -1,7 +1,12 @@
 local versions = {
     ["1.6.59"] = {
-        url = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/libpng/releases/download/1.6.59/libpng-1.6.59.tar.gz",
+        },
         sha256 = "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

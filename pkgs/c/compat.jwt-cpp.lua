@@ -47,20 +47,35 @@ package = {
     xpm = {
         linux = {
             ["0.7.2"] = {
-                url    = "https://github.com/Thalhammer/jwt-cpp/archive/refs/tags/v0.7.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Thalhammer/jwt-cpp/archive/refs/tags/v0.7.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/jwt-cpp/releases/download/0.7.2/jwt-cpp-0.7.2.tar.gz",
+                },
                 sha256 = "6e815d86c168eb521a27937d603747dec0ca3c39ffc12d6fa72e2cf78a5b02d2",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["0.7.2"] = {
-                url    = "https://github.com/Thalhammer/jwt-cpp/archive/refs/tags/v0.7.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Thalhammer/jwt-cpp/archive/refs/tags/v0.7.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/jwt-cpp/releases/download/0.7.2/jwt-cpp-0.7.2.tar.gz",
+                },
                 sha256 = "6e815d86c168eb521a27937d603747dec0ca3c39ffc12d6fa72e2cf78a5b02d2",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["0.7.2"] = {
-                url    = "https://github.com/Thalhammer/jwt-cpp/archive/refs/tags/v0.7.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Thalhammer/jwt-cpp/archive/refs/tags/v0.7.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/jwt-cpp/releases/download/0.7.2/jwt-cpp-0.7.2.tar.gz",
+                },
                 sha256 = "6e815d86c168eb521a27937d603747dec0ca3c39ffc12d6fa72e2cf78a5b02d2",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

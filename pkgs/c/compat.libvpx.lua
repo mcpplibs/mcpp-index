@@ -81,20 +81,35 @@ package = {
     xpm = {
         linux = {
             ["1.17.0"] = {
-                url    = "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libvpx/releases/download/1.17.0/libvpx-1.17.0.tar.gz",
+                },
                 sha256 = "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.17.0"] = {
-                url    = "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libvpx/releases/download/1.17.0/libvpx-1.17.0.tar.gz",
+                },
                 sha256 = "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.17.0"] = {
-                url    = "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libvpx/releases/download/1.17.0/libvpx-1.17.0.tar.gz",
+                },
                 sha256 = "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
