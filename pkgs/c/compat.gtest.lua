@@ -1,7 +1,12 @@
 local versions = {
     ["1.18.0"] = {
-        url = "https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/gtest/releases/download/1.18.0/gtest-1.18.0.tar.gz",
+        },
         sha256 = "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

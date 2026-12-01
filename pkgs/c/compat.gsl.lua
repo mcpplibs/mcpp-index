@@ -20,14 +20,24 @@ package = {
         linux = {
             deps = { "xim:make@latest" },
             ["2.8"] = {
-                url = "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz",
+                url = {
+                    GLOBAL = "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/gsl/releases/download/2.8/gsl-2.8.tar.gz",
+                },
                 sha256 = "6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["2.8"] = {
-                url = "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz",
+                url = {
+                    GLOBAL = "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/gsl/releases/download/2.8/gsl-2.8.tar.gz",
+                },
                 sha256 = "6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

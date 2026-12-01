@@ -1,7 +1,12 @@
 local versions = {
     ["12.2.1"] = {
-        url = "https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/fmt/releases/download/12.2.1/fmt-12.2.1.tar.gz",
+        },
         sha256 = "449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 
