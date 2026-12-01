@@ -1817,6 +1817,11 @@ jobs:
         shell: bash
         run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.zlib --deploy
 
+      - name: Installed Boost wrapper archive, actual default optional template and its relocated notices
+        if: contains(format(' {0} ', env.MEMBERS), ' boost-libs ') && matrix.toolchain == 'default'
+        shell: bash
+        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.boost --deploy
+
       - name: Installed zstd wrapper archive, actual default compression template and its relocated notices
         if: contains(format(' {0} ', env.MEMBERS), ' zstd-squeeze ') && matrix.toolchain == 'default'
         shell: bash
