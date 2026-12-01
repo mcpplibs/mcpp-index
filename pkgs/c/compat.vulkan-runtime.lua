@@ -121,8 +121,12 @@ package = {
             -- A new key because install() output is baked into the installed
             -- payload.
             ["2026.09.11"] = {
-                revision = 1,
-                url    = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 2,
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                    CN = "https://gitcode.com/mcpp-res/vulkan-runtime/releases/download/2026.09.11/vulkan-runtime-2026.09.11.md",
+                },
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
             },
             ["2026.09.10"] = {

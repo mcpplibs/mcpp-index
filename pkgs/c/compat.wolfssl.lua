@@ -62,20 +62,35 @@ package = {
         -- the sha256 does not change.
         linux = {
             ["5.9.4"] = {
-                url    = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/wolfssl/releases/download/5.9.4/wolfssl-5.9.4.tar.gz",
+                },
                 sha256 = "7256bfc89b183a75183806c7debfa203443873b0b4a562e1b80d68e01b45ac57",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["5.9.4"] = {
-                url    = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/wolfssl/releases/download/5.9.4/wolfssl-5.9.4.tar.gz",
+                },
                 sha256 = "7256bfc89b183a75183806c7debfa203443873b0b4a562e1b80d68e01b45ac57",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["5.9.4"] = {
-                url    = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/wolfssl/releases/download/5.9.4/wolfssl-5.9.4.tar.gz",
+                },
                 sha256 = "7256bfc89b183a75183806c7debfa203443873b0b4a562e1b80d68e01b45ac57",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
