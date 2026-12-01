@@ -29,20 +29,35 @@ package = {
     xpm = {
         linux = {
             ["8165"] = {
-                url    = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-linux-x64.tgz",
+                url    = {
+                    GLOBAL = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-linux-x64.tgz",
+                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-linux-8165.tgz",
+                },
                 sha256 = "ba7865e16c0271daab75256790be06c26272190afe6e2a70eae0bb39bb99089c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["8165"] = {
-                url    = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-mac-arm64.tgz",
+                url    = {
+                    GLOBAL = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-mac-arm64.tgz",
+                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-macosx-8165.tgz",
+                },
                 sha256 = "112e74d717f3e0310273b70f3c8780e8a61ff11b34834124465c8305c841d350",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["8165"] = {
-                url    = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-win-x64.tgz",
+                url    = {
+                    GLOBAL = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-win-x64.tgz",
+                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-windows-8165.tgz",
+                },
                 sha256 = "ca7338ae7779b8b1b82f4580305c4d762d214f8df1d54b47647fe3cc75989ded",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

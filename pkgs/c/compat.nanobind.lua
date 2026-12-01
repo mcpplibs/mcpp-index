@@ -67,20 +67,35 @@ package = {
     xpm = {
         linux = {
             ["3.1.0"] = {
-                url    = "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/nanobind/releases/download/3.1.0/nanobind-3.1.0.tar.gz",
+                },
                 sha256 = "39659890a112e84e7263e4a263c71dd2621f866f7a4386ce95ef410e6c0e5c2f",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["3.1.0"] = {
-                url    = "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/nanobind/releases/download/3.1.0/nanobind-3.1.0.tar.gz",
+                },
                 sha256 = "39659890a112e84e7263e4a263c71dd2621f866f7a4386ce95ef410e6c0e5c2f",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["3.1.0"] = {
-                url    = "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/nanobind/releases/download/3.1.0/nanobind-3.1.0.tar.gz",
+                },
                 sha256 = "39659890a112e84e7263e4a263c71dd2621f866f7a4386ce95ef410e6c0e5c2f",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
