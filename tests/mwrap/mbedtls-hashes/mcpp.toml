@@ -1,7 +1,7 @@
 [package]
 name = "mbedtls-hashes"
-version = "3.6.8"
+version = "3.6.8.1"
 description = "Consume the immutable Mbed TLS wrapper: the published digests of abc for every hash, streaming equal to one call, and HMAC-SHA-256 from RFC 4231"
 
 [dependencies]
-mcpplibs.mwrap.mbedtls = "3.6.8"
+mcpplibs.mwrap.mbedtls = "3.6.8.1"
