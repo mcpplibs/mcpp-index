@@ -47,20 +47,35 @@ package = {
     xpm = {
         linux = {
             ["1.0.0.32"] = {
-                url    = "https://github.com/webmproject/libwebm/archive/refs/tags/libwebm-1.0.0.32.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/webmproject/libwebm/archive/refs/tags/libwebm-1.0.0.32.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libwebm/releases/download/1.0.0.32/libwebm-1.0.0.32.tar.gz",
+                },
                 sha256 = "7fd5e085bda9f8031cf2ad2a1e52d9b7b29cba9c0b96ad2ce794ce89e4249eb8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.0.0.32"] = {
-                url    = "https://github.com/webmproject/libwebm/archive/refs/tags/libwebm-1.0.0.32.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/webmproject/libwebm/archive/refs/tags/libwebm-1.0.0.32.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libwebm/releases/download/1.0.0.32/libwebm-1.0.0.32.tar.gz",
+                },
                 sha256 = "7fd5e085bda9f8031cf2ad2a1e52d9b7b29cba9c0b96ad2ce794ce89e4249eb8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.0.0.32"] = {
-                url    = "https://github.com/webmproject/libwebm/archive/refs/tags/libwebm-1.0.0.32.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/webmproject/libwebm/archive/refs/tags/libwebm-1.0.0.32.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libwebm/releases/download/1.0.0.32/libwebm-1.0.0.32.tar.gz",
+                },
                 sha256 = "7fd5e085bda9f8031cf2ad2a1e52d9b7b29cba9c0b96ad2ce794ce89e4249eb8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

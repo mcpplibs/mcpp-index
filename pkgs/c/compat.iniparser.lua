@@ -1,7 +1,12 @@
 local versions = {
     ["4.3.2"] = {
-        url    = "https://github.com/ndevilla/iniparser/archive/refs/tags/v4.3.2.tar.gz",
+        url    = {
+            GLOBAL = "https://github.com/ndevilla/iniparser/archive/refs/tags/v4.3.2.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/iniparser/releases/download/4.3.2/iniparser-4.3.2.tar.gz",
+        },
         sha256 = "e9eb6be555c30fbef87e5a07333fcff6ef8c5bbbdc5710321bbad7ebae0612a7",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

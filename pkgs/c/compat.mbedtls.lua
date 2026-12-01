@@ -32,8 +32,13 @@ package = {
                 sha256 = "db75d2f7f35e29cf09f7bd6734d8ee3325f29c298ef071350c5e70a40dd4f0f9",
             },
             ["3.6.8"] = {
-                url    = "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-3.6.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-3.6.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mbedtls/releases/download/3.6.8/mbedtls-3.6.8.tar.gz",
+                },
                 sha256 = "245c192db137c25224b02f72c06f77144d1f2f29823648a022e20fc159b45260",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -45,8 +50,13 @@ package = {
                 sha256 = "db75d2f7f35e29cf09f7bd6734d8ee3325f29c298ef071350c5e70a40dd4f0f9",
             },
             ["3.6.8"] = {
-                url    = "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-3.6.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-3.6.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mbedtls/releases/download/3.6.8/mbedtls-3.6.8.tar.gz",
+                },
                 sha256 = "245c192db137c25224b02f72c06f77144d1f2f29823648a022e20fc159b45260",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -58,8 +68,13 @@ package = {
                 sha256 = "db75d2f7f35e29cf09f7bd6734d8ee3325f29c298ef071350c5e70a40dd4f0f9",
             },
             ["3.6.8"] = {
-                url    = "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-3.6.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-3.6.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mbedtls/releases/download/3.6.8/mbedtls-3.6.8.tar.gz",
+                },
                 sha256 = "245c192db137c25224b02f72c06f77144d1f2f29823648a022e20fc159b45260",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
