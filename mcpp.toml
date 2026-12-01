@@ -326,6 +326,7 @@ members = [
     "tests/examples/pdfium",
     "tests/examples/utf8proc",
     "tests/examples/zxing-cpp",
+    "tests/examples/utfcpp",
     "tests/examples/simdjson",
     "tests/examples/simdjson-nothreads",
     "tests/examples/pugixml",
