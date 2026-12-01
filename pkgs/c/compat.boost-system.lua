@@ -25,20 +25,35 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/system/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/system/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-system/releases/download/1.92.0/boost-system-1.92.0.tar.gz",
+                },
                 sha256 = "7eead7ca317453ae546fb6444212c0429e909f102654b69847f8d8904d18735a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/system/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/system/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-system/releases/download/1.92.0/boost-system-1.92.0.tar.gz",
+                },
                 sha256 = "7eead7ca317453ae546fb6444212c0429e909f102654b69847f8d8904d18735a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/system/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/system/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-system/releases/download/1.92.0/boost-system-1.92.0.tar.gz",
+                },
                 sha256 = "7eead7ca317453ae546fb6444212c0429e909f102654b69847f8d8904d18735a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

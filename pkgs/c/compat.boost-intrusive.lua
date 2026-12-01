@@ -25,20 +25,35 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/intrusive/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/intrusive/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-intrusive/releases/download/1.92.0/boost-intrusive-1.92.0.tar.gz",
+                },
                 sha256 = "1df09194b4e223cbc86616d6747f6df35d3bb2b24456a58e4fb5b8483ca37f26",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/intrusive/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/intrusive/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-intrusive/releases/download/1.92.0/boost-intrusive-1.92.0.tar.gz",
+                },
                 sha256 = "1df09194b4e223cbc86616d6747f6df35d3bb2b24456a58e4fb5b8483ca37f26",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/intrusive/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/intrusive/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-intrusive/releases/download/1.92.0/boost-intrusive-1.92.0.tar.gz",
+                },
                 sha256 = "1df09194b4e223cbc86616d6747f6df35d3bb2b24456a58e4fb5b8483ca37f26",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
