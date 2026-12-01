@@ -17,20 +17,35 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/concept_check/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/concept_check/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-concept-check/releases/download/1.92.0/boost-concept-check-1.92.0.tar.gz",
+                },
                 sha256 = "8dbd2385b0045eddb4c0f071f3c9740c1e61fa3c4cb50d29e139b4b05f55b7e8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/concept_check/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/concept_check/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-concept-check/releases/download/1.92.0/boost-concept-check-1.92.0.tar.gz",
+                },
                 sha256 = "8dbd2385b0045eddb4c0f071f3c9740c1e61fa3c4cb50d29e139b4b05f55b7e8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/concept_check/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/concept_check/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-concept-check/releases/download/1.92.0/boost-concept-check-1.92.0.tar.gz",
+                },
                 sha256 = "8dbd2385b0045eddb4c0f071f3c9740c1e61fa3c4cb50d29e139b4b05f55b7e8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
