@@ -26,8 +26,13 @@ package = {
     xpm = {
         linux = {
             ["1.0.16.1"] = {
-                url = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-fribidi/releases/download/1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                },
                 sha256 = "9a8af5aada70bd54c7690b58d1e6436848711e46aaea096647b5d688ece4a6ab",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.0.16"] = {
                 url = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16/fribidi-m-1.0.16.tar.gz",
@@ -36,8 +41,13 @@ package = {
         },
         macosx = {
             ["1.0.16.1"] = {
-                url = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-fribidi/releases/download/1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                },
                 sha256 = "9a8af5aada70bd54c7690b58d1e6436848711e46aaea096647b5d688ece4a6ab",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.0.16"] = {
                 url = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16/fribidi-m-1.0.16.tar.gz",
@@ -46,8 +56,13 @@ package = {
         },
         windows = {
             ["1.0.16.1"] = {
-                url = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-fribidi/releases/download/1.0.16.1/fribidi-m-1.0.16.1.tar.gz",
+                },
                 sha256 = "9a8af5aada70bd54c7690b58d1e6436848711e46aaea096647b5d688ece4a6ab",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.0.16"] = {
                 url = "https://github.com/mcpplibs/fribidi-m/releases/download/mwrap-1.0.16/fribidi-m-1.0.16.tar.gz",
