@@ -1,7 +1,12 @@
 local versions = {
     ["1.5.0"] = {
-        url = "https://github.com/redis/hiredis/archive/refs/tags/v1.5.0.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/redis/hiredis/archive/refs/tags/v1.5.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/hiredis/releases/download/1.5.0/hiredis-1.5.0.tar.gz",
+        },
         sha256 = "eec7ef8641d221e144a58d5ef8d733c8c75c7fd487097a233aacb4fa33981cfb",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

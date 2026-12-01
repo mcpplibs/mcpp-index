@@ -119,8 +119,13 @@ package = {
             -- plain-string GLOBAL fallback. Flip to { GLOBAL, CN } if it gets
             -- mirrored — sha256 stays the same.
             ["7.0.3"] = {
-                url    = "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ftxui/releases/download/7.0.3/ftxui-7.0.3.tar.gz",
+                },
                 sha256 = "e7c62ffe19009759821b4f0f8df7f2a6fb83784c3a9f1477d81f56d3ee723c88",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -135,8 +140,13 @@ package = {
             -- plain-string GLOBAL fallback. Flip to { GLOBAL, CN } if it gets
             -- mirrored — sha256 stays the same.
             ["7.0.3"] = {
-                url    = "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ftxui/releases/download/7.0.3/ftxui-7.0.3.tar.gz",
+                },
                 sha256 = "e7c62ffe19009759821b4f0f8df7f2a6fb83784c3a9f1477d81f56d3ee723c88",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -151,8 +161,13 @@ package = {
             -- plain-string GLOBAL fallback. Flip to { GLOBAL, CN } if it gets
             -- mirrored — sha256 stays the same.
             ["7.0.3"] = {
-                url    = "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ftxui/releases/download/7.0.3/ftxui-7.0.3.tar.gz",
+                },
                 sha256 = "e7c62ffe19009759821b4f0f8df7f2a6fb83784c3a9f1477d81f56d3ee723c88",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

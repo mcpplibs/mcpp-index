@@ -8,8 +8,13 @@ local versions = {
         sha256 = "44ab42e16926e95f7641d286bc90d739ab1c16886114d7cc5bc7a9f905c5edf8",
     },
     ["0.64.0"] = {
-        url = "https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.64.0.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.64.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/httplib/releases/download/0.64.0/httplib-0.64.0.tar.gz",
+        },
         sha256 = "1ada413782af5e67e80452c39b7c90beb6fa4fc8341e18c0896bf95684b9a620",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 
