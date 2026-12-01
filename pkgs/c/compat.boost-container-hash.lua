@@ -25,20 +25,35 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/container_hash/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/container_hash/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-container-hash/releases/download/1.92.0/boost-container-hash-1.92.0.tar.gz",
+                },
                 sha256 = "f88aabbbc2f163db5eea65662b26e5af2bde0a0bff065c645b7347ed6a71a566",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/container_hash/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/container_hash/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-container-hash/releases/download/1.92.0/boost-container-hash-1.92.0.tar.gz",
+                },
                 sha256 = "f88aabbbc2f163db5eea65662b26e5af2bde0a0bff065c645b7347ed6a71a566",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["1.92.0"] = {
-                url    = "https://github.com/boostorg/container_hash/archive/refs/tags/boost-1.92.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/boostorg/container_hash/archive/refs/tags/boost-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boost-container-hash/releases/download/1.92.0/boost-container-hash-1.92.0.tar.gz",
+                },
                 sha256 = "f88aabbbc2f163db5eea65662b26e5af2bde0a0bff065c645b7347ed6a71a566",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
