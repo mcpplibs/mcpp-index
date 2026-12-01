@@ -40,20 +40,35 @@ package = {
     xpm = {
         linux = {
             ["9.07"] = {
-                url    = "https://github.com/d99kris/rapidcsv/archive/refs/tags/v9.07.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/d99kris/rapidcsv/archive/refs/tags/v9.07.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/rapidcsv/releases/download/9.07/rapidcsv-9.07.tar.gz",
+                },
                 sha256 = "442c1d60080171fcd621d0578eb9dc03ad77781b1f4e35e7f6cd6271e4c3072e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["9.07"] = {
-                url    = "https://github.com/d99kris/rapidcsv/archive/refs/tags/v9.07.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/d99kris/rapidcsv/archive/refs/tags/v9.07.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/rapidcsv/releases/download/9.07/rapidcsv-9.07.tar.gz",
+                },
                 sha256 = "442c1d60080171fcd621d0578eb9dc03ad77781b1f4e35e7f6cd6271e4c3072e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["9.07"] = {
-                url    = "https://github.com/d99kris/rapidcsv/archive/refs/tags/v9.07.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/d99kris/rapidcsv/archive/refs/tags/v9.07.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/rapidcsv/releases/download/9.07/rapidcsv-9.07.tar.gz",
+                },
                 sha256 = "442c1d60080171fcd621d0578eb9dc03ad77781b1f4e35e7f6cd6271e4c3072e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

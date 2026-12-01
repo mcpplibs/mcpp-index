@@ -1,7 +1,12 @@
 local versions = {
     ["3.4.20"] = {
-        url = "https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.20.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.20.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/sdl3/releases/download/3.4.20/sdl3-3.4.20.tar.gz",
+        },
         sha256 = "5cb56d4223a41283f3c2baf6f1263fba171692409ae405a50417a7c8e7e28deb",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 

@@ -1,7 +1,12 @@
 local versions = {
     ["1.3.15"] = {
-        url = "https://github.com/sewenew/redis-plus-plus/archive/refs/tags/1.3.15.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/sewenew/redis-plus-plus/archive/refs/tags/1.3.15.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/redis-plus-plus/releases/download/1.3.15/redis-plus-plus-1.3.15.tar.gz",
+        },
         sha256 = "e9288fda74f1501c62dd9ab7d6a8dc67de51aa4d5b7c71770baa51987a945941",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 
