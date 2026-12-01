@@ -34,8 +34,13 @@ package = {
                 sha256 = "f6060d839c32562ffc9fa279d4e57a0436de017b6d12ee6432049f05e054a899",
             },
             ["1.0.2"] = {
-                url    = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tomlkitpp/releases/download/1.0.2/tomlkitpp-1.0.2.tar.gz",
+                },
                 sha256 = "7f7fca227005acab339ee08a1d5e321e7d5c48c83380100274a840d570913deb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -48,8 +53,13 @@ package = {
                 sha256 = "f6060d839c32562ffc9fa279d4e57a0436de017b6d12ee6432049f05e054a899",
             },
             ["1.0.2"] = {
-                url    = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tomlkitpp/releases/download/1.0.2/tomlkitpp-1.0.2.tar.gz",
+                },
                 sha256 = "7f7fca227005acab339ee08a1d5e321e7d5c48c83380100274a840d570913deb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -62,8 +72,13 @@ package = {
                 sha256 = "f6060d839c32562ffc9fa279d4e57a0436de017b6d12ee6432049f05e054a899",
             },
             ["1.0.2"] = {
-                url    = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tomlkitpp/releases/download/1.0.2/tomlkitpp-1.0.2.tar.gz",
+                },
                 sha256 = "7f7fca227005acab339ee08a1d5e321e7d5c48c83380100274a840d570913deb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
