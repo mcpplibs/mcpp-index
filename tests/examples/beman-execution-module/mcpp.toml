@@ -1,0 +1,9 @@
+[package]
+name = "beman-execution-module-tests"
+version = "0.1.0"
+
+[dependencies.beman]
+execution = "=0.3.0"
+
+[indices]
+beman = { path = "../../.." }
