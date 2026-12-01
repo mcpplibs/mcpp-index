@@ -31,20 +31,35 @@ package = {
     xpm = {
         linux = {
             ["0.9.8"] = {
-                url    = "https://github.com/Neargye/magic_enum/releases/download/v0.9.8/magic_enum-v0.9.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Neargye/magic_enum/releases/download/v0.9.8/magic_enum-v0.9.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/magic_enum/releases/download/0.9.8/magic_enum-0.9.8.tar.gz",
+                },
                 sha256 = "88709dc8a9697168a75e039470d73ed0cffbc17567976eb5e096f946a2c0d521",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
             ["0.9.8"] = {
-                url    = "https://github.com/Neargye/magic_enum/releases/download/v0.9.8/magic_enum-v0.9.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Neargye/magic_enum/releases/download/v0.9.8/magic_enum-v0.9.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/magic_enum/releases/download/0.9.8/magic_enum-0.9.8.tar.gz",
+                },
                 sha256 = "88709dc8a9697168a75e039470d73ed0cffbc17567976eb5e096f946a2c0d521",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
             ["0.9.8"] = {
-                url    = "https://github.com/Neargye/magic_enum/releases/download/v0.9.8/magic_enum-v0.9.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/Neargye/magic_enum/releases/download/v0.9.8/magic_enum-v0.9.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/magic_enum/releases/download/0.9.8/magic_enum-0.9.8.tar.gz",
+                },
                 sha256 = "88709dc8a9697168a75e039470d73ed0cffbc17567976eb5e096f946a2c0d521",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

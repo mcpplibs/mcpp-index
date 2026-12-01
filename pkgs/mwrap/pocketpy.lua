@@ -22,8 +22,13 @@ package = {
     xpm = {
         linux = {
             ["2.2.0.1"] = {
-                url = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-pocketpy/releases/download/2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                },
                 sha256 = "8b61df9f4b4802d6d4b4ce9d775ef4cb7af2029b28d9c57f0ad519e54fba2ddb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2.2.0"] = {
                 url = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0/pocketpy-m-2.2.0.tar.gz",
@@ -32,8 +37,13 @@ package = {
         },
         macosx = {
             ["2.2.0.1"] = {
-                url = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-pocketpy/releases/download/2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                },
                 sha256 = "8b61df9f4b4802d6d4b4ce9d775ef4cb7af2029b28d9c57f0ad519e54fba2ddb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2.2.0"] = {
                 url = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0/pocketpy-m-2.2.0.tar.gz",
@@ -42,8 +52,13 @@ package = {
         },
         windows = {
             ["2.2.0.1"] = {
-                url = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-pocketpy/releases/download/2.2.0.1/pocketpy-m-2.2.0.1.tar.gz",
+                },
                 sha256 = "8b61df9f4b4802d6d4b4ce9d775ef4cb7af2029b28d9c57f0ad519e54fba2ddb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2.2.0"] = {
                 url = "https://github.com/mcpplibs/pocketpy-m/releases/download/mwrap-2.2.0/pocketpy-m-2.2.0.tar.gz",

@@ -22,8 +22,13 @@ package = {
     xpm = {
         linux = {
             ["3.4.18.1"] = {
-                url = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-sdl3/releases/download/3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                },
                 sha256 = "2a9a3e0182dad0a5718ddbff087a012ddf969e50c04cda1f1f7092d381ac44d5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.4.18"] = {
                 url = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18/sdl3-m-3.4.18.tar.gz",
@@ -32,8 +37,13 @@ package = {
         },
         macosx = {
             ["3.4.18.1"] = {
-                url = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-sdl3/releases/download/3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                },
                 sha256 = "2a9a3e0182dad0a5718ddbff087a012ddf969e50c04cda1f1f7092d381ac44d5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.4.18"] = {
                 url = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18/sdl3-m-3.4.18.tar.gz",
@@ -42,8 +52,13 @@ package = {
         },
         windows = {
             ["3.4.18.1"] = {
-                url = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-sdl3/releases/download/3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
+                },
                 sha256 = "2a9a3e0182dad0a5718ddbff087a012ddf969e50c04cda1f1f7092d381ac44d5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.4.18"] = {
                 url = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18/sdl3-m-3.4.18.tar.gz",

@@ -22,8 +22,13 @@ package = {
     xpm = {
         linux = {
             ["0.17.0.1"] = {
-                url = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-quickjs-ng/releases/download/0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                },
                 sha256 = "0fb3b4e399c5796dee6beaa91fd0bbd9bea9384945b6502fe96cfd280fe4a362",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.17.0"] = {
                 url = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0/quickjs-ng-m-0.17.0.tar.gz",
@@ -32,8 +37,13 @@ package = {
         },
         macosx = {
             ["0.17.0.1"] = {
-                url = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-quickjs-ng/releases/download/0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                },
                 sha256 = "0fb3b4e399c5796dee6beaa91fd0bbd9bea9384945b6502fe96cfd280fe4a362",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.17.0"] = {
                 url = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0/quickjs-ng-m-0.17.0.tar.gz",
@@ -42,8 +52,13 @@ package = {
         },
         windows = {
             ["0.17.0.1"] = {
-                url = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-quickjs-ng/releases/download/0.17.0.1/quickjs-ng-m-0.17.0.1.tar.gz",
+                },
                 sha256 = "0fb3b4e399c5796dee6beaa91fd0bbd9bea9384945b6502fe96cfd280fe4a362",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.17.0"] = {
                 url = "https://github.com/mcpplibs/quickjs-ng-m/releases/download/mwrap-0.17.0/quickjs-ng-m-0.17.0.tar.gz",

@@ -1,7 +1,12 @@
 local versions = {
     ["13.1.0"] = {
-        url = "https://github.com/odygrd/quill/archive/refs/tags/v13.1.0.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/odygrd/quill/archive/refs/tags/v13.1.0.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/quill/releases/download/13.1.0/quill-13.1.0.tar.gz",
+        },
         sha256 = "a08b93bafc7e712b28eb47e4a1ed9b60fc01ac7fad3ce269f1f100560a506a85",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     },
 }
 
