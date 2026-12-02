@@ -363,7 +363,7 @@ package = {
 
         linux = {
             cxxflags = { "-fno-strict-aliasing" },
-            ldflags  = { "-lpthread" },
+            ldflags  = { "-pthread" },
         },
         macosx = {
             cxxflags = { "-fno-strict-aliasing" },
