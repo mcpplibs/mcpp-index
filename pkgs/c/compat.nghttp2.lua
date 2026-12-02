@@ -33,13 +33,13 @@ package = {
             ["mcpp_generated/include/nghttp2/nghttp2.h"] = [==[
 #pragma once
 #if defined(_MSC_VER)
-// Match the upstream CMake fallback for the legacy ssize_t API on MSVC.
-#  include <sys/types.h>
+// Match the pointer-sized ssize_t used by Windows consumers such as curl.
+#  include <BaseTsd.h>
 #  ifndef BUILDING_NGHTTP2
 #    pragma push_macro("ssize_t")
 #  endif
 #  undef ssize_t
-#  define ssize_t int
+#  define ssize_t SSIZE_T
 #endif
 #include <nghttp2.h>
 #if defined(_MSC_VER) && !defined(BUILDING_NGHTTP2)
