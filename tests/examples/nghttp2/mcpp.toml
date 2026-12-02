@@ -1,0 +1,9 @@
+[package]
+name = "nghttp2-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+nghttp2 = "1.71.0"
+
+[indices]
+compat = { path = "../../.." }
