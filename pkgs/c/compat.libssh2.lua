@@ -65,7 +65,6 @@ package = {
 #  define HAVE_SNPRINTF 1
 #  define HAVE_INTTYPES_H 1
 #  define HAVE_STRTOLL 1
-#  define HAVE_IOCTLSOCKET_CASE 1
 #else
 #  define HAVE_UNISTD_H 1
 #  define HAVE_INTTYPES_H 1
