@@ -28,7 +28,26 @@ package = {
         language = "c++23",
         import_std = false,
         c_standard = "c11",
-        include_dirs = { "*/lib/includes" },
+        include_dirs = { "mcpp_generated/include", "*/lib/includes/nghttp2" },
+        generated_files = {
+            ["mcpp_generated/include/nghttp2/nghttp2.h"] = [==[
+#pragma once
+#if defined(_MSC_VER)
+// Match the upstream CMake fallback for the legacy ssize_t API on MSVC.
+#  include <sys/types.h>
+#  ifndef BUILDING_NGHTTP2
+#    pragma push_macro("ssize_t")
+#  endif
+#  undef ssize_t
+#  define ssize_t int
+#endif
+#include <nghttp2.h>
+#if defined(_MSC_VER) && !defined(BUILDING_NGHTTP2)
+#  pragma pop_macro("ssize_t")
+#endif
+]==],
+            ["mcpp_generated/include/nghttp2/nghttp2ver.h"] = "#include <nghttp2ver.h>\n",
+        },
         license_files = { "*/COPYING", "*/lib/sfparse.h" },
         sources = { "*/lib/nghttp2_*.c", "*/lib/sfparse.c" },
         cflags = {
