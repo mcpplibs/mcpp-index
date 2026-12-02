@@ -1,0 +1,9 @@
+[package]
+name = "bolt-cpp-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+bolt-cpp = "2026.11.27"
+
+[indices]
+compat = { path = "../../.." }
