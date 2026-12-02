@@ -1,0 +1,58 @@
+local versions = {
+    ["1.71.0"] = {
+        url = "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.xz",
+        sha256 = "c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116",
+    },
+}
+
+package = {
+    spec = "1",
+    namespace = "compat",
+    name = "nghttp2",
+    description = "HTTP/2 framing and HPACK library",
+    licenses = { "MIT" },
+    repo = "https://github.com/nghttp2/nghttp2",
+    type = "package",
+    extensions = {
+        autoupdate = {
+            tag = "v${version}",
+            url = "https://github.com/nghttp2/nghttp2/releases/download/${tag}/nghttp2-${version}.tar.xz",
+        },
+    },
+    xpm = {
+        linux = { ["1.71.0"] = versions["1.71.0"] },
+        macosx = { ["1.71.0"] = versions["1.71.0"] },
+        windows = { ["1.71.0"] = versions["1.71.0"] },
+    },
+    mcpp = {
+        language = "c++23",
+        import_std = false,
+        c_standard = "c11",
+        include_dirs = { "*/lib/includes" },
+        license_files = { "*/COPYING", "*/lib/sfparse.h" },
+        sources = { "*/lib/nghttp2_*.c", "*/lib/sfparse.c" },
+        cflags = {
+            "-DBUILDING_NGHTTP2", "-DNGHTTP2_STATICLIB",
+            -- nghttp3 also ships sfparse. Keep this embedded copy private to nghttp2.
+            "-Dsfparse_parser_init=nghttp2_sfparse_parser_init",
+            "-Dsfparse_parser_dict=nghttp2_sfparse_parser_dict",
+            "-Dsfparse_parser_list=nghttp2_sfparse_parser_list",
+            "-Dsfparse_parser_item=nghttp2_sfparse_parser_item",
+            "-Dsfparse_parser_param=nghttp2_sfparse_parser_param",
+            "-Dsfparse_parser_inner_list=nghttp2_sfparse_parser_inner_list",
+            "-Dsfparse_unescape=nghttp2_sfparse_unescape",
+            "-Dsfparse_base64decode=nghttp2_sfparse_base64decode",
+            "-Dsfparse_pctdecode=nghttp2_sfparse_pctdecode",
+        },
+        features = {
+            ["default"] = { implies = { "staticlib" } },
+            ["staticlib"] = { defines = { "NGHTTP2_STATICLIB" } },
+        },
+        targets = { ["nghttp2"] = { kind = "lib" } },
+        linux = { cflags = { "-D_POSIX_C_SOURCE=200809L", "-DHAVE_ARPA_INET_H", "-DHAVE_NETINET_IN_H",
+                              "-DHAVE_CLOCK_GETTIME", "-DHAVE_DECL_CLOCK_MONOTONIC=1" } },
+        macosx = { cflags = { "-DHAVE_ARPA_INET_H", "-DHAVE_NETINET_IN_H", "-DHAVE_CLOCK_GETTIME",
+                               "-DHAVE_DECL_CLOCK_MONOTONIC=1" } },
+        windows = { cflags = { "-DHAVE_WINDOWS_H", "-DHAVE_GETTICKCOUNT64" } },
+    },
+}
