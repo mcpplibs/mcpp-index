@@ -115,6 +115,7 @@ members = [
     "tests/examples/cuda-curand",
     "tests/examples/cuda-driver",
     "tests/examples/curl",
+    "tests/examples/curl-http2",
     "tests/examples/djgpp-platform",
     "tests/examples/mcpp-platforms",
     "tests/examples/doctest",

@@ -1,0 +1,9 @@
+[package]
+name = "curl-http2-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+curl = { version = "8.21.0", features = ["http2"] }
+
+[indices]
+compat = { path = "../../.." }

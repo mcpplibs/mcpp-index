@@ -110,6 +110,11 @@ package = {
         features = {
             ["default"]   = { implies = { "staticlib" } },
             ["staticlib"] = { defines = { "CURL_STATICLIB" } },
+            ["http2"] = {
+                implies = { "staticlib" },
+                defines = { "USE_NGHTTP2" },
+                deps = { ["compat.nghttp2"] = "1.71.0" },
+            },
         },
 
         cflags  = {

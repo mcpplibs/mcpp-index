@@ -48,6 +48,12 @@ int main() {
         return 3;
     }
 
+    if ((info->features & CURL_VERSION_HTTP2) != 0) {
+        std::println("libcurl enabled HTTP/2 without the http2 feature");
+        curl_global_cleanup();
+        return 7;
+    }
+
     bool haveHttps = false;
     bool haveHttp = false;
     for (const char* const* p = info->protocols; p != nullptr && *p != nullptr; ++p) {
