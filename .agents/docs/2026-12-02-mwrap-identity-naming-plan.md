@@ -28,7 +28,16 @@
 
 ## 检查机制
 
-`tests/check_mwrap_repo_identity.lua`（validate.yml lint 任务接入，全仓调用）。
+`tests/check_mwrap_repo_identity.lua`（validate.yml lint 任务接入）。
+
+触发策略（与 weekly 全量回归同一取舍）：
+
+- **pull_request：只扫 PR 改动的描述符**（`git diff <base>...HEAD -- pkgs/*/*.lua`）。
+  所有规则都单文件可见，只扫改动文件不漏判；PR 未改任何描述符时跳过
+  （workflow 顶层 `paths:` 过滤本就会跳过这类 PR 的整个 validate）。
+- **push/main、schedule、workflow_dispatch：全仓扫描**——合入后兜底网，
+  覆盖逐 PR diff 看不到的交叉影响。
+- base sha 拉取失败时回退全仓扫描（宁多勿漏）。
 
 强制（`::error`，lint 失败）：
 

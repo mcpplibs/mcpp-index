@@ -616,8 +616,34 @@ jobs:
       # vouch for code it does not host — and a personal wrapper squatting
       # the mcpplibs prefix would pass as official. Also pins the pkgs/mwrap/
       # file naming: <name>.lua official, <owner>.<name>.lua personal.
+      #
+      # Selective on pull_request: every rule is visible in one descriptor and
+      # its path, so scanning only the descriptors the PR touches preserves
+      # full protection where it matters and skips unrelated PRs. PRs that
+      # touch no descriptor already skip the whole workflow via the `paths:`
+      # filter. push/main, schedule and workflow_dispatch still full-scan:
+      # they are the post-merge net for interactions a per-PR diff cannot
+      # see (same reasoning as the weekly full regression).
       - name: Lint mwrap repo identity (owner prefix ↔ repo/url/file)
-        run: lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            if ! git fetch --no-tags --quiet origin "$base"; then
+              echo "could not fetch base $base — falling back to the full scan"
+              lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
+              exit 0
+            fi
+            mapfile -t files < <(git diff --name-only "$base...HEAD" -- 'pkgs/*/*.lua')
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo "no package descriptors changed — mwrap identity lint skipped"
+              exit 0
+            fi
+            echo "scanning changed descriptors:"
+            printf '  %s\n' "${files[@]}"
+            lua5.4 tests/check_mwrap_repo_identity.lua "${files[@]}"
+          else
+            lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
+          fi
       # A platform entry's `platform_rows` is derived from the manifest of its newest
       # version (mcpp SPEC-013 §14): the list matches it, and a row has one platform.
       - name: Platform rows match their manifests, one platform a row
