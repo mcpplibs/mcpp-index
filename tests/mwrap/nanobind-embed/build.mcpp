@@ -1,0 +1,53 @@
+// Point the consumer at the declared xim:python SDK: its headers, its link
+// library and, for the embedded interpreter, the home passed to PyConfig.
+import std;
+import mcpp;
+
+namespace {
+
+namespace fs = std::filesystem;
+
+bool has_python_h(const fs::path& dir) {
+    std::error_code ec;
+    return fs::is_regular_file(dir / "Python.h", ec);
+}
+
+}  // namespace
+
+int main() {
+    const fs::path python = mcpp::xpkg_dir("xim", "python");
+    if (python.empty() || !fs::is_directory(python)) {
+        std::println(std::cerr, "nanobind-embed: the declared xim:python SDK is unavailable");
+        return 1;
+    }
+    const bool windows = std::string_view(mcpp::target_os()) == "windows";
+    const fs::path headers = windows ? python / "include" : python / "include" / "python3.13";
+    const fs::path libraries = windows ? python / "libs" : python / "lib";
+    if (!has_python_h(headers)) {
+        std::println(std::cerr, "nanobind-embed: no Python.h under {}", headers.string());
+        return 1;
+    }
+    if (!fs::is_directory(libraries)) {
+        std::println(std::cerr, "nanobind-embed: no Python library directory at {}", libraries.string());
+        return 1;
+    }
+
+    mcpp::include_dir(headers.string().c_str());
+    mcpp::link_search(libraries.string().c_str());
+    mcpp::link_lib(windows ? "python313" : "python3.13");
+    mcpp::runtime_search_dir((windows ? python : libraries).string().c_str());
+
+    const fs::path config_dir = fs::path(mcpp::out_dir()) / "python-sdk";
+    std::error_code ec;
+    fs::create_directories(config_dir, ec);
+    std::ofstream config(config_dir / "python_sdk.h", std::ios::binary | std::ios::trunc);
+    config << "#define MCPP_PYTHON_HOME R\"SDK(" << python.generic_string() << ")SDK\"\n";
+    config.close();
+    if (!config) {
+        std::println(std::cerr, "nanobind-embed: cannot write python_sdk.h");
+        return 1;
+    }
+    mcpp::include_dir(config_dir.string().c_str());
+    mcpp::rerun_if_changed("build.mcpp");
+    return 0;
+}

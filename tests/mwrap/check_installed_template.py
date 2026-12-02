@@ -35,6 +35,7 @@ STATIC_NOTICES = {
     "mcpplibs.mwrap.slint": ("slint.cppm", "upstream/slint/LICENSE.md", b"Slint License", b"SixtyFPS"),
     "mcpplibs.mwrap.wuffs": ("wuffs.cppm", "upstream/wuffs/LICENSE", b"Apache License", b"The Wuffs Authors"),
     "mcpplibs.mwrap.protobuf": ("protobuf.cppm", "upstream/protobuf/LICENSE", b"Redistribution and use in source and binary forms", b"Google"),
+    "mcpplibs.mwrap.nanobind": ("nanobind.cppm", "upstream/nanobind/LICENSE", b"Wenzel Jakob", b"Wenzel Jakob"),
 }
 
 

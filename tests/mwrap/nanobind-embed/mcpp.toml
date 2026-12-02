@@ -1,0 +1,13 @@
+[package]
+name = "nanobind-embed"
+version = "3.1.0"
+description = "Consume the immutable nanobind wrapper: embedded CPython module with NB_MODULE, STL casters, classes, exceptions, ndarray and version constants"
+
+[dependencies]
+mcpplibs.mwrap.nanobind = "3.1.0"
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.3"
+
+[xlings.workspace]
+"xim:python" = "3.13.12"
