@@ -8,8 +8,10 @@
 -- programs (runtime.deploy).
 local versions = {
     ["1.8.9"] = {
-        url    = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
-        sha256 = "559e07ab5c87e2d3ad2f07822be3c1d896fdfab02fd5d54beb742c6c9ef862ba",
+        url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
+        sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
+        -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
+        revision = 1,
     },
 }
 
