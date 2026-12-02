@@ -607,6 +607,17 @@ jobs:
       # release that republished an old tag would leave no other trace.
       - name: Lint duplicate versions
         run: lua5.4 tests/check_duplicate_versions.lua pkgs/*/*.lua
+      # mwrap identities bind the owner prefix to where the wrapper repo is
+      # hosted (docs/mwrap.md, "Official and personal mwrap repositories"):
+      # `mcpplibs.mwrap.<lib>` names official wrappers under the mcpplibs org,
+      # `<owner>.mwrap.<lib>` names personal-style wrappers under the owner's
+      # own account/org (lower-case). A prefix claiming mcpplibs while repo
+      # and download URLs live on a personal account would make the index
+      # vouch for code it does not host — and a personal wrapper squatting
+      # the mcpplibs prefix would pass as official. Also pins the pkgs/mwrap/
+      # file naming: <name>.lua official, <owner>.<name>.lua personal.
+      - name: Lint mwrap repo identity (owner prefix ↔ repo/url/file)
+        run: lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
       # A platform entry's `platform_rows` is derived from the manifest of its newest
       # version (mcpp SPEC-013 §14): the list matches it, and a row has one platform.
       - name: Platform rows match their manifests, one platform a row

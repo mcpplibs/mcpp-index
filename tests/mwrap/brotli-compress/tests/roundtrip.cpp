@@ -1,7 +1,7 @@
 import std;
-import mcpplibs.mwrap.brotli;
+import farnaherry.mwrap.brotli;
 
-namespace bm = mcpplibs::mwrap::brotli::macros;
+namespace bm = farnaherry::mwrap::brotli::macros;
 
 int main() {
     const std::string input = "Brotli C++23 module consumer verification payload. "

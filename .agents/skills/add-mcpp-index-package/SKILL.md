@@ -113,6 +113,12 @@ description: Use when adding a new third-party library/package to the mcpp-index
 
 新 wrapper 使用完整 `mcpplibs.mwrap.<lib>` 身份；描述符短名为 `pkgs/mwrap/<lib>.lua`，文件内声明完整 namespace。
 所有依赖、模板和 import 显示完整前缀，不推广 `mwrap.<lib>` 简写。Godot 使用 `godot_cpp`。
+mwrap 仓库分官方与个人两类，身份前缀必须对应托管位置：官方为 mcpplibs 组织下的
+`<lib>-m`（身份 `mcpplibs.mwrap.<lib>`，描述符 `<lib>.lua`）；个人/第三方风格封装托管在
+作者自己的账号或组织，身份 `<owner>.mwrap.<lib>`（owner 全小写），描述符文件名必须带
+owner 前缀 `pkgs/mwrap/<owner>.<lib>.lua`。`tests/check_mwrap_repo_identity.lua` 强制
+官方包的 repo/GLOBAL url 归属与两类包的文件名；个人 repo/URL 归属为推荐（warning）。
+两种身份不可互迁，详见 docs/zh/mwrap.md「官方仓库与个人 mwrap 仓库」。
 新身份首发版本等于上游版本；独立 tag 使用 `mwrap-${version}`，后续封装修订才加单个数字尾号。
 不要移动旧 tag 或将新发布回填旧身份；updater 必须隔离两套 tag 序列。
 

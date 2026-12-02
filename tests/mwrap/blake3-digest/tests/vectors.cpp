@@ -1,7 +1,7 @@
 import std;
-import mcpplibs.mwrap.blake3;
+import farnaherry.mwrap.blake3;
 
-namespace b3m = mcpplibs::mwrap::blake3::macros;
+namespace b3m = farnaherry::mwrap::blake3::macros;
 
 namespace {
 std::string to_hex(std::span<const std::uint8_t> data) {

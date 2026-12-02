@@ -12,12 +12,51 @@ public names, namespaces, type identities, overloads and behavior.
 | Artifact | Convention | Example |
 |---|---|---|
 | Repository | `<upstream-name>-m` | `mcpplibs/opencv-m` |
-| Package namespace | `mcpplibs.mwrap` | same for C and C++ wrappers |
+| Package namespace (official) | `mcpplibs.mwrap` | official wrappers, hosted under the mcpplibs org |
+| Package namespace (personal) | `<owner>.mwrap` | personal/third-party-style wrappers, hosted under the owner's own account or org |
 | Package short name | upstream library name, one atomic segment | `opencv` |
 | Root module | complete package identity | `mcpplibs.mwrap.opencv` |
 | Submodule | upstream module grouping | `mcpplibs.mwrap.opencv.core` |
 | Public API | original upstream spelling | `cv::Mat`, `Ort::Session` |
 | Macro mapping module | `<root>.macros` | `mcpplibs.mwrap.opencv.macros` |
+
+### Official and personal mwrap repositories
+
+mwrap wrappers come in two hosting classes. The enforced core is the
+**official-keyword boundary**: the `mcpplibs.mwrap` namespace and
+mcpplibs-org hosting belong to official wrappers only. A package declaring
+`mcpplibs.mwrap.<lib>` must have its repo and GLOBAL download URLs actually
+under the mcpplibs org (`github.com/mcpplibs/<...>-m`);
+`tests/check_mwrap_repo_identity.lua` rejects violations in lint, so
+non-official wrappers cannot squat the official package names, namespaces or
+module names. Personal/third-party-style wrappers isolate themselves by using
+their own prefix `<owner>.mwrap.<lib>` (owner lower-case). Their descriptor
+file name MUST carry the owner prefix (`pkgs/mwrap/<owner>.<lib>.lua`,
+enforced — the prefix is the visible non-official marker in the flat
+directory). Everything else in the personal shape — repo `<owner>/<...>-m`,
+URL ownership — is a RECOMMENDATION: reported as `::warning`, never failing
+lint. CN mirrors point at gitcode `mcpp-res` and are exempt:
+
+| | official | personal / third-party |
+|---|---|---|
+| Repository hosting | `mcpplibs/<lib>-m` (the org, enforced) | `<owner>/<lib>-m` (the owner's own account or org, recommended) |
+| Package identity | `mcpplibs.mwrap.<lib>` | `<owner>.mwrap.<lib>` (owner lower-case, disjoint from official keywords) |
+| Descriptor file | `pkgs/mwrap/<lib>.lua` (enforced) | `pkgs/mwrap/<owner>.<lib>.lua` (owner prefix, enforced) |
+| GLOBAL download URLs | `github.com/mcpplibs/<...>-m/…` (enforced) | `github.com/<owner>/<...>-m/…` (recommended) |
+| Root module / C++ namespace | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
+
+- The short name and the repo slug may keep legacy variants (`llamacpp` ↔
+  `llama.cpp-m`, `basis_universal` ↔ `basis-universal-m`); the check binds
+  ownership, not the slug spelling.
+- A personal wrapper's repo and release assets stay owned by its author; the
+  index only registers the identity and download addresses. Squatting the
+  `mcpplibs.` prefix is rejected, and so is an official wrapper pointing
+  `repo` at a personal account (both fail lint).
+- The two classes must not be migrated into each other: published identities,
+  versions and content stay immutable. A package with the wrong hosting class
+  can only be renamed inside a convergence window with maintainer approval,
+  together with the wrapper repo's internal identity (module names, C++
+  namespace, manifest) and a re-release.
 
 The upstream name is the library's own name, without a repository suffix that
 only marks the language: Abseil's repository is abseil-cpp, the wrapper is
