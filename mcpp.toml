@@ -179,6 +179,7 @@ members = [
     "tests/examples/mysql-connector-cpp",
     "tests/examples/nlohmann.json",
     "tests/examples/nghttp3",
+    "tests/examples/ngtcp2",
     "tests/examples/openblas",
     "tests/examples/openmp",
     "tests/examples/openssl",

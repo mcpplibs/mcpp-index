@@ -1,0 +1,9 @@
+[package]
+name = "ngtcp2-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+ngtcp2 = "1.26.0"
+
+[indices]
+compat = { path = "../../.." }
