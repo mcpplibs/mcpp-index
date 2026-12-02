@@ -42,8 +42,9 @@ int main() {
           "json: serialize/parse round-trip");
 
     // version constants
-    check(boost::BOOST_VERSION == 109100, "version: BOOST_VERSION == 109100");
-    check(boost::BOOST_LIB_VERSION[0] == '1', "version: BOOST_LIB_VERSION");
+    check(boost::BOOST_VERSION == 109200, "version: BOOST_VERSION == 109200");
+    check(std::string_view(boost::BOOST_LIB_VERSION) == "1_92",
+          "version: BOOST_LIB_VERSION == \"1_92\"");
 
     // type_traits (reached through the umbrella's active set as well)
     check(boost::is_same<int, int>::value, "type_traits: is_same");
