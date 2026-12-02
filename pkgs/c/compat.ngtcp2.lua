@@ -46,6 +46,8 @@ package = {
         include_dirs  = {
             "*/lib/includes",
             "*/crypto/includes",
+            "*/lib",
+            "*/crypto",
             "mcpp_generated/include",
             "mcpp_generated",
         },
@@ -92,6 +94,11 @@ package = {
         features      = {
             ["default"]   = { implies = { "staticlib" } },
             ["staticlib"] = { defines = { "NGTCP2_STATICLIB" } },
+            ["openssl"] = {
+                implies = { "staticlib" },
+                sources = { "*/crypto/shared.c", "*/crypto/ossl/ossl.c" },
+                deps = { ["compat.openssl"] = "3.5.9" },
+            },
         },
         targets       = { ["ngtcp2"] = { kind = "lib" } },
         deps          = {},

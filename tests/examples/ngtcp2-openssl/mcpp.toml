@@ -1,0 +1,9 @@
+[package]
+name = "ngtcp2-openssl-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+ngtcp2 = { version = "1.26.0", features = ["openssl"] }
+
+[indices]
+compat = { path = "../../.." }
