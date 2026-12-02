@@ -1,0 +1,7 @@
+[package]
+name = "blake3-digest"
+version = "1.8.9"
+description = "Consume the immutable BLAKE3 wrapper: standard, keyed, derive_key and XOF seek vectors"
+
+[dependencies]
+mcpplibs.mwrap.blake3 = "1.8.9"
