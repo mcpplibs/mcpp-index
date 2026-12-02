@@ -247,6 +247,7 @@ members = [
     "tests/examples/pangocairo",
     "tests/examples/libgbm",
     "tests/examples/libpng",
+    "tests/examples/libssh2",
     "tests/examples/libvpx",
     "tests/examples/libwebm",
     "tests/examples/libwebp",
