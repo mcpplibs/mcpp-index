@@ -1,0 +1,9 @@
+[package]
+name = "boringssl-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+boringssl = "0.20261105.0"
+
+[indices]
+compat = { path = "../../.." }

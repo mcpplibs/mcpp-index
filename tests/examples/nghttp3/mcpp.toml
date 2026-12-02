@@ -1,0 +1,9 @@
+[package]
+name = "nghttp3-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+nghttp3 = "1.19.0"
+
+[indices]
+compat = { path = "../../.." }

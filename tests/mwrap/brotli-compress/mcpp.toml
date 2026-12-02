@@ -1,0 +1,7 @@
+[package]
+name = "brotli-compress"
+version = "1.2.1"
+description = "Consume the immutable Brotli wrapper: one-shot compression/decompression, streaming decoder, and macro constants"
+
+[dependencies]
+mcpplibs.mwrap.brotli = "1.2.1"

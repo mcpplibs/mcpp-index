@@ -1,0 +1,9 @@
+[package]
+name = "blake3-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+blake3 = "1.8.9"
+
+[indices]
+compat = { path = "../../.." }
