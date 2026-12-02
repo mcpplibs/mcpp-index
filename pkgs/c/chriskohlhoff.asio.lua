@@ -1,8 +1,8 @@
--- asio -- 将独立版 Asio 1.38.1 暴露为 C++23 模块 `asio`
+-- asio -- 将独立版 Asio 1.38.x 暴露为 C++23 模块 `asio`
 -- (Form B inline descriptor, separate-compilation mode)。
 --
 -- 注意事项
---   * 使用 `mcpp add chriskohlhoff.asio@1.38.1` 引入；消费者需显式写
+--   * 使用 `mcpp add chriskohlhoff.asio@1.38.2` 引入；消费者需显式写
 --     `import std; import asio;`，因为本包设置 import_std = false。
 --   * 本包只支持模块方式消费。同一 translation unit 不要混用
 --     `#include <asio.hpp>` 和 `import asio;`，避免 inline 定义与模块 BMI
@@ -65,6 +65,17 @@ package = {
     repo        = "https://github.com/chriskohlhoff/asio",
     type        = "package",
 
+    extensions = {
+        autoupdate = {
+            tag = "asio-${version:dash}",
+            url = {
+                linux   = "https://github.com/chriskohlhoff/asio/archive/refs/tags/${tag}.tar.gz",
+                macosx  = "https://github.com/chriskohlhoff/asio/archive/refs/tags/${tag}.tar.gz",
+                windows = "https://downloads.sourceforge.net/project/asio/asio/${version}%20%28Stable%29/asio-${version}.tar.gz",
+            },
+        },
+    },
+
     xpm = {
         linux = {
             ["1.38.1"] = {
@@ -74,6 +85,10 @@ package = {
                 },
                 sha256 = "2827b229972be80cdb14e5497962fa393d1adf036b5869e2b9c99f644daadacc",
             },
+            ["1.38.2"] = {
+                url    = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
+            },
         },
         macosx = {
             ["1.38.1"] = {
@@ -82,6 +97,10 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.1/asio-1.38.1.tar.gz",
                 },
                 sha256 = "2827b229972be80cdb14e5497962fa393d1adf036b5869e2b9c99f644daadacc",
+            },
+            ["1.38.2"] = {
+                url    = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
             },
         },
         windows = {
@@ -95,6 +114,13 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.1/asio-1.38.1-nosymlinks.tar.gz",
                 },
                 sha256 = "77f74094bb12cd867a6edbf5736bbed816c6ce0906e880de8573097a81714d89",
+            },
+            -- Upstream's official SourceForge release tarball carries identical
+            -- include/ and src/ files without the two POSIX symlinks present in
+            -- GitHub's tag archives, so Windows tar.exe extracts it directly.
+            ["1.38.2"] = {
+                url    = "https://downloads.sourceforge.net/project/asio/asio/1.38.2%20%28Stable%29/asio-1.38.2.tar.gz",
+                sha256 = "4893ad026013d1f64bf111c606e6abd857bb953823a4744e449969f1063fd9ce",
             },
         },
     },

@@ -1,0 +1,9 @@
+[package]
+name = "libssh2-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+libssh2 = "1.11.1"
+
+[indices]
+compat = { path = "../../.." }
