@@ -21,6 +21,7 @@ members = [
     "tests/mwrap/lua-embed",
     "tests/mwrap/quickjs-embed",
     "tests/mwrap/pocketpy-embed",
+    "tests/mwrap/nanobind-embed",
     "tests/mwrap/libpng-image",
     "tests/mwrap/libwebp-image",
     "tests/mwrap/slint-ui",
