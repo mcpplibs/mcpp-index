@@ -79,6 +79,7 @@ members = [
     "tests/examples/beman-execution-module",
     "tests/examples/binary_tree-module",
     "tests/examples/blake3",
+    "tests/examples/bolt-cpp",
     "tests/examples/boost-asio",
     "tests/examples/boost-any",
     "tests/examples/boost-circular-buffer",
