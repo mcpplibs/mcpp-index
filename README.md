@@ -18,7 +18,37 @@ mcpp build
 Use `mcpp self config --mirror CN` to select the CN mirror.
 The minimum supported mcpp version is recorded in [index.toml](index.toml).
 
-## Contributing
+## Maintenance & Contribution
+
+### Maintainers
+
+<!-- maintainers-flag-start -->
+| Role | Permissions | About | Maintainers |
+|---|---|---|---|
+| Repository owner | `admin` | Holds the contract — spec, CI and version-floor decisions; merges official paths by hand | [Sunrisepeak](https://github.com/Sunrisepeak "Initiator of the mcpp / d2learn ecosystem") |
+| Core maintainer | `maintain` | Day-to-day repo management and CI/release coordination — no sensitive or destructive actions | *(open for adoption)* |
+| Committer | `write` | Module owners — package review, approvals and /merge (Tier A) | *(open for adoption)* |
+| Active contributor | `triage`, `moderate` | Issue/PR triage and moderation — no code access | *(open for adoption)* |
+<!-- maintainers-flag-end -->
+
+### Contributors
+
+<!-- thanks-contributors-flag-start -->
+<!-- thanks-contributors-flag-end -->
+
+### Merge tiers
+
+- Packages and tests (`pkgs/**`, `tests/**`) — one maintainer approval plus
+  green CI is enough: enable auto-merge on the PR, or comment `/merge` and the
+  gate bot squash-merges it.
+- Official infrastructure (workflows, `index.toml`, `mcpp.toml`, schema and
+  governance docs) — the gate bot refuses to merge these; an owner reviews and
+  merges by hand.
+
+Roles, permissions and the claiming process live in the
+[governance guide](docs/governance.md).
+
+### Contribute
 
 Follow the [package contribution guide](docs/README.md) or the
 [agent skill](.agents/skills/add-mcpp-index-package/SKILL.md).
@@ -31,6 +61,7 @@ for review while preserving existing versions.
 - [CN mirrors](docs/cn-mirror.md)
 - [Repository, schema and CI](docs/repository-and-schema.md)
 - [openkal compatibility](docs/openkal-compat.md)
+- [Governance](docs/governance.md)
 
 ## License
 

@@ -1,0 +1,71 @@
+name: maintainers
+
+# Renders the "Maintenance & Contribution" maintainer tables in both READMEs
+# from .github/MAINTAINERS.yml.
+#
+# - pull_request: fail the PR if the committed render is stale.
+# - push to main / manual: render and open a bot PR with the refreshed
+#   tables. Like every bot artifact, that PR never merges itself — it is a
+#   Tier B path (see MAINTAINERS.yml) and lands via human merge only.
+
+on:
+  pull_request:
+    paths:
+      - ".github/MAINTAINERS.yml"
+      - "README.md"
+      - "README.zh-CN.md"
+      - "tools/render_maintainers.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/MAINTAINERS.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write        # bot PR branch
+  pull-requests: write   # create the PR
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - run: python tools/render_maintainers.py --check
+
+  render:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - run: python tools/render_maintainers.py
+
+      - name: Open update PR if the render changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "render already up to date"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=maintainers/update
+          git checkout -B "$BR"
+          git add README.md README.zh-CN.md
+          git commit -m "docs: render maintainer tables from MAINTAINERS.yml"
+          git push -f origin "$BR"
+          OPEN=$(gh pr list --head "$BR" --state open --json number --jq 'length')
+          if [ "$OPEN" = "0" ]; then
+            gh pr create --head "$BR" \
+              --title "docs: render maintainer tables from MAINTAINERS.yml" \
+              --body $'Auto-generated from .github/MAINTAINERS.yml by the maintainers workflow.\n\n<!-- auto-generated -->\n\n**Tier B（merge: manual）：bot 不会合入，请人工 review 后在 GitHub 上主动合并。**'
+          fi

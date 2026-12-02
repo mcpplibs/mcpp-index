@@ -9,6 +9,7 @@
 
 ### Added
 
+- **「维护与贡献」章节与分级合入门禁（AI 时代开源自治的探索）。** 维护者表按身份与 GitHub 权限模型组织——仓库负责人 `admin` / 核心维护者 `maintain` / 维护者 Committer `write` / 活跃贡献者 `triage, moderate`——一格内多名维护者、`·` 分隔、可点击，由 `.github/MAINTAINERS.yml` 单一来源渲染（`tools/render_maintainers.py`，PR CI 用 `--check` 校验新鲜度，main 上由 `maintainers.yml` 开 bot PR 回填）；贡献者头像墙由 [thanks-contributors](https://github.com/Sunrisepeak/thanks-contributors)（固定到 reviewed commit `1a1fa1f`）每周以 PR 模式注入双 README（`thanks-contributors.yml` + `tools/render_contributors.py`）。合入分级：三方包与测试（`pkgs/**`、`tests/**`）1 个 approve + CI 全绿即可 auto-merge 或评论 `/merge` 由 `merge-gate.yml`/`tools/merge_gate.py` 合入；官方路径（workflows、`index.toml`、`mcpp.toml`、schema 与治理文档，即 `MAINTAINERS.yml` 的 `tiers.manual`）门禁拒绝任何 bot 合入，必须人工在 GitHub 上主动合并。`.github/CODEOWNERS` 把同样的路径映射到 GitHub code-owner review。角色、quorum、stall 升级与 branch protection 检查单见 [docs/governance.md](docs/governance.md)（[中文](docs/zh/governance.md)）。
 - **compat.harfbuzz 14.3.0 的两个开关：`no-unused-api` 与 `no-aat-vertical`（修订 3）。** 与 `no-freetype` 同一种写法：mcpp 给本包的单元定义 `MCPP_FEATURE_NO_UNUSED_API`、`MCPP_FEATURE_NO_AAT_VERTICAL`，生成的 `config.h` 据此定义 HarfBuzz 自己的 `HB_NO_*`。`no-unused-api` 去掉只画字的程序不会调用的 API（缓冲区的序列化、校验与消息，MATH 与 meta 表，整形器不用的布局 API，字形名，样式查询），整形与绘制不变；`no-aat-vertical` 再去掉 Apple 的 AAT 整形（morx、kerx、trak）与竖排，给字体带 OpenType 布局、只横排的程序。默认都关，构建与以前相同。实测（emsdk 6.0.9，`-Oz`，只链接一个整形器调用的 57 个 `hb_*` 函数的程序）：wasm 556,891 → 531,727 B（gzip 218,946 → 208,442），两个都开 461,992 B（gzip 187,747）。
 - **mcpplibs.cmdline 0.0.6.** 命令补全内建：`app.completion()` 一次调用开启，程序以自己的命令树回答（`__complete`），bash、zsh、
   fish、PowerShell 的适配脚本只向程序询问；选项与参数可陈述可选值、文件或目录提示与候选回调，命令可隐藏。测试成员移到 0.0.6，
@@ -200,6 +201,7 @@
 
 ### Changed
 
+- **README 的 `Contributing` 章节改为 `Maintenance & Contribution`（中文「维护与贡献」）**，拆出维护者表（MAINTAINERS.yml 渲染）、贡献者头像墙与分级合入策略三块；原贡献指南内容与链接不变，移入 `Contribute`/`贡献` 小节。
 - **工作区不再陈述索引，每个成员陈述自己测试所经的索引。** 根 `mcpp.toml` 的 `[indices] compat = { path = "." }` 由位置读取
   （2026.10.10.1 弃用，2027.1 移除）；149 个成员改为各自写 `compat = { path = "<到检出的相对路径>" }`，与已以其他名字指向检出的
   79 个成员同形；57 个 mwrap 成员与 5 个 mtest 示例为避开根的重定向而写的空 `[indices]` 删去。改用 `[workspace.indices]` 不可行：

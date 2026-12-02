@@ -1,0 +1,77 @@
+# Maintainers and repository roles — the single source of truth.
+#
+# The README "Maintenance & Contribution" table is rendered from `roles`
+# by tools/render_maintainers.py; the maintainers workflow fails PRs whose
+# committed render is stale and opens a bot PR from main.
+#
+# `roles` maps our governance identities onto GitHub repository roles —
+# the `github` field is what GitHub itself enforces (settings > collabs):
+#
+#   仓库负责人            admin               full access; Tier B merged by hand
+#   核心维护者            maintain            repo management without sensitive actions
+#   维护者 (Committer)    write               push, approve, /merge — the Tier A gate
+#   活跃贡献者            triage, moderate    issues/PRs without code access
+#
+# `tiers` is what tools/merge_gate.py reads: a PR touching any `manual` path
+# is refused for automated merge — official infrastructure is merged by a
+# human, in the GitHub UI, on purpose.
+#
+# Claim a seat: open a PR that adds your login under the role's
+# `maintainers:` (with a one-line intro); promotion needs an approval from an
+# existing member of that role or the repository owner. Role appointments and
+# `tiers` changes are decided by the repository owner.
+
+roles:
+  - id: owner
+    identity:
+      en: Repository owner
+      zh: 仓库负责人
+    github: admin
+    intro:
+      en: "Holds the contract — spec, CI and version-floor decisions; merges official paths by hand"
+      zh: 契约持有者：规范、CI 与版本下限的最终决策；官方路径人工合并
+    maintainers:
+      - login: Sunrisepeak
+        intro:
+          en: "Initiator of the mcpp / d2learn ecosystem"
+          zh: "mcpp / d2learn 生态发起人"
+
+  - id: core
+    identity:
+      en: Core maintainer
+      zh: 核心维护者
+    github: maintain
+    intro:
+      en: "Day-to-day repo management and CI/release coordination — no sensitive or destructive actions"
+      zh: 仓库日常管理与 CI/发版协调，无敏感与破坏性操作
+    maintainers: []
+
+  - id: committer
+    identity:
+      en: Committer
+      zh: 维护者（Committer）
+    github: write
+    intro:
+      en: "Module owners — package review, approvals and /merge (Tier A)"
+      zh: 模块负责人：包准入 review、approve 与 `/merge`（Tier A）
+    maintainers: []
+
+  - id: active
+    identity:
+      en: Active contributor
+      zh: 活跃贡献者
+    github: [triage, moderate]
+    intro:
+      en: "Issue/PR triage and moderation — no code access"
+      zh: issue/PR 分流与议题规范化，无代码权限
+    maintainers: []
+
+tiers:
+  manual:
+    - ".github/workflows/**"
+    - ".github/CODEOWNERS"
+    - ".github/MAINTAINERS.yml"
+    - "index.toml"
+    - "mcpp.toml"
+    - "docs/repository-and-schema.md"
+    - "docs/governance.md"
