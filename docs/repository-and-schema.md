@@ -20,6 +20,7 @@ tests/check_mirror_urls.lua  lint: GLOBAL+CN table completeness, and that CN poi
 tests/check_package_name.lua lint: identity shape (name is a single atomic segment, hierarchy belongs to namespace)
 tests/check_reserved_namespace.lua lint: a namespace is not a reserved second segment of `mcpp.` (core, plugins, deps, rules, dist, tools); an `<owner>.mplugin` owner is not mcpp, a reserved name or a kind segment
 tests/check_mplugin_layout.lua lint: `<owner>.mplugin` descriptors are in pkgs/mcpp/, whose files are namespace `mcpp` or build plugins; identifiers
+tests/check_mwrap_repo_identity.lua lint: mwrap hosting class (official `mcpplibs.mwrap.<lib>` ↔ `mcpplibs/<...>-m`; personal `<owner>.mwrap.<lib>` ↔ `<owner>/<...>-m`, owner lower-case; repo, GLOBAL urls and descriptor file name agree)
 tests/list_cn_urls.lua       extracts the CN urls for mirror-cn-reachable
 tests/run_members.sh         runs workspace members one at a time and times each. The entry point used both by CI
                              and locally; see "Running workspace members locally" below
@@ -235,6 +236,7 @@ for f in pkgs/*/*.lua; do
   lua5.4 tests/check_mirror_urls.lua "$f" >/dev/null 2>&1 || { echo "MIRROR $f"; fail=1; }
   lua5.4 tests/check_package_name.lua "$f" || fail=1
   lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
+  lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
 done
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
 ```

@@ -16,7 +16,7 @@ local versions = {
 
 package = {
     spec        = "1",
-    namespace   = "mcpplibs.mwrap",
+    namespace   = "farnaherry.mwrap",
     name        = "boringssl",
     description = "boringssl-m: BoringSSL 0.20261105.0 (libcrypto and libssl: TLS 1.3, uTLS/GREASE/ALPS, QUIC-TLS, AEAD, X25519/Ed25519, ML-KEM-768) as C++23 modules over compat.boringssl",
     licenses    = { "Apache-2.0" },

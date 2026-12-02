@@ -14,7 +14,7 @@ local versions = {
 
 package = {
     spec        = "1",
-    namespace   = "mcpplibs.mwrap",
+    namespace   = "farnaherry.mwrap",
     name        = "brotli",
     description = "brotli-m: Brotli 1.2.1 encoder, decoder and shared dictionary API as C++23 modules over compat.brotli",
     licenses    = { "Apache-2.0" },

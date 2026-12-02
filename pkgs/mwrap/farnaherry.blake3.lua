@@ -15,7 +15,7 @@ local versions = {
 
 package = {
     spec        = "1",
-    namespace   = "mcpplibs.mwrap",
+    namespace   = "farnaherry.mwrap",
     name        = "blake3",
     description = "blake3-m: BLAKE3 1.8.9 cryptographic hash, keyed hash, KDF and XOF API as C++23 modules over compat.blake3",
     licenses    = { "Apache-2.0" },

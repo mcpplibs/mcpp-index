@@ -1,8 +1,8 @@
 // Pure C++23 module smoke test — no #include <openssl/...>!
 import std;
-import mcpplibs.mwrap.boringssl;
+import farnaherry.mwrap.boringssl;
 
-namespace bm = mcpplibs::mwrap::boringssl::macros;
+namespace bm = farnaherry::mwrap::boringssl::macros;
 
 namespace {
 

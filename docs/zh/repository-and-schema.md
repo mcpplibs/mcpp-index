@@ -20,6 +20,7 @@ tests/check_mirror_urls.lua  lint:GLOBAL+CN 表完整性,以及 CN 指向 mcpp-r
 tests/check_package_name.lua lint:身份形态(name 为单一原子段,层级归 namespace)
 tests/check_reserved_namespace.lua lint:命名空间不得是 `mcpp.` 的保留第二段(core、plugins、deps、rules、dist、tools);`<owner>.mplugin` 的 owner 不得是 mcpp、保留名或种类段
 tests/check_mplugin_layout.lua lint:`<owner>.mplugin` 描述符在 pkgs/mcpp/,其中的文件是 namespace `mcpp` 或构建插件;owner 与 name 是标识符
+tests/check_mwrap_repo_identity.lua lint:mwrap 归属(官方 `mcpplibs.mwrap.<lib>` ↔ `mcpplibs/<...>-m`;个人 `<owner>.mwrap.<lib>` ↔ `<owner>/<...>-m`,owner 全小写;repo、GLOBAL url、描述符文件名对齐)
 tests/list_cn_urls.lua       抽取 CN url,供 mirror-cn-reachable 使用
 tests/run_members.sh         逐个运行 workspace 成员并计时。CI 与本地共用的入口,见下文「本地运行 workspace 成员」
 tests/plan_shards.lua        依实测耗时将成员分配到各分片。由 `select` job 调用一次,`run_members.sh --shard`
@@ -189,6 +190,7 @@ for f in pkgs/*/*.lua; do
   lua5.4 tests/check_mirror_urls.lua "$f" >/dev/null 2>&1 || { echo "MIRROR $f"; fail=1; }
   lua5.4 tests/check_package_name.lua "$f" || fail=1
   lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
+  lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
 done
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
 ```

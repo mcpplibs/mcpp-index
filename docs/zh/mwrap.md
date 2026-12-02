@@ -10,12 +10,41 @@
 | 对象 | 约定 | 示例 |
 |---|---|---|
 | 仓库 | `<上游库名>-m` | mcpplibs/opencv-m |
-| 包命名空间 | mcpplibs.mwrap | C/C++ 封装统一分类 |
+| 包命名空间（官方） | mcpplibs.mwrap | 官方封装：仓库托管在 mcpplibs 组织 |
+| 包命名空间（个人） | `<owner>.mwrap` | 个人/第三方风格封装：仓库托管在 owner 自己的账号或组织 |
 | 包短名 | 上游库名，单个原子段 | opencv |
 | 根模块 | 完整包身份 | mcpplibs.mwrap.opencv |
 | 子模块 | 沿用上游功能分组 | mcpplibs.mwrap.opencv.core |
 | API | 保留上游 | cv::Mat、Ort::Session |
 | 宏映射模块 | `<根模块>.macros` | mcpplibs.mwrap.opencv.macros |
+
+### 官方仓库与个人 mwrap 仓库
+
+mwrap 封装按托管归属分两类。**强制的是官方关键字边界**：`mcpplibs.mwrap` 命名空间与
+mcpplibs 组织托管专属于官方封装——声明 `mcpplibs.mwrap` 的包，其仓库与 GLOBAL 下载
+URL 必须真的在 mcpplibs 组织下（`github.com/mcpplibs/<...>-m`），由
+`tests/check_mwrap_repo_identity.lua` 在 lint 中硬性拦截，防止非官方包冒用官方的包名、
+命名空间与模块名。个人/第三方风格封装使用自己的前缀 `<owner>.mwrap.<lib>`（owner 全小写）
+即可与官方关键字完全隔离；描述符文件名必须带 owner 前缀（`<owner>.<lib>.lua`，强制——
+这是平铺目录中非官方包的可见标识），其余个人形态（仓库 `<owner>/<...>-m`、URL 归属）
+为规范**推荐**，检查器只给 `::warning` 不拦截。
+CN 镜像指向 gitcode `mcpp-res`，不受此约束：
+
+| | 官方封装 | 个人/第三方封装 |
+|---|---|---|
+| 仓库托管 | `mcpplibs/<lib>-m`（组织下，强制） | `<owner>/<lib>-m`（owner 自己的账号或组织，推荐） |
+| 包身份 | `mcpplibs.mwrap.<lib>` | `<owner>.mwrap.<lib>`（owner 全小写，与官方关键字隔离） |
+| 描述符文件 | `pkgs/mwrap/<lib>.lua`（强制） | `pkgs/mwrap/<owner>.<lib>.lua`（owner 前缀，强制） |
+| GLOBAL 下载 URL | `github.com/mcpplibs/<...>-m/…`（强制） | `github.com/<owner>/<...>-m/…`（推荐） |
+| 根模块 / C++ 命名空间 | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
+
+- 包短名与仓库 slug 允许既有变体（`llamacpp` ↔ `llama.cpp-m`、`basis_universal` ↔
+  `basis-universal-m`），检查按归属而非 slug 逐字匹配。
+- 个人封装的仓库与发布资产归作者所有，索引只登记身份与下载地址；不得冒用 `mcpplibs.`
+  前缀，官方封装也不得把 repo 指向个人仓库（两者都被 lint 拒绝）。
+- 两种身份不可互迁：已发布身份、版本与内容保持不可变；归属错误的包只能在收敛窗口内
+  由维护者授权改名，并同步 wrapper 仓库内部身份（模块名、C++ 命名空间、manifest）与
+  重新发布。
 
 上游库名取库本身的名字，不含仅用于区分语言的仓库后缀：Abseil 的仓库是 abseil-cpp，
 封装仓库为 `abseil-m`，包为 `mcpplibs.mwrap.abseil`。
