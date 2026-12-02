@@ -12,6 +12,7 @@
 | [automatic-updates.md](automatic-updates.md) | 适用条件、声明、每日 bot PR 与候选 CI |
 | [cn-mirror.md](cn-mirror.md) | GitCode `mcpp-res` CN 镜像闭环(`gtc` 工具、闭环校验、注意事项),含无 `mcpp-res` 写权限时的回退方案(plain-string 上游 url) |
 | [repository-and-schema.md](repository-and-schema.md) | 仓库布局、描述符 schema 速查、`validate.yml` CI 行为、本地 lint 复现、案例索引 |
+| [governance.md](governance.md) | 维护者与职责域、分级合入策略（可自动合入 vs 仅限人工）、branch protection 检查单 |
 
 英文版位于 [`docs/`](../)。
 

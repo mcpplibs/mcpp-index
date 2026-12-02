@@ -1,0 +1,59 @@
+# Maintainers and responsibility domains — the single source of truth.
+#
+# What this file decides:
+#   - WHO maintains WHAT: each domain lists its maintainers (clickable GitHub
+#     logins, several per domain), its permission scope (path globs) and a
+#     one-line introduction. The README "Maintenance & Contribution" tables
+#     are rendered from here by tools/render_maintainers.py — CI fails a PR
+#     whose committed render is stale.
+#   - HOW changes merge: `merge: manual` domains are Tier B — their scope
+#     globs are the paths tools/merge_gate.py refuses to auto-merge; official
+#     infrastructure is always merged by a human. Every other domain is
+#     Tier A — mergeable by the gate once approvals + CI reach the quorum.
+#   - .github/CODEOWNERS mirrors the same scopes for GitHub's required
+#     code-owner review; keep the two aligned (branch protection enforces
+#     CODEOWNERS, this file is the human-readable policy).
+#
+# Claim a domain: open a PR that adds your login under `maintainers:` (and a
+# one-line intro), approved by the domain's current maintainers — new domains
+# are created by the infra domain.
+
+schema: 1
+
+domains:
+  - id: infra
+    merge: manual
+    duty:
+      en: "Specification & CI: workflows, index.toml, mcpp.toml, schema and governance docs"
+      zh: "规范与 CI：工作流、index.toml、mcpp.toml、schema 与治理文档"
+    intro:
+      en: "The contract every client and package depends on. Changes are reviewed and merged by hand; see docs/governance.md for why bots never merge these."
+      zh: "所有客户端与包共同依赖的契约。变更经人工 review 后合并；bot 不合入这些路径的原因见 docs/zh/governance.md。"
+    scope:
+      - ".github/workflows/**"
+      - ".github/CODEOWNERS"
+      - ".github/MAINTAINERS.yml"
+      - "index.toml"
+      - "mcpp.toml"
+      - "docs/repository-and-schema.md"
+      - "docs/governance.md"
+
+    maintainers:
+      - login: Sunrisepeak
+        intro:
+          en: "Initiator of the mcpp / d2learn ecosystem"
+          zh: "mcpp / d2learn 生态发起人"
+
+  - id: packages
+    merge: auto
+    duty:
+      en: "Package descriptors and consumer tests (compat.*, mwrap, module packages)"
+      zh: "包描述符与消费测试（compat.*、mwrap、module 包）"
+    intro:
+      en: "Open for adoption — claim a package family or directory slice by PR; the gate merges a PR once one maintainer approval plus green CI are in."
+      zh: "开放认领——认领某个包家族或目录请发 PR；1 个 approve + CI 全绿后门禁即可合入。"
+    scope:
+      - "pkgs/**"
+      - "tests/**"
+
+    maintainers: []

@@ -1,0 +1,58 @@
+name: thanks-contributors
+
+# Weekly contributors wall for both READMEs.
+#
+# Sunrisepeak/thanks-contributors is pinned to the reviewed commit and runs in
+# PR mode (auto_commit: false): it collects the wall, injects it into
+# README.md between the thanks-contributors-flag markers, commits everything
+# to the thanks-contributors/update branch and opens/updates its PR. Nothing
+# ever lands on main directly. tools/render_contributors.py then mirrors the
+# same table into README.zh-CN.md as one more commit on the same branch.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC (upstream updater runs 02:17, validate Sundays 06:00)
+  workflow_dispatch:
+
+permissions:
+  contents: write        # bot PR branch
+  pull-requests: write   # create/update the PR
+
+jobs:
+  wall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Collect contributors and update README.md
+        uses: Sunrisepeak/thanks-contributors@1a1fa1ffaeb42a670a13469754687d424a4382b3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          targets: 'mcpplibs/mcpp-index'
+          auto_commit: 'false'          # PR mode — never pushes main
+          pr_branch_name: 'thanks-contributors/update'
+          pr_title: 'chore: update contributors wall'
+          readme_path: 'README.md'
+          sort_pinned: 'Sunrisepeak'
+          exclude_logins: 'github-actions[bot]'
+
+      - name: Mirror wall into README.zh-CN.md
+        run: python tools/render_contributors.py
+
+      - name: Push the zh render to the same PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- README.zh-CN.md; then
+            echo "zh wall unchanged"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.zh-CN.md
+          git commit -m "docs: render zh contributors wall"
+          git push origin thanks-contributors/update

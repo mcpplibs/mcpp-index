@@ -1,0 +1,46 @@
+name: merge-gate
+
+# The `/merge` PR comment command: tiered, bot-assisted merging.
+#
+# Tier A (packages + tests): once one maintainer approval plus green CI are
+# in, `/merge` has the gate squash-merge the PR. Tier B (workflows,
+# index.toml, mcpp.toml, schema/governance docs — the `merge: manual` scopes
+# in MAINTAINERS.yml): the gate refuses; official infrastructure is always
+# merged by a human. The tier table lives in .github/MAINTAINERS.yml, the
+# logic in tools/merge_gate.py.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write        # merge via the API
+  issues: write          # reply on the PR
+  pull-requests: write   # read reviews, merge
+
+concurrency:
+  group: merge-gate-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: >-
+      github.event.issue.pull_request != null &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(github.event.comment.body, '/merge')
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      MERGE_PR_NUMBER: ${{ github.event.issue.number }}
+      MERGE_COMMENT_LOGIN: ${{ github.event.comment.user.login }}
+      MERGE_COMMENT_ID: ${{ github.event.comment.id }}
+      # Approvals from users with write access, excluding the PR author.
+      MIN_APPROVALS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - name: Evaluate /merge
+        run: python tools/merge_gate.py
