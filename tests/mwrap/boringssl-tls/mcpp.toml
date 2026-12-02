@@ -1,0 +1,7 @@
+[package]
+name = "boringssl-tls"
+version = "0.20261105.0"
+description = "Consume the immutable BoringSSL wrapper: TLS 1.3 + GREASE + permute_extensions + ALPS memory-BIO loopback, QUIC-TLS SSL_QUIC_METHOD handshake, XChaCha20-Poly1305, X25519, Ed25519 and ML-KEM-768"
+
+[dependencies]
+mcpplibs.mwrap.boringssl = "0.20261105.0"
