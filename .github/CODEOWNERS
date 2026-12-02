@@ -1,14 +1,14 @@
 # Required code-owner review — enforced by branch protection
 # ("Require review from Code Owners"), not by this file alone.
 #
-# Scopes mirror .github/MAINTAINERS.yml: domains marked `merge: manual` there
+# Scopes mirror the `tiers.manual` paths in .github/MAINTAINERS.yml: those
 # are the Tier-B paths tools/merge_gate.py refuses to auto-merge; everything
 # else is Tier A and may be merged by the gate once its quorum is met.
 #
 # Bootstrap note: mcpplibs org teams do not exist yet, so every scope points
-# at the current infra maintainer. As maintainers claim domains in
-# MAINTAINERS.yml, replace these user references with teams
-# (@mcppplibs/index-owners, per-domain teams) — four lines, no logic change.
+# at the current repository owner. As committers join (roles in
+# MAINTAINERS.yml), replace these user references with teams
+# (@mcppplibs/index-owners, per-module teams) — four lines, no logic change.
 
 # Tier B — official infrastructure: manual merge only
 /.github/workflows/             @Sunrisepeak

@@ -23,10 +23,12 @@ mcpp build
 ### 维护者
 
 <!-- maintainers-flag-start -->
-| 职责 | 权限范围 | 维护者 | 简介 | 合入策略 |
-|---|---|---|---|---|
-| 规范与 CI：工作流、index.toml、mcpp.toml、schema 与治理文档 | `.github/workflows/**` `.github/CODEOWNERS` `.github/MAINTAINERS.yml` `index.toml` `mcpp.toml` `docs/repository-and-schema.md` `docs/governance.md` | [Sunrisepeak](https://github.com/Sunrisepeak "mcpp / d2learn 生态发起人") | 所有客户端与包共同依赖的契约。变更经人工 review 后合并；bot 不合入这些路径的原因见 docs/zh/governance.md。 | 人工合并（任何 bot 不得合入） |
-| 包描述符与消费测试（compat.*、mwrap、module 包） | `pkgs/**` `tests/**` | *(待认领)* | 开放认领——认领某个包家族或目录请发 PR；1 个 approve + CI 全绿后门禁即可合入。 | `/merge`：1 个 approve + CI 全绿后自动合入 |
+| 身份 | 权限 | 简介 | 维护者 |
+|---|---|---|---|
+| 仓库负责人 | `admin` | 契约持有者：规范、CI 与版本下限的最终决策；官方路径人工合并 | [Sunrisepeak](https://github.com/Sunrisepeak "mcpp / d2learn 生态发起人") |
+| 核心维护者 | `maintain` | 仓库日常管理与 CI/发版协调，无敏感与破坏性操作 | *(待认领)* |
+| 维护者（Committer） | `write` | 模块负责人：包准入 review、approve 与 `/merge`（Tier A） | *(待认领)* |
+| 活跃贡献者 | `triage`, `moderate` | issue/PR 分流与议题规范化，无代码权限 | *(待认领)* |
 <!-- maintainers-flag-end -->
 
 ### 贡献者
@@ -41,7 +43,7 @@ mcpp build
 - 官方基础设施（workflows、`index.toml`、`mcpp.toml`、schema 与治理文档）——
   门禁 bot 拒绝合入；由 owner 人工 review 后主动合并。
 
-角色、职责域与认领流程见[治理文档](docs/zh/governance.md)。
+角色、权限与认领流程见[治理文档](docs/zh/governance.md)。
 
 ### 贡献
 

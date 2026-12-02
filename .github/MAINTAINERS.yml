@@ -1,59 +1,77 @@
-# Maintainers and responsibility domains — the single source of truth.
+# Maintainers and repository roles — the single source of truth.
 #
-# What this file decides:
-#   - WHO maintains WHAT: each domain lists its maintainers (clickable GitHub
-#     logins, several per domain), its permission scope (path globs) and a
-#     one-line introduction. The README "Maintenance & Contribution" tables
-#     are rendered from here by tools/render_maintainers.py — CI fails a PR
-#     whose committed render is stale.
-#   - HOW changes merge: `merge: manual` domains are Tier B — their scope
-#     globs are the paths tools/merge_gate.py refuses to auto-merge; official
-#     infrastructure is always merged by a human. Every other domain is
-#     Tier A — mergeable by the gate once approvals + CI reach the quorum.
-#   - .github/CODEOWNERS mirrors the same scopes for GitHub's required
-#     code-owner review; keep the two aligned (branch protection enforces
-#     CODEOWNERS, this file is the human-readable policy).
+# The README "Maintenance & Contribution" table is rendered from `roles`
+# by tools/render_maintainers.py; the maintainers workflow fails PRs whose
+# committed render is stale and opens a bot PR from main.
 #
-# Claim a domain: open a PR that adds your login under `maintainers:` (and a
-# one-line intro), approved by the domain's current maintainers — new domains
-# are created by the infra domain.
+# `roles` maps our governance identities onto GitHub repository roles —
+# the `github` field is what GitHub itself enforces (settings > collabs):
+#
+#   仓库负责人            admin               full access; Tier B merged by hand
+#   核心维护者            maintain            repo management without sensitive actions
+#   维护者 (Committer)    write               push, approve, /merge — the Tier A gate
+#   活跃贡献者            triage, moderate    issues/PRs without code access
+#
+# `tiers` is what tools/merge_gate.py reads: a PR touching any `manual` path
+# is refused for automated merge — official infrastructure is merged by a
+# human, in the GitHub UI, on purpose.
+#
+# Claim a seat: open a PR that adds your login under the role's
+# `maintainers:` (with a one-line intro); promotion needs an approval from an
+# existing member of that role or the repository owner. Role appointments and
+# `tiers` changes are decided by the repository owner.
 
-schema: 1
-
-domains:
-  - id: infra
-    merge: manual
-    duty:
-      en: "Specification & CI: workflows, index.toml, mcpp.toml, schema and governance docs"
-      zh: "规范与 CI：工作流、index.toml、mcpp.toml、schema 与治理文档"
+roles:
+  - id: owner
+    identity:
+      en: Repository owner
+      zh: 仓库负责人
+    github: admin
     intro:
-      en: "The contract every client and package depends on. Changes are reviewed and merged by hand; see docs/governance.md for why bots never merge these."
-      zh: "所有客户端与包共同依赖的契约。变更经人工 review 后合并；bot 不合入这些路径的原因见 docs/zh/governance.md。"
-    scope:
-      - ".github/workflows/**"
-      - ".github/CODEOWNERS"
-      - ".github/MAINTAINERS.yml"
-      - "index.toml"
-      - "mcpp.toml"
-      - "docs/repository-and-schema.md"
-      - "docs/governance.md"
-
+      en: "Holds the contract — spec, CI and version-floor decisions; merges official paths by hand"
+      zh: 契约持有者：规范、CI 与版本下限的最终决策；官方路径人工合并
     maintainers:
       - login: Sunrisepeak
         intro:
           en: "Initiator of the mcpp / d2learn ecosystem"
           zh: "mcpp / d2learn 生态发起人"
 
-  - id: packages
-    merge: auto
-    duty:
-      en: "Package descriptors and consumer tests (compat.*, mwrap, module packages)"
-      zh: "包描述符与消费测试（compat.*、mwrap、module 包）"
+  - id: core
+    identity:
+      en: Core maintainer
+      zh: 核心维护者
+    github: maintain
     intro:
-      en: "Open for adoption — claim a package family or directory slice by PR; the gate merges a PR once one maintainer approval plus green CI are in."
-      zh: "开放认领——认领某个包家族或目录请发 PR；1 个 approve + CI 全绿后门禁即可合入。"
-    scope:
-      - "pkgs/**"
-      - "tests/**"
-
+      en: "Day-to-day repo management and CI/release coordination — no sensitive or destructive actions"
+      zh: 仓库日常管理与 CI/发版协调，无敏感与破坏性操作
     maintainers: []
+
+  - id: committer
+    identity:
+      en: Committer
+      zh: 维护者（Committer）
+    github: write
+    intro:
+      en: "Module owners — package review, approvals and /merge (Tier A)"
+      zh: 模块负责人：包准入 review、approve 与 `/merge`（Tier A）
+    maintainers: []
+
+  - id: active
+    identity:
+      en: Active contributor
+      zh: 活跃贡献者
+    github: [triage, moderate]
+    intro:
+      en: "Issue/PR triage and moderation — no code access"
+      zh: issue/PR 分流与议题规范化，无代码权限
+    maintainers: []
+
+tiers:
+  manual:
+    - ".github/workflows/**"
+    - ".github/CODEOWNERS"
+    - ".github/MAINTAINERS.yml"
+    - "index.toml"
+    - "mcpp.toml"
+    - "docs/repository-and-schema.md"
+    - "docs/governance.md"

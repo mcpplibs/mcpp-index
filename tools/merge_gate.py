@@ -3,9 +3,9 @@
 
 Reads .github/MAINTAINERS.yml for the merge tiers:
 
-- Domains with `merge: manual` list protected path globs. Any PR touching one
-  of them is refused with an explanatory comment: official infrastructure is
-  always reviewed and merged by a human, never by a bot.
+- `tiers.manual` lists protected path globs. Any PR touching one of them is
+  refused with an explanatory comment: official infrastructure is always
+  reviewed and merged by a human, never by a bot.
 - Every other PR is Tier A. It is squash-merged once its quorum is met:
   MIN_APPROVALS approvals from users with write access (excluding the PR
   author), every check run completed and successful, every commit status
@@ -101,12 +101,7 @@ def main() -> int:
         return 0
 
     manifest = yaml.safe_load(Path(".github/MAINTAINERS.yml").read_text(encoding="utf-8"))
-    manual_scopes = [
-        scope
-        for domain in manifest["domains"]
-        if domain.get("merge") == "manual"
-        for scope in domain.get("scope") or []
-    ]
+    manual_scopes = manifest["tiers"]["manual"]
     files = api_all(f"/repos/{REPO}/pulls/{PR_NUMBER}/files?per_page=100")
     protected = sorted({
         f["filename"]
@@ -115,7 +110,7 @@ def main() -> int:
     })
     if protected:
         refuse(
-            "此 PR 触及官方管理路径（MAINTAINERS.yml 中 `merge: manual` 的域）。"
+            "此 PR 触及官方管理路径（MAINTAINERS.yml 的 `tiers.manual`）。"
             "按治理规则任何 bot 不得合入 —— 请 owner 人工 review 后在 GitHub 上主动合并。涉及：\n"
             + "\n".join(f"- `{p}`" for p in protected)
         )

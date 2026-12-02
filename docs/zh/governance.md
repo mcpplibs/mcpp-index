@@ -10,39 +10,46 @@
 
 [`.github/MAINTAINERS.yml`](../../.github/MAINTAINERS.yml) 决定一切：
 
-| 字段 | 含义 |
+| 段 | 含义 |
 |---|---|
-| `duty` | 该职责域负责什么 |
-| `scope` | 域拥有的路径 glob（同时是 Tier B 的判定依据，见下） |
-| `intro` | README 里展示的一句话简介 |
-| `maintainers` | 可点击的 GitHub login，一格内可多人 |
-| `merge` | `manual`（Tier B）或 `auto`（Tier A） |
+| `roles` | 治理身份到 GitHub 仓库角色的映射，每个身份一句话简介，以及该席位上的维护者名单 |
+| `tiers.manual` | 任何 bot 永远不得合入的路径 glob（Tier B） |
 
 它由 [`tools/render_maintainers.py`](../../tools/render_maintainers.py) 渲染成
 README 的「维护者」表格（PR 里提交的渲染过期会让 CI 失败；push 到 main 由
-bot PR 回填表格）。`.github/CODEOWNERS` 把同样的路径映射到 GitHub 的
-code-owner review —— branch protection 强制的是 CODEOWNERS，MAINTAINERS.yml
-是其背后人类可读的策略。
+bot PR 回填表格）。`.github/CODEOWNERS` 把 `tiers.manual` 的路径映射到
+GitHub 的 code-owner review —— branch protection 强制的是 CODEOWNERS，
+MAINTAINERS.yml 是其背后人类可读的策略。
 
-**认领职责域**：发 PR 在 `maintainers:` 下加你的 login（附一句话简介），
-需要该域现有维护者的 approve。新职责域与任何 `merge` 档位的调整由 infra 域决定。
+**认领席位**：发 PR 在对应角色的 `maintainers:` 下加你的 login（附一句话简介）；
+晋升需要该角色现有成员或仓库负责人的 approve。角色任命与 `tiers` 调整由仓库负责人决定。
 
-## 角色
+## 角色（GitHub 权限模型）
 
-| 角色 | 谁 | 权限 |
+我们的身份是 [GitHub 仓库角色](https://docs.github.com/zh/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
+的精确映射——README 表格的每一行都对应一个真实被执行的权限，而不是口头承诺：
+
+| 身份 | GitHub 角色 | 在本仓的权力 |
 |---|---|---|
-| Owner（infra 域） | 见 MAINTAINERS.yml | 规范/CI/下限决策；人工合并 Tier B；stall 兜底 |
-| 职责域维护者 | 各域下所列 | 在本域范围内 approve/拒绝 PR；认领切片 |
-| 贡献者 | 任何人 | 发 PR，通过同样的门禁 |
-| 更新 bot | `xpkgindex-update` | 每日版本 PR + 聚合 CI status；永不合并 |
-| 头像墙 bot | `thanks-contributors` | 每周贡献者墙 PR；永不合并 |
-| 合入门禁 | `merge-gate.yml` | quorum 满足时按 `/merge` 合入 Tier A；拒绝 Tier B |
+| 仓库负责人 | `admin` | 全部权限（含敏感/破坏性操作）；持有契约（规范、CI、版本下限）；人工合并 Tier B |
+| 核心维护者 | `maintain` | 无敏感/破坏性操作的仓库管理；CI 与发版协调 |
+| 维护者（Committer） | `write` | push、approve/merge PR、担任 code owner；`/merge` 门禁要求这一级 |
+| 活跃贡献者 | `triage` + `moderate` | 无代码权限的 issue/PR 管理——标签、指派、关闭/重开，外加编辑任何 issue 标题/正文、锁定 issue、转移 issue、隐藏评论 |
+| 贡献者 | `read`（默认） | 查看、讨论、从 fork 发 PR |
+
+**Triage 与 Moderate 的区别**（`活跃贡献者` 涵盖的两者）：Triage 做**分类与路由**
+（标签、指派、关闭/重开、里程碑、标重复、请求 review）；Moderate 额外给**改写与执法**
+——编辑任何人的 issue 标题与正文、编辑任何人的 issue 评论、锁定 issue 会话、
+转移 issue、创建/编辑标签与里程碑。Moderate 以 issue 为中心，对 PR 没有任何额外权力
+（锁 PR 会话本来就需 `write`）；该角色 2026-10-28 才 GA。在本仓，Moderate 是
+议题规范化 agent 的天然席位，Triage 是社区成员的席位。两者都不能 approve 或 merge 任何东西。
 
 ## 合入分级
 
-### Tier A —— `merge: auto`（包与测试）
+### Tier A —— 包与测试
 
-变更文件全部落在 `auto` 域（`pkgs/**`、`tests/**`）的 PR，quorum 满足即可合入：
+变更文件全部落在 `tiers.manual` 之外的 PR（`pkgs/**`、`tests/**`、docs 等），
+quorum 满足即可合入：
 
 1. `MIN_APPROVALS`（当前 1）个来自有写权限用户的 approve，且不计 PR 作者；
 2. head SHA 上所有 check run 完成且成功；
@@ -56,9 +63,9 @@ code-owner review —— branch protection 强制的是 CODEOWNERS，MAINTAINERS
   approve、check run 与 status，然后 squash 合入并说明是谁批准的。quorum 不满足
   时只在 PR 上说明缺什么，什么都不合并。
 
-### Tier B —— `merge: manual`（官方基础设施）
+### Tier B —— 官方基础设施
 
-`manual` 域列出的 scope：`.github/workflows/**`、`.github/CODEOWNERS`、
+`tiers.manual` 列出的路径：`.github/workflows/**`、`.github/CODEOWNERS`、
 `.github/MAINTAINERS.yml`、`index.toml`、`mcpp.toml`、
 `docs/repository-and-schema.md`、`docs/governance.md`。`/merge` 对触及它们的
 PR 一律拒绝，无论多绿：这些文件由人工在 GitHub 界面上主动合并。
@@ -91,10 +98,10 @@ branch protection 始终是硬底线：每次 `/merge` 都被服务端按它重�
 
 ## 升级路径
 
-- PR 72 小时无维护者响应：任何人都可在 PR 上 at 该域维护者。
-- 7 天后仍无响应：infra owner 可人工合入该 Tier A PR（附说明），或发
-  MAINTAINERS.yml 的 PR 把域委托给新维护者。
-- 策略、档位或 CI 的争议：infra 域、人工、手动合并——这是有意的设计。
+- PR 72 小时无维护者响应：任何人都可在 PR 上 at committer。
+- 7 天后仍无响应：仓库负责人可人工合入该 Tier A PR（附说明），或发
+  MAINTAINERS.yml 的 PR 晋升新的 committer。
+- 角色、档位或 CI 的争议：仓库负责人、人工、手动合并——这是有意的设计。
 
 ## 安全说明
 

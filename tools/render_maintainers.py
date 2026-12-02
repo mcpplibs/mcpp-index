@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Render the maintainer tables in both READMEs from .github/MAINTAINERS.yml.
+"""Render the maintainer table in both READMEs from .github/MAINTAINERS.yml.
 
-MAINTAINERS.yml is the single source of truth: responsibility domains with
-duty, scope globs, introduction, maintainers (clickable logins joined by
-" · ") and the merge tier per domain. This script renders one table per
-language into the markers below; the maintainers workflow runs it with
+MAINTAINERS.yml is the single source of truth: governance identities mapped
+onto GitHub repository roles (`admin` / `maintain` / `write` / `triage,
+moderate`), a one-line introduction per identity and the maintainers holding
+that seat (clickable logins joined by " · "). This script renders one table
+per language into the markers below; the maintainers workflow runs it with
 --check on PRs (stale render fails CI) and without it on main (opens a bot PR
 with the refreshed tables).
 
@@ -29,17 +30,13 @@ SEPARATOR = " · "
 TEXT = {
     "en": {
         "readme": "README.md",
-        "columns": ["Responsibility", "Scope", "Maintainers", "About", "Merge tier"],
+        "columns": ["Role", "Permissions", "About", "Maintainers"],
         "adopt": "*(open for adoption)*",
-        "tier_manual": "manual — bots never merge",
-        "tier_auto": "`/merge` after 1 approval + green CI",
     },
     "zh": {
         "readme": "README.zh-CN.md",
-        "columns": ["职责", "权限范围", "维护者", "简介", "合入策略"],
+        "columns": ["身份", "权限", "简介", "维护者"],
         "adopt": "*(待认领)*",
-        "tier_manual": "人工合并（任何 bot 不得合入）",
-        "tier_auto": "`/merge`：1 个 approve + CI 全绿后自动合入",
     },
 }
 
@@ -54,6 +51,11 @@ def pick(value, lang: str) -> str:
     return value or ""
 
 
+def github_cell(github) -> str:
+    perms = github if isinstance(github, list) else [github]
+    return ", ".join(f"`{p}`" for p in perms)
+
+
 def maintainer_cell(maintainers, lang: str) -> str:
     items = []
     for m in maintainers or []:
@@ -64,24 +66,18 @@ def maintainer_cell(maintainers, lang: str) -> str:
     return SEPARATOR.join(items) if items else TEXT[lang]["adopt"]
 
 
-def scope_cell(scope) -> str:
-    return " ".join(f"`{s}`" for s in scope or [])
-
-
 def table(manifest, lang: str) -> str:
     t = TEXT[lang]
     lines = [
         "| " + " | ".join(t["columns"]) + " |",
         "|" + "---|" * len(t["columns"]),
     ]
-    for domain in manifest["domains"]:
-        tier = t["tier_manual"] if domain.get("merge") == "manual" else t["tier_auto"]
+    for role in manifest["roles"]:
         row = [
-            cell(pick(domain.get("duty"), lang)),
-            cell(scope_cell(domain.get("scope"))),
-            cell(maintainer_cell(domain.get("maintainers"), lang)),
-            cell(pick(domain.get("intro"), lang)),
-            cell(tier),
+            cell(pick(role.get("identity"), lang)),
+            cell(github_cell(role.get("github"))),
+            cell(pick(role.get("intro"), lang)),
+            cell(maintainer_cell(role.get("maintainers"), lang)),
         ]
         lines.append("| " + " | ".join(row) + " |")
     return "\n".join(lines)

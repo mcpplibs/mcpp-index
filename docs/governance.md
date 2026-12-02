@@ -11,43 +11,54 @@ deliberate experiment in self-governing maintenance for the AI era.
 
 [`.github/MAINTAINERS.yml`](../.github/MAINTAINERS.yml) decides everything:
 
-| Field | Meaning |
+| Section | Meaning |
 |---|---|
-| `duty` | what the domain is responsible for |
-| `scope` | path globs the domain owns (also the Tier-B marker, see below) |
-| `intro` | one-line description shown in the README |
-| `maintainers` | clickable GitHub logins, several per domain |
-| `merge` | `manual` (Tier B) or `auto` (Tier A) |
+| `roles` | governance identities mapped onto GitHub repository roles, a one-line intro each, and the maintainers holding each seat |
+| `tiers.manual` | path globs no bot may ever merge (Tier B) |
 
-It is rendered into the README "Maintainers" tables by
+It is rendered into the README "Maintainers" table by
 [`tools/render_maintainers.py`](../tools/render_maintainers.py) (PRs fail if
 the committed render is stale; pushes to main open a bot PR with the refreshed
-tables). `.github/CODEOWNERS` mirrors the same scopes for GitHub's required
-code-owner review — branch protection enforces CODEOWNERS, MAINTAINERS.yml is
-the human-readable policy behind it.
+table). `.github/CODEOWNERS` mirrors the `tiers.manual` paths for GitHub's
+required code-owner review — branch protection enforces CODEOWNERS,
+MAINTAINERS.yml is the human-readable policy behind it.
 
-**Claim a domain** by opening a PR that adds your login (and a one-line intro)
-under `maintainers:`; the PR needs an approval from the domain's current
-maintainers. New domains and any change to a `merge` tier are decided by the
-infra domain.
+**Claim a seat** by opening a PR that adds your login under the role's
+`maintainers:` (with a one-line intro); promotion needs an approval from an
+existing member of that role or the repository owner. Role appointments and
+`tiers` changes are decided by the repository owner.
 
-## Roles
+## Roles (the GitHub permission model)
 
-| Role | Who | Powers |
+Our identities are exact mirrors of [GitHub repository
+roles](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization),
+so every row of the README table is backed by a real, enforced permission —
+not a promise:
+
+| Identity | GitHub role | Powers in this repo |
 |---|---|---|
-| Owner (infra domain) | listed in MAINTAINERS.yml | spec/CI/floor decisions; merges Tier B by hand; stall fallback |
-| Domain maintainer | listed per domain | approves/rejects PRs inside the domain scope; claims slices |
-| Contributor | anyone | opens PRs; passes the same gates |
-| Update bot | `xpkgindex-update` | daily version PRs + aggregate CI status; never merges |
-| Wall bot | `thanks-contributors` | weekly contributor-wall PR; never merges |
-| Merge gate | `merge-gate.yml` | merges Tier A PRs on `/merge` when the quorum is met; refuses Tier B |
+| Repository owner | `admin` | full access incl. sensitive/destructive actions; holds the contract (spec, CI, version floor); merges Tier B by hand |
+| Core maintainer | `maintain` | repo management without sensitive or destructive actions; CI/release coordination |
+| Committer | `write` | push, approve/merge PRs, act as code owner; the `/merge` gate requires this level |
+| Active contributor | `triage` + `moderate` | issues/PRs without code access — labels, assignment, close/reopen, plus editing any issue's title/body, locking issues, transferring issues, hiding comments |
+| Contributor | `read` (default) | view, discuss, send PRs from forks |
+
+**Triage vs Moderate** (the two `active` roles): Triage *sorts and routes*
+(labels, assignment, close/reopen, milestones, duplicates, review requests);
+Moderate *adds editing and enforcement* — it can rewrite any issue's title
+and body, edit any issue comment, lock issue conversations, transfer issues
+and create/edit labels and milestones. Moderate is issue-centric and grants
+nothing extra on PRs (locking a PR conversation already needs `write`); it
+went GA on 2026-10-28. In this repo Moderate is the natural seat for
+issue-normalization agents; Triage is the community seat. Neither can approve
+or merge anything.
 
 ## Merge tiers
 
-### Tier A — `merge: auto` (packages and tests)
+### Tier A — packages and tests
 
-A PR whose changed files all live inside `auto` domains (`pkgs/**`,
-`tests/**`) merges once its quorum is met:
+A PR whose changed files all live outside `tiers.manual` (`pkgs/**`,
+`tests/**`, docs, …) merges once its quorum is met:
 
 1. `MIN_APPROVALS` (currently 1) approvals from users with write access,
    excluding the PR author;
@@ -64,10 +75,10 @@ Two paths, same quorum:
   and says who approved. Anything short of the quorum is reported back on the
   PR, nothing is merged.
 
-### Tier B — `merge: manual` (official infrastructure)
+### Tier B — official infrastructure
 
-The scopes listed under `manual` domains — `.github/workflows/**`,
-`.github/CODEOWNERS`, `.github/MAINTAINERS.yml`, `index.toml`, `mcpp.toml`,
+The `tiers.manual` paths — `.github/workflows/**`, `.github/CODEOWNERS`,
+`.github/MAINTAINERS.yml`, `index.toml`, `mcpp.toml`,
 `docs/repository-and-schema.md`, `docs/governance.md`. `/merge` refuses any
 PR touching them, no matter how green it is: these files are merged by a
 human, in the GitHub UI, on purpose.
@@ -105,12 +116,12 @@ against it server-side, and the gate's checks are advisory on top.
 
 ## Escalation
 
-- A PR stalls with no maintainer response for 72h: anyone may ping the domain
-  maintainers on the PR.
-- Still stalled after 7 days: the infra owner may merge a Tier A PR by hand
-  with a note, or delegate the domain to a new maintainer (PR against
-  MAINTAINERS.yml).
-- Disputes about policy, tiers or CI: infra domain, human, manual — by design.
+- A PR stalls with no maintainer response for 72h: anyone may ping the
+  committers on the PR.
+- Still stalled after 7 days: the repository owner may merge a Tier A PR by
+  hand with a note, or promote a new committer (PR against MAINTAINERS.yml).
+- Disputes about roles, tiers or CI: repository owner, human, manual — by
+  design.
 
 ## Security notes
 

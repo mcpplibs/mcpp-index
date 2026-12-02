@@ -23,10 +23,12 @@ The minimum supported mcpp version is recorded in [index.toml](index.toml).
 ### Maintainers
 
 <!-- maintainers-flag-start -->
-| Responsibility | Scope | Maintainers | About | Merge tier |
-|---|---|---|---|---|
-| Specification & CI: workflows, index.toml, mcpp.toml, schema and governance docs | `.github/workflows/**` `.github/CODEOWNERS` `.github/MAINTAINERS.yml` `index.toml` `mcpp.toml` `docs/repository-and-schema.md` `docs/governance.md` | [Sunrisepeak](https://github.com/Sunrisepeak "Initiator of the mcpp / d2learn ecosystem") | The contract every client and package depends on. Changes are reviewed and merged by hand; see docs/governance.md for why bots never merge these. | manual — bots never merge |
-| Package descriptors and consumer tests (compat.*, mwrap, module packages) | `pkgs/**` `tests/**` | *(open for adoption)* | Open for adoption — claim a package family or directory slice by PR; the gate merges a PR once one maintainer approval plus green CI are in. | `/merge` after 1 approval + green CI |
+| Role | Permissions | About | Maintainers |
+|---|---|---|---|
+| Repository owner | `admin` | Holds the contract — spec, CI and version-floor decisions; merges official paths by hand | [Sunrisepeak](https://github.com/Sunrisepeak "Initiator of the mcpp / d2learn ecosystem") |
+| Core maintainer | `maintain` | Day-to-day repo management and CI/release coordination — no sensitive or destructive actions | *(open for adoption)* |
+| Committer | `write` | Module owners — package review, approvals and /merge (Tier A) | *(open for adoption)* |
+| Active contributor | `triage`, `moderate` | Issue/PR triage and moderation — no code access | *(open for adoption)* |
 <!-- maintainers-flag-end -->
 
 ### Contributors
@@ -43,7 +45,7 @@ The minimum supported mcpp version is recorded in [index.toml](index.toml).
   governance docs) — the gate bot refuses to merge these; an owner reviews and
   merges by hand.
 
-Roles, responsibility domains and the claiming process live in the
+Roles, permissions and the claiming process live in the
 [governance guide](docs/governance.md).
 
 ### Contribute

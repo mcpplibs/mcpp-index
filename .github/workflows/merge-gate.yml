@@ -4,8 +4,8 @@ name: merge-gate
 #
 # Tier A (packages + tests): once one maintainer approval plus green CI are
 # in, `/merge` has the gate squash-merge the PR. Tier B (workflows,
-# index.toml, mcpp.toml, schema/governance docs — the `merge: manual` scopes
-# in MAINTAINERS.yml): the gate refuses; official infrastructure is always
+# index.toml, mcpp.toml, schema/governance docs — the `tiers.manual` paths in
+# MAINTAINERS.yml): the gate refuses; official infrastructure is always
 # merged by a human. The tier table lives in .github/MAINTAINERS.yml, the
 # logic in tools/merge_gate.py.
 
