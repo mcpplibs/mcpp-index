@@ -184,6 +184,7 @@ members = [
     "tests/examples/nghttp2",
     "tests/examples/nghttp3",
     "tests/examples/ngtcp2",
+    "tests/examples/ngtcp2-openssl",
     "tests/examples/openblas",
     "tests/examples/openmp",
     "tests/examples/openssl",
