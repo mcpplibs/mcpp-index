@@ -20,7 +20,13 @@ package = {
     mcpp = {
         language = "c++23",
         import_std = false,
-        include_dirs = { "*/include", "*/src" },
+        include_dirs = { "mcpp_generated/include", "*/include", "*/include/bolt", "*/src" },
+        generated_files = {
+            ["mcpp_generated/include/bolt/bolt.hpp"] = "#pragma once\n#include <vector>\n#include <bolt.hpp>\n",
+        },
+        -- Some implementation headers also use std::vector on their own.
+        cxxflags = { "-include", "vector" },
+        windows = { cxxflags = { "-DUNICODE" } },
         sources = { "*/src/bolt.cpp", "*/src/impl/*.cpp" },
         license_files = { "*/LICENSE", "*/golang/pkg/bolt/LICENSE", "*/src/impl/fnv64.hpp" },
         deps = { ["compat.fmt"] = "12.2.1" },
