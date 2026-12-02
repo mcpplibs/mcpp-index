@@ -2,8 +2,8 @@
 -- 0.0.2+ ships an upstream `mcpp.toml`, but `mcpp` is a package-level field
 -- (not per-version) in xpkg.lua, so to keep 0.0.1 installable we keep the
 -- workaround table here. The src/**/*.cppm layout is the same across 0.0.1,
--- 0.0.2, 0.0.3, 0.0.4, 0.0.5 and 0.0.6 (0.0.3 adds src/completions*.cppm, which the glob takes in;
--- 0.0.6 replaces src/completions/ with src/complete.cppm),
+-- 0.0.2, 0.0.3, 0.0.4, 0.0.5, 0.0.6 and 0.0.7 (0.0.3 adds src/completions*.cppm, which the glob takes in;
+-- 0.0.6 replaces src/completions/ with src/complete.cppm; 0.0.7 changes src/cmdline.cppm only),
 -- so a single Form B block describes every version correctly.
 -- When 0.0.1 is dropped, this can be replaced with `mcpp = "*/mcpp.toml"`.
 --
@@ -63,6 +63,13 @@ package = {
                 },
                 sha256 = "24716d498f29544c56bff1015ecf8e2c06a0ae40443ee0d9edaeb8f770d8bdb5",
             },
+            ["0.0.7"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.0.7.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.7/cmdline-0.0.7.tar.gz",
+                },
+                sha256 = "2e998d70953c0da856dc2131902414ab25bc9faafd0bae255290d833ad0e9b49",
+            },
         },
         macosx = {
             ["0.0.1"] = {
@@ -107,6 +114,13 @@ package = {
                 },
                 sha256 = "24716d498f29544c56bff1015ecf8e2c06a0ae40443ee0d9edaeb8f770d8bdb5",
             },
+            ["0.0.7"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.0.7.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.7/cmdline-0.0.7.tar.gz",
+                },
+                sha256 = "2e998d70953c0da856dc2131902414ab25bc9faafd0bae255290d833ad0e9b49",
+            },
         },
         windows = {
             ["0.0.1"] = {
@@ -150,6 +164,13 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.6/cmdline-0.0.6.tar.gz",
                 },
                 sha256 = "24716d498f29544c56bff1015ecf8e2c06a0ae40443ee0d9edaeb8f770d8bdb5",
+            },
+            ["0.0.7"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.0.7.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.7/cmdline-0.0.7.tar.gz",
+                },
+                sha256 = "2e998d70953c0da856dc2131902414ab25bc9faafd0bae255290d833ad0e9b49",
             },
         },
     },

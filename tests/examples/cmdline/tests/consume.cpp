@@ -61,6 +61,19 @@ int main() {
           "completion offers the values an option states");
     check(!completing.parse_from("tool --color pink"), "a value outside the stated set is refused");
 
+    // 0.0.7: a help lists its subcommands in groups and by name, and the snapshot reads that same listing.
+    auto grouped = cmdline::App("tool")
+        .help_options({ .order = cmdline::HelpOrder::alphabetical, .ungrouped = "other" })
+        .subcommand(cmdline::App("tag").group("work"))
+        .subcommand(cmdline::App("pr").group("work"))
+        .subcommand(cmdline::App("config"))
+        .subcommand(cmdline::App("auth"))
+        .subcommand(cmdline::App("secret").hidden());
+    std::vector<std::string> listed;
+    for (const auto& c : cmdline::snapshot(grouped).subcommands) listed.push_back(c.name);
+    check(listed == std::vector<std::string>{"pr", "tag", "auth", "config"},
+          "the listing groups its subcommands, by name inside each, without the hidden one");
+
     if (failures == 0) std::println("cmdline: ok");
     return failures == 0 ? 0 : 1;
 }
