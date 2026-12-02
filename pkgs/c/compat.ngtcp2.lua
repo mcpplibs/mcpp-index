@@ -1,0 +1,103 @@
+-- Form B pure-C in-graph source build for ngtcp2 (RFC 9000 QUIC transport).
+--
+-- Compiles all 46 core C translation units under `lib/` inside mcpp's build
+-- graph with a generated `ngtcp2/version.h` and portable `config.h`, requiring
+-- no CMake or autotools and supporting Linux (glibc/musl), macOS, Windows,
+-- Android, and iOS.
+--
+-- `staticlib` (implied by `default`) propagates `NGTCP2_STATICLIB` to both
+-- ngtcp2's own TUs and consumers so Windows headers omit `__declspec(dllimport)`.
+--
+-- GLOBAL only: the CN mirror under mcpp-res is a maintainer step; the plain
+-- string form is what the lint allows until then (docs/cn-mirror.md).
+local versions = {
+    ["1.26.0"] = {
+        url    = "https://github.com/ngtcp2/ngtcp2/releases/download/v1.26.0/ngtcp2-1.26.0.tar.gz",
+        sha256 = "85174d674e7f8fd911a827c6e483fd417b21b1f54d7853dac464cee446c8d35f",
+    },
+}
+
+package = {
+    spec        = "1",
+    namespace   = "compat",
+    name        = "ngtcp2",
+    description = "RFC 9000 QUIC protocol implementation in C (native in-graph static build)",
+    licenses    = { "MIT" },
+    repo        = "https://github.com/ngtcp2/ngtcp2",
+    type        = "package",
+
+    extensions = {
+        autoupdate = {
+            tag = "v${version}",
+            url = "https://github.com/ngtcp2/ngtcp2/releases/download/${tag}/ngtcp2-${version}.tar.gz",
+        },
+    },
+
+    xpm = {
+        linux   = { ["1.26.0"] = versions["1.26.0"] },
+        macosx  = { ["1.26.0"] = versions["1.26.0"] },
+        windows = { ["1.26.0"] = versions["1.26.0"] },
+    },
+
+    mcpp = {
+        language      = "c++23",
+        import_std    = false,
+        c_standard    = "c11",
+        include_dirs  = {
+            "*/lib/includes",
+            "*/crypto/includes",
+            "mcpp_generated/include",
+            "mcpp_generated",
+        },
+        license_files = { "*/COPYING" },
+        cflags        = {
+            "-DHAVE_CONFIG_H",
+            "-DBUILDING_NGTCP2",
+        },
+        generated_files = {
+            ["mcpp_generated/include/ngtcp2/version.h"] = [==[
+#ifndef NGTCP2_VERSION_H
+#define NGTCP2_VERSION_H
+#define NGTCP2_VERSION "1.26.0"
+#define NGTCP2_VERSION_NUM 0x011a00
+#endif /* !defined(NGTCP2_VERSION_H) */
+]==],
+            ["mcpp_generated/config.h"] = [==[
+#ifndef MCPP_NGTCP2_CONFIG_H
+#define MCPP_NGTCP2_CONFIG_H
+#if defined(_WIN32)
+#  if defined(_MSC_VER)
+#    include <BaseTsd.h>
+#    ifndef ssize_t
+#      define ssize_t SSIZE_T
+#    endif
+#  endif
+#else
+#  define HAVE_ARPA_INET_H 1
+#  define HAVE_NETINET_IN_H 1
+#  define HAVE_NETINET_IP_H 1
+#  define HAVE_UNISTD_H 1
+#endif
+#define HAVE_DECL_BE64TOH 0
+#define HAVE_DECL_BSWAP_64 0
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#  define WORDS_BIGENDIAN 1
+#endif
+#endif /* MCPP_NGTCP2_CONFIG_H */
+]==],
+        },
+        sources       = {
+            "*/lib/*.c",
+        },
+        features      = {
+            ["default"]   = { implies = { "staticlib" } },
+            ["staticlib"] = { defines = { "NGTCP2_STATICLIB" } },
+        },
+        targets       = { ["ngtcp2"] = { kind = "lib" } },
+        deps          = {},
+
+        windows = {
+            ldflags = { "-lws2_32" },
+        },
+    },
+}
