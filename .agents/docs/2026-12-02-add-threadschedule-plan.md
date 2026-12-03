@@ -1,9 +1,10 @@
 # ThreadSchedule 4.1.0
 
 ThreadSchedule ships a native mcpp manifest in its source archive. The Form A
-entry points to that manifest and uses the GitHub release asset produced by
-`mcpp publish`. The same archive serves all three platform blocks. The entry
-uses a single GitHub URL because a GitCode mirror has not been configured.
+entry `katze719.threadschedule` points to that manifest and uses the release
+asset produced by `mcpp publish`. The same archive serves all three platform
+blocks. The entry uses a single GitHub URL because a GitCode mirror has not
+been configured.
 
 The default package exposes the headers. The `modules` feature exposes the
 experimental `threadschedule` module, and the `runtime` feature links the

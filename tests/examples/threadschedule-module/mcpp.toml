@@ -7,7 +7,7 @@ standard = "c++23"
 linux = "gcc@16.2.0"
 
 [indices]
-mcpplibs = { path = "../../.." }
+katze719 = { path = "../../.." }
 
 [target.linux.dependencies]
-mcpplibs.threadschedule = { version = "=4.1.0", features = ["modules"] }
+katze719.threadschedule = { version = "=4.1.0", features = ["modules"] }

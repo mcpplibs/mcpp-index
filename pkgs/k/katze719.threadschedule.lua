@@ -1,7 +1,7 @@
 -- Form A: the release archive contains the native ThreadSchedule manifest.
 package = {
     spec = "1",
-    namespace = "mcpplibs",
+    namespace = "katze719",
     name = "threadschedule",
     description = "Thread management and scheduling for C++",
     licenses = {"MIT"},
