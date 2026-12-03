@@ -225,6 +225,12 @@ jobs:
       - name: Install macOS ODBC development headers
         if: runner.os == 'macOS' && matrix.id == 'compat:nanodbc'
         run: brew install libiodbc
+      - name: Install libsystemd build dependencies
+        if: runner.os == 'Linux' && matrix.id == 'compat:libsystemd'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build gperf rsync python3-jinja2 liblzma-dev liblz4-dev libzstd-dev
+
       - name: Resolve, build and run the actual candidate
         shell: bash
         env:

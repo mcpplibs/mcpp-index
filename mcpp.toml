@@ -242,6 +242,7 @@ members = [
     "tests/examples/libinput",
     "tests/examples/libmaxminddb",
     "tests/examples/libseat",
+    "tests/examples/libsystemd",
     "tests/examples/libudev",
     "tests/examples/bluez",
     "tests/examples/libxkbcommon",

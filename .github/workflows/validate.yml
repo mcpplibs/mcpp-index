@@ -2014,6 +2014,12 @@ jobs:
         if: runner.os == 'macOS' && contains(format(' {0} ', env.MEMBERS), ' nanodbc ')
         run: brew install libiodbc
 
+      - name: Install libsystemd build dependencies
+        if: runner.os == 'Linux' && (env.MEMBERS == '__ALL__' || contains(format(' {0} ', env.MEMBERS), ' libsystemd '))
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build gperf rsync python3-jinja2 liblzma-dev liblz4-dev libzstd-dev
+
       - name: mcpp test (workspace or affected members)
         shell: bash
         env:
