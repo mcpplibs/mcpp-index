@@ -78,7 +78,7 @@ function install()
     local native = path.join(prefix, "meson-native.ini")
     io.writefile(native, "[binaries]\npython = '/usr/bin/python3'\n")
 
-    local options = " --prefix=/usr --libdir=lib --buildtype=release --auto-features=disabled"
+    local options = " --prefix=/usr --libdir=lib --includedir=include --buildtype=release --auto-features=disabled"
         .. " -Dmode=release -Dlibc=glibc -Dtests=false -Dtranslations=false"
         .. " -Dstatic-libsystemd=false -Dman=disabled -Db_lto=false"
         .. " -Dxz=enabled -Dlz4=enabled -Dzstd=enabled -Ddefault-compression=zstd"
