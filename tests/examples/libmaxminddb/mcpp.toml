@@ -1,0 +1,9 @@
+[package]
+name = "libmaxminddb-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+libmaxminddb = "1.14.1"
+
+[indices]
+compat = { path = "../../.." }
