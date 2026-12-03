@@ -1,0 +1,9 @@
+[package]
+name = "libsystemd-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+libsystemd = "262.2"
+
+[indices]
+compat = { path = "../../.." }
