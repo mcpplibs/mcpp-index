@@ -279,6 +279,7 @@ members = [
     "tests/examples/thorvg",
     "tests/examples/tinyhttps",
     "tests/examples/tensorvia",
+    "tests/examples/threadschedule-module",
     "tests/examples/usockets",
     "tests/examples/opencl",
     "tests/examples/sycl-runtime",

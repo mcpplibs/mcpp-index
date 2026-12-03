@@ -1,0 +1,13 @@
+[package]
+name = "threadschedule-module-tests"
+version = "0.1.0"
+standard = "c++23"
+
+[toolchain]
+linux = "gcc@16.2.0"
+
+[indices]
+katze719 = { path = "../../.." }
+
+[target.linux.dependencies]
+katze719.threadschedule = { version = "=4.1.0", features = ["modules"] }
