@@ -76,7 +76,7 @@ function install()
 
     -- Meson must use the interpreter that owns the system Jinja2 package.
     local native = path.join(prefix, "meson-native.ini")
-    io.writefile(native, "[binaries]\npython3 = '/usr/bin/python3'\n")
+    io.writefile(native, "[binaries]\npython = '/usr/bin/python3'\n")
 
     local options = " --prefix=/usr --libdir=lib --buildtype=release --auto-features=disabled"
         .. " -Dmode=release -Dlibc=glibc -Dtests=false -Dtranslations=false"
