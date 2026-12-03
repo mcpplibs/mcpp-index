@@ -1,6 +1,6 @@
 # 收录 libsystemd 262.2
 
-`compat.libsystemd` 封装 systemd 发布的公共 C 接口。Linux 安装钩子使用上游 Meson 的 `libsystemd` 目标构建共享库，并通过 Meson 的安装清单复制公开头文件。包面向原生 glibc Linux。XZ、LZ4 和 Zstandard 支持按名在构建时启用，对应共享库由上游在读取压缩内容时加载。
+`compat.libsystemd` 封装 systemd 发布的公共 C 接口。Linux 安装钩子使用上游 Meson 的 `libsystemd` 目标构建共享库，并通过 Meson 的安装清单复制公开头文件。包面向原生 glibc Linux。Meson 使用系统 Python 和它安装的 Jinja2 模块。XZ、LZ4 和 Zstandard 支持按名在构建时启用，对应共享库由上游在读取压缩内容时加载。
 
 源码来自 GitHub 的 v262.2 标签归档，以 SHA-256 校验。自动更新跟踪同一标签和归档格式。打包时保留 LGPL 和上游附带的许可文件。
 

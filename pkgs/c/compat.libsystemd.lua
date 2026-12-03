@@ -74,11 +74,15 @@ function install()
     local logfile = path.join(prefix, "mcpp_libsystemd_build.log")
     io.writefile(logfile, "")
 
+    -- Meson must use the interpreter that owns the system Jinja2 package.
+    local native = path.join(prefix, "meson-native.ini")
+    io.writefile(native, "[binaries]\npython3 = '/usr/bin/python3'\n")
+
     local options = " --prefix=/usr --libdir=lib --buildtype=release --auto-features=disabled"
         .. " -Dmode=release -Dlibc=glibc -Dtests=false -Dtranslations=false"
         .. " -Dstatic-libsystemd=false -Dman=disabled -Db_lto=false"
         .. " -Dxz=enabled -Dlz4=enabled -Dzstd=enabled -Ddefault-compression=zstd"
-    local setup = "CC=/usr/bin/cc CXX=/usr/bin/c++ meson setup "
+    local setup = "CC=/usr/bin/cc CXX=/usr/bin/c++ meson setup --native-file " .. quote(native) .. " "
         .. quote(build) .. " " .. quote(source) .. options
     if not run(setup, logfile) then return false end
     local jobs = math.max(1, math.min(tonumber(os.getenv("MCPP_JOBS")) or 4, 4))
@@ -106,7 +110,7 @@ lib = prefix / "lib"
 lib.mkdir(exist_ok=True)
 shutil.copy2(build / "libsystemd.so.0", lib / "libsystemd.so.0")
 ]==]
-    if not run("python3 -c " .. quote(stage) .. " " .. quote(build) .. " " .. quote(prefix), logfile) then
+    if not run("/usr/bin/python3 -c " .. quote(stage) .. " " .. quote(build) .. " " .. quote(prefix), logfile) then
         return false
     end
     os.cp(path.join(source, "LICENSE.LGPL2.1"), prefix)

@@ -230,7 +230,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends meson ninja-build gperf rsync python3-jinja2 liblzma-dev liblz4-dev libzstd-dev
-          echo "PYTHONPATH=$PYTHONPATH:/usr/lib/python3/dist-packages" >> "$GITHUB_ENV"
 
       - name: Resolve, build and run the actual candidate
         shell: bash
