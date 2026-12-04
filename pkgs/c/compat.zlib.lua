@@ -17,24 +17,8 @@ package = {
                 sha256 = "b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1",
             },
         },
-        macosx = {
-            ["1.3.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/madler/zlib/archive/refs/tags/v1.3.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/zlib/releases/download/1.3.2/zlib-1.3.2.tar.gz",
-                },
-                sha256 = "b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1",
-            },
-        },
-        windows = {
-            ["1.3.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/madler/zlib/archive/refs/tags/v1.3.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/zlib/releases/download/1.3.2/zlib-1.3.2.tar.gz",
-                },
-                sha256 = "b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

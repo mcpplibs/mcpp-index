@@ -16,6 +16,8 @@ from pathlib import Path
 from xpkgindex_update.manifest import inventory, version_blocks
 
 ROOT = Path(__file__).resolve().parents[2]
+# The index's reading of a descriptor's xpm table, beside this file's tree.
+XPM = Path(__file__).resolve().parents[1] / "xpm.lua"
 
 
 def base_descriptors(base: str) -> set[str]:
@@ -66,40 +68,12 @@ def immutable_commit_snapshot(info: dict) -> bool:
 
 # A version's value as Lua evaluates it, keyed (platform, version): what a
 # version names when its text was written differently -- a table that moved
-# from a local variable into place, a function call written out -- and named
-# the same payload. Nothing is executed but the descriptor's top level, in a
-# sandbox where `import` answers stubs; hooks are not called.
-_EVALUATE = r"""
-local path = ...
-local stub = setmetatable({}, { __index = function() return function() end end })
-local env = setmetatable({ import = function() return stub end }, { __index = _G })
-assert(loadfile(path, "t", env))()
-local function ser(v, out)
-  if type(v) == "table" then
-    local keys = {}
-    for k in pairs(v) do keys[#keys + 1] = k end
-    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
-    out[#out + 1] = "{"
-    for _, k in ipairs(keys) do out[#out + 1] = tostring(k) .. "="; ser(v[k], out); out[#out + 1] = "," end
-    out[#out + 1] = "}"
-  else
-    out[#out + 1] = type(v) .. ":" .. tostring(v)
-  end
-end
-for plat, entries in pairs(env.package.xpm or {}) do
-  if type(entries) == "table" then
-    for version, value in pairs(entries) do
-      local out = {}
-      ser(value, out)
-      io.write(plat, "\t", tostring(version), "\t", table.concat(out), "\n")
-    end
-  end
-end
-"""
-
-
+# from a local variable into place, a platform that now refers to another
+# (`macosx = { ref = "linux" }`) -- and named the same payload. tests/xpm.lua
+# runs nothing but the descriptor's top level, in a sandbox where `import`
+# answers stubs, and resolves platform references as the installer does.
 def evaluated_versions(text: str) -> dict[tuple[str, str], str] | None:
-    """Every (platform, version) of a descriptor and its value as Lua evaluates
+    """Every (platform, key) of a descriptor and its value as Lua evaluates
     it; None where no Lua interpreter is installed."""
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -107,10 +81,9 @@ def evaluated_versions(text: str) -> dict[tuple[str, str], str] | None:
     import tempfile
     with tempfile.TemporaryDirectory() as directory:
         descriptor = Path(directory) / "descriptor.lua"
-        script = Path(directory) / "evaluate.lua"
         descriptor.write_text(text, encoding="utf-8")
-        script.write_text(_EVALUATE, encoding="utf-8")
-        run = subprocess.run([lua, str(script), str(descriptor)], capture_output=True, text=True)
+        run = subprocess.run([lua, str(XPM), "values", str(descriptor)],
+                             capture_output=True, text=True)
     if run.returncode != 0:
         return None
     out = {}

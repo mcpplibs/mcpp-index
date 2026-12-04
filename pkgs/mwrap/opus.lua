@@ -41,37 +41,7 @@ package = {
                 sha256 = "b20d3991aea134f0dceb090f60b700b36c99a94e70b8236304fddd0d53718dd6",
             },
         },
-        macosx = {
-            ["1.6.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/opus-m/releases/download/mwrap-1.6.1.1/opus-m-1.6.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-opus/releases/download/1.6.1.1/opus-m-1.6.1.1.tar.gz",
-                },
-                sha256 = "4683ce7c1224018c0963afcf90f188192aa71ad8983a216a34ba55b04b1cac38",
-            },
-            ["1.6.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/opus-m/releases/download/mwrap-1.6.1/opus-m-1.6.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-opus/releases/download/1.6.1/opus-m-1.6.1.tar.gz",
-                },
-                sha256 = "b20d3991aea134f0dceb090f60b700b36c99a94e70b8236304fddd0d53718dd6",
-            },
-        },
-        windows = {
-            ["1.6.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/opus-m/releases/download/mwrap-1.6.1.1/opus-m-1.6.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-opus/releases/download/1.6.1.1/opus-m-1.6.1.1.tar.gz",
-                },
-                sha256 = "4683ce7c1224018c0963afcf90f188192aa71ad8983a216a34ba55b04b1cac38",
-            },
-            ["1.6.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/opus-m/releases/download/mwrap-1.6.1/opus-m-1.6.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-opus/releases/download/1.6.1/opus-m-1.6.1.tar.gz",
-                },
-                sha256 = "b20d3991aea134f0dceb090f60b700b36c99a94e70b8236304fddd0d53718dd6",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

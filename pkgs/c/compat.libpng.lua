@@ -40,36 +40,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.6.43"] = {
-                url    = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.43.tar.gz",
-                sha256 = "fecc95b46cf05e8e3fc8a414750e0ba5aad00d89e9fdf175e94ff041caf1a03a",
-            },
-            ["1.6.59"] = {
-                url = {
-                    GLOBAL = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/libpng/releases/download/1.6.59/libpng-1.6.59.tar.gz",
-                },
-                sha256 = "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.6.43"] = {
-                url    = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.43.tar.gz",
-                sha256 = "fecc95b46cf05e8e3fc8a414750e0ba5aad00d89e9fdf175e94ff041caf1a03a",
-            },
-            ["1.6.59"] = {
-                url = {
-                    GLOBAL = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/libpng/releases/download/1.6.59/libpng-1.6.59.tar.gz",
-                },
-                sha256 = "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -31,17 +31,7 @@ package = {
                 sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
             },
         },
-        macosx = {
-            ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
-                sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
-            },
-        },
-        windows = {
-            ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
-                sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

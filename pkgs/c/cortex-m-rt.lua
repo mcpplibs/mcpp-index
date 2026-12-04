@@ -51,24 +51,8 @@ package = {
                 sha256 = "d3c76c1cf7fde4d45a1842e96185d6f972a41a8940463622d40ffa1722ba88d7",
             },
         },
-        macosx = {
-            ["0.2.5"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/cortex-m-rt/archive/refs/tags/0.2.5.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/cortex-m-rt/releases/download/0.2.5/cortex-m-rt-0.2.5.tar.gz",
-                },
-                sha256 = "d3c76c1cf7fde4d45a1842e96185d6f972a41a8940463622d40ffa1722ba88d7",
-            },
-        },
-        windows = {
-            ["0.2.5"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/cortex-m-rt/archive/refs/tags/0.2.5.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/cortex-m-rt/releases/download/0.2.5/cortex-m-rt-0.2.5.tar.gz",
-                },
-                sha256 = "d3c76c1cf7fde4d45a1842e96185d6f972a41a8940463622d40ffa1722ba88d7",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.

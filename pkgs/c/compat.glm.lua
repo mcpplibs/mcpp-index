@@ -54,24 +54,8 @@ package = {
                 sha256 = "19edf2e860297efab1c74950e6076bf4dad9de483826bc95e2e0f2c758a43f65",
             },
         },
-        macosx = {
-            ["1.0.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/g-truc/glm/archive/refs/tags/1.0.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/glm/releases/download/1.0.2/glm-1.0.2.tar.gz",
-                },
-                sha256 = "19edf2e860297efab1c74950e6076bf4dad9de483826bc95e2e0f2c758a43f65",
-            },
-        },
-        windows = {
-            ["1.0.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/g-truc/glm/archive/refs/tags/1.0.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/glm/releases/download/1.0.2/glm-1.0.2.tar.gz",
-                },
-                sha256 = "19edf2e860297efab1c74950e6076bf4dad9de483826bc95e2e0f2c758a43f65",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -101,143 +101,28 @@ package = {
                 sha256 = "cb7c7fe4f2f6dd60784951262875d317e8a107642af01bad6ea4b3a106fc43f2",
             },
         },
-        macosx = {
-            ["0.5.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.5.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.5.2/std-freestanding-0.5.2.tar.gz",
-                },
-                sha256 = "c919229d97bd06ec1ba67fd92e0570b33addb239d517839ab39aec1bddaaf7f2",
-            },
-            ["0.5.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.5.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.5.1/std-freestanding-0.5.1.tar.gz",
-                },
-                sha256 = "56b30a09b75a23f8a1b465f2975d61a95de4b88c4bea58d3de889b094eb4ed3c",
-            },
-            ["0.2.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.2.0/std-freestanding-0.2.0.tar.gz",
-                },
-                sha256 = "c0026e6aa85d207b3dd00c3f2fe2674174c2e25d86a162f64fe70742420efb00",
-            },
-            ["0.3.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.3.0/std-freestanding-0.3.0.tar.gz",
-                },
-                sha256 = "04c02fc42d1fb608a831ff6a1c780a4c12901d8d1d680bd602cb4ff439eedf9a",
-            },
-            ["0.3.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.3.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.3.1/std-freestanding-0.3.1.tar.gz",
-                },
-                sha256 = "7e9433c037d05940a6680f0a82ea979345535f902d5ee6a4c7b4b352319527e5",
-            },
-            ["0.3.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.3.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.3.2/std-freestanding-0.3.2.tar.gz",
-                },
-                sha256 = "8cd1687b2a02a53729fe8d97319b862f92a9c00ae2fb51985332fdbe0c1332c2",
-            },
-            ["0.4.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.4.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.4.0/std-freestanding-0.4.0.tar.gz",
-                },
-                sha256 = "a0306d470f524f7ac32fca2ab46a46435a66dc0eb9b4960ada013a905f66b9a6",
-            },
-            ["0.5.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.5.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.5.0/std-freestanding-0.5.0.tar.gz",
-                },
-                sha256 = "cb7c7fe4f2f6dd60784951262875d317e8a107642af01bad6ea4b3a106fc43f2",
-            },
-        },
-        windows = {
-            ["0.5.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.5.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.5.2/std-freestanding-0.5.2.tar.gz",
-                },
-                sha256 = "c919229d97bd06ec1ba67fd92e0570b33addb239d517839ab39aec1bddaaf7f2",
-            },
-            ["0.5.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.5.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.5.1/std-freestanding-0.5.1.tar.gz",
-                },
-                sha256 = "56b30a09b75a23f8a1b465f2975d61a95de4b88c4bea58d3de889b094eb4ed3c",
-            },
-            -- ⚠️ THE ONLY PLATFORM WITH A `deps`, AND IT IS A PROPERTY OF THE
-            -- TOOLCHAIN PAYLOAD RATHER THAN OF WINDOWS.
-            --
-            -- This package needs libc++'s headers. On linux and macosx the
-            -- llvm payload ships them and `build.mcpp` finds them under
-            -- `mcpp::toolchain_dir()`; the Windows payload builds clang
-            -- against the MSVC standard library and ships no libc++ at all,
-            -- so there the headers have to come from somewhere. They come
-            -- from here.
-            --
-            -- ⚠️ `deps` IS PER-PLATFORM, NOT PER-VERSION, so this also applies
-            -- to 0.2.0 through 0.4.0 -- which do not look for the package and
-            -- could not build on Windows at all. The cost is one small
-            -- download on a configuration that never worked; the alternative
-            -- is no mechanism for 0.5.0, which does.
-            --
-            -- The version is pinned rather than `@latest` for the reason
-            -- compat.openssl pins glibc: these headers are read by the SAME
-            -- clang the payload ships, and a newer libc++ is free to require
-            -- a newer compiler than the one that will read it.
-            deps = { "xim:libcxx-headers@22.1.8" },
-            ["0.2.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.2.0/std-freestanding-0.2.0.tar.gz",
-                },
-                sha256 = "c0026e6aa85d207b3dd00c3f2fe2674174c2e25d86a162f64fe70742420efb00",
-            },
-            ["0.3.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.3.0/std-freestanding-0.3.0.tar.gz",
-                },
-                sha256 = "04c02fc42d1fb608a831ff6a1c780a4c12901d8d1d680bd602cb4ff439eedf9a",
-            },
-            ["0.3.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.3.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.3.1/std-freestanding-0.3.1.tar.gz",
-                },
-                sha256 = "7e9433c037d05940a6680f0a82ea979345535f902d5ee6a4c7b4b352319527e5",
-            },
-            ["0.3.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.3.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.3.2/std-freestanding-0.3.2.tar.gz",
-                },
-                sha256 = "8cd1687b2a02a53729fe8d97319b862f92a9c00ae2fb51985332fdbe0c1332c2",
-            },
-            ["0.4.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.4.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.4.0/std-freestanding-0.4.0.tar.gz",
-                },
-                sha256 = "a0306d470f524f7ac32fca2ab46a46435a66dc0eb9b4960ada013a905f66b9a6",
-            },
-            ["0.5.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding/archive/refs/tags/0.5.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding/releases/download/0.5.0/std-freestanding-0.5.0.tar.gz",
-                },
-                sha256 = "cb7c7fe4f2f6dd60784951262875d317e8a107642af01bad6ea4b3a106fc43f2",
-            },
-        },
+        macosx = { ref = "linux" },
+        -- ⚠️ THE ONLY PLATFORM WITH A `deps`, AND IT IS A PROPERTY OF THE
+        -- TOOLCHAIN PAYLOAD RATHER THAN OF WINDOWS.
+        --
+        -- This package needs libc++'s headers. On linux and macosx the
+        -- llvm payload ships them and `build.mcpp` finds them under
+        -- `mcpp::toolchain_dir()`; the Windows payload builds clang
+        -- against the MSVC standard library and ships no libc++ at all,
+        -- so there the headers have to come from somewhere. They come
+        -- from here.
+        --
+        -- ⚠️ `deps` IS PER-PLATFORM, NOT PER-VERSION, so this also applies
+        -- to 0.2.0 through 0.4.0 -- which do not look for the package and
+        -- could not build on Windows at all. The cost is one small
+        -- download on a configuration that never worked; the alternative
+        -- is no mechanism for 0.5.0, which does.
+        --
+        -- The version is pinned rather than `@latest` for the reason
+        -- compat.openssl pins glibc: these headers are read by the SAME
+        -- clang the payload ships, and a newer libc++ is free to require
+        -- a newer compiler than the one that will read it.
+        windows = { ref = "linux", deps = { "xim:libcxx-headers@22.1.8" } },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.

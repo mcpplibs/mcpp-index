@@ -27,24 +27,8 @@ package = {
                 sha256 = "7fa616e3046edfa7a28a32d5f9eacfd23f92900fe1f8ccd988c1662f30454562",
             },
         },
-        macosx = {
-            ["1.7.19"] = {
-                url    = {
-                    GLOBAL = "https://github.com/DaveGamble/cJSON/archive/refs/tags/v1.7.19.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/cjson/releases/download/1.7.19/cjson-1.7.19.tar.gz",
-                },
-                sha256 = "7fa616e3046edfa7a28a32d5f9eacfd23f92900fe1f8ccd988c1662f30454562",
-            },
-        },
-        windows = {
-            ["1.7.19"] = {
-                url    = {
-                    GLOBAL = "https://github.com/DaveGamble/cJSON/archive/refs/tags/v1.7.19.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/cjson/releases/download/1.7.19/cjson-1.7.19.tar.gz",
-                },
-                sha256 = "7fa616e3046edfa7a28a32d5f9eacfd23f92900fe1f8ccd988c1662f30454562",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -26,17 +26,7 @@ package = {
                 sha256 = "1be555500de48775cc768718e3fe1d0a65c0a74ae740cc0fbe9705111527aa9c",
             },
         },
-        macosx = {
-            ["0.1.0"] = {
-                url    = "https://github.com/HuxerUI/Lib-Map/archive/refs/tags/v0.1.0.tar.gz",
-                sha256 = "1be555500de48775cc768718e3fe1d0a65c0a74ae740cc0fbe9705111527aa9c",
-            },
-        },
-        windows = {
-            ["0.1.0"] = {
-                url    = "https://github.com/HuxerUI/Lib-Map/archive/refs/tags/v0.1.0.tar.gz",
-                sha256 = "1be555500de48775cc768718e3fe1d0a65c0a74ae740cc0fbe9705111527aa9c",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

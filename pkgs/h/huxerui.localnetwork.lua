@@ -29,17 +29,7 @@ package = {
                 sha256 = "1258ed16fdc8a2807a7bb8027e918e9df034387c15fd76fcc27d5fdc88d3a213",
             },
         },
-        macosx = {
-            ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-LocalNetwork/archive/refs/tags/v0.1.1.tar.gz",
-                sha256 = "1258ed16fdc8a2807a7bb8027e918e9df034387c15fd76fcc27d5fdc88d3a213",
-            },
-        },
-        windows = {
-            ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-LocalNetwork/archive/refs/tags/v0.1.1.tar.gz",
-                sha256 = "1258ed16fdc8a2807a7bb8027e918e9df034387c15fd76fcc27d5fdc88d3a213",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

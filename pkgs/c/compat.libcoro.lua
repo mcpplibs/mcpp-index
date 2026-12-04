@@ -79,24 +79,8 @@ package = {
                 sha256 = "895ca24e6c73b994423fc187c86c635f5c2f20a1def2886b7397c40236f4c33b",
             },
         },
-        macosx = {
-            ["0.16.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/jbaldwin/libcoro/archive/refs/tags/v0.16.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcoro/releases/download/0.16.0/libcoro-0.16.0.tar.gz",
-                },
-                sha256 = "895ca24e6c73b994423fc187c86c635f5c2f20a1def2886b7397c40236f4c33b",
-            },
-        },
-        windows = {
-            ["0.16.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/jbaldwin/libcoro/archive/refs/tags/v0.16.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcoro/releases/download/0.16.0/libcoro-0.16.0.tar.gz",
-                },
-                sha256 = "895ca24e6c73b994423fc187c86c635f5c2f20a1def2886b7397c40236f4c33b",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

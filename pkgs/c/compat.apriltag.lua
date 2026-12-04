@@ -35,28 +35,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["3.4.5"] = {
-                url    = {
-                    GLOBAL = "https://github.com/AprilRobotics/apriltag/archive/refs/tags/v3.4.5.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/apriltag/releases/download/3.4.5/apriltag-3.4.5.tar.gz",
-                },
-                sha256 = "3749f48220db78c29c375a373861f4e1f4138e5dbae3c298584e96cfcc556515",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["3.4.5"] = {
-                url    = {
-                    GLOBAL = "https://github.com/AprilRobotics/apriltag/archive/refs/tags/v3.4.5.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/apriltag/releases/download/3.4.5/apriltag-3.4.5.tar.gz",
-                },
-                sha256 = "3749f48220db78c29c375a373861f4e1f4138e5dbae3c298584e96cfcc556515",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

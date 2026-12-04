@@ -61,28 +61,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.0.5"] = {
-                url    = {
-                    GLOBAL = "https://github.com/cameron314/concurrentqueue/archive/refs/tags/v1.0.5.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/concurrentqueue/releases/download/1.0.5/concurrentqueue-1.0.5.tar.gz",
-                },
-                sha256 = "4d6368a27492d86011fde5ca0cf386dce7c49cd425aa3d9b063ca6ec373a6ef3",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.0.5"] = {
-                url    = {
-                    GLOBAL = "https://github.com/cameron314/concurrentqueue/archive/refs/tags/v1.0.5.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/concurrentqueue/releases/download/1.0.5/concurrentqueue-1.0.5.tar.gz",
-                },
-                sha256 = "4d6368a27492d86011fde5ca0cf386dce7c49cd425aa3d9b063ca6ec373a6ef3",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

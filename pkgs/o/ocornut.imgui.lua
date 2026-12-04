@@ -29,24 +29,8 @@ package = {
                 sha256 = "dec31c8317cd9216097789f6cde1295616f8a0a7568037b9e6c84db01fcc4f7f",
             },
         },
-        macosx = {
-            ["1.92.8"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/imgui-m/archive/refs/tags/1.92.8.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/imgui/releases/download/1.92.8/imgui-m-1.92.8.tar.gz",
-                },
-                sha256 = "dec31c8317cd9216097789f6cde1295616f8a0a7568037b9e6c84db01fcc4f7f",
-            },
-        },
-        windows = {
-            ["1.92.8"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/imgui-m/archive/refs/tags/1.92.8.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/imgui/releases/download/1.92.8/imgui-m-1.92.8.tar.gz",
-                },
-                sha256 = "dec31c8317cd9216097789f6cde1295616f8a0a7568037b9e6c84db01fcc4f7f",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- (无 `mcpp` 字段 —— 默认查找会命中 <verdir>/*/mcpp.toml)

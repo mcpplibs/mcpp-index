@@ -26,28 +26,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/circular_buffer/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-circular-buffer/releases/download/1.92.0/boost-circular-buffer-1.92.0.tar.gz",
-                },
-                sha256 = "0845c8f06fe5a40ef5955360f37054bd8bb856d2ecd4ae5daa8c04252358e34e",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/circular_buffer/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-circular-buffer/releases/download/1.92.0/boost-circular-buffer-1.92.0.tar.gz",
-                },
-                sha256 = "0845c8f06fe5a40ef5955360f37054bd8bb856d2ecd4ae5daa8c04252358e34e",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

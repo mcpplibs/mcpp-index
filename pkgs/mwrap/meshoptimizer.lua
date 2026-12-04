@@ -35,37 +35,7 @@ package = {
                 sha256 = "663638294c4e54cb37fce138019c5d597e07ee8df25ab11dfa75ff2d772a37d4",
             },
         },
-        macosx = {
-            ["1.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/meshoptimizer-m/releases/download/mwrap-1.3/meshoptimizer-m-1.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-meshoptimizer/releases/download/1.3/meshoptimizer-m-1.3.tar.gz",
-                },
-                sha256 = "5172030f7b27b757cff2945d661e12969a191b08ed8b8ce19e70220fd3654e7e",
-            },
-            ["1.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/meshoptimizer-m/releases/download/mwrap-1.3.1/meshoptimizer-m-1.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-meshoptimizer/releases/download/1.3.1/meshoptimizer-m-1.3.1.tar.gz",
-                },
-                sha256 = "663638294c4e54cb37fce138019c5d597e07ee8df25ab11dfa75ff2d772a37d4",
-            },
-        },
-        windows = {
-            ["1.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/meshoptimizer-m/releases/download/mwrap-1.3/meshoptimizer-m-1.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-meshoptimizer/releases/download/1.3/meshoptimizer-m-1.3.tar.gz",
-                },
-                sha256 = "5172030f7b27b757cff2945d661e12969a191b08ed8b8ce19e70220fd3654e7e",
-            },
-            ["1.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/meshoptimizer-m/releases/download/mwrap-1.3.1/meshoptimizer-m-1.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-meshoptimizer/releases/download/1.3.1/meshoptimizer-m-1.3.1.tar.gz",
-                },
-                sha256 = "663638294c4e54cb37fce138019c5d597e07ee8df25ab11dfa75ff2d772a37d4",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

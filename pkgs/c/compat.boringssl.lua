@@ -32,18 +32,8 @@ package = {
                 sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
             },
         },
-        macosx = {
-            ["0.20261105.0"] = {
-                url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
-                sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
-            },
-        },
-        windows = {
-            ["0.20261105.0"] = {
-                url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
-                sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

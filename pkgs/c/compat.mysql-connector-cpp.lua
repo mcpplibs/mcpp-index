@@ -27,19 +27,11 @@ package = {
             },
         },
         macosx = {
+            ref = "linux",
             deps = {
                 "compat:libmysqlclient@8.4.6",
                 "compat:openssl@3.5.9",
                 "xim:cmake@latest",
-            },
-            ["26.7.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mysql/mysql-connector-cpp/archive/refs/tags/26.7.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0.tar.gz",
-                },
-                sha256 = "b2299862eefc33fd71c0aac68328305671805fc955e6bd2578ef205c10f98550",
-                -- 1: built against compat.openssl 3.5.9 (was 3.5.1).
-                revision = 1,
             },
         },
     },

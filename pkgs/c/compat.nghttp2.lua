@@ -19,18 +19,8 @@ package = {
                 sha256 = "c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116",
             },
         },
-        macosx = {
-            ["1.71.0"] = {
-                url = "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.xz",
-                sha256 = "c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116",
-            },
-        },
-        windows = {
-            ["1.71.0"] = {
-                url = "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.xz",
-                sha256 = "c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
     mcpp = {
         language = "c++23",

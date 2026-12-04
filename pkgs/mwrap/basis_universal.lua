@@ -39,37 +39,7 @@ package = {
                 sha256 = "6ee80febbb23b4ae961855328e59e47492b5ea4ed33fdbfa6972dabf39b94f8e",
             },
         },
-        macosx = {
-            ["2.50"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/basis-universal-m/releases/download/mwrap-2.50/basis-universal-m-2.50.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-basis-universal/releases/download/2.50/basis-universal-m-2.50.tar.gz",
-                },
-                sha256 = "eb114f2026bb408fd73cc77852fc7539441d2717bac36bdc10bf7f4d09228921",
-            },
-            ["2.50.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/basis-universal-m/releases/download/mwrap-2.50.1/basis-universal-m-2.50.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-basis-universal/releases/download/2.50.1/basis-universal-m-2.50.1.tar.gz",
-                },
-                sha256 = "6ee80febbb23b4ae961855328e59e47492b5ea4ed33fdbfa6972dabf39b94f8e",
-            },
-        },
-        windows = {
-            ["2.50"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/basis-universal-m/releases/download/mwrap-2.50/basis-universal-m-2.50.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-basis-universal/releases/download/2.50/basis-universal-m-2.50.tar.gz",
-                },
-                sha256 = "eb114f2026bb408fd73cc77852fc7539441d2717bac36bdc10bf7f4d09228921",
-            },
-            ["2.50.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/basis-universal-m/releases/download/mwrap-2.50.1/basis-universal-m-2.50.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-basis-universal/releases/download/2.50.1/basis-universal-m-2.50.1.tar.gz",
-                },
-                sha256 = "6ee80febbb23b4ae961855328e59e47492b5ea4ed33fdbfa6972dabf39b94f8e",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

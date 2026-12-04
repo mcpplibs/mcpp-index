@@ -65,15 +65,7 @@ package = {
                 sha256 = "991e9928e0fde0bd9a9fdc80229d976438f03d953b6679a6a71edab258c54baa",
             },
         },
-        macosx = {
-            ["1.83.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/grpc-m/archive/refs/tags/v1.83.0-4.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/grpc/releases/download/1.83.0/grpc-m-1.83.0-4.tar.gz",
-                },
-                sha256 = "991e9928e0fde0bd9a9fdc80229d976438f03d953b6679a6a71edab258c54baa",
-            },
-        },
+        macosx = { ref = "linux" },
         -- No windows block, and the reason is a DEPENDENCY rather than gRPC:
         -- compat.openssl has no windows xpm entry ("windows deferred —
         -- requires prebuilt MSVC libs"), so resolution there fails with

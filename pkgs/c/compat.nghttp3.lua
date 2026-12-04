@@ -33,18 +33,8 @@ package = {
                 sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
             },
         },
-        macosx = {
-            ["1.19.0"] = {
-                url    = "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.gz",
-                sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
-            },
-        },
-        windows = {
-            ["1.19.0"] = {
-                url    = "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.gz",
-                sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -41,24 +41,8 @@ package = {
                 sha256 = "507555191c27768dc469cf7e435ceca0f2819a241f141b3d36a61c6396e500c4",
             },
         },
-        macosx = {
-            ["2026.07.31"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mattreecebentley/plf_hive/archive/085899f55591e77d49ed168be4594200aa0f0c3a.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/plf-hive/releases/download/2026.07.31/plf-hive-2026.07.31.tar.gz",
-                },
-                sha256 = "507555191c27768dc469cf7e435ceca0f2819a241f141b3d36a61c6396e500c4",
-            },
-        },
-        windows = {
-            ["2026.07.31"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mattreecebentley/plf_hive/archive/085899f55591e77d49ed168be4594200aa0f0c3a.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/plf-hive/releases/download/2026.07.31/plf-hive-2026.07.31.tar.gz",
-                },
-                sha256 = "507555191c27768dc469cf7e435ceca0f2819a241f141b3d36a61c6396e500c4",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

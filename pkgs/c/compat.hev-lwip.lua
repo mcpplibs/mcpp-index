@@ -21,18 +21,8 @@ package = {
                 sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
             },
         },
-        macosx = {
-            ["2.2.1.12"] = {
-                url = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
-                sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
-            },
-        },
-        windows = {
-            ["2.2.1.12"] = {
-                url = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
-                sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

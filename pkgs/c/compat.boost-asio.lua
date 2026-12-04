@@ -65,28 +65,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/asio/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-asio/releases/download/1.92.0/boost-asio-1.92.0.tar.gz",
-                },
-                sha256 = "9aff35259a81bc08cf7a4498cec06e8e35a645a54b917ae16c3e5884fd260ecb",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/asio/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-asio/releases/download/1.92.0/boost-asio-1.92.0.tar.gz",
-                },
-                sha256 = "9aff35259a81bc08cf7a4498cec06e8e35a645a54b917ae16c3e5884fd260ecb",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

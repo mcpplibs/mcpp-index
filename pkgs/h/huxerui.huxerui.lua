@@ -155,80 +155,38 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["0.3.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.3.0/huxerui-0.3.0.tar.gz",
-                },
-                sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
-            },
-            ["0.4.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
-                sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
-            },
-            ["0.5.5"] = {
-                url = {
-                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.5.5.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.5.5/huxerui-0.5.5.tar.gz",
-                },
-                sha256 = "a968ab1756dc4dda56cd39495706b2e60eca333104d05b7a8e133b45285a768e",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            -- NO `xim:wix`, and that is not an oversight.
-            --
-            -- `mcpp emit xpkg` emits `deps = { "xim:wix@5.0.2" }` here because
-            -- upstream declares wix on the HOST axis (top-level
-            -- `[xlings.workspace]`), and the host axis is the one a descriptor
-            -- CAN carry. Emitted is not the same as "every consumer needs it".
-            --
-            -- wix.exe builds an MSI. Nothing else in the SDK touches it, the
-            -- rule tolerates its absence by design --
-            --
-            --     inline ... wix() {
-            --         const std::string root = mcpp::xpkg_dir("xim", "wix");
-            --         if (root.empty()) return {};
-            --
-            -- and upstream's own manifest says an application that asks
-            -- huxerui.rules for an installer "declares this line too". So the
-            -- dependency belongs to that application, not to everyone who
-            -- imports huxerui on Windows.
-            --
-            -- Declaring it here was also actively breaking: `xim:wix`'s
-            -- install hook fails on a clean Windows runner --
-            --
-            --     E_INTERNAL: [wix] failed: install hook failed:
-            --     tar -xf "...\xim-x-wix\5.0.2\.nupkg\wix.nupkg" -C "...\tool"
-            --     ; wix installed but registered none of its declared programs
-            --
-            -- which took every Windows consumer of this package down with it,
-            -- for a tool almost none of them would ever run. Reported against
-            -- xim-pkgindex separately; this descriptor should not have been
-            -- asking for it either way.
-            ["0.3.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.3.0/huxerui-0.3.0.tar.gz",
-                },
-                sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
-            },
-            ["0.4.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
-                sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
-            },
-            ["0.5.5"] = {
-                url = {
-                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.5.5.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.5.5/huxerui-0.5.5.tar.gz",
-                },
-                sha256 = "a968ab1756dc4dda56cd39495706b2e60eca333104d05b7a8e133b45285a768e",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux", deps = {} },
+        -- NO `xim:wix`, and that is not an oversight.
+        --
+        -- `mcpp emit xpkg` emits `deps = { "xim:wix@5.0.2" }` here because
+        -- upstream declares wix on the HOST axis (top-level
+        -- `[xlings.workspace]`), and the host axis is the one a descriptor
+        -- CAN carry. Emitted is not the same as "every consumer needs it".
+        --
+        -- wix.exe builds an MSI. Nothing else in the SDK touches it, the
+        -- rule tolerates its absence by design --
+        --
+        --     inline ... wix() {
+        --         const std::string root = mcpp::xpkg_dir("xim", "wix");
+        --         if (root.empty()) return {};
+        --
+        -- and upstream's own manifest says an application that asks
+        -- huxerui.rules for an installer "declares this line too". So the
+        -- dependency belongs to that application, not to everyone who
+        -- imports huxerui on Windows.
+        --
+        -- Declaring it here was also actively breaking: `xim:wix`'s
+        -- install hook fails on a clean Windows runner --
+        --
+        --     E_INTERNAL: [wix] failed: install hook failed:
+        --     tar -xf "...\xim-x-wix\5.0.2\.nupkg\wix.nupkg" -C "...\tool"
+        --     ; wix installed but registered none of its declared programs
+        --
+        -- which took every Windows consumer of this package down with it,
+        -- for a tool almost none of them would ever run. Reported against
+        -- xim-pkgindex separately; this descriptor should not have been
+        -- asking for it either way.
+        windows = { ref = "linux", deps = {} },
     },
 
     -- NO `mcpp` SEGMENT, deliberately. This is shape D (external Form-A module

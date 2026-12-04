@@ -53,24 +53,8 @@ package = {
                 sha256 = "118d8601c12dd6a44f52423e68ca9083cc9f2bfe72da7a8c1acb22a80ae3550b",
             },
         },
-        macosx = {
-            ["0.12"] = {
-                url = {
-                    GLOBAL = "https://github.com/xiph/opusfile/releases/download/v0.12/opusfile-0.12.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/opusfile/releases/download/0.12/opusfile-0.12.tar.gz",
-                },
-                sha256 = "118d8601c12dd6a44f52423e68ca9083cc9f2bfe72da7a8c1acb22a80ae3550b",
-            },
-        },
-        windows = {
-            ["0.12"] = {
-                url = {
-                    GLOBAL = "https://github.com/xiph/opusfile/releases/download/v0.12/opusfile-0.12.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/opusfile/releases/download/0.12/opusfile-0.12.tar.gz",
-                },
-                sha256 = "118d8601c12dd6a44f52423e68ca9083cc9f2bfe72da7a8c1acb22a80ae3550b",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

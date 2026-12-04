@@ -34,28 +34,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/variant2/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-variant2/releases/download/1.92.0/boost-variant2-1.92.0.tar.gz",
-                },
-                sha256 = "3137ec23fdfa5c7d67e31b5227b8ffd0dd918dec8f2fb9b6cebcb998f65c7180",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/variant2/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-variant2/releases/download/1.92.0/boost-variant2-1.92.0.tar.gz",
-                },
-                sha256 = "3137ec23fdfa5c7d67e31b5227b8ffd0dd918dec8f2fb9b6cebcb998f65c7180",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

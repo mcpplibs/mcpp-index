@@ -95,24 +95,8 @@ package = {
                 sha256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
             },
         },
-        macosx = {
-            ["1.6.1"] = {
-                url = {
-                    GLOBAL = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/opus/releases/download/1.6.1/opus-1.6.1.tar.gz",
-                },
-                sha256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
-            },
-        },
-        windows = {
-            ["1.6.1"] = {
-                url = {
-                    GLOBAL = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/opus/releases/download/1.6.1/opus-1.6.1.tar.gz",
-                },
-                sha256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

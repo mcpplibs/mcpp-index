@@ -55,66 +55,8 @@ package = {
                 sha256 = "63a9aae63140f22e518a4ee758332afd5b5037d916731dc9c8339dea1a1e1010",
             },
         },
-        macosx = {
-            ["1.92.0.0.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.92.0.0.0.1/boost-module-v1.92.0.0.0.1.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.92.0.0.0.1/boost-module-v1.92.0.0.0.1.tar.xz",
-                },
-                sha256 = "bec470ae071325a47aeaa62f58fce304b2ad2c0658832b7392eb1fbc9794657f",
-            },
-            ["1.92.0.0.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.92.0.0.0.0/boost-module-v1.92.0.0.0.0.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.92.0.0.0.0/boost-module-v1.92.0.0.0.0.tar.xz",
-                },
-                sha256 = "c500ee0914d6727e225fe119187839e5d6fb531ecf896e4a669624a6ff8285ab",
-            },
-            ["1.91.0.0.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.91.0.0.1.1/boost-module-v1.91.0.0.1.1.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.91.0.0.1.1/boost-module-v1.91.0.0.1.1.tar.xz",
-                },
-                sha256 = "16fa9fb4e9edd06b854a0ebd23a5d156b244a66d881d06ba8a44d93e2dd79b39",
-            },
-            ["1.91.0.0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.91.0.0.1.0/boost-module-v1.91.0.0.1.0.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.91.0.0.1.0/boost-module-v1.91.0.0.1.0.tar.xz",
-                },
-                sha256 = "63a9aae63140f22e518a4ee758332afd5b5037d916731dc9c8339dea1a1e1010",
-            },
-        },
-        windows = {
-            ["1.92.0.0.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.92.0.0.0.1/boost-module-v1.92.0.0.0.1.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.92.0.0.0.1/boost-module-v1.92.0.0.0.1.tar.xz",
-                },
-                sha256 = "bec470ae071325a47aeaa62f58fce304b2ad2c0658832b7392eb1fbc9794657f",
-            },
-            ["1.92.0.0.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.92.0.0.0.0/boost-module-v1.92.0.0.0.0.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.92.0.0.0.0/boost-module-v1.92.0.0.0.0.tar.xz",
-                },
-                sha256 = "c500ee0914d6727e225fe119187839e5d6fb531ecf896e4a669624a6ff8285ab",
-            },
-            ["1.91.0.0.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.91.0.0.1.1/boost-module-v1.91.0.0.1.1.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.91.0.0.1.1/boost-module-v1.91.0.0.1.1.tar.xz",
-                },
-                sha256 = "16fa9fb4e9edd06b854a0ebd23a5d156b244a66d881d06ba8a44d93e2dd79b39",
-            },
-            ["1.91.0.0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/ZheFeng7110/boost-module/releases/download/v1.91.0.0.1.0/boost-module-v1.91.0.0.1.0.tar.xz",
-                    CN     = "https://gitcode.com/ZheFeng7/boost-module/releases/download/v1.91.0.0.1.0/boost-module-v1.91.0.0.1.0.tar.xz",
-                },
-                sha256 = "63a9aae63140f22e518a4ee758332afd5b5037d916731dc9c8339dea1a1e1010",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = "*/mcpp.toml",

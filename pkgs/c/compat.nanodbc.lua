@@ -68,36 +68,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["2.14.0"] = {
-                url    = "https://github.com/nanodbc/nanodbc/archive/refs/tags/v2.14.0.tar.gz",
-                sha256 = "56228372042b689beccd96b0ac3476643ea85b3f57b3f23fb11ca4314e68b9a5",
-            },
-            ["3.0.8"] = {
-                url = {
-                    GLOBAL = "https://github.com/nanodbc/nanodbc/archive/refs/tags/v3.0.8.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/nanodbc/releases/download/3.0.8/nanodbc-3.0.8.tar.gz",
-                },
-                sha256 = "bbb8ec400f0f84a7f6d61d4a4360e4c90eece6add3735e6b0b451ab90ca76f3e",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["2.14.0"] = {
-                url    = "https://github.com/nanodbc/nanodbc/archive/refs/tags/v2.14.0.tar.gz",
-                sha256 = "56228372042b689beccd96b0ac3476643ea85b3f57b3f23fb11ca4314e68b9a5",
-            },
-            ["3.0.8"] = {
-                url = {
-                    GLOBAL = "https://github.com/nanodbc/nanodbc/archive/refs/tags/v3.0.8.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/nanodbc/releases/download/3.0.8/nanodbc-3.0.8.tar.gz",
-                },
-                sha256 = "bbb8ec400f0f84a7f6d61d4a4360e4c90eece6add3735e6b0b451ab90ca76f3e",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

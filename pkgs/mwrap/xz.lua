@@ -51,51 +51,7 @@ package = {
                 sha256 = "6b3f720c05a66916ddb3e14ba98dfd65ace6018b66eda1400ce40adb05a3b957",
             },
         },
-        macosx = {
-            ["5.8.3.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xz-m/releases/download/mwrap-5.8.3.2/xz-m-5.8.3.2.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xz/releases/download/5.8.3.2/xz-m-5.8.3.2.tar.gz",
-                },
-                sha256 = "a83d709732fe1a225dacbdd39faaa0856f2801c516adedd9a3c0daf1c46420ad",
-            },
-            ["5.8.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xz-m/releases/download/mwrap-5.8.3.1/xz-m-5.8.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xz/releases/download/5.8.3.1/xz-m-5.8.3.1.tar.gz",
-                },
-                sha256 = "f987a495c488756eb8852341805103bdbaf2fd0ed48fc035dcd30db351e8a5e2",
-            },
-            ["5.8.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xz-m/releases/download/mwrap-5.8.3/xz-m-5.8.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xz/releases/download/5.8.3/xz-m-5.8.3.tar.gz",
-                },
-                sha256 = "6b3f720c05a66916ddb3e14ba98dfd65ace6018b66eda1400ce40adb05a3b957",
-            },
-        },
-        windows = {
-            ["5.8.3.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xz-m/releases/download/mwrap-5.8.3.2/xz-m-5.8.3.2.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xz/releases/download/5.8.3.2/xz-m-5.8.3.2.tar.gz",
-                },
-                sha256 = "a83d709732fe1a225dacbdd39faaa0856f2801c516adedd9a3c0daf1c46420ad",
-            },
-            ["5.8.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xz-m/releases/download/mwrap-5.8.3.1/xz-m-5.8.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xz/releases/download/5.8.3.1/xz-m-5.8.3.1.tar.gz",
-                },
-                sha256 = "f987a495c488756eb8852341805103bdbaf2fd0ed48fc035dcd30db351e8a5e2",
-            },
-            ["5.8.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xz-m/releases/download/mwrap-5.8.3/xz-m-5.8.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xz/releases/download/5.8.3/xz-m-5.8.3.tar.gz",
-                },
-                sha256 = "6b3f720c05a66916ddb3e14ba98dfd65ace6018b66eda1400ce40adb05a3b957",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

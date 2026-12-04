@@ -38,24 +38,8 @@ package = {
                 sha256 = "1547ab78f62725c380f50972f7a49ffd3671ded17a3cb34305da5c953c6ba8e7",
             },
         },
-        macosx = {
-            ["1.2.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/greg7mdp/gtl/archive/refs/tags/v1.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gtl/releases/download/1.2.0/gtl-1.2.0.tar.gz",
-                },
-                sha256 = "1547ab78f62725c380f50972f7a49ffd3671ded17a3cb34305da5c953c6ba8e7",
-            },
-        },
-        windows = {
-            ["1.2.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/greg7mdp/gtl/archive/refs/tags/v1.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gtl/releases/download/1.2.0/gtl-1.2.0.tar.gz",
-                },
-                sha256 = "1547ab78f62725c380f50972f7a49ffd3671ded17a3cb34305da5c953c6ba8e7",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

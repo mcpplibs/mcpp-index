@@ -35,35 +35,7 @@ package = {
                 sha256 = "10f7cdffab919bc97e2cf713c0a784e698568eca8a2331ab386515e5bf7743ac",
             },
         },
-        macosx = {
-            ["0.5.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/md4c-m/releases/download/mwrap-0.5.3.1/md4c-m-0.5.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-md4c/releases/download/0.5.3.1/md4c-m-0.5.3.1.tar.gz",
-                },
-                sha256 = "dfb31e7c9f8e449cbbbfb9bc254a8a118a5c307a43ad13ca4479b9dca4b8dbd8",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-            ["0.5.3"] = {
-                url = "https://github.com/mcpplibs/md4c-m/releases/download/mwrap-0.5.3/md4c-m-0.5.3.tar.gz",
-                sha256 = "10f7cdffab919bc97e2cf713c0a784e698568eca8a2331ab386515e5bf7743ac",
-            },
-        },
-        windows = {
-            ["0.5.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/md4c-m/releases/download/mwrap-0.5.3.1/md4c-m-0.5.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-md4c/releases/download/0.5.3.1/md4c-m-0.5.3.1.tar.gz",
-                },
-                sha256 = "dfb31e7c9f8e449cbbbfb9bc254a8a118a5c307a43ad13ca4479b9dca4b8dbd8",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-            ["0.5.3"] = {
-                url = "https://github.com/mcpplibs/md4c-m/releases/download/mwrap-0.5.3/md4c-m-0.5.3.tar.gz",
-                sha256 = "10f7cdffab919bc97e2cf713c0a784e698568eca8a2331ab386515e5bf7743ac",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

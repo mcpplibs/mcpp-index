@@ -29,17 +29,7 @@ package = {
                 sha256 = "592214822fd848af181cc076c07cae16634f8e5483fa3bdafef5443cab311351",
             },
         },
-        macosx = {
-            ["0.1.0"] = {
-                url = "https://github.com/HuxerUI/Lib-DataTable/archive/refs/tags/v0.1.0.tar.gz",
-                sha256 = "592214822fd848af181cc076c07cae16634f8e5483fa3bdafef5443cab311351",
-            },
-        },
-        windows = {
-            ["0.1.0"] = {
-                url = "https://github.com/HuxerUI/Lib-DataTable/archive/refs/tags/v0.1.0.tar.gz",
-                sha256 = "592214822fd848af181cc076c07cae16634f8e5483fa3bdafef5443cab311351",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

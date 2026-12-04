@@ -25,19 +25,48 @@ version another of its dependencies does not take is resolved by them as it is
 for a member). An alias (`latest = { ref = ... }`) names a version already
 listed and is not fetched twice.
 
-Usage: tests/install_every_version.py --mcpp <mcpp> <descriptor.lua> [...]
+A descriptor that reads at the change's base as it reads now is not changed:
+the text outside its xpm table is the same, and every platform's versions and
+deps, resolved through platform references (tests/xpm.lua), are the same. A
+change of form alone -- three platforms written once, `macosx = { ref =
+"linux" }` -- installs nothing a client did not install before.
+
+Usage: tests/install_every_version.py --mcpp <mcpp> [--base <commit>] <descriptor.lua> [...]
 """
 import argparse
 import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
 
 AXIS = {"Linux": "linux", "Darwin": "macosx", "Windows": "windows"}[platform.system()]
+ROOT = Path(__file__).resolve().parents[1]
+XPM = ROOT / "tests" / "xpm.lua"
+
+
+def read_as(lua, path):
+    """What a reader takes from a descriptor: its text outside xpm, and the
+    resolved values of every platform."""
+    return tuple(subprocess.run([lua, str(XPM), mode, str(path)], check=True,
+                                capture_output=True, text=True).stdout
+                 for mode in ("outside", "values"))
+
+
+def unchanged_as_read(descriptor, base, workdir):
+    lua = shutil.which("lua5.4") or shutil.which("lua")
+    relative = descriptor.resolve().relative_to(ROOT).as_posix()
+    before = subprocess.run(["git", "show", f"{base}:{relative}"], cwd=ROOT,
+                            capture_output=True, text=True)
+    if not lua or before.returncode != 0:
+        return False  # new at this change, or nothing to read it with
+    old = workdir / "base.lua"
+    old.write_text(before.stdout, encoding="utf-8")
+    return read_as(lua, old) == read_as(lua, descriptor)
 
 
 def listed(mcpp, descriptor):
@@ -97,6 +126,7 @@ def fetch(mcpp, namespace, name, version, workdir, choices):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mcpp", required=True)
+    parser.add_argument("--base", help="the commit the change is compared with")
     parser.add_argument("descriptors", nargs="+", type=Path)
     args = parser.parse_args()
     failed = []
@@ -106,6 +136,9 @@ def main():
         for descriptor in args.descriptors:
             if not descriptor.is_file():
                 continue  # removed by the change
+            if args.base and unchanged_as_read(descriptor, args.base, workdir):
+                print(f"{descriptor}: reads as at {args.base[:12]}; nothing to install")
+                continue
             namespace, name, versions = listed(args.mcpp, descriptor)
             if not versions:
                 print(f"{descriptor}: lists no version for {AXIS}")

@@ -49,24 +49,8 @@ package = {
                 sha256 = "b900edcffe979816e2560a0580b9b1216d674b4f17fbadeca8f777a7f8ab0274",
             },
         },
-        macosx = {
-            ["0.11.25"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mackron/miniaudio/archive/refs/tags/0.11.25.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/miniaudio/releases/download/0.11.25/miniaudio-0.11.25.tar.gz",
-                },
-                sha256 = "b900edcffe979816e2560a0580b9b1216d674b4f17fbadeca8f777a7f8ab0274",
-            },
-        },
-        windows = {
-            ["0.11.25"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mackron/miniaudio/archive/refs/tags/0.11.25.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/miniaudio/releases/download/0.11.25/miniaudio-0.11.25.tar.gz",
-                },
-                sha256 = "b900edcffe979816e2560a0580b9b1216d674b4f17fbadeca8f777a7f8ab0274",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

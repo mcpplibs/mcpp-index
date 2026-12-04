@@ -72,36 +72,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["12.0.1"] = {
-                url    = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.0.1.tar.gz",
-                sha256 = "d23bdc91dbfe2b9ae13c322d539392d7a6b8b506560f41c90e227fa0f86a2405",
-            },
-            ["12.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/websocket/releases/download/12.1.0/websocket-12.1.0.tar.gz",
-                },
-                sha256 = "55f3a5d3a1a2c5f19d737c24e6aced28d1200f8f5deb45ecd8e5d46f765b5288",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["12.0.1"] = {
-                url    = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.0.1.tar.gz",
-                sha256 = "d23bdc91dbfe2b9ae13c322d539392d7a6b8b506560f41c90e227fa0f86a2405",
-            },
-            ["12.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/websocket/releases/download/12.1.0/websocket-12.1.0.tar.gz",
-                },
-                sha256 = "55f3a5d3a1a2c5f19d737c24e6aced28d1200f8f5deb45ecd8e5d46f765b5288",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -17,24 +17,8 @@ package = {
                 sha256 = "f303c6a9248081e73c20a41fe9cc5b97c428bc0716286c5bb33551e65306015e",
             },
         },
-        macosx = {
-            ["2026.05.31"] = {
-                url    = {
-                    GLOBAL = "https://github.com/KhronosGroup/EGL-Registry/archive/3d7796b3721d93976b6bfe536aa97bbc4bce8667.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/khrplatform/releases/download/2026.05.31/khrplatform-2026.05.31.tar.gz",
-                },
-                sha256 = "f303c6a9248081e73c20a41fe9cc5b97c428bc0716286c5bb33551e65306015e",
-            },
-        },
-        windows = {
-            ["2026.05.31"] = {
-                url    = {
-                    GLOBAL = "https://github.com/KhronosGroup/EGL-Registry/archive/3d7796b3721d93976b6bfe536aa97bbc4bce8667.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/khrplatform/releases/download/2026.05.31/khrplatform-2026.05.31.tar.gz",
-                },
-                sha256 = "f303c6a9248081e73c20a41fe9cc5b97c428bc0716286c5bb33551e65306015e",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

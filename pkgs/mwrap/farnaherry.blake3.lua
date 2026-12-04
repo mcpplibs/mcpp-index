@@ -29,21 +29,7 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.8.9"] = {
-                url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
-                sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
-                -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.8.9"] = {
-                url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
-                sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
-                -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

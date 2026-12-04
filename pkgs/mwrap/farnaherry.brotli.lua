@@ -28,21 +28,7 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.2.1"] = {
-                url      = "https://github.com/FarnaHerry/brotli-m/releases/download/mwrap-1.2.1/brotli-m-1.2.1.tar.gz",
-                sha256   = "747c48e466902ef2b2996a20794fd6e99225d01ab5ac048af4ac73fa9a3ec18b",
-                -- 1: convergence-window identity alignment to farnaherry.mwrap.brotli (#964).
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.2.1"] = {
-                url      = "https://github.com/FarnaHerry/brotli-m/releases/download/mwrap-1.2.1/brotli-m-1.2.1.tar.gz",
-                sha256   = "747c48e466902ef2b2996a20794fd6e99225d01ab5ac048af4ac73fa9a3ec18b",
-                -- 1: convergence-window identity alignment to farnaherry.mwrap.brotli (#964).
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

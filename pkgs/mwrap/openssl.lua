@@ -34,23 +34,7 @@ package = {
                 sha256 = "df3d0458c18538b9dc680221e2e78e9b5eacc632d37c33efbc744ac64def5e8f",
             },
         },
-        macosx = {
-            ["3.5.9"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openssl-m/releases/download/mwrap-3.5.9/openssl-m-3.5.9.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-openssl/releases/download/3.5.9/openssl-m-3.5.9.tar.gz",
-                },
-                sha256 = "df3d0458c18538b9dc680221e2e78e9b5eacc632d37c33efbc744ac64def5e8f",
-            },
-        },
-        windows = {
-            ["3.5.9"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openssl-m/releases/download/mwrap-3.5.9/openssl-m-3.5.9.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-openssl/releases/download/3.5.9/openssl-m-3.5.9.tar.gz",
-                },
-                sha256 = "df3d0458c18538b9dc680221e2e78e9b5eacc632d37c33efbc744ac64def5e8f",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

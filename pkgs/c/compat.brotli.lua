@@ -34,36 +34,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.2.0"] = {
-                url    = "https://github.com/google/brotli/archive/refs/tags/v1.2.0.tar.gz",
-                sha256 = "816c96e8e8f193b40151dad7e8ff37b1221d019dbcb9c35cd3fadbfe6477dfec",
-            },
-            ["1.2.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/brotli/releases/download/1.2.1/brotli-1.2.1.tar.gz",
-                },
-                sha256 = "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.2.0"] = {
-                url    = "https://github.com/google/brotli/archive/refs/tags/v1.2.0.tar.gz",
-                sha256 = "816c96e8e8f193b40151dad7e8ff37b1221d019dbcb9c35cd3fadbfe6477dfec",
-            },
-            ["1.2.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/brotli/releases/download/1.2.1/brotli-1.2.1.tar.gz",
-                },
-                sha256 = "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

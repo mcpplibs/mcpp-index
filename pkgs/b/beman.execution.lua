@@ -21,18 +21,8 @@ package = {
                 sha256 = "0d39803334acca5177ce5bde306a4260eed5b4d1df8c690d4cd50144e793ac28",
             },
         },
-        macosx = {
-            ["0.3.0"] = {
-                url = "https://github.com/bemanproject/execution/archive/refs/tags/v0.3.0.tar.gz",
-                sha256 = "0d39803334acca5177ce5bde306a4260eed5b4d1df8c690d4cd50144e793ac28",
-            },
-        },
-        windows = {
-            ["0.3.0"] = {
-                url = "https://github.com/bemanproject/execution/archive/refs/tags/v0.3.0.tar.gz",
-                sha256 = "0d39803334acca5177ce5bde306a4260eed5b4d1df8c690d4cd50144e793ac28",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
     mcpp = {
         language = "c++23",

@@ -608,13 +608,14 @@ jobs:
       - name: Lint duplicate versions
         run: lua5.4 tests/check_duplicate_versions.lua pkgs/*/*.lua
 
-      # mcpp reads a declarative subset of a descriptor, and every supported
-      # mcpp release reads a version's `revision` only from a table written in
-      # place. A version stated through a local table reads as revision 0 while
-      # the installer records the real one, and every build reinstalls the
-      # package (tests/check_inline_versions.lua says how this was measured).
-      - name: Lint versions written in place
-        run: lua5.4 tests/check_inline_versions.lua pkgs/*/*.lua
+      # mcpp reads a declarative subset of a descriptor, and the index writes
+      # the forms every supported mcpp release reads as the installer does: a
+      # version's value is a table written in place, and versions every
+      # platform shares are written once and referred to
+      # (`macosx = { ref = "linux" }`). tests/check_xpm_form.lua says what
+      # each other form costs and how it was measured.
+      - name: Lint the form of xpm
+        run: lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua
       # mwrap identities bind the owner prefix to where the wrapper repo is
       # hosted (docs/mwrap.md, "Official and personal mwrap repositories"):
       # `mcpplibs.mwrap.<lib>` names official wrappers under the mcpplibs org,
@@ -821,6 +822,9 @@ jobs:
             "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
           tar -xzf mcpp.tar.gz
           echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin/mcpp" >> "$GITHUB_ENV"
+      # What a descriptor reads as, at the base and now (tests/xpm.lua).
+      - name: Install lua
+        run: sudo apt-get install -y --no-install-recommends lua5.4
       - name: Every listed version of a changed descriptor installs
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -837,7 +841,7 @@ jobs:
           fi
           export MCPP_HOME="$RUNNER_TEMP/mcpp-home"
           python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
-          python3 tests/install_every_version.py --mcpp "$MCPP" $files
+          python3 tests/install_every_version.py --mcpp "$MCPP" --base "$BASE" $files
 
   # ── The whole test surface, as a mcpp workspace ───────────────────────
   # mcpp-index is a mcpp [workspace]; every per-library test project under

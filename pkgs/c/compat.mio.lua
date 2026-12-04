@@ -43,24 +43,8 @@ package = {
                 sha256 = "86248113bb2f1484f9cd44a260fe09beaa911307073c6f21fa9e765588d54b4b",
             },
         },
-        macosx = {
-            ["2023.3.3"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mandreyel/mio/archive/8b6b7d878c89e81614d05edca7936de41ccdd2da.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mio/releases/download/2023.3.3/mio-2023.3.3.tar.gz",
-                },
-                sha256 = "86248113bb2f1484f9cd44a260fe09beaa911307073c6f21fa9e765588d54b4b",
-            },
-        },
-        windows = {
-            ["2023.3.3"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mandreyel/mio/archive/8b6b7d878c89e81614d05edca7936de41ccdd2da.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mio/releases/download/2023.3.3/mio-2023.3.3.tar.gz",
-                },
-                sha256 = "86248113bb2f1484f9cd44a260fe09beaa911307073c6f21fa9e765588d54b4b",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

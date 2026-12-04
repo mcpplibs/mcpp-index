@@ -48,24 +48,8 @@ package = {
                 sha256 = "d4e409ad021215cccedf45d3d66932b82fabcd07627c5d6ce6961a4ef88a384b",
             },
         },
-        macosx = {
-            ["1.19.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/slint-m/releases/download/mwrap-1.19.0.3/slint-m-1.19.0.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-slint/releases/download/1.19.0.3/slint-m-1.19.0.3.tar.gz",
-                },
-                sha256 = "d4e409ad021215cccedf45d3d66932b82fabcd07627c5d6ce6961a4ef88a384b",
-            },
-        },
-        windows = {
-            ["1.19.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/slint-m/releases/download/mwrap-1.19.0.3/slint-m-1.19.0.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-slint/releases/download/1.19.0.3/slint-m-1.19.0.3.tar.gz",
-                },
-                sha256 = "d4e409ad021215cccedf45d3d66932b82fabcd07627c5d6ce6961a4ef88a384b",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = "*/rules/mcpp.toml",

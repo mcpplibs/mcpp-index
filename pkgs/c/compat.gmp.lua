@@ -102,24 +102,8 @@ package = {
                 sha256 = "e56fd59d76810932a0555aa15a14b61c16bed66110d3c75cc2ac49ddaa9ab24c",
             },
         },
-        macosx = {
-            ["6.3.0"] = {
-                url    = {
-                    GLOBAL = "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gmp/releases/download/6.3.0/gmp-6.3.0.tar.gz",
-                },
-                sha256 = "e56fd59d76810932a0555aa15a14b61c16bed66110d3c75cc2ac49ddaa9ab24c",
-            },
-        },
-        windows = {
-            ["6.3.0"] = {
-                url    = {
-                    GLOBAL = "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gmp/releases/download/6.3.0/gmp-6.3.0.tar.gz",
-                },
-                sha256 = "e56fd59d76810932a0555aa15a14b61c16bed66110d3c75cc2ac49ddaa9ab24c",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

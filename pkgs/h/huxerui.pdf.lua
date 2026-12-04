@@ -30,17 +30,7 @@ package = {
                 sha256 = "075cf0a73e51ce722f9404255a3fdf9b95db64fae9ac1948cdf799f587ebcece",
             },
         },
-        macosx = {
-            ["0.2.1"] = {
-                url = "https://github.com/HuxerUI/Lib-PDF/archive/refs/tags/v0.2.1.tar.gz",
-                sha256 = "075cf0a73e51ce722f9404255a3fdf9b95db64fae9ac1948cdf799f587ebcece",
-            },
-        },
-        windows = {
-            ["0.2.1"] = {
-                url = "https://github.com/HuxerUI/Lib-PDF/archive/refs/tags/v0.2.1.tar.gz",
-                sha256 = "075cf0a73e51ce722f9404255a3fdf9b95db64fae9ac1948cdf799f587ebcece",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

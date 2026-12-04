@@ -44,24 +44,8 @@ package = {
                 sha256 = "5fc0ba747afef2f58748cff1be151902312131e04ec9312a475faf7bdda94be8",
             },
         },
-        macosx = {
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/clangtidy/archive/refs/tags/v0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/clangtidy/releases/download/0.1.0/clangtidy-0.1.0.tar.gz",
-                },
-                sha256 = "5fc0ba747afef2f58748cff1be151902312131e04ec9312a475faf7bdda94be8",
-            },
-        },
-        windows = {
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/clangtidy/archive/refs/tags/v0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/clangtidy/releases/download/0.1.0/clangtidy-0.1.0.tar.gz",
-                },
-                sha256 = "5fc0ba747afef2f58748cff1be151902312131e04ec9312a475faf7bdda94be8",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = "*/mcpp.toml",

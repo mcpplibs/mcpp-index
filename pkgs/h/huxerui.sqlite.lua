@@ -30,17 +30,7 @@ package = {
                 sha256 = "e4c7a02ae508220a2ef324a0e7cb6830c2b5fb33fa9a5094a6bfabc6829ad8c7",
             },
         },
-        macosx = {
-            ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-SQLite/archive/refs/tags/v0.1.1.tar.gz",
-                sha256 = "e4c7a02ae508220a2ef324a0e7cb6830c2b5fb33fa9a5094a6bfabc6829ad8c7",
-            },
-        },
-        windows = {
-            ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-SQLite/archive/refs/tags/v0.1.1.tar.gz",
-                sha256 = "e4c7a02ae508220a2ef324a0e7cb6830c2b5fb33fa9a5094a6bfabc6829ad8c7",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

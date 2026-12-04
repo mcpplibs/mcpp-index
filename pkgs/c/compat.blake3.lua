@@ -31,18 +31,8 @@ package = {
                 sha256 = "e5c4e4cc0cf38530aa34ed9db3579e0bcfb8a130029f724196a7e8ec9be69748",
             },
         },
-        macosx = {
-            ["1.8.9"] = {
-                url    = "https://github.com/BLAKE3-team/BLAKE3/archive/refs/tags/1.8.9.tar.gz",
-                sha256 = "e5c4e4cc0cf38530aa34ed9db3579e0bcfb8a130029f724196a7e8ec9be69748",
-            },
-        },
-        windows = {
-            ["1.8.9"] = {
-                url    = "https://github.com/BLAKE3-team/BLAKE3/archive/refs/tags/1.8.9.tar.gz",
-                sha256 = "e5c4e4cc0cf38530aa34ed9db3579e0bcfb8a130029f724196a7e8ec9be69748",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

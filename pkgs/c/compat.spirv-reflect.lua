@@ -50,24 +50,8 @@ package = {
                 sha256 = "c865bd55459c5b8020a6ac962e462fc33eb4bf2dae8bf7c474357c58ce22a95d",
             },
         },
-        macosx = {
-            ["1.4.357.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/KhronosGroup/SPIRV-Reflect/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/spirv-reflect/releases/download/1.4.357.0/spirv-reflect-1.4.357.0.tar.gz",
-                },
-                sha256 = "c865bd55459c5b8020a6ac962e462fc33eb4bf2dae8bf7c474357c58ce22a95d",
-            },
-        },
-        windows = {
-            ["1.4.357.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/KhronosGroup/SPIRV-Reflect/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/spirv-reflect/releases/download/1.4.357.0/spirv-reflect-1.4.357.0.tar.gz",
-                },
-                sha256 = "c865bd55459c5b8020a6ac962e462fc33eb4bf2dae8bf7c474357c58ce22a95d",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

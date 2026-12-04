@@ -29,23 +29,7 @@ package = {
                 sha256 = "fe71c84320c16afc8c45a301cd2de2c65d88a3c99909a1d24ce1acc831d0c248",
             },
         },
-        macosx = {
-            ["0.3.6"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/wuffs-m/releases/download/mwrap-0.3.6/wuffs-m-0.3.6.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-wuffs/releases/download/0.3.6/wuffs-m-0.3.6.tar.gz",
-                },
-                sha256 = "fe71c84320c16afc8c45a301cd2de2c65d88a3c99909a1d24ce1acc831d0c248",
-            },
-        },
-        windows = {
-            ["0.3.6"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/wuffs-m/releases/download/mwrap-0.3.6/wuffs-m-0.3.6.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-wuffs/releases/download/0.3.6/wuffs-m-0.3.6.tar.gz",
-                },
-                sha256 = "fe71c84320c16afc8c45a301cd2de2c65d88a3c99909a1d24ce1acc831d0c248",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

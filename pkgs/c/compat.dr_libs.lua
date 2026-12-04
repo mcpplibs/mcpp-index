@@ -67,24 +67,8 @@ package = {
                 sha256 = "b56be5930399b9ea81591a837e0c9ee959a5d57e90dac96e0af37dde1fa0bb7e",
             },
         },
-        macosx = {
-            ["2026.03.03"] = {
-                url = {
-                    GLOBAL = "https://github.com/mackron/dr_libs/archive/fa931f3285ced10ace628f7f1ac951e1951e7ea6.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/dr_libs/releases/download/2026.03.03/dr_libs-2026.03.03.tar.gz",
-                },
-                sha256 = "b56be5930399b9ea81591a837e0c9ee959a5d57e90dac96e0af37dde1fa0bb7e",
-            },
-        },
-        windows = {
-            ["2026.03.03"] = {
-                url = {
-                    GLOBAL = "https://github.com/mackron/dr_libs/archive/fa931f3285ced10ace628f7f1ac951e1951e7ea6.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/dr_libs/releases/download/2026.03.03/dr_libs-2026.03.03.tar.gz",
-                },
-                sha256 = "b56be5930399b9ea81591a837e0c9ee959a5d57e90dac96e0af37dde1fa0bb7e",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

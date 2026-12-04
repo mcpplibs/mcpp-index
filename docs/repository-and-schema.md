@@ -87,6 +87,23 @@ resolves.
 
 - `url`: a string, or a `{ GLOBAL=…, CN=… }` table (this repository uses the table form throughout).
 - `sha256`: required, and equal to the digest of the actual downloaded bytes.
+- A version's value is a table written in place.
+
+Versions every platform shares are written once. One platform's table states them; each other platform refers to it
+and states beside the reference only what is its own:
+
+```lua
+xpm = {
+    linux   = { ["1.8.9"] = { url = "…", sha256 = "…" } },
+    macosx  = { ref = "linux" },
+    windows = { ref = "linux", deps = {} },   -- linux has deps that windows does not take
+},
+```
+
+A platform that refers to another (`ref = "<platform>"`, or `inherits = "<platform>"`; xlings reads both from
+libxpkg 0.0.64) holds the versions it does not state itself, and its `deps` when it states none (`deps = {}` states
+none). A platform that states other versions than a third one keeps its own table: a supported mcpp release before
+2026.12.4.1 reads a referring platform as the versions every platform with a table shares.
 
 `platform_rows` (a platform package's entry; mcpp >= 2026.11.17.1 reads it, an earlier mcpp ignores it): the rows
 the platform serves, for the rows mcpp's own target table has no platform for (mcpp SPEC-013 §14) — a row the engine
@@ -174,14 +191,17 @@ locally with `mcpp xpkg parse pkgs/<x>/<name>.lua`.
   are rejected; runs `check_mirror_urls.lua`; runs `check_package_name.lua` (identity shape, see "Package identity"
   above); runs `check_reserved_namespace.lua` (the build-plugin naming rule, docs/package-types.md §I); then runs `mcpp xpkg parse` over every descriptor with the mcpp version CI pins (strict — an unknown key
   fails). `xpkg parse` in mcpp >= 0.0.106 enforces the identity shape itself, which makes the lua lint an earlier and
-  cheaper redundant gate. `check_inline_versions.lua` requires every platform and every version in `xpm` to be a
-  table written in place: mcpp reads a declarative subset of a descriptor, and the supported releases read a
-  version's `revision` only from such a table, so a version stated through a local table (`versions["1.2.1"]`)
-  reads as revision 0 while the installer records its real one, and every build reinstalls the package.
+  cheaper redundant gate. `check_xpm_form.lua` holds the form of `xpm` to what every supported mcpp release reads
+  as the installer does: every platform and every version is a table written in place (a supported release before
+  2026.12.4.1 reads a version stated through a local table, `versions["1.2.1"]`, as revision 0 while the installer
+  records its real one, and every build reinstalls the package); versions every platform shares are written once
+  and referred to; a reference names a platform `xpm` has a table for, and no chain of references is a cycle.
 - `every-listed-version`: every version a changed descriptor lists for linux is fetched once (`mcpp fetch` in a
   project of its own, against the checkout as the built-in index): the archive downloads, `install()` runs, and mcpp
   reads the manifest. Members test one version of a package; this runs the branches an `install()` takes for the
-  others (`tests/install_every_version.py`).
+  others (`tests/install_every_version.py`). A descriptor that reads as at the change's base — the same text
+  outside `xpm`, and the same versions and deps on every platform once references are resolved (`tests/xpm.lua`)
+  — installs nothing.
 - `mirror-cn-reachable` (always runs): `curl`s each CN url; all must return 200.
 - `select`: decides the entire plan once and emits it to the runners as data. Three questions are answered here
   rather than on each runner — which members run, how many shards each platform gets, and which members land on
@@ -245,7 +265,7 @@ for f in pkgs/*/*.lua; do
   lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
   lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
 done
-lua5.4 tests/check_inline_versions.lua pkgs/*/*.lua || fail=1
+lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua || fail=1
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
 ```
 
@@ -254,7 +274,7 @@ Every listed version of the descriptors a change touches, as the `every-listed-v
 ```bash
 export MCPP_HOME="$(mktemp -d)"
 python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
-python3 tests/install_every_version.py --mcpp "$MCPP" $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
+python3 tests/install_every_version.py --mcpp "$MCPP" --base origin/main $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
 ```
 
 ## Running workspace members locally

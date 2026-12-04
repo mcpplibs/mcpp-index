@@ -34,37 +34,7 @@ package = {
                 sha256 = "a1cf4b70d833bf1edd50fb70355768d109956191aae15c13775341b71bffe2e6",
             },
         },
-        macosx = {
-            ["b10069.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/llama.cpp-m/releases/download/mwrap-b10069.2/llama.cpp-m-b10069.2.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-llamacpp/releases/download/b10069.2/llama.cpp-m-b10069.2.tar.gz",
-                },
-                sha256 = "f27377094656168a91f326af427580d7c9ebf22307e0c36f46cea009e5cd93d0",
-            },
-            ["b10069"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/llama.cpp-m/releases/download/mwrap-b10069/llama.cpp-m-b10069.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-llamacpp/releases/download/b10069/llama.cpp-m-b10069.tar.gz",
-                },
-                sha256 = "a1cf4b70d833bf1edd50fb70355768d109956191aae15c13775341b71bffe2e6",
-            },
-        },
-        windows = {
-            ["b10069.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/llama.cpp-m/releases/download/mwrap-b10069.2/llama.cpp-m-b10069.2.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-llamacpp/releases/download/b10069.2/llama.cpp-m-b10069.2.tar.gz",
-                },
-                sha256 = "f27377094656168a91f326af427580d7c9ebf22307e0c36f46cea009e5cd93d0",
-            },
-            ["b10069"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/llama.cpp-m/releases/download/mwrap-b10069/llama.cpp-m-b10069.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-llamacpp/releases/download/b10069/llama.cpp-m-b10069.tar.gz",
-                },
-                sha256 = "a1cf4b70d833bf1edd50fb70355768d109956191aae15c13775341b71bffe2e6",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

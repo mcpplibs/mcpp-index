@@ -75,24 +75,8 @@ package = {
                 sha256 = "a7882ff2922c6d57f955f5ea9418014619e0855e936eb92e5443914dd1a8f724",
             },
         },
-        macosx = {
-            ["2.2.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/jeremy-rifkin/libassert/archive/refs/tags/v2.2.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libassert/releases/download/2.2.1/libassert-2.2.1.tar.gz",
-                },
-                sha256 = "a7882ff2922c6d57f955f5ea9418014619e0855e936eb92e5443914dd1a8f724",
-            },
-        },
-        windows = {
-            ["2.2.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/jeremy-rifkin/libassert/archive/refs/tags/v2.2.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libassert/releases/download/2.2.1/libassert-2.2.1.tar.gz",
-                },
-                sha256 = "a7882ff2922c6d57f955f5ea9418014619e0855e936eb92e5443914dd1a8f724",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

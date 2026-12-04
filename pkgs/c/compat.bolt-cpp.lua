@@ -14,18 +14,8 @@ package = {
                 sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
             },
         },
-        macosx = {
-            ["2026.11.27"] = {
-                url = "https://github.com/Xsoda/bolt-cpp/archive/39b22494fdfda0b4c4c4cbeb0ae11fbfe39ef28d.tar.gz",
-                sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
-            },
-        },
-        windows = {
-            ["2026.11.27"] = {
-                url = "https://github.com/Xsoda/bolt-cpp/archive/39b22494fdfda0b4c4c4cbeb0ae11fbfe39ef28d.tar.gz",
-                sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
     mcpp = {
         language = "c++23",

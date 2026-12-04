@@ -32,23 +32,7 @@ package = {
                 sha256 = "14cdfc1a08576e20f57b5d81a33333c4d6007d5efd141e5d3b5e9333c7ce198e",
             },
         },
-        macosx = {
-            ["20250512.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/abseil-m/releases/download/mwrap-20250512.1/abseil-m-20250512.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-abseil/releases/download/20250512.1/abseil-m-20250512.1.tar.gz",
-                },
-                sha256 = "14cdfc1a08576e20f57b5d81a33333c4d6007d5efd141e5d3b5e9333c7ce198e",
-            },
-        },
-        windows = {
-            ["20250512.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/abseil-m/releases/download/mwrap-20250512.1/abseil-m-20250512.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-abseil/releases/download/20250512.1/abseil-m-20250512.1.tar.gz",
-                },
-                sha256 = "14cdfc1a08576e20f57b5d81a33333c4d6007d5efd141e5d3b5e9333c7ce198e",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

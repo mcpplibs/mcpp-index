@@ -39,37 +39,7 @@ package = {
                 sha256 = "4e389afbece2290b44c24c12b4ad1086c28f146e78de8cebf5c701f676dc36cc",
             },
         },
-        macosx = {
-            ["0.8.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xxhash-m/releases/download/mwrap-0.8.3.1/xxhash-m-0.8.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xxhash/releases/download/0.8.3.1/xxhash-m-0.8.3.1.tar.gz",
-                },
-                sha256 = "f287c25593af9e56aa7ad9682c3c0626339a05be249c53e4987d0566b3f7b260",
-            },
-            ["0.8.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xxhash-m/releases/download/mwrap-0.8.3/xxhash-m-0.8.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xxhash/releases/download/0.8.3/xxhash-m-0.8.3.tar.gz",
-                },
-                sha256 = "4e389afbece2290b44c24c12b4ad1086c28f146e78de8cebf5c701f676dc36cc",
-            },
-        },
-        windows = {
-            ["0.8.3.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xxhash-m/releases/download/mwrap-0.8.3.1/xxhash-m-0.8.3.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xxhash/releases/download/0.8.3.1/xxhash-m-0.8.3.1.tar.gz",
-                },
-                sha256 = "f287c25593af9e56aa7ad9682c3c0626339a05be249c53e4987d0566b3f7b260",
-            },
-            ["0.8.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/xxhash-m/releases/download/mwrap-0.8.3/xxhash-m-0.8.3.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-xxhash/releases/download/0.8.3/xxhash-m-0.8.3.tar.gz",
-                },
-                sha256 = "4e389afbece2290b44c24c12b4ad1086c28f146e78de8cebf5c701f676dc36cc",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }
