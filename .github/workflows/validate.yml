@@ -1280,9 +1280,21 @@ jobs:
           # 875s, 778s and 541s), so LPT packed blind. With the rows measured
           # from that run, four shards still put the slowest at about 86 minutes
           # of members; six put it at about 58.
+          #
+          # ── 2026-12-04: macos 6 -> 8, windows 6 -> 8 ────────────────────
+          #
+          # Observed on a full cold run (mcpp-index#979, run 47360333124, both
+          # attempts): `macos default 1/6`, `4/6`, `5/6` and `windows default
+          # 0/6` cancelled at the cap during `mcpp test`. Members with no row
+          # were priced at 90s (boost-libs 1054s, boost-module 952s, ffmpeg-cpu
+          # 563s on macOS; godot-cpp 729s, grpc-tools 599s and 34 more on
+          # Windows), and the macOS wrapper rows left out their installed
+          # checks (opencv-webp 281s against 1236s). With the rows measured
+          # from that run, six shards put the slowest at about 112 minutes on
+          # macOS and 108 on Windows; eight put it at about 80 and 79.
           ln=$(shards_for linux 6)
-          mn=$(shards_for macos 6)
-          wn=$(shards_for windows 6)
+          mn=$(shards_for macos 8)
+          wn=$(shards_for windows 8)
           # THE TWO LINUX LEGS ARE NOT THE SAME COST, AND THE PLANNER CANNOT
           # SEE THAT. `plan_shards.lua` takes a PLATFORM and reads one timing
           # table; it has no toolchain dimension, so `linux default` and

@@ -212,10 +212,11 @@ locally with `mcpp xpkg parse pkgs/<x>/<name>.lua`.
     non-member edit to the workspace manifest, or a shared test script. Documentation-only and `tools/`-only changes
     select nothing.
   - Sharding applies to full runs only — a selective run is one job per platform. The shard count per platform is
-    that platform's **measured runner concurrency** (linux 3, macos 1, windows 2) rather than a round number.
-    Wall-clock is `ceil(shards / concurrency) × slowest-shard`, so shards beyond the concurrency remove no work and
-    each still pays its own checkout, mcpp download and cache restore. At concurrency 1, splitting macOS is strictly
-    slower than not splitting it. Re-measure with:
+    the platform's measured work (`lua5.4 tests/plan_shards.lua <platform> 0 0`) at about 70 minutes a shard, capped
+    per platform: linux 6 (its llvm leg three more), macOS 8, Windows 8. The cap is the job's 90-minute timeout, not
+    the runner concurrency: wall-clock is `ceil(shards / concurrency) × slowest-shard`, so shards beyond the
+    concurrency queue and still finish, while a shard over the timeout is cancelled. Each shard pays its own
+    checkout, mcpp download and cache restore. Re-measure the concurrency with:
     `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --paginate --jq '[.jobs[]|select(.status=="in_progress")]|length'`
   - The assignment itself comes from `tests/plan_shards.lua`. It reads `tests/member-timings.tsv` and packs
     longest-first onto the least-loaded shard; ties break toward the shard already holding members with overlapping

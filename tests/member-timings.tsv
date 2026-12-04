@@ -10,6 +10,10 @@
 # exhausted 90m during legacy opencv-module, while completed checks passed.
 # macOS member rows: run 45082422612 (2026-11-23), the per-member times of its
 # four shards; the wrapper rows, and the members it did not reach, keep theirs.
+# macOS and Windows rows raised or added: run 47360333124 (2026-12-04, a full
+# cold run, both attempts), each the member's time plus its completed installed
+# checks, where that exceeds the row by more than 30% and 180s; a lower reading
+# keeps the row. Members it did not finish count the time they ran.
 linux	grpc-codegen	3463
 linux	grpc-module	1771
 linux	protobuf-protoc	885
@@ -24,23 +28,23 @@ macos	grpc-codegen	2103
 macos	grpc-module	719
 macos	grpc-cpu	1800
 macos	grpc-protobuf-stack	1767
-macos	opencv-module-dnn	325
+macos	opencv-module-dnn	815
 macos	protobuf-protoc	623
-macos	godot-cpp-module	276
-macos	opencv-module	223
+macos	godot-cpp-module	875
+macos	opencv-module	396
 macos	godot-cpp-v10	588
-macos	godot-cpp-module-v10	195
-macos	opencv-module-unifont	164
-macos	eui-neo-sdl2	58
+macos	godot-cpp-module-v10	707
+macos	opencv-module-unifont	376
+macos	eui-neo-sdl2	194
 macos	godot-cpp	875
 macos	grpc-tools	778
-macos	godot-math	541
-macos	opencv-cpu	388
+macos	godot-math	1416
+macos	opencv-cpu	1182
 macos	ffmpeg	330
-macos	opencv-webp	281
+macos	opencv-webp	1236
 macos	openkal-platform	154
 windows	opencv-module	868
-windows	opencv-module-dnn	828
+windows	opencv-module-dnn	1195
 windows	godot-cpp-module	707
 windows	ffmpeg	693
 windows	godot-cpp-module-v10	657
@@ -60,12 +64,12 @@ linux	opencv-cpu	737
 linux	opencv-webp	855
 windows	ffmpeg-cpu	928
 windows	godot-math	1347
-windows	llamacpp-cpu	288
+windows	llamacpp-cpu	460
 windows	opencv-cpu	1101
 windows	opencv-webp	1104
 
 linux	godot-sdk	300
-macos	godot-sdk	300
+macos	godot-sdk	592
 windows	godot-sdk	700
 
 # Abseil wrapper: the member, then its installed archive, default template and notices.
@@ -73,11 +77,60 @@ linux	abseil-basics	420
 linux	protobuf-message	900
 linux	openssl-tls	600
 linux	protobuf-codegen	1200
-macos	abseil-basics	300
+macos	abseil-basics	409
 macos	protobuf-message	600
 macos	openssl-tls	400
 macos	protobuf-codegen	800
 windows	abseil-basics	420
 windows	protobuf-message	900
-windows	openssl-tls	900
+windows	openssl-tls	1251
 windows	protobuf-codegen	300
+macos	boost-libs	1054
+macos	boost-module	952
+macos	boringssl	202
+macos	boringssl-tls	186
+macos	ffmpeg-cpu	563
+macos	ffmpeg-module	326
+macos	huxerui-archive	308
+macos	huxerui-markdown	272
+macos	jolt-world	483
+macos	llamacpp-cpu	285
+macos	openmp	188
+macos	protobuf	266
+macos	sdl3-headless	264
+windows	accesskit-tree	203
+windows	asio-ssl	398
+windows	basis-universal-transcode	197
+windows	boost-libs	747
+windows	boost-module	544
+windows	boringssl-tls	205
+windows	box2d-physics	198
+windows	cgltf-inspect	184
+windows	concurrentqueue-mpmc	202
+windows	dr_libs-audio	188
+windows	freetype-render	221
+windows	godot-cpp	729
+windows	grpc-tools	599
+windows	harfbuzz-shape	279
+windows	httplib-tls	322
+windows	huxerui-archive	252
+windows	imgui-headless	273
+windows	jolt-world	493
+windows	jwt-cpp	376
+windows	libarchive-bundle	223
+windows	libvpx-webm	231
+windows	libwebp-image	227
+windows	md4c-render	209
+windows	mimalloc-heap	203
+windows	miniaudio-engine	186
+windows	ngtcp2-openssl	403
+windows	onnxruntime-cpu	246
+windows	openssl	376
+windows	opus-ogg	209
+windows	protobuf	240
+windows	recastnavigation-path	223
+windows	sdl3-headless	438
+windows	tensorvia	385
+windows	wuffs-decode	217
+windows	xz-pack	204
+windows	zstd-squeeze	212
