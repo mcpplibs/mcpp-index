@@ -81,6 +81,11 @@ package = {
                 url    = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.1.0.tar.gz",
                 sha256 = "2167b41288d7bdfcd8a22c33fb3bbfa2a9df2d5900bb00b282a4260ad615971d",
             },
+            ["0.2.0"] = {
+                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
+                url    = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.2.0.tar.gz",
+                sha256 = "2b84d9681e392243be42d20340d0cc3fc7fcf7f3a153260136f52c12054a7e7b",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

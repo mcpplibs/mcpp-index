@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: openxlings/xpkgindex-update
-          ref: 6c0bee2941e36132bc2ac3d1f7edbef8b5790320
+          ref: 96f7bd336122f61c153fe44db87fc3fe9b97c19c
           path: .updater
           persist-credentials: false
       - name: Use the pinned updater source
@@ -91,7 +91,7 @@ jobs:
         id: scan
         if: github.event_name != 'pull_request'
         continue-on-error: true # The mandatory gate below accepts only the approved source outage.
-        uses: openxlings/xpkgindex-update@6c0bee2941e36132bc2ac3d1f7edbef8b5790320
+        uses: openxlings/xpkgindex-update@96f7bd336122f61c153fe44db87fc3fe9b97c19c
         with:
           mode: check
           token: ${{ github.token }}
@@ -153,7 +153,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: openxlings/xpkgindex-update
-          ref: 6c0bee2941e36132bc2ac3d1f7edbef8b5790320
+          ref: 96f7bd336122f61c153fe44db87fc3fe9b97c19c
           path: .updater
           persist-credentials: false
       - uses: actions/download-artifact@v4
@@ -300,7 +300,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: openxlings/xpkgindex-update
-          ref: 6c0bee2941e36132bc2ac3d1f7edbef8b5790320
+          ref: 96f7bd336122f61c153fe44db87fc3fe9b97c19c
           path: .updater
           persist-credentials: false
       - uses: actions/download-artifact@v4
