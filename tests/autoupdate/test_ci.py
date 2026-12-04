@@ -153,6 +153,31 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 with self.assertRaisesRegex(RuntimeError, "missing autoupdate"):
                     ci.audit("HEAD", report)
 
+    def test_a_version_written_in_place_that_names_the_same_table_is_not_a_change(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "pkgs/c/compat.shared.lua"
+            path.parent.mkdir(parents=True)
+            entry = ('{ url = "https://github.com/acme/shared/archive/refs/tags/v1.0.0.tar.gz", '
+                     'sha256 = "%s", revision = 1 }' % ("a" * 64))
+            path.write_text('local versions = { ["1.0.0"] = ' + entry + ' }\n'
+                            'package = { spec = "1", namespace = "compat", name = "shared",\n'
+                            ' extensions = { autoupdate = { tag = "v${version}" } },\n'
+                            ' xpm = { linux = { ["1.0.0"] = versions["1.0.0"] } } }\n')
+            for args in (("init",), ("add", "."),
+                         ("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "baseline")):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            inline = ('package = { spec = "1", namespace = "compat", name = "shared",\n'
+                      ' extensions = { autoupdate = { tag = "v${version}" } },\n'
+                      ' xpm = { linux = { ["1.0.0"] = ' + entry + ' } } }\n')
+            with patch.object(ci, "ROOT", root):
+                report = root / "coverage.json"
+                path.write_text(inline)
+                ci.audit("HEAD", report)
+                path.write_text(inline.replace("a" * 64, "b" * 64))
+                with self.assertRaisesRegex(RuntimeError, "without a revision bump"):
+                    ci.audit("HEAD", report)
+
     def test_mwrap_candidate_uses_its_actual_member_and_qualified_dependency(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

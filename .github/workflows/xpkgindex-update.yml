@@ -55,6 +55,10 @@ jobs:
           persist-credentials: false
       - name: Use the pinned updater source
         run: echo "PYTHONPATH=$PWD/.updater/src" >> "$GITHUB_ENV"
+      # The audit compares a version written differently by the value Lua
+      # evaluates (tests/autoupdate/ci.py, evaluated_versions).
+      - name: Install lua
+        run: sudo apt-get install -y --no-install-recommends lua5.4
       - name: All GitHub-direct descriptors are declared; published versions are preserved
         id: coverage
         env:
