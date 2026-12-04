@@ -18,8 +18,12 @@ THE RULE
 
 Each version is fetched by `mcpp fetch` in a project of its own that depends on
 exactly that version, against a home whose built-in index is this checkout
-(tests/prepare_builtin_index.py). An alias (`latest = { ref = ... }`) names a
-version already listed and is not fetched twice.
+(tests/prepare_builtin_index.py). The project is the one member of a workspace
+whose root carries this index's `[workspace.dependencies]`, the choices for the
+whole graph the members are built with (a package whose own manifest pins a
+version another of its dependencies does not take is resolved by them as it is
+for a member). An alias (`latest = { ref = ... }`) names a version already
+listed and is not fetched twice.
 
 Usage: tests/install_every_version.py --mcpp <mcpp> <descriptor.lua> [...]
 """
@@ -31,6 +35,7 @@ import platform
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 AXIS = {"Linux": "linux", "Darwin": "macosx", "Windows": "windows"}[platform.system()]
 
@@ -49,10 +54,36 @@ def dependency_key(namespace, name):
     return f"{namespace}.{name}"
 
 
-def fetch(mcpp, namespace, name, version, workdir):
-    project = workdir / f"{namespace or 'default'}.{name}-{version}"
+def toml_value(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f"{k} = {toml_value(v)}" for k, v in value.items()) + " }"
+    return str(value)
+
+
+def graph_choices():
+    """This index's `[workspace.dependencies]`, written as the same table."""
+    root = Path(__file__).resolve().parents[1] / "mcpp.toml"
+    choices = tomllib.loads(root.read_text(encoding="utf-8")).get("workspace", {}).get("dependencies", {})
+    lines = []
+    for namespace, entries in choices.items():
+        if isinstance(entries, dict) and not ({"version", "path", "git"} & entries.keys()):
+            lines.append(f"[workspace.dependencies.{namespace}]")
+            lines += [f"{name} = {toml_value(value)}" for name, value in entries.items()]
+        else:
+            lines.append(f"[workspace.dependencies]\n{namespace} = {toml_value(entries)}")
+    return "\n".join(lines) + "\n"
+
+
+def fetch(mcpp, namespace, name, version, workdir, choices):
+    root = workdir / f"{namespace or 'default'}.{name}-{version}"
+    project = root / "probe"
     (project / "src").mkdir(parents=True)
     (project / "src" / "main.cpp").write_text("int main() { return 0; }\n")
+    (root / "mcpp.toml").write_text('[workspace]\nmembers = ["probe"]\n\n' + choices)
     (project / "mcpp.toml").write_text(
         "[package]\n"
         'name = "every-version"\n'
@@ -69,6 +100,7 @@ def main():
     parser.add_argument("descriptors", nargs="+", type=Path)
     args = parser.parse_args()
     failed = []
+    choices = graph_choices()
     with tempfile.TemporaryDirectory(prefix="every-version-") as directory:
         workdir = Path(directory)
         for descriptor in args.descriptors:
@@ -79,7 +111,7 @@ def main():
                 print(f"{descriptor}: lists no version for {AXIS}")
                 continue
             for version in versions:
-                code, log = fetch(args.mcpp, namespace, name, version, workdir)
+                code, log = fetch(args.mcpp, namespace, name, version, workdir, choices)
                 status = "ok" if code == 0 else f"FAILED ({code})"
                 print(f"{dependency_key(namespace, name)}@{version}: {status}", flush=True)
                 if code != 0:
