@@ -9,6 +9,12 @@ package = {
     licenses    = {"Apache-2.0"},
     repo        = "https://github.com/openxlings/libxpkg",
     type        = "package",
+    extensions  = {
+        autoupdate = {
+            tag = "${version}",
+            url = "https://github.com/openxlings/libxpkg/archive/refs/tags/${tag}.tar.gz",
+        },
+    },
 
     xpm = {
         linux = {
