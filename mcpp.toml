@@ -291,6 +291,7 @@ members = [
     "tests/examples/websocket-features",
     "tests/examples/websocket-tls",
     "tests/examples/wolfssl",
+    "tests/examples/xpkg",
     "tests/examples/tl-optional",
     "tests/examples/tinygltf",
     "tests/examples/tinygltf-v301",

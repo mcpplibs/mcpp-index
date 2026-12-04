@@ -74,6 +74,12 @@ int main() {
     check(listed == std::vector<std::string>{"pr", "tag", "auth", "config"},
           "the listing groups its subcommands, by name inside each, without the hidden one");
 
+    // 0.3.0: a command answers to an alias, and the parse names the command.
+    auto aliased = cmdline::App("tool");
+    (void)aliased.subcommand(cmdline::App("list").alias("ls"));
+    auto viaAlias = aliased.parse_from("tool ls");
+    check(viaAlias && viaAlias->subcommand_name() == "list", "an alias parses as the command it names");
+
     if (failures == 0) std::println("cmdline: ok");
     return failures == 0 ? 0 : 1;
 }
