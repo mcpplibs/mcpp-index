@@ -12,6 +12,11 @@ package = {
 
     xpm = {
         linux = {
+            ["0.0.68"] = {
+                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
+                url    = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.68.tar.gz",
+                sha256 = "c069ff9ab280d42a8edbe00b4d9f1a7f3377d6d9bbf781e00efa52ddb4e7861d",
+            },
             ["0.0.61"] = {
                 url    = {
                     GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.61.tar.gz",
