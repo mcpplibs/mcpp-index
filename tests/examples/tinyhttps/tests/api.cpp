@@ -47,6 +47,26 @@ int main() {
     extra.extraCaFile = "/etc/corp/root-ca.pem";
     HttpClient withExtra(extra);
     bool (TlsSocket::*connectOver)(Socket&&, const char*, bool, int) = &TlsSocket::connect_over;
+    // 0.3.7: a request body streamed from a source of known length, read by
+    // offset; one that is set beside `body` is refused before anything is sent,
+    // so this needs no network either. The idle bound is the socket's own.
+    BodySource source;
+    source.size = 3;
+    source.read = [](std::int64_t offset, std::span<char> out) -> std::int64_t {
+        const std::string_view bytes = "abc";
+        const auto n = std::min<std::int64_t>(static_cast<std::int64_t>(bytes.size()) - offset, static_cast<std::int64_t>(out.size()));
+        std::copy_n(bytes.data() + offset, n, out.data());
+        return n;
+    };
+    HttpRequest both;
+    both.method = Method::PUT;
+    both.url = "https://example.invalid/upload";
+    both.body = "inline";
+    both.bodySource = source;
+    const auto refused = client.send(both);
+    const bool noFile = !BodySource::file("tinyhttps-no-such-file").has_value();
+    Socket idle;
+    idle.set_idle_timeout(500);
     const bool ok = request.method == Method::POST
                  && request.url == "https://example.invalid/data"
                  && request.body == "{\"ok\":true}"
@@ -72,6 +92,10 @@ int main() {
                  && extra.extraCaFile == "/etc/corp/root-ca.pem"
                  && connectOver != nullptr
                  && notStarted                      // 0.3.6
-                 && started;
+                 && started
+                 && refused.statusCode == 0         // 0.3.7
+                 && refused.statusText == "A request has a body or a body source, not both"
+                 && noFile
+                 && !idle.idle_timeout_hit();
     return ok ? 0 : 1;
 }

@@ -131,6 +131,13 @@ package = {
                 },
                 sha256 = "a9d72f53a8ad88daff573657fdf3d90e8f0f877866ebbe7878cfd124894950a5",
             },
+            ["0.3.7"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/tinyhttps/archive/refs/tags/0.3.7.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/tinyhttps/releases/download/0.3.7/tinyhttps-0.3.7.tar.gz",
+                },
+                sha256 = "b8585bc7e94f85acff0f55e30b22680f152489f622b3db270aba71fd468c9f0f",
+            },
         },
         macosx = {
             ["0.2.1"] = {
@@ -252,6 +259,13 @@ package = {
                 },
                 sha256 = "a9d72f53a8ad88daff573657fdf3d90e8f0f877866ebbe7878cfd124894950a5",
             },
+            ["0.3.7"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/tinyhttps/archive/refs/tags/0.3.7.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/tinyhttps/releases/download/0.3.7/tinyhttps-0.3.7.tar.gz",
+                },
+                sha256 = "b8585bc7e94f85acff0f55e30b22680f152489f622b3db270aba71fd468c9f0f",
+            },
         },
         windows = {
             ["0.2.1"] = {
@@ -372,6 +386,13 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/tinyhttps/releases/download/0.3.6/tinyhttps-0.3.6.tar.gz",
                 },
                 sha256 = "a9d72f53a8ad88daff573657fdf3d90e8f0f877866ebbe7878cfd124894950a5",
+            },
+            ["0.3.7"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/tinyhttps/archive/refs/tags/0.3.7.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/tinyhttps/releases/download/0.3.7/tinyhttps-0.3.7.tar.gz",
+                },
+                sha256 = "b8585bc7e94f85acff0f55e30b22680f152489f622b3db270aba71fd468c9f0f",
             },
         },
     },

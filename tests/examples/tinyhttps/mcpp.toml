@@ -10,4 +10,4 @@ name = "tinyhttps-tests"
 version = "0.1.0"
 
 [dependencies]
-mcpplibs.tinyhttps = "0.3.6"
+mcpplibs.tinyhttps = "0.3.7"
