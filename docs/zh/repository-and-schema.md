@@ -137,7 +137,13 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
 - `lint`(始终运行):lua 语法 `loadfile(f,'t')`;须含 `spec=`/`name=`/`xpm=`;禁止前导 v 版本;执行
   `check_mirror_urls.lua`;执行 `check_package_name.lua`(身份形态,见上文「包身份」);执行 `check_reserved_namespace.lua`(构建插件命名规则,见 package-types §I);再用 CI pin 的
   mcpp 对每个描述符跑 `mcpp xpkg parse`(strict,未知键即失败)。mcpp ≥ 0.0.106 的 `xpkg parse` 自身
-  也强制身份形态,lua lint 因此是更早、更便宜的冗余闸门。
+  也强制身份形态,lua lint 因此是更早、更便宜的冗余闸门。`check_inline_versions.lua` 要求 `xpm` 中每个平台与
+  每个版本都是就地写出的表:mcpp 读的是描述符的一个声明式子集,受支持的各版本只从这样的表读取一个版本的
+  `revision`;经局部表陈述的版本(`versions["1.2.1"]`)读作修订 0,而安装器记录的是它真实的修订,于是每次
+  构建都重装该包。
+- `every-listed-version`:被改动的描述符为 linux 所列的每个版本各取得一次(在各自的工程里运行 `mcpp fetch`,
+  以检出的树为内置索引):归档下载、`install()` 运行、mcpp 读到清单。成员只测试一个包的一个版本;这一步执行
+  `install()` 为其余版本所走的分支(`tests/install_every_version.py`)。
 - `mirror-cn-reachable`(始终运行):逐个 `curl` CN url,均须返回 200。
 - `select`:一次性决定整个计划,并以数据形式下发给各 runner。三个问题在此处而非各 runner 上回答 ——
   哪些成员要跑、每个平台分几片、哪些成员落在哪一片。
@@ -192,7 +198,16 @@ for f in pkgs/*/*.lua; do
   lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
   lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
 done
+lua5.4 tests/check_inline_versions.lua pkgs/*/*.lua || fail=1
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
+```
+
+一次改动所涉描述符的每个所列版本,按 `every-listed-version` 作业的方式安装:
+
+```bash
+export MCPP_HOME="$(mktemp -d)"
+python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
+python3 tests/install_every_version.py --mcpp "$MCPP" $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
 ```
 
 ## 本地运行 workspace 成员

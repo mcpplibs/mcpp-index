@@ -1,10 +1,3 @@
-local versions = {
-    ["0.1.1"] = {
-        url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
-        sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
-    },
-}
-
 -- huxerui.qrcode — HuxerUI QR code and barcode package as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-QRCode-0.1.1/mcpp.toml`)
@@ -33,13 +26,22 @@ package = {
 
     xpm = {
         linux = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
+            },
         },
         macosx = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
+            },
         },
         windows = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
+            },
         },
     },
 }

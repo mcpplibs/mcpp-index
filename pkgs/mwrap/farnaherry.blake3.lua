@@ -6,15 +6,6 @@
 -- 1.8.9), is CC0-1.0 / Apache-2.0 / Apache-2.0 WITH LLVM-exception, linked
 -- statically: the package deploys BLAKE3's README and license files beside
 -- programs (runtime.deploy).
-local versions = {
-    ["1.8.9"] = {
-        url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
-        sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
-        -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
-        revision = 1,
-    },
-}
-
 package = {
     spec        = "1",
     namespace   = "farnaherry.mwrap",
@@ -30,8 +21,29 @@ package = {
         },
     },
     xpm = {
-        linux   = { ["1.8.9"] = versions["1.8.9"] },
-        macosx  = { ["1.8.9"] = versions["1.8.9"] },
-        windows = { ["1.8.9"] = versions["1.8.9"] },
+        linux = {
+            ["1.8.9"] = {
+                url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
+                sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
+                -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
+                revision = 1,
+            },
+        },
+        macosx = {
+            ["1.8.9"] = {
+                url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
+                sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
+                -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
+                revision = 1,
+            },
+        },
+        windows = {
+            ["1.8.9"] = {
+                url      = "https://github.com/FarnaHerry/blake3-m/releases/download/mwrap-1.8.9/blake3-m-1.8.9.tar.gz",
+                sha256   = "11df5c510a87fde090e9635999b8c2f2578dab94318151b727f14b01bb8c633f",
+                -- 1: convergence-window identity alignment to farnaherry.mwrap.blake3 (#964).
+                revision = 1,
+            },
+        },
     },
 }

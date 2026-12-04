@@ -1,10 +1,3 @@
-local versions = {
-    ["0.2.0"] = {
-        url = "https://github.com/HuxerUI/Lib-Interaction/archive/refs/tags/v0.2.0.tar.gz",
-        sha256 = "9ffff3fa6e8bee09a97a766f84af5b4c7dd61f1db6d321d2256ddcc2b32d968d",
-    },
-}
-
 -- huxerui.interaction — HuxerUI interactive primitives as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-Interaction-0.2.0/mcpp.toml`)
@@ -31,13 +24,22 @@ package = {
 
     xpm = {
         linux = {
-            ["0.2.0"] = versions["0.2.0"],
+            ["0.2.0"] = {
+                url = "https://github.com/HuxerUI/Lib-Interaction/archive/refs/tags/v0.2.0.tar.gz",
+                sha256 = "9ffff3fa6e8bee09a97a766f84af5b4c7dd61f1db6d321d2256ddcc2b32d968d",
+            },
         },
         macosx = {
-            ["0.2.0"] = versions["0.2.0"],
+            ["0.2.0"] = {
+                url = "https://github.com/HuxerUI/Lib-Interaction/archive/refs/tags/v0.2.0.tar.gz",
+                sha256 = "9ffff3fa6e8bee09a97a766f84af5b4c7dd61f1db6d321d2256ddcc2b32d968d",
+            },
         },
         windows = {
-            ["0.2.0"] = versions["0.2.0"],
+            ["0.2.0"] = {
+                url = "https://github.com/HuxerUI/Lib-Interaction/archive/refs/tags/v0.2.0.tar.gz",
+                sha256 = "9ffff3fa6e8bee09a97a766f84af5b4c7dd61f1db6d321d2256ddcc2b32d968d",
+            },
         },
     },
 }

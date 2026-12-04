@@ -1,11 +1,12 @@
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
 
--- Form A: the upstream `mcpp.toml` carries every version from 0.0.2 on. The
+-- Form A: the upstream `mcpp.toml` carries every version from 0.0.3 on. The
 -- 0.1.0 manifest also carries the agent-skills feature and the
 -- `[build-dependencies]` path re-export of the mcpp/cmdline build package,
--- which a Form B table cannot state. 0.0.1 (the only version without a
--- manifest) is dropped.
+-- which a Form B table cannot state. 0.0.1 and 0.0.2 predate the manifest
+-- (0.0.2 is an xmake project) and stay listed: install() writes one into their
+-- trees (below).
 --
 -- The leading `*/` in the manifest glob absorbs the GitHub tarball's
 -- `cmdline-<tag>/` wrap layer.
@@ -198,30 +199,41 @@ package = {
     mcpp = "*/mcpp.toml",
 }
 
--- 0.0.1 is the only archive without an upstream manifest. install() writes a
--- minimal one beside its sources so the `*/mcpp.toml` pointer resolves for it
--- too; every newer version ships its own and is left untouched.
+-- 0.0.1 and 0.0.2 are the archives without an upstream manifest. The installer
+-- runs install() in the directory the archive was unpacked into and stages that
+-- tree itself only when the hook leaves install_dir empty (docs/32 of mcpp: the
+-- hook places the tree). For these two the hook therefore writes the manifest
+-- into the unpacked tree and places it; every newer version ships its own
+-- manifest and is staged by the installer. The manifest states what the Form B
+-- table stated for them before 0.1.0.
+local WITHOUT_MANIFEST = { ["0.0.1"] = true, ["0.0.2"] = true }
+
 local LEGACY_TOML = [==[
 [package]
 namespace  = "mcpplibs"
 name       = "cmdline"
-version    = "0.0.1"
+version    = "%s"
 standard   = "c++23"
 
 [build]
-sources = ["src/*.cppm"]
+sources = ["src/**/*.cppm"]
 
 [modules]
 exports = ["mcpplibs.cmdline"]
 ]==]
 
 function install()
-    if pkginfo.version() ~= "0.0.1" then return true end
-    local layer = path.join(pkginfo.install_dir(), "cmdline-0.0.1")
-    if not os.isfile(path.join(layer, "src", "cmdline.cppm")) then
-        log.error("cmdline 0.0.1: no src/cmdline.cppm under %s after unpacking", layer)
+    local version = pkginfo.version()
+    if not WITHOUT_MANIFEST[version] then return true end
+    local tree = "cmdline-" .. version
+    if not os.isfile(path.join(tree, "src", "cmdline.cppm")) then
+        log.error("cmdline %s: no src/cmdline.cppm under the unpacked %s", version, tree)
         return false
     end
-    io.writefile(path.join(layer, "mcpp.toml"), LEGACY_TOML)
+    io.writefile(path.join(tree, "mcpp.toml"), string.format(LEGACY_TOML, version))
+    local prefix = pkginfo.install_dir()
+    os.tryrm(prefix)
+    os.mkdir(prefix)
+    os.mv(tree, path.join(prefix, tree))
     return true
 end

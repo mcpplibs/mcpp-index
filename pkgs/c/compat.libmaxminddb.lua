@@ -1,10 +1,3 @@
-local releases = {
-    ["1.14.1"] = {
-        url = "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
-        sha256 = "ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d",
-    },
-}
-
 package = {
     spec = "1",
     namespace = "compat",
@@ -20,9 +13,24 @@ package = {
         },
     },
     xpm = {
-        linux = { ["1.14.1"] = releases["1.14.1"] },
-        macosx = { ["1.14.1"] = releases["1.14.1"] },
-        windows = { ["1.14.1"] = releases["1.14.1"] },
+        linux = {
+            ["1.14.1"] = {
+                url = "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
+                sha256 = "ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d",
+            },
+        },
+        macosx = {
+            ["1.14.1"] = {
+                url = "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
+                sha256 = "ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d",
+            },
+        },
+        windows = {
+            ["1.14.1"] = {
+                url = "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
+                sha256 = "ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d",
+            },
+        },
     },
     mcpp = {
         language = "c++23",

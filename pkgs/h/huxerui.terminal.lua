@@ -1,10 +1,3 @@
-local versions = {
-    ["0.1.0"] = {
-        url    = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",
-        sha256 = "f9723074d6908ed33a510a0a060f5b98c40e390ad5388488aa4f8c830349a1e7",
-    },
-}
-
 -- huxerui.terminal — HuxerUI VT100/xterm terminal emulator, PTY shell, and declarative view component.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-Terminal-0.1.0/mcpp.toml`),
@@ -28,8 +21,23 @@ package = {
     },
 
     xpm = {
-        linux   = { ["0.1.0"] = versions["0.1.0"] },
-        macosx  = { ["0.1.0"] = versions["0.1.0"] },
-        windows = { ["0.1.0"] = versions["0.1.0"] },
+        linux = {
+            ["0.1.0"] = {
+                url    = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",
+                sha256 = "f9723074d6908ed33a510a0a060f5b98c40e390ad5388488aa4f8c830349a1e7",
+            },
+        },
+        macosx = {
+            ["0.1.0"] = {
+                url    = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",
+                sha256 = "f9723074d6908ed33a510a0a060f5b98c40e390ad5388488aa4f8c830349a1e7",
+            },
+        },
+        windows = {
+            ["0.1.0"] = {
+                url    = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",
+                sha256 = "f9723074d6908ed33a510a0a060f5b98c40e390ad5388488aa4f8c830349a1e7",
+            },
+        },
     },
 }

@@ -10,13 +10,6 @@
 --
 -- GLOBAL only: the CN mirror under mcpp-res is a maintainer step; the plain
 -- string form is what the lint allows until then (docs/cn-mirror.md).
-local versions = {
-    ["1.26.0"] = {
-        url    = "https://github.com/ngtcp2/ngtcp2/releases/download/v1.26.0/ngtcp2-1.26.0.tar.gz",
-        sha256 = "85174d674e7f8fd911a827c6e483fd417b21b1f54d7853dac464cee446c8d35f",
-    },
-}
-
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -34,9 +27,24 @@ package = {
     },
 
     xpm = {
-        linux   = { ["1.26.0"] = versions["1.26.0"] },
-        macosx  = { ["1.26.0"] = versions["1.26.0"] },
-        windows = { ["1.26.0"] = versions["1.26.0"] },
+        linux = {
+            ["1.26.0"] = {
+                url    = "https://github.com/ngtcp2/ngtcp2/releases/download/v1.26.0/ngtcp2-1.26.0.tar.gz",
+                sha256 = "85174d674e7f8fd911a827c6e483fd417b21b1f54d7853dac464cee446c8d35f",
+            },
+        },
+        macosx = {
+            ["1.26.0"] = {
+                url    = "https://github.com/ngtcp2/ngtcp2/releases/download/v1.26.0/ngtcp2-1.26.0.tar.gz",
+                sha256 = "85174d674e7f8fd911a827c6e483fd417b21b1f54d7853dac464cee446c8d35f",
+            },
+        },
+        windows = {
+            ["1.26.0"] = {
+                url    = "https://github.com/ngtcp2/ngtcp2/releases/download/v1.26.0/ngtcp2-1.26.0.tar.gz",
+                sha256 = "85174d674e7f8fd911a827c6e483fd417b21b1f54d7853dac464cee446c8d35f",
+            },
+        },
     },
 
     mcpp = {

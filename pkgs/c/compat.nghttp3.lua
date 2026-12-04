@@ -10,13 +10,6 @@
 --
 -- GLOBAL only: the CN mirror under mcpp-res is a maintainer step; the plain
 -- string form is what the lint allows until then (docs/cn-mirror.md).
-local versions = {
-    ["1.19.0"] = {
-        url    = "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.gz",
-        sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
-    },
-}
-
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -34,9 +27,24 @@ package = {
     },
 
     xpm = {
-        linux   = { ["1.19.0"] = versions["1.19.0"] },
-        macosx  = { ["1.19.0"] = versions["1.19.0"] },
-        windows = { ["1.19.0"] = versions["1.19.0"] },
+        linux = {
+            ["1.19.0"] = {
+                url    = "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.gz",
+                sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
+            },
+        },
+        macosx = {
+            ["1.19.0"] = {
+                url    = "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.gz",
+                sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
+            },
+        },
+        windows = {
+            ["1.19.0"] = {
+                url    = "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.gz",
+                sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
+            },
+        },
     },
 
     mcpp = {

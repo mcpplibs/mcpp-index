@@ -1,15 +1,3 @@
-local versions = {
-    ["5.0.0"] = {
-        url    = {
-            GLOBAL = "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.0.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/utfcpp/releases/download/5.0.0/utfcpp-5.0.0.tar.gz",
-        },
-        sha256 = "42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- compat.utfcpp — UTF-8 with C++ in a Portable Way (header-only).
 -- Exposes `*/source` on the include path so consumers `#include <utf8.h>` and
 -- `#include <utf8/cpp17.h>` / `<utf8/cpp20.h>`. A trivial C anchor translation
@@ -36,9 +24,39 @@ package = {
     },
 
     xpm = {
-        linux   = { ["5.0.0"] = versions["5.0.0"] },
-        macosx  = { ["5.0.0"] = versions["5.0.0"] },
-        windows = { ["5.0.0"] = versions["5.0.0"] },
+        linux = {
+            ["5.0.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/utfcpp/releases/download/5.0.0/utfcpp-5.0.0.tar.gz",
+                },
+                sha256 = "42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx = {
+            ["5.0.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/utfcpp/releases/download/5.0.0/utfcpp-5.0.0.tar.gz",
+                },
+                sha256 = "42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        windows = {
+            ["5.0.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/utfcpp/releases/download/5.0.0/utfcpp-5.0.0.tar.gz",
+                },
+                sha256 = "42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
     },
 
     mcpp = {

@@ -1,10 +1,3 @@
-local versions = {
-    ["0.1.1"] = {
-        url = "https://github.com/HuxerUI/Lib-Charts/archive/refs/tags/v0.1.1.tar.gz",
-        sha256 = "4abc8232a9e029f8028722503db5d40de6f421afd6f0432bdd673aad133c2109",
-    },
-}
-
 -- huxerui.charts — HuxerUI declarative charts library as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-Charts-0.1.1/mcpp.toml`)
@@ -33,13 +26,22 @@ package = {
 
     xpm = {
         linux = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-Charts/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "4abc8232a9e029f8028722503db5d40de6f421afd6f0432bdd673aad133c2109",
+            },
         },
         macosx = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-Charts/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "4abc8232a9e029f8028722503db5d40de6f421afd6f0432bdd673aad133c2109",
+            },
         },
         windows = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-Charts/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "4abc8232a9e029f8028722503db5d40de6f421afd6f0432bdd673aad133c2109",
+            },
         },
     },
 }

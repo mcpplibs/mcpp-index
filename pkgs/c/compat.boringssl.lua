@@ -9,13 +9,6 @@
 --
 -- GLOBAL only: the CN mirror under mcpp-res is a maintainer step; the plain
 -- string form is what the lint allows until then (docs/cn-mirror.md).
-local versions = {
-    ["0.20261105.0"] = {
-        url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
-        sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
-    },
-}
-
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -33,9 +26,24 @@ package = {
     },
 
     xpm = {
-        linux   = { ["0.20261105.0"] = versions["0.20261105.0"] },
-        macosx  = { ["0.20261105.0"] = versions["0.20261105.0"] },
-        windows = { ["0.20261105.0"] = versions["0.20261105.0"] },
+        linux = {
+            ["0.20261105.0"] = {
+                url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
+                sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
+            },
+        },
+        macosx = {
+            ["0.20261105.0"] = {
+                url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
+                sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
+            },
+        },
+        windows = {
+            ["0.20261105.0"] = {
+                url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
+                sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
+            },
+        },
     },
 
     mcpp = {

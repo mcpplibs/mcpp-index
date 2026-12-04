@@ -1,15 +1,3 @@
-local versions = {
-    ["5.88"] = {
-        url    = {
-            GLOBAL = "https://github.com/bluez/bluez/archive/refs/tags/5.88.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/bluez/releases/download/5.88/bluez-5.88.tar.gz",
-        },
-        sha256 = "667203f5dba91cf8b2094239dd9b415b487146cb00d4653179c11723dce52f19",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- compat.bluez — BlueZ 5.88 user-space Bluetooth headers and libbluetooth helpers (Linux).
 --
 -- Form B source-built package compiling `*/lib/bluetooth/{bluetooth,hci,sdp,uuid}.c`
@@ -32,7 +20,17 @@ package = {
     },
 
     xpm = {
-        linux = { ["5.88"] = versions["5.88"] },
+        linux = {
+            ["5.88"] = {
+                url    = {
+                    GLOBAL = "https://github.com/bluez/bluez/archive/refs/tags/5.88.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/bluez/releases/download/5.88/bluez-5.88.tar.gz",
+                },
+                sha256 = "667203f5dba91cf8b2094239dd9b415b487146cb00d4653179c11723dce52f19",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
     },
 
     mcpp = {

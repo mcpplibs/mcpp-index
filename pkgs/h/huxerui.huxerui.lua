@@ -1,19 +1,3 @@
-local versions = {
-    ["0.4.0"] = {
-        url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
-        sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
-    },
-    ["0.5.5"] = {
-        url = {
-            GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.5.5.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.5.5/huxerui-0.5.5.tar.gz",
-        },
-        sha256 = "a968ab1756dc4dda56cd39495706b2e60eca333104d05b7a8e133b45285a768e",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- huxerui.huxerui — the HuxerUI SDK as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml`, so this descriptor declares
@@ -157,8 +141,19 @@ package = {
                 },
                 sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
             },
-            ["0.4.0"] = versions["0.4.0"],
-            ["0.5.5"] = versions["0.5.5"],
+            ["0.4.0"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
+            },
+            ["0.5.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.5.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.5.5/huxerui-0.5.5.tar.gz",
+                },
+                sha256 = "a968ab1756dc4dda56cd39495706b2e60eca333104d05b7a8e133b45285a768e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
         },
         macosx = {
             ["0.3.0"] = {
@@ -168,8 +163,19 @@ package = {
                 },
                 sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
             },
-            ["0.4.0"] = versions["0.4.0"],
-            ["0.5.5"] = versions["0.5.5"],
+            ["0.4.0"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
+            },
+            ["0.5.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.5.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.5.5/huxerui-0.5.5.tar.gz",
+                },
+                sha256 = "a968ab1756dc4dda56cd39495706b2e60eca333104d05b7a8e133b45285a768e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
         },
         windows = {
             -- NO `xim:wix`, and that is not an oversight.
@@ -209,8 +215,19 @@ package = {
                 },
                 sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
             },
-            ["0.4.0"] = versions["0.4.0"],
-            ["0.5.5"] = versions["0.5.5"],
+            ["0.4.0"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
+            },
+            ["0.5.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.5.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.5.5/huxerui-0.5.5.tar.gz",
+                },
+                sha256 = "a968ab1756dc4dda56cd39495706b2e60eca333104d05b7a8e133b45285a768e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
         },
     },
 

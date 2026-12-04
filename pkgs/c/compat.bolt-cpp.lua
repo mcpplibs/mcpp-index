@@ -1,9 +1,4 @@
 -- The commit after v0.1.4 includes the macOS file backend and the _WIN32 build guard.
-local snapshot = {
-    url = "https://github.com/Xsoda/bolt-cpp/archive/39b22494fdfda0b4c4c4cbeb0ae11fbfe39ef28d.tar.gz",
-    sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
-}
-
 package = {
     spec = "1",
     namespace = "compat",
@@ -13,9 +8,24 @@ package = {
     repo = "https://github.com/Xsoda/bolt-cpp",
     type = "package",
     xpm = {
-        linux = { ["2026.11.27"] = snapshot },
-        macosx = { ["2026.11.27"] = snapshot },
-        windows = { ["2026.11.27"] = snapshot },
+        linux = {
+            ["2026.11.27"] = {
+                url = "https://github.com/Xsoda/bolt-cpp/archive/39b22494fdfda0b4c4c4cbeb0ae11fbfe39ef28d.tar.gz",
+                sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
+            },
+        },
+        macosx = {
+            ["2026.11.27"] = {
+                url = "https://github.com/Xsoda/bolt-cpp/archive/39b22494fdfda0b4c4c4cbeb0ae11fbfe39ef28d.tar.gz",
+                sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
+            },
+        },
+        windows = {
+            ["2026.11.27"] = {
+                url = "https://github.com/Xsoda/bolt-cpp/archive/39b22494fdfda0b4c4c4cbeb0ae11fbfe39ef28d.tar.gz",
+                sha256 = "0d2b60c9ee9e0db04eb1277333b9cc10dc5f18134f9b6bdb79c7953ce839979e",
+            },
+        },
     },
     mcpp = {
         language = "c++23",

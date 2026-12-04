@@ -1,10 +1,3 @@
-local versions = {
-    ["0.6.1"] = {
-        url = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.6.1.tar.gz",
-        sha256 = "6ff334cc0b0eda000391a83a765454c5a828bd21416f1d9bb38709f939c72cab",
-    },
-}
-
 -- mcpplibs.mtest.capi --- the C ABI of the mtest test protocol.
 --
 -- A package of mcpp-community/mtest (one tag, one archive): include/mtest.h and
@@ -189,7 +182,10 @@ package = {
                 },
                 sha256 = "2e09528d97173371e0238c720cb8ac80602241f4e05d55d3acb12f21b5c95c75",
             },
-            ["0.6.1"] = versions["0.6.1"],
+            ["0.6.1"] = {
+                url = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.6.1.tar.gz",
+                sha256 = "6ff334cc0b0eda000391a83a765454c5a828bd21416f1d9bb38709f939c72cab",
+            },
         },
         macosx = {
             ["0.11.3"] = {
@@ -353,7 +349,10 @@ package = {
                 },
                 sha256 = "2e09528d97173371e0238c720cb8ac80602241f4e05d55d3acb12f21b5c95c75",
             },
-            ["0.6.1"] = versions["0.6.1"],
+            ["0.6.1"] = {
+                url = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.6.1.tar.gz",
+                sha256 = "6ff334cc0b0eda000391a83a765454c5a828bd21416f1d9bb38709f939c72cab",
+            },
         },
         windows = {
             ["0.11.3"] = {
@@ -517,7 +516,10 @@ package = {
                 },
                 sha256 = "2e09528d97173371e0238c720cb8ac80602241f4e05d55d3acb12f21b5c95c75",
             },
-            ["0.6.1"] = versions["0.6.1"],
+            ["0.6.1"] = {
+                url = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.6.1.tar.gz",
+                sha256 = "6ff334cc0b0eda000391a83a765454c5a828bd21416f1d9bb38709f939c72cab",
+            },
         },
     },
 

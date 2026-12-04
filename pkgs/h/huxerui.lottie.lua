@@ -1,10 +1,3 @@
-local versions = {
-    ["0.1.0"] = {
-        url = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
-        sha256 = "d4c122867e3b002c71012d1d46c84bc1409d571f847d59636bb3808a997457ce",
-    },
-}
-
 -- huxerui.lottie — Lottie vector animation component backed by ThorVG for HuxerUI.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-Lottie-0.1.0/mcpp.toml`)
@@ -31,13 +24,22 @@ package = {
 
     xpm = {
         linux = {
-            ["0.1.0"] = versions["0.1.0"],
+            ["0.1.0"] = {
+                url = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
+                sha256 = "d4c122867e3b002c71012d1d46c84bc1409d571f847d59636bb3808a997457ce",
+            },
         },
         macosx = {
-            ["0.1.0"] = versions["0.1.0"],
+            ["0.1.0"] = {
+                url = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
+                sha256 = "d4c122867e3b002c71012d1d46c84bc1409d571f847d59636bb3808a997457ce",
+            },
         },
         windows = {
-            ["0.1.0"] = versions["0.1.0"],
+            ["0.1.0"] = {
+                url = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
+                sha256 = "d4c122867e3b002c71012d1d46c84bc1409d571f847d59636bb3808a997457ce",
+            },
         },
     },
 }

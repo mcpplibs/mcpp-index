@@ -1,10 +1,3 @@
-local versions = {
-    ["0.1.1"] = {
-        url = "https://github.com/HuxerUI/Lib-Archive/archive/refs/tags/v0.1.1.tar.gz",
-        sha256 = "0bc89691c19a84b8879453eb50e4e5f05533539f04527e87b5b231e25358ca6a",
-    },
-}
-
 -- huxerui.archive — HuxerUI archive and stream compression library as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-Archive-0.1.1/mcpp.toml`)
@@ -32,13 +25,22 @@ package = {
 
     xpm = {
         linux = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-Archive/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "0bc89691c19a84b8879453eb50e4e5f05533539f04527e87b5b231e25358ca6a",
+            },
         },
         macosx = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-Archive/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "0bc89691c19a84b8879453eb50e4e5f05533539f04527e87b5b231e25358ca6a",
+            },
         },
         windows = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-Archive/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "0bc89691c19a84b8879453eb50e4e5f05533539f04527e87b5b231e25358ca6a",
+            },
         },
     },
 }
