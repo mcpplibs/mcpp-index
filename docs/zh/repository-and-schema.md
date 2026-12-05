@@ -163,12 +163,13 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
 - `mirror-cn-reachable`(始终运行):逐个 `curl` CN url,均须返回 200。
 - `select`:一次性决定整个计划,并以数据形式下发给各 runner。三个问题在此处而非各 runner 上回答 ——
   哪些成员要跑、每个平台分几片、哪些成员落在哪一片。
-  - 选择性成员测试:PR 时由 `git diff` 将改动文件映射到受影响成员
-    (`pkgs/<x>/<lib>.lua` → mcpp.toml 引用 `<lib>` 的成员;`tests/examples/<m>/**` → 成员 `<m>`)。
-    可能影响全部成员的改动则选中整个 workspace:非 PR 事件、本 workflow 文件、workspace 清单的非成员
-    部分、共享测试脚本。仅文档与仅 `tools/` 的改动不选中任何成员。
+  - 选择性成员测试:由 `git diff` 将改动文件映射到受影响成员——PR 取其相对基线的 diff,push 取其所携带的
+    合并(`pkgs/<x>/<lib>.lua` → mcpp.toml 引用 `<lib>` 的成员;`tests/examples/<m>/**` → 成员 `<m>`)。
+    每周定时运行与手动触发运行整个 workspace。diff 无法界定影响范围的改动(本 workflow 文件、workspace
+    清单的非成员部分、共享测试脚本)仍只选中 diff 所指的成员,并在 run summary 中注明。仅文档与仅
+    `tools/` 的改动不选中任何成员。
   - 分片仅用于全量运行,选择性运行为每平台一个 job。每平台的分片数按该平台的实测工作量
-    (`lua5.4 tests/plan_shards.lua <平台> 0 0`)以每片约 70 分钟计算,并按平台设上限:linux 8(其 llvm
+    (`lua5.4 tests/plan_shards.lua <平台> 0 0`)以每片约 70 分钟计算,并按平台设上限:linux 10(其 llvm
     腿再多 3)、macOS 8、Windows 8。上限由 job 的 90 分钟超时决定,而非 runner 并发度:墙钟为
     `ceil(分片数 / 并发度) × 最慢分片`,超出并发度的分片排队后仍能完成,超时的分片则被取消。每个分片
     各自付出 checkout、mcpp 下载与缓存恢复的固定开销。重新测量并发度:

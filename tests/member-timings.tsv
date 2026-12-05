@@ -1,5 +1,5 @@
 # <platform>	<member>	<seconds> (tab-separated)
-# Measured heavy members; untimed members keep the planner's fixed 90s default.
+# Measured members; a member without a row keeps the planner's fixed 90s default.
 # Wrapper rows include installed archive/template/deployment checks executed
 # in the owning workspace shard, so those costs count toward its 90m budget.
 # Legacy sources: runs 31260545520 and 31266814148.
@@ -14,16 +14,20 @@
 # cold run, both attempts), each the member's time plus its completed installed
 # checks, where that exceeds the row by more than 30% and 180s; a lower reading
 # keeps the row. Members it did not finish count the time they ran.
-# Linux rows raised or added by the same rule: run 47434758792 (2026-12-04),
-# its six linux default shards.
+# Linux rows: runs 47434758792 (2026-12-04, six linux default shards) and
+# 47452136996 (2026-12-05, eight), the larger of the two readings of the
+# member's time plus its completed installed checks. A reading above the row
+# raises it; a member read at 60s or more is added (the section after the
+# blank line), since the 90s default prices every member without a row alike and
+# left one shard at 45 minutes and another past the 90-minute timeout.
 linux	grpc-codegen	3463
 linux	grpc-module	1771
 linux	protobuf-protoc	885
 linux	mysql-connector-cpp	881
-linux	opencv-module-dnn	875
+linux	opencv-module-dnn	1019
 linux	opencv-module-unifont	655
 linux	opencv-module	649
-linux	godot-cpp-module	627
+linux	godot-cpp-module	641
 linux	eui-neo-sdl2	591
 linux	godot-cpp-module-v10	568
 macos	grpc-codegen	2103
@@ -55,27 +59,27 @@ windows	ffmpeg-module	526
 windows	protobuf-gzip	238
 windows	protobuf-protoc	152
 windows	protobuf-upb	151
-linux	ffmpeg-cpu	350
-linux	godot-math	758
+linux	ffmpeg-cpu	431
+linux	godot-math	990
 linux	grpc-cpu	1416
 linux	grpc-protobuf-stack	1800
-linux	grpc-tools	480
+linux	grpc-tools	664
 linux	imgui-headless	168
-linux	llamacpp-cpu	264
+linux	llamacpp-cpu	375
 linux	opencv-cpu	737
-linux	opencv-webp	855
+linux	opencv-webp	871
 windows	ffmpeg-cpu	928
 windows	godot-math	1347
 windows	llamacpp-cpu	460
 windows	opencv-cpu	1101
 windows	opencv-webp	1104
 
-linux	godot-sdk	300
+linux	godot-sdk	529
 macos	godot-sdk	592
 windows	godot-sdk	700
 
 # Abseil wrapper: the member, then its installed archive, default template and notices.
-linux	abseil-basics	420
+linux	abseil-basics	430
 linux	protobuf-message	900
 linux	openssl-tls	600
 linux	protobuf-codegen	1200
@@ -142,9 +146,65 @@ linux	eui-neo	186
 linux	eui-neo-app-main	187
 linux	eui-neo-serial	210
 linux	ffmpeg-module	211
-linux	godot-cpp	544
-linux	godot-cpp-v10	297
+linux	godot-cpp	611
+linux	godot-cpp-v10	539
 linux	huxerui-archive	385
-linux	jolt-world	215
-linux	sdl3-headless	305
+linux	jolt-world	474
+linux	sdl3-headless	504
 linux	slint-ui	186
+
+linux	abseil	107
+linux	acl-clip	165
+linux	asio-ssl	157
+linux	basis-universal-transcode	68
+linux	boost-beast	95
+linux	boost-family	79
+linux	boringssl	152
+linux	boringssl-tls	179
+linux	concurrentqueue-mpmc	168
+linux	core	65
+linux	curl	167
+linux	curl-http2	163
+linux	eui-neo-markdown	318
+linux	eui-neo-vulkan	226
+linux	ffmpeg	170
+linux	freetype-render	177
+linux	glfw	124
+linux	gsl	101
+linux	gui-stack	169
+linux	harfbuzz-shape	223
+linux	httplib-tls	121
+linux	huxerui-charts	392
+linux	huxerui-interaction	119
+linux	huxerui-map	388
+linux	huxerui-qrcode	86
+linux	imgui-module	97
+linux	jwt-cpp	97
+linux	libarchive-bundle	100
+linux	libc-stdio	145
+linux	libjpeg-turbo-decode	168
+linux	libvpx-webm	86
+linux	libwebp-image	161
+linux	manifold-boolean	95
+linux	mcr	152
+linux	meshoptimizer-simplify	160
+linux	miniaudio-engine	159
+linux	ngtcp2-openssl	151
+linux	onnxruntime-cpu	85
+linux	openkal-bind	173
+linux	openkal-platform	77
+linux	openmp	103
+linux	openssl	85
+linux	opus-ogg	72
+linux	protobuf	269
+linux	protobuf-gzip	163
+linux	protobuf-upb	169
+linux	recastnavigation-path	155
+linux	sdl2	110
+linux	sdl3	77
+linux	slint-rule	60
+linux	tensorvia	153
+linux	vulkan-hpp-module	100
+linux	websocket-tls	167
+linux	wuffs-decode	93
+linux	xxhash-digest	158

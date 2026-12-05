@@ -1299,7 +1299,19 @@ jobs:
           # huxerui-archive 385s untimed). With them measured from that run,
           # six shards put the slowest at about 90 minutes, eight at about 72;
           # the llvm leg follows with three more.
-          ln=$(shards_for linux 8)
+          #
+          # ── 2026-12-05: linux 8 -> 10 ──────────────────────────────────
+          #
+          # The run of eight (47452136996) cancelled `linux default 1/8` at the
+          # cap in grpc-protobuf-stack, its siblings taking 45 to 71 minutes.
+          # The member and installed-check work of the eight shards is about
+          # 540 minutes, 68 a shard before setup, so eight leave no margin
+          # however the members are split. The 90s default also priced every
+          # member without a row alike, from a few seconds to 388s
+          # (huxerui-map), so the split was uneven as well. With
+          # every member read at 60s or more given a row (the larger reading of
+          # the two runs), ten put the slowest at about 69 minutes of members.
+          ln=$(shards_for linux 10)
           mn=$(shards_for macos 8)
           wn=$(shards_for windows 8)
           # THE TWO LINUX LEGS ARE NOT THE SAME COST, AND THE PLANNER CANNOT
