@@ -25,24 +25,8 @@ package = {
                 sha256 = "019d13c2363a0a3487f9e2664ef3f533724edb46deb9badf2ea21298e932505c",
             },
         },
-        macosx = {
-            ["0.1.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding-alloc-libc/archive/refs/tags/0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding-alloc-libc/releases/download/0.1.0/std-freestanding-alloc-libc-0.1.0.tar.gz",
-                },
-                sha256 = "019d13c2363a0a3487f9e2664ef3f533724edb46deb9badf2ea21298e932505c",
-            },
-        },
-        windows = {
-            ["0.1.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/std-freestanding-alloc-libc/archive/refs/tags/0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/std-freestanding-alloc-libc/releases/download/0.1.0/std-freestanding-alloc-libc-0.1.0.tar.gz",
-                },
-                sha256 = "019d13c2363a0a3487f9e2664ef3f533724edb46deb9badf2ea21298e932505c",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.

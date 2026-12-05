@@ -39,37 +39,7 @@ package = {
                 sha256 = "93a855abd3688dcba1526e6de1a61121e51eaeddef31da263342be30e2818b4b",
             },
         },
-        macosx = {
-            ["1.3.2.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zlib-m/releases/download/mwrap-1.3.2.1/zlib-m-1.3.2.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zlib/releases/download/1.3.2.1/zlib-m-1.3.2.1.tar.gz",
-                },
-                sha256 = "246a4cfc9027b210ae783cb27a78101704decf30505b606e4f2ba0e1243e64c8",
-            },
-            ["1.3.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zlib-m/releases/download/mwrap-1.3.2/zlib-m-1.3.2.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zlib/releases/download/1.3.2/zlib-m-1.3.2.tar.gz",
-                },
-                sha256 = "93a855abd3688dcba1526e6de1a61121e51eaeddef31da263342be30e2818b4b",
-            },
-        },
-        windows = {
-            ["1.3.2.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zlib-m/releases/download/mwrap-1.3.2.1/zlib-m-1.3.2.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zlib/releases/download/1.3.2.1/zlib-m-1.3.2.1.tar.gz",
-                },
-                sha256 = "246a4cfc9027b210ae783cb27a78101704decf30505b606e4f2ba0e1243e64c8",
-            },
-            ["1.3.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zlib-m/releases/download/mwrap-1.3.2/zlib-m-1.3.2.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zlib/releases/download/1.3.2/zlib-m-1.3.2.tar.gz",
-                },
-                sha256 = "93a855abd3688dcba1526e6de1a61121e51eaeddef31da263342be30e2818b4b",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

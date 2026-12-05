@@ -28,23 +28,7 @@ package = {
                 sha256 = "ea4b7052c13888142594a01966081bda80a2dc8a32e9e093479cfacaba939c49",
             },
         },
-        macosx = {
-            ["5.6.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/jolt-m/releases/download/mwrap-5.6.0/jolt-m-5.6.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-jolt/releases/download/5.6.0/jolt-m-5.6.0.tar.gz",
-                },
-                sha256 = "ea4b7052c13888142594a01966081bda80a2dc8a32e9e093479cfacaba939c49",
-            },
-        },
-        windows = {
-            ["5.6.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/jolt-m/releases/download/mwrap-5.6.0/jolt-m-5.6.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-jolt/releases/download/5.6.0/jolt-m-5.6.0.tar.gz",
-                },
-                sha256 = "ea4b7052c13888142594a01966081bda80a2dc8a32e9e093479cfacaba939c49",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

@@ -41,37 +41,7 @@ package = {
                 sha256 = "0dc7ac0ea3cfbbf8fe57eca3cb5290757597ae2268e1e308082a34f241edbbe2",
             },
         },
-        macosx = {
-            ["2026.03.03.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/dr_libs-m/releases/download/mwrap-2026.03.03.1/dr_libs-m-2026.03.03.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-dr_libs/releases/download/2026.03.03.1/dr_libs-m-2026.03.03.1.tar.gz",
-                },
-                sha256 = "03e13284513064882e86868fb9085657bd16e6ecd28ccc14160a780aa0a85b97",
-            },
-            ["2026.03.03"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/dr_libs-m/releases/download/mwrap-2026.03.03/dr_libs-m-2026.03.03.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-dr_libs/releases/download/2026.03.03/dr_libs-m-2026.03.03.tar.gz",
-                },
-                sha256 = "0dc7ac0ea3cfbbf8fe57eca3cb5290757597ae2268e1e308082a34f241edbbe2",
-            },
-        },
-        windows = {
-            ["2026.03.03.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/dr_libs-m/releases/download/mwrap-2026.03.03.1/dr_libs-m-2026.03.03.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-dr_libs/releases/download/2026.03.03.1/dr_libs-m-2026.03.03.1.tar.gz",
-                },
-                sha256 = "03e13284513064882e86868fb9085657bd16e6ecd28ccc14160a780aa0a85b97",
-            },
-            ["2026.03.03"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/dr_libs-m/releases/download/mwrap-2026.03.03/dr_libs-m-2026.03.03.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-dr_libs/releases/download/2026.03.03/dr_libs-m-2026.03.03.tar.gz",
-                },
-                sha256 = "0dc7ac0ea3cfbbf8fe57eca3cb5290757597ae2268e1e308082a34f241edbbe2",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

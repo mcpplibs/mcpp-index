@@ -39,37 +39,7 @@ package = {
                 sha256 = "62ae512171fcbff73f557b1b1af505850d6e87a482a63cd956a409a1fe569abe",
             },
         },
-        macosx = {
-            ["3.6.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/mimalloc-m/releases/download/mwrap-3.6.1.1/mimalloc-m-3.6.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-mimalloc/releases/download/3.6.1.1/mimalloc-m-3.6.1.1.tar.gz",
-                },
-                sha256 = "e4b8104f9d34fee85c0e49fc4b2c291bc57db558b5c9b38c063cfa87a24a486d",
-            },
-            ["3.6.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/mimalloc-m/releases/download/mwrap-3.6.1/mimalloc-m-3.6.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-mimalloc/releases/download/3.6.1/mimalloc-m-3.6.1.tar.gz",
-                },
-                sha256 = "62ae512171fcbff73f557b1b1af505850d6e87a482a63cd956a409a1fe569abe",
-            },
-        },
-        windows = {
-            ["3.6.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/mimalloc-m/releases/download/mwrap-3.6.1.1/mimalloc-m-3.6.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-mimalloc/releases/download/3.6.1.1/mimalloc-m-3.6.1.1.tar.gz",
-                },
-                sha256 = "e4b8104f9d34fee85c0e49fc4b2c291bc57db558b5c9b38c063cfa87a24a486d",
-            },
-            ["3.6.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/mimalloc-m/releases/download/mwrap-3.6.1/mimalloc-m-3.6.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-mimalloc/releases/download/3.6.1/mimalloc-m-3.6.1.tar.gz",
-                },
-                sha256 = "62ae512171fcbff73f557b1b1af505850d6e87a482a63cd956a409a1fe569abe",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

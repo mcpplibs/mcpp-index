@@ -40,52 +40,8 @@ package = {
                 sha256 = "44400c3d1e4ffd1635df6fa63a415e3f305240a7414a75ffc0b384844906d72c",
             },
         },
-        macosx = {
-            ["0.3.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.3.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.3.0/openkal-svr4-0.3.0.tar.gz",
-                },
-                sha256 = "5b9471b08800d07b38b44e835961810251455c157679f25e1eb7851618bb7e1c",
-            },
-            ["0.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.2.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.2.0/openkal-svr4-0.2.0.tar.gz",
-                },
-                sha256 = "1e54b5a8e8fa1dddf078258aa8bfd94b835abb5c6f97065a29ba6a4236165435",
-            },
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.1.0/openkal-svr4-0.1.0.tar.gz",
-                },
-                sha256 = "44400c3d1e4ffd1635df6fa63a415e3f305240a7414a75ffc0b384844906d72c",
-            },
-        },
-        windows = {
-            ["0.3.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.3.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.3.0/openkal-svr4-0.3.0.tar.gz",
-                },
-                sha256 = "5b9471b08800d07b38b44e835961810251455c157679f25e1eb7851618bb7e1c",
-            },
-            ["0.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.2.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.2.0/openkal-svr4-0.2.0.tar.gz",
-                },
-                sha256 = "1e54b5a8e8fa1dddf078258aa8bfd94b835abb5c6f97065a29ba6a4236165435",
-            },
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.1.0/openkal-svr4-0.1.0.tar.gz",
-                },
-                sha256 = "44400c3d1e4ffd1635df6fa63a415e3f305240a7414a75ffc0b384844906d72c",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.

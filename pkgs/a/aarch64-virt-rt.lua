@@ -102,66 +102,8 @@ package = {
                 sha256 = "776b7fe4a801194db31e8136febef610ca756178122b1118df322aaadb0666a0",
             },
         },
-        macosx = {
-            ["0.2.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.2.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.2.1/aarch64-virt-rt-0.2.1.tar.gz",
-                },
-                sha256 = "a72495e2f4cb4e184522aafb605af35fe9e8573c4acdc093e13b52f67baa601b",
-            },
-            ["0.2.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.2.0/aarch64-virt-rt-0.2.0.tar.gz",
-                },
-                sha256 = "4a828424e82a3c97f6d45456fdfa557c7ab361929ef54bb3055037867a4e1978",
-            },
-            ["0.1.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.1.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.1.1/aarch64-virt-rt-0.1.1.tar.gz",
-                },
-                sha256 = "da297279ba4f5679169a0e36433cab329af7dff2cfacfe2067c7dea1936742a1",
-            },
-            ["0.1.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.1.0/aarch64-virt-rt-0.1.0.tar.gz",
-                },
-                sha256 = "776b7fe4a801194db31e8136febef610ca756178122b1118df322aaadb0666a0",
-            },
-        },
-        windows = {
-            ["0.2.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.2.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.2.1/aarch64-virt-rt-0.2.1.tar.gz",
-                },
-                sha256 = "a72495e2f4cb4e184522aafb605af35fe9e8573c4acdc093e13b52f67baa601b",
-            },
-            ["0.2.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.2.0/aarch64-virt-rt-0.2.0.tar.gz",
-                },
-                sha256 = "4a828424e82a3c97f6d45456fdfa557c7ab361929ef54bb3055037867a4e1978",
-            },
-            ["0.1.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.1.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.1.1/aarch64-virt-rt-0.1.1.tar.gz",
-                },
-                sha256 = "da297279ba4f5679169a0e36433cab329af7dff2cfacfe2067c7dea1936742a1",
-            },
-            ["0.1.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/aarch64-virt-rt/archive/refs/tags/0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/aarch64-virt-rt/releases/download/0.1.0/aarch64-virt-rt-0.1.0.tar.gz",
-                },
-                sha256 = "776b7fe4a801194db31e8136febef610ca756178122b1118df322aaadb0666a0",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.

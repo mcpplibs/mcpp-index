@@ -55,24 +55,8 @@ package = {
                 sha256 = "83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638",
             },
         },
-        macosx = {
-            ["1.3.6"] = {
-                url = {
-                    GLOBAL = "https://github.com/xiph/ogg/releases/download/v1.3.6/libogg-1.3.6.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/ogg/releases/download/1.3.6/libogg-1.3.6.tar.gz",
-                },
-                sha256 = "83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638",
-            },
-        },
-        windows = {
-            ["1.3.6"] = {
-                url = {
-                    GLOBAL = "https://github.com/xiph/ogg/releases/download/v1.3.6/libogg-1.3.6.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/ogg/releases/download/1.3.6/libogg-1.3.6.tar.gz",
-                },
-                sha256 = "83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

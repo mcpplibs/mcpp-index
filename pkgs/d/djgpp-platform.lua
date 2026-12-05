@@ -54,38 +54,8 @@ package = {
                 sha256 = "f25356cae01bbd8da40a1e37030365e230b1b1f30fbf2b696203ce663e86dbfa",
             },
         },
-        macosx = {
-            ["0.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/djgpp-platform/archive/refs/tags/0.2.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/djgpp-platform/releases/download/0.2.0/djgpp-platform-0.2.0.tar.gz",
-                },
-                sha256 = "2b4cafc8510145142fcdc142c3c723a52a18655eb0b155eb3169f204d16e65a6",
-            },
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/djgpp-platform/archive/refs/tags/0.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/djgpp-platform/releases/download/0.1.0/djgpp-platform-0.1.0.tar.gz",
-                },
-                sha256 = "f25356cae01bbd8da40a1e37030365e230b1b1f30fbf2b696203ce663e86dbfa",
-            },
-        },
-        windows = {
-            ["0.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/djgpp-platform/archive/refs/tags/0.2.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/djgpp-platform/releases/download/0.2.0/djgpp-platform-0.2.0.tar.gz",
-                },
-                sha256 = "2b4cafc8510145142fcdc142c3c723a52a18655eb0b155eb3169f204d16e65a6",
-            },
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/djgpp-platform/archive/refs/tags/0.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/djgpp-platform/releases/download/0.1.0/djgpp-platform-0.1.0.tar.gz",
-                },
-                sha256 = "f25356cae01bbd8da40a1e37030365e230b1b1f30fbf2b696203ce663e86dbfa",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, at the archive root.

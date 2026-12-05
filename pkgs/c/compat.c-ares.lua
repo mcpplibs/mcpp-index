@@ -32,24 +32,8 @@ package = {
                 sha256 = "7d935790e9af081c25c495fd13c2cfcda4792983418e96358ef6e7320ee06346",
             },
         },
-        macosx = {
-            ["1.34.5"] = {
-                url = {
-                    GLOBAL = "https://github.com/c-ares/c-ares/releases/download/v1.34.5/c-ares-1.34.5.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/c-ares/releases/download/1.34.5/c-ares-1.34.5.tar.gz",
-                },
-                sha256 = "7d935790e9af081c25c495fd13c2cfcda4792983418e96358ef6e7320ee06346",
-            },
-        },
-        windows = {
-            ["1.34.5"] = {
-                url = {
-                    GLOBAL = "https://github.com/c-ares/c-ares/releases/download/v1.34.5/c-ares-1.34.5.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/c-ares/releases/download/1.34.5/c-ares-1.34.5.tar.gz",
-                },
-                sha256 = "7d935790e9af081c25c495fd13c2cfcda4792983418e96358ef6e7320ee06346",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

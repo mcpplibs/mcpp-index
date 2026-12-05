@@ -91,53 +91,22 @@ package = {
                 sha256 = "529043b15cffa5f36077a4d0af83f3de399807181d607441d734196d889b641f",
             },
         },
-        macosx = {
-            -- NO xim:make here: that package is linux-only
-            -- (xim-pkgindex pkgs/m/make.lua declares only an `xpm.linux`
-            -- block), so declaring it fails resolution outright with
-            -- `E_INVALID_INPUT: package 'xim:make@latest' not found` — before
-            -- install() ever runs. compat.openblas declares it on macosx and
-            -- is broken the same way; it goes unnoticed because that package
-            -- is Windows-only in the test suite, so its macOS path is never
-            -- taken. resolve_make() therefore falls back to PATH here.
-            --
-            -- xim:perl IS declared: it ships a macosx x86_64/arm64 build, so
-            -- it resolves here and the platform gets the same
-            -- known-complete interpreter linux does.
-            deps = { "xim:perl@latest" },
-            ["3.5.9"] = {
-                url = {
-                    GLOBAL = "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.9/openssl-3.5.9.tar.gz",
-                },
-                sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
-            },
-            ["3.5.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/openssl/openssl/releases/download/openssl-3.5.1/openssl-3.5.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.1/openssl-3.5.1.tar.gz",
-                },
-                sha256 = "529043b15cffa5f36077a4d0af83f3de399807181d607441d734196d889b641f",
-            },
-        },
-        windows = {
-            -- Same source tarball as the other platforms; the build differs
-            -- (VC-WIN64A + nmake), not the source. See _install_windows().
-            ["3.5.9"] = {
-                url = {
-                    GLOBAL = "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.9/openssl-3.5.9.tar.gz",
-                },
-                sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
-            },
-            ["3.5.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/openssl/openssl/releases/download/openssl-3.5.1/openssl-3.5.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.1/openssl-3.5.1.tar.gz",
-                },
-                sha256 = "529043b15cffa5f36077a4d0af83f3de399807181d607441d734196d889b641f",
-            },
-        },
+        -- NO xim:make here: that package is linux-only
+        -- (xim-pkgindex pkgs/m/make.lua declares only an `xpm.linux`
+        -- block), so declaring it fails resolution outright with
+        -- `E_INVALID_INPUT: package 'xim:make@latest' not found` — before
+        -- install() ever runs. compat.openblas declares it on macosx and
+        -- is broken the same way; it goes unnoticed because that package
+        -- is Windows-only in the test suite, so its macOS path is never
+        -- taken. resolve_make() therefore falls back to PATH here.
+        --
+        -- xim:perl IS declared: it ships a macosx x86_64/arm64 build, so
+        -- it resolves here and the platform gets the same
+        -- known-complete interpreter linux does.
+        macosx = { ref = "linux", deps = { "xim:perl@latest" } },
+        -- Same source tarball as the other platforms; the build differs
+        -- (VC-WIN64A + nmake), not the source. See _install_windows().
+        windows = { ref = "linux", deps = {} },
     },
 
     mcpp = {

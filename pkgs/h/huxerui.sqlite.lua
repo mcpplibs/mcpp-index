@@ -1,10 +1,3 @@
-local versions = {
-    ["0.1.1"] = {
-        url = "https://github.com/HuxerUI/Lib-SQLite/archive/refs/tags/v0.1.1.tar.gz",
-        sha256 = "e4c7a02ae508220a2ef324a0e7cb6830c2b5fb33fa9a5094a6bfabc6829ad8c7",
-    },
-}
-
 -- huxerui.sqlite — HuxerUI SQLite persistence library as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-SQLite-0.1.1/mcpp.toml`)
@@ -32,13 +25,12 @@ package = {
 
     xpm = {
         linux = {
-            ["0.1.1"] = versions["0.1.1"],
+            ["0.1.1"] = {
+                url = "https://github.com/HuxerUI/Lib-SQLite/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "e4c7a02ae508220a2ef324a0e7cb6830c2b5fb33fa9a5094a6bfabc6829ad8c7",
+            },
         },
-        macosx = {
-            ["0.1.1"] = versions["0.1.1"],
-        },
-        windows = {
-            ["0.1.1"] = versions["0.1.1"],
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

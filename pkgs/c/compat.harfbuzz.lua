@@ -50,34 +50,8 @@ package = {
                 revision = 3,
             },
         },
-        macosx = {
-            ["14.3.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/14.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/harfbuzz/releases/download/14.3.0/harfbuzz-14.3.0.tar.gz",
-                },
-                sha256 = "566e996a1b40486954fb7110ffe6eb88a0f7958bb466cdb023b0302618acea4a",
-                -- 1: hb-ft with FreeType's variation and transform entry points
-                -- (the HAVE_FT_* below): installed copies take them.
-                -- 2: the switch no-freetype, read in the generated config.h.
-                -- 3: the switches no-unused-api and no-aat-vertical, read there too.
-                revision = 3,
-            },
-        },
-        windows = {
-            ["14.3.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/14.3.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/harfbuzz/releases/download/14.3.0/harfbuzz-14.3.0.tar.gz",
-                },
-                sha256 = "566e996a1b40486954fb7110ffe6eb88a0f7958bb466cdb023b0302618acea4a",
-                -- 1: hb-ft with FreeType's variation and transform entry points
-                -- (the HAVE_FT_* below): installed copies take them.
-                -- 2: the switch no-freetype, read in the generated config.h.
-                -- 3: the switches no-unused-api and no-aat-vertical, read there too.
-                revision = 3,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

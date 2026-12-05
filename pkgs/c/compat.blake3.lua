@@ -8,13 +8,6 @@
 --
 -- GLOBAL only: the CN mirror under mcpp-res is a maintainer step; the plain
 -- string form is what the lint allows until then (docs/cn-mirror.md).
-local versions = {
-    ["1.8.9"] = {
-        url    = "https://github.com/BLAKE3-team/BLAKE3/archive/refs/tags/1.8.9.tar.gz",
-        sha256 = "e5c4e4cc0cf38530aa34ed9db3579e0bcfb8a130029f724196a7e8ec9be69748",
-    },
-}
-
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -32,9 +25,14 @@ package = {
     },
 
     xpm = {
-        linux   = { ["1.8.9"] = versions["1.8.9"] },
-        macosx  = { ["1.8.9"] = versions["1.8.9"] },
-        windows = { ["1.8.9"] = versions["1.8.9"] },
+        linux = {
+            ["1.8.9"] = {
+                url    = "https://github.com/BLAKE3-team/BLAKE3/archive/refs/tags/1.8.9.tar.gz",
+                sha256 = "e5c4e4cc0cf38530aa34ed9db3579e0bcfb8a130029f724196a7e8ec9be69748",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

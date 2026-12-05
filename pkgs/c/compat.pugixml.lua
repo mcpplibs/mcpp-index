@@ -1,15 +1,3 @@
-local versions = {
-    ["1.16"] = {
-        url    = {
-            GLOBAL = "https://github.com/zeux/pugixml/archive/refs/tags/v1.16.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/pugixml/releases/download/1.16/pugixml-1.16.tar.gz",
-        },
-        sha256 = "357bcab8877dc9943f355d3a72daba1b053238ba955f50fa81586afb65090219",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- compat.pugixml — Light-weight, simple and fast XML parser for C++ with XPath support.
 -- Static C++ source build: compiles src/pugixml.cpp and exposes src/ (`<pugixml.hpp>`,
 -- `<pugiconfig.hpp>`).
@@ -35,9 +23,19 @@ package = {
     },
 
     xpm = {
-        linux   = { ["1.16"] = versions["1.16"] },
-        macosx  = { ["1.16"] = versions["1.16"] },
-        windows = { ["1.16"] = versions["1.16"] },
+        linux = {
+            ["1.16"] = {
+                url    = {
+                    GLOBAL = "https://github.com/zeux/pugixml/archive/refs/tags/v1.16.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/pugixml/releases/download/1.16/pugixml-1.16.tar.gz",
+                },
+                sha256 = "357bcab8877dc9943f355d3a72daba1b053238ba955f50fa81586afb65090219",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -50,25 +50,9 @@ package = {
             },
         },
 
-        macosx = {
-            ["2.7.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/cli11/releases/download/2.7.2/cli11-2.7.2.tar.gz",
-                },
-                sha256 = "46eef3101da70852ec7af026e09d485ccee81813331c8c6052d39344443b83da",
-            },
-        },
+        macosx = { ref = "linux" },
 
-        windows = {
-            ["2.7.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/cli11/releases/download/2.7.2/cli11-2.7.2.tar.gz",
-                },
-                sha256 = "46eef3101da70852ec7af026e09d485ccee81813331c8c6052d39344443b83da",
-            },
-        },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

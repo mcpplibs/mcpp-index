@@ -35,35 +35,7 @@ package = {
                 sha256 = "799928a7914f3eef7808f358f6bd14c8b18b141e0cd4f34eff99ea8b282fe893",
             },
         },
-        macosx = {
-            ["0.23.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/accesskit-m/releases/download/mwrap-0.23.1.1/accesskit-m-0.23.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-accesskit/releases/download/0.23.1.1/accesskit-m-0.23.1.1.tar.gz",
-                },
-                sha256 = "3dcca07da6af75e15775dab9db3c1ced1c4a90d7409e5697623281ad18abb63a",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-            ["0.23.1"] = {
-                url = "https://github.com/mcpplibs/accesskit-m/releases/download/mwrap-0.23.1/accesskit-m-0.23.1.tar.gz",
-                sha256 = "799928a7914f3eef7808f358f6bd14c8b18b141e0cd4f34eff99ea8b282fe893",
-            },
-        },
-        windows = {
-            ["0.23.1.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/accesskit-m/releases/download/mwrap-0.23.1.1/accesskit-m-0.23.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-accesskit/releases/download/0.23.1.1/accesskit-m-0.23.1.1.tar.gz",
-                },
-                sha256 = "3dcca07da6af75e15775dab9db3c1ced1c4a90d7409e5697623281ad18abb63a",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-            ["0.23.1"] = {
-                url = "https://github.com/mcpplibs/accesskit-m/releases/download/mwrap-0.23.1/accesskit-m-0.23.1.tar.gz",
-                sha256 = "799928a7914f3eef7808f358f6bd14c8b18b141e0cd4f34eff99ea8b282fe893",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

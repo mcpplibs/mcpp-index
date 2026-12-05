@@ -29,30 +29,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            deps = { "xim:cmake@latest" },
-            ["2.1.13"] = {
-                url    = {
-                    GLOBAL = "https://github.com/libevent/libevent/archive/refs/tags/release-2.1.13-stable.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/libevent/releases/download/2.1.13/libevent-2.1.13.tar.gz",
-                },
-                sha256 = "1a0885e17dc78afbaeddf13cf849f9238bbc24acdc178464a0d1934d7c5ffbd5",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            deps = { "xim:cmake@latest" },
-            ["2.1.13"] = {
-                url    = {
-                    GLOBAL = "https://github.com/libevent/libevent/archive/refs/tags/release-2.1.13-stable.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/libevent/releases/download/2.1.13/libevent-2.1.13.tar.gz",
-                },
-                sha256 = "1a0885e17dc78afbaeddf13cf849f9238bbc24acdc178464a0d1934d7c5ffbd5",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

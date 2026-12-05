@@ -72,6 +72,21 @@ namespace = "mcpplibs",      name = "capi.lua"  -- 短名仍带点
 
 - `url`:字符串,或 `{ GLOBAL=…, CN=… }` 表(本仓统一使用表形式)。
 - `sha256`:必填,等于实际下载字节的摘要。
+- 一个版本的值是就地写出的表。
+
+各平台共有的版本只写一次:由一个平台的表陈述,其余平台引用它,并在引用旁只陈述自己独有的内容:
+
+```lua
+xpm = {
+    linux   = { ["1.8.9"] = { url = "…", sha256 = "…" } },
+    macosx  = { ref = "linux" },
+    windows = { ref = "linux", deps = {} },   -- linux 有 windows 不取的 deps
+},
+```
+
+引用另一平台的平台(`ref = "<platform>"` 或 `inherits = "<platform>"`;xlings 自 libxpkg 0.0.64 起读取二者)
+持有自身未陈述的版本,并在自身未陈述 `deps` 时持有被引用平台的 `deps`(`deps = {}` 陈述为无)。与第三个平台
+陈述不同版本的平台保留自己的表:2026.12.4.1 之前受支持的 mcpp 版本把引用平台读作所有有表的平台共有的版本。
 
 `platform_rows`(平台包的条目;mcpp >= 2026.11.17.1 读取,更早的 mcpp 忽略):平台服务的行,用于 mcpp 自身的目标表
 没有平台的行(mcpp SPEC-013 §14)——引擎不认识的行、`planned` 行、本机没有内置提供者服务的行。构建指名这样的行而没有
@@ -137,7 +152,14 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
 - `lint`(始终运行):lua 语法 `loadfile(f,'t')`;须含 `spec=`/`name=`/`xpm=`;禁止前导 v 版本;执行
   `check_mirror_urls.lua`;执行 `check_package_name.lua`(身份形态,见上文「包身份」);执行 `check_reserved_namespace.lua`(构建插件命名规则,见 package-types §I);再用 CI pin 的
   mcpp 对每个描述符跑 `mcpp xpkg parse`(strict,未知键即失败)。mcpp ≥ 0.0.106 的 `xpkg parse` 自身
-  也强制身份形态,lua lint 因此是更早、更便宜的冗余闸门。
+  也强制身份形态,lua lint 因此是更早、更便宜的冗余闸门。`check_xpm_form.lua` 把 `xpm` 的写法限定在每个受支持
+  的 mcpp 版本都与安装器读法一致的范围内:每个平台与每个版本都是就地写出的表(2026.12.4.1 之前受支持的版本把经
+  局部表陈述的版本 `versions["1.2.1"]` 读作修订 0,而安装器记录的是它真实的修订,于是每次构建都重装该包);各平台
+  共有的版本只写一次并被引用;引用指向 `xpm` 中有表的平台,引用链不成环。
+- `every-listed-version`:被改动的描述符为 linux 所列的每个版本各取得一次(在各自的工程里运行 `mcpp fetch`,
+  以检出的树为内置索引):归档下载、`install()` 运行、mcpp 读到清单。成员只测试一个包的一个版本;这一步执行
+  `install()` 为其余版本所走的分支(`tests/install_every_version.py`)。读法与改动基线相同的描述符 —— `xpm`
+  之外的文本相同,且解析引用之后每个平台的版本与 deps 相同(`tests/xpm.lua`)—— 不安装任何东西。
 - `mirror-cn-reachable`(始终运行):逐个 `curl` CN url,均须返回 200。
 - `select`:一次性决定整个计划,并以数据形式下发给各 runner。三个问题在此处而非各 runner 上回答 ——
   哪些成员要跑、每个平台分几片、哪些成员落在哪一片。
@@ -145,10 +167,11 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
     (`pkgs/<x>/<lib>.lua` → mcpp.toml 引用 `<lib>` 的成员;`tests/examples/<m>/**` → 成员 `<m>`)。
     可能影响全部成员的改动则选中整个 workspace:非 PR 事件、本 workflow 文件、workspace 清单的非成员
     部分、共享测试脚本。仅文档与仅 `tools/` 的改动不选中任何成员。
-  - 分片仅用于全量运行,选择性运行为每平台一个 job。每平台的分片数取该平台**实测的 runner 并发度**
-    (linux 3、macos 1、windows 2),而非取整数。墙钟为 `ceil(分片数 / 并发度) × 最慢分片`,故超出并发度
-    的分片不减少任何工作量,却各自仍要付出 checkout、mcpp 下载与缓存恢复的固定开销;并发度为 1 时,
-    对 macOS 分片严格慢于不分片。重新测量:
+  - 分片仅用于全量运行,选择性运行为每平台一个 job。每平台的分片数按该平台的实测工作量
+    (`lua5.4 tests/plan_shards.lua <平台> 0 0`)以每片约 70 分钟计算,并按平台设上限:linux 8(其 llvm
+    腿再多 3)、macOS 8、Windows 8。上限由 job 的 90 分钟超时决定,而非 runner 并发度:墙钟为
+    `ceil(分片数 / 并发度) × 最慢分片`,超出并发度的分片排队后仍能完成,超时的分片则被取消。每个分片
+    各自付出 checkout、mcpp 下载与缓存恢复的固定开销。重新测量并发度:
     `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --paginate --jq '[.jobs[]|select(.status=="in_progress")]|length'`
   - 分配本身由 `tests/plan_shards.lua` 给出:读取 `tests/member-timings.tsv`,按耗时降序依次放入当前负载
     最小的分片;负载接近时优先选择已含有共同依赖成员的分片 —— 分片之间不共享构建缓存,同一依赖落在两片
@@ -192,7 +215,16 @@ for f in pkgs/*/*.lua; do
   lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
   lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
 done
+lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua || fail=1
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
+```
+
+一次改动所涉描述符的每个所列版本,按 `every-listed-version` 作业的方式安装:
+
+```bash
+export MCPP_HOME="$(mktemp -d)"
+python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
+python3 tests/install_every_version.py --mcpp "$MCPP" --base origin/main $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
 ```
 
 ## 本地运行 workspace 成员

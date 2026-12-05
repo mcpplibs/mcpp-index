@@ -34,28 +34,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/preprocessor/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-preprocessor/releases/download/1.92.0/boost-preprocessor-1.92.0.tar.gz",
-                },
-                sha256 = "7c8f444bb5cf5f37d594ca421938ef0271f7d9866275347f25ceabffb931de7d",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/preprocessor/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-preprocessor/releases/download/1.92.0/boost-preprocessor-1.92.0.tar.gz",
-                },
-                sha256 = "7c8f444bb5cf5f37d594ca421938ef0271f7d9866275347f25ceabffb931de7d",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

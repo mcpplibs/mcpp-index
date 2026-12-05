@@ -77,28 +77,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.6.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/recastnavigation/recastnavigation/archive/refs/tags/v1.6.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/recastnavigation/releases/download/1.6.0/recastnavigation-1.6.0.tar.gz",
-                },
-                sha256 = "d48ca0121962fa0639502c0f56c4e3ae72f98e55d88727225444f500775c0074",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.6.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/recastnavigation/recastnavigation/archive/refs/tags/v1.6.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/recastnavigation/releases/download/1.6.0/recastnavigation-1.6.0.tar.gz",
-                },
-                sha256 = "d48ca0121962fa0639502c0f56c4e3ae72f98e55d88727225444f500775c0074",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

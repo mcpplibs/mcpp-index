@@ -53,52 +53,8 @@ package = {
                 sha256 = "829f9cc00d21262b24244ddbb195aed632941f68eaf51c9c7bae835e8e149f0e",
             },
         },
-        macosx = {
-            ["22.1.8.3"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.3.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/22.1.8.3/libcxx-22.1.8.3.tar.gz",
-                },
-                sha256 = "b73607978b37202c89f68bc3151c07d19d1925bb454adb2c10607b601f15071a",
-            },
-            ["22.1.8.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/22.1.8.2/libcxx-22.1.8.2.tar.gz",
-                },
-                sha256 = "c4cdbeb0d44db9a261fd246e2d4b4247980fa958f17f8101f78bc4e419390bb7",
-            },
-            ["22.1.8.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/22.1.8.1/libcxx-22.1.8.1.tar.gz",
-                },
-                sha256 = "829f9cc00d21262b24244ddbb195aed632941f68eaf51c9c7bae835e8e149f0e",
-            },
-        },
-        windows = {
-            ["22.1.8.3"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.3.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/22.1.8.3/libcxx-22.1.8.3.tar.gz",
-                },
-                sha256 = "b73607978b37202c89f68bc3151c07d19d1925bb454adb2c10607b601f15071a",
-            },
-            ["22.1.8.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/22.1.8.2/libcxx-22.1.8.2.tar.gz",
-                },
-                sha256 = "c4cdbeb0d44db9a261fd246e2d4b4247980fa958f17f8101f78bc4e419390bb7",
-            },
-            ["22.1.8.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/22.1.8.1/libcxx-22.1.8.1.tar.gz",
-                },
-                sha256 = "829f9cc00d21262b24244ddbb195aed632941f68eaf51c9c7bae835e8e149f0e",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.

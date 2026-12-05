@@ -34,28 +34,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/predef/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-predef/releases/download/1.92.0/boost-predef-1.92.0.tar.gz",
-                },
-                sha256 = "4c870bcf7f547f3e3d1db26700b078a33f87c4c8232cd1c8d89ec82be6b54130",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.92.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/boostorg/predef/archive/refs/tags/boost-1.92.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/boost-predef/releases/download/1.92.0/boost-predef-1.92.0.tar.gz",
-                },
-                sha256 = "4c870bcf7f547f3e3d1db26700b078a33f87c4c8232cd1c8d89ec82be6b54130",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -74,24 +74,8 @@ package = {
                 sha256 = "86c56014034739ba39a24c23eb00323b0bf6f737354f665786015fca842af786",
             },
         },
-        macosx = {
-            ["3.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/Tehreer/SheenBidi/archive/refs/tags/v3.0.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/sheenbidi/releases/download/3.0.0/sheenbidi-3.0.0.tar.gz",
-                },
-                sha256 = "86c56014034739ba39a24c23eb00323b0bf6f737354f665786015fca842af786",
-            },
-        },
-        windows = {
-            ["3.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/Tehreer/SheenBidi/archive/refs/tags/v3.0.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/sheenbidi/releases/download/3.0.0/sheenbidi-3.0.0.tar.gz",
-                },
-                sha256 = "86c56014034739ba39a24c23eb00323b0bf6f737354f665786015fca842af786",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

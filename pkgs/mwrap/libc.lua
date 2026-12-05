@@ -38,37 +38,7 @@ package = {
                 sha256 = "e601179504f0fc94bb4d2f002982b2f5b9cc4b95a50a13822bd9b272519a3a9c",
             },
         },
-        macosx = {
-            ["17.0.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libc-m/releases/download/mwrap-17.0.0.1/libc-m-17.0.0.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libc/releases/download/17.0.0.1/libc-m-17.0.0.1.tar.gz",
-                },
-                sha256 = "b1837a18a9c78e6c0e252b7bfdf036093ccb849e9c2232b2f439c299ee12d61f",
-            },
-            ["17.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libc-m/releases/download/mwrap-17.0.0/libc-m-17.0.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libc/releases/download/17.0.0/libc-m-17.0.0.tar.gz",
-                },
-                sha256 = "e601179504f0fc94bb4d2f002982b2f5b9cc4b95a50a13822bd9b272519a3a9c",
-            },
-        },
-        windows = {
-            ["17.0.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libc-m/releases/download/mwrap-17.0.0.1/libc-m-17.0.0.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libc/releases/download/17.0.0.1/libc-m-17.0.0.1.tar.gz",
-                },
-                sha256 = "b1837a18a9c78e6c0e252b7bfdf036093ccb849e9c2232b2f439c299ee12d61f",
-            },
-            ["17.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libc-m/releases/download/mwrap-17.0.0/libc-m-17.0.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libc/releases/download/17.0.0/libc-m-17.0.0.tar.gz",
-                },
-                sha256 = "e601179504f0fc94bb4d2f002982b2f5b9cc4b95a50a13822bd9b272519a3a9c",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

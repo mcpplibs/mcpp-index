@@ -1,15 +1,3 @@
-local versions = {
-    ["5.3.0"] = {
-        url    = {
-            GLOBAL = "https://github.com/simdjson/simdjson/archive/refs/tags/v5.3.0.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/simdjson/releases/download/5.3.0/simdjson-5.3.0.tar.gz",
-        },
-        sha256 = "5e59df8bd3fa760937e6a2ca68193399c85b52b5042716700b149a734737dced",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- compat.simdjson — Parsing gigabytes of JSON per second.
 -- Uses upstream's official singleheader amalgamation (`singleheader/simdjson.h`
 -- and `singleheader/simdjson.cpp`) so `include_dirs` exposes only `<simdjson.h>`
@@ -42,9 +30,19 @@ package = {
     },
 
     xpm = {
-        linux   = { ["5.3.0"] = versions["5.3.0"] },
-        macosx  = { ["5.3.0"] = versions["5.3.0"] },
-        windows = { ["5.3.0"] = versions["5.3.0"] },
+        linux = {
+            ["5.3.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/simdjson/simdjson/archive/refs/tags/v5.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/simdjson/releases/download/5.3.0/simdjson-5.3.0.tar.gz",
+                },
+                sha256 = "5e59df8bd3fa760937e6a2ca68193399c85b52b5042716700b149a734737dced",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -1,16 +1,3 @@
-local versions = {
-    ["2.15.0"] = {
-        url = {
-            GLOBAL = "https://github.com/freetype/freetype/archive/refs/tags/VER-2-15-0.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/freetype/releases/download/2.15.0/freetype-2.15.0.tar.gz",
-        },
-        sha256 = "87c7f1f8699b91e89f773f7dcfa505b044e1dae67f62a55d4e29c3afdcac4fb8",
-        -- 1: the rest of upstream's base extensions and ftbzip2 (#589).
-        -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 2,
-    },
-}
-
 -- compat.freetype — FreeType 2.13.3 font rendering engine.
 -- Built from aggregate source files (~20 .c files), depends on compat.libpng.
 -- EUI-NEO uses FreeType for all text/font rendering.
@@ -44,26 +31,19 @@ package = {
                 -- 1: the rest of upstream's base extensions and ftbzip2 (#589).
                 revision = 1,
             },
-            ["2.15.0"] = versions["2.15.0"],
-        },
-        macosx = {
-            ["2.13.3"] = {
-                url    = "https://github.com/freetype/freetype/archive/refs/tags/VER-2-13-3.tar.gz",
-                sha256 = "bc5c898e4756d373e0d991bab053036c5eb2aa7c0d5c67e8662ddc6da40c4103",
+            ["2.15.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/freetype/freetype/archive/refs/tags/VER-2-15-0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/freetype/releases/download/2.15.0/freetype-2.15.0.tar.gz",
+                },
+                sha256 = "87c7f1f8699b91e89f773f7dcfa505b044e1dae67f62a55d4e29c3afdcac4fb8",
                 -- 1: the rest of upstream's base extensions and ftbzip2 (#589).
-                revision = 1,
+                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 2,
             },
-            ["2.15.0"] = versions["2.15.0"],
         },
-        windows = {
-            ["2.13.3"] = {
-                url    = "https://github.com/freetype/freetype/archive/refs/tags/VER-2-13-3.tar.gz",
-                sha256 = "bc5c898e4756d373e0d991bab053036c5eb2aa7c0d5c67e8662ddc6da40c4103",
-                -- 1: the rest of upstream's base extensions and ftbzip2 (#589).
-                revision = 1,
-            },
-            ["2.15.0"] = versions["2.15.0"],
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -29,12 +29,7 @@ package = {
                 sha256 = "93a93fabcfeb1b0ae160f3082ed472571532ce208c112bf2697f94267b27332a",
             },
         },
-        macosx = {
-            ["5.0.2"] = {
-                url    = "https://github.com/gzj-creator/galay/archive/refs/tags/v5.0.2.tar.gz",
-                sha256 = "93a93fabcfeb1b0ae160f3082ed472571532ce208c112bf2697f94267b27332a",
-            },
-        },
+        macosx = { ref = "linux" },
     },
 
     mcpp = "*/mcpp.toml",

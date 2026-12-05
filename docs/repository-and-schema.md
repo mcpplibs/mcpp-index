@@ -87,6 +87,23 @@ resolves.
 
 - `url`: a string, or a `{ GLOBAL=…, CN=… }` table (this repository uses the table form throughout).
 - `sha256`: required, and equal to the digest of the actual downloaded bytes.
+- A version's value is a table written in place.
+
+Versions every platform shares are written once. One platform's table states them; each other platform refers to it
+and states beside the reference only what is its own:
+
+```lua
+xpm = {
+    linux   = { ["1.8.9"] = { url = "…", sha256 = "…" } },
+    macosx  = { ref = "linux" },
+    windows = { ref = "linux", deps = {} },   -- linux has deps that windows does not take
+},
+```
+
+A platform that refers to another (`ref = "<platform>"`, or `inherits = "<platform>"`; xlings reads both from
+libxpkg 0.0.64) holds the versions it does not state itself, and its `deps` when it states none (`deps = {}` states
+none). A platform that states other versions than a third one keeps its own table: a supported mcpp release before
+2026.12.4.1 reads a referring platform as the versions every platform with a table shares.
 
 `platform_rows` (a platform package's entry; mcpp >= 2026.11.17.1 reads it, an earlier mcpp ignores it): the rows
 the platform serves, for the rows mcpp's own target table has no platform for (mcpp SPEC-013 §14) — a row the engine
@@ -174,7 +191,17 @@ locally with `mcpp xpkg parse pkgs/<x>/<name>.lua`.
   are rejected; runs `check_mirror_urls.lua`; runs `check_package_name.lua` (identity shape, see "Package identity"
   above); runs `check_reserved_namespace.lua` (the build-plugin naming rule, docs/package-types.md §I); then runs `mcpp xpkg parse` over every descriptor with the mcpp version CI pins (strict — an unknown key
   fails). `xpkg parse` in mcpp >= 0.0.106 enforces the identity shape itself, which makes the lua lint an earlier and
-  cheaper redundant gate.
+  cheaper redundant gate. `check_xpm_form.lua` holds the form of `xpm` to what every supported mcpp release reads
+  as the installer does: every platform and every version is a table written in place (a supported release before
+  2026.12.4.1 reads a version stated through a local table, `versions["1.2.1"]`, as revision 0 while the installer
+  records its real one, and every build reinstalls the package); versions every platform shares are written once
+  and referred to; a reference names a platform `xpm` has a table for, and no chain of references is a cycle.
+- `every-listed-version`: every version a changed descriptor lists for linux is fetched once (`mcpp fetch` in a
+  project of its own, against the checkout as the built-in index): the archive downloads, `install()` runs, and mcpp
+  reads the manifest. Members test one version of a package; this runs the branches an `install()` takes for the
+  others (`tests/install_every_version.py`). A descriptor that reads as at the change's base — the same text
+  outside `xpm`, and the same versions and deps on every platform once references are resolved (`tests/xpm.lua`)
+  — installs nothing.
 - `mirror-cn-reachable` (always runs): `curl`s each CN url; all must return 200.
 - `select`: decides the entire plan once and emits it to the runners as data. Three questions are answered here
   rather than on each runner — which members run, how many shards each platform gets, and which members land on
@@ -185,10 +212,11 @@ locally with `mcpp xpkg parse pkgs/<x>/<name>.lua`.
     non-member edit to the workspace manifest, or a shared test script. Documentation-only and `tools/`-only changes
     select nothing.
   - Sharding applies to full runs only — a selective run is one job per platform. The shard count per platform is
-    that platform's **measured runner concurrency** (linux 3, macos 1, windows 2) rather than a round number.
-    Wall-clock is `ceil(shards / concurrency) × slowest-shard`, so shards beyond the concurrency remove no work and
-    each still pays its own checkout, mcpp download and cache restore. At concurrency 1, splitting macOS is strictly
-    slower than not splitting it. Re-measure with:
+    the platform's measured work (`lua5.4 tests/plan_shards.lua <platform> 0 0`) at about 70 minutes a shard, capped
+    per platform: linux 8 (its llvm leg three more), macOS 8, Windows 8. The cap is the job's 90-minute timeout, not
+    the runner concurrency: wall-clock is `ceil(shards / concurrency) × slowest-shard`, so shards beyond the
+    concurrency queue and still finish, while a shard over the timeout is cancelled. Each shard pays its own
+    checkout, mcpp download and cache restore. Re-measure the concurrency with:
     `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --paginate --jq '[.jobs[]|select(.status=="in_progress")]|length'`
   - The assignment itself comes from `tests/plan_shards.lua`. It reads `tests/member-timings.tsv` and packs
     longest-first onto the least-loaded shard; ties break toward the shard already holding members with overlapping
@@ -238,7 +266,16 @@ for f in pkgs/*/*.lua; do
   lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
   lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
 done
+lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua || fail=1
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
+```
+
+Every listed version of the descriptors a change touches, as the `every-listed-version` job installs them:
+
+```bash
+export MCPP_HOME="$(mktemp -d)"
+python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
+python3 tests/install_every_version.py --mcpp "$MCPP" --base origin/main $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
 ```
 
 ## Running workspace members locally

@@ -84,24 +84,8 @@ package = {
                 sha256 = "ffec747b27a2267016f8d0240d658c82d187fb2271fa0f69fcbe53fbc067180d",
             },
         },
-        macosx = {
-            ["3.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/erincatto/box2d/archive/refs/tags/v3.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/box2d/releases/download/3.2.0/box2d-3.2.0.tar.gz",
-                },
-                sha256 = "ffec747b27a2267016f8d0240d658c82d187fb2271fa0f69fcbe53fbc067180d",
-            },
-        },
-        windows = {
-            ["3.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/erincatto/box2d/archive/refs/tags/v3.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/box2d/releases/download/3.2.0/box2d-3.2.0.tar.gz",
-                },
-                sha256 = "ffec747b27a2267016f8d0240d658c82d187fb2271fa0f69fcbe53fbc067180d",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

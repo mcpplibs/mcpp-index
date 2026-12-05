@@ -607,6 +607,15 @@ jobs:
       # release that republished an old tag would leave no other trace.
       - name: Lint duplicate versions
         run: lua5.4 tests/check_duplicate_versions.lua pkgs/*/*.lua
+
+      # mcpp reads a declarative subset of a descriptor, and the index writes
+      # the forms every supported mcpp release reads as the installer does: a
+      # version's value is a table written in place, and versions every
+      # platform shares are written once and referred to
+      # (`macosx = { ref = "linux" }`). tests/check_xpm_form.lua says what
+      # each other form costs and how it was measured.
+      - name: Lint the form of xpm
+        run: lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua
       # mwrap identities bind the owner prefix to where the wrapper repo is
       # hosted (docs/mwrap.md, "Official and personal mwrap repositories"):
       # `mcpplibs.mwrap.<lib>` names official wrappers under the mcpplibs org,
@@ -784,6 +793,55 @@ jobs:
           done < /tmp/cn.tsv
           [ $fail -eq 0 ] && echo "All CN mirror urls reachable and matching."
           exit $fail
+
+  # ── Every version a changed descriptor lists installs ─────────────────
+  # A member depends on one version of a package, so a descriptor whose
+  # install() branches on the version runs its other branches nowhere else.
+  # 2026-12-03: the cmdline entry's branch for 0.0.1 looked for the unpacked
+  # tree before it was placed, 0.0.1 never installed, the members (on 0.1.0)
+  # passed, and every pull request of mcpp, which depends on 0.0.1, failed.
+  # tests/install_every_version.py fetches each listed version once, through
+  # the pinned mcpp, against this checkout as the built-in index.
+  #
+  # The descriptors are the ones this change adds or modifies, taken from the
+  # diff itself: `select` answers __ALL__ for a change to this workflow, and
+  # every version of every descriptor is not what a change can break. A
+  # scheduled or dispatched run has no base and names nothing.
+  every-listed-version:
+    needs: select
+    if: needs.select.outputs.pkgs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download pinned mcpp
+        run: |
+          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o mcpp.tar.gz \
+            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
+          tar -xzf mcpp.tar.gz
+          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin/mcpp" >> "$GITHUB_ENV"
+      # What a descriptor reads as, at the base and now (tests/xpm.lua).
+      - name: Install lua
+        run: sudo apt-get install -y --no-install-recommends lua5.4
+      - name: Every listed version of a changed descriptor installs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MCPP_INDEX_MIRROR: GLOBAL
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No base to compare with (a scheduled or dispatched run): no descriptor is changed."
+            exit 0
+          fi
+          files=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD -- 'pkgs/*/*.lua')
+          if [ -z "$files" ]; then
+            echo "The change adds or modifies no descriptor."
+            exit 0
+          fi
+          export MCPP_HOME="$RUNNER_TEMP/mcpp-home"
+          python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
+          python3 tests/install_every_version.py --mcpp "$MCPP" --base "$BASE" $files
 
   # ── The whole test surface, as a mcpp workspace ───────────────────────
   # mcpp-index is a mcpp [workspace]; every per-library test project under
@@ -1222,9 +1280,28 @@ jobs:
           # 875s, 778s and 541s), so LPT packed blind. With the rows measured
           # from that run, four shards still put the slowest at about 86 minutes
           # of members; six put it at about 58.
-          ln=$(shards_for linux 6)
-          mn=$(shards_for macos 6)
-          wn=$(shards_for windows 6)
+          #
+          # ── 2026-12-04: macos 6 -> 8, windows 6 -> 8, linux 6 -> 8 ──────
+          #
+          # Observed on a full cold run (mcpp-index#979, run 47360333124, both
+          # attempts): `macos default 1/6`, `4/6`, `5/6` and `windows default
+          # 0/6` cancelled at the cap during `mcpp test`. Members with no row
+          # were priced at 90s (boost-libs 1054s, boost-module 952s, ffmpeg-cpu
+          # 563s on macOS; godot-cpp 729s, grpc-tools 599s and 34 more on
+          # Windows), and the macOS wrapper rows left out their installed
+          # checks (opencv-webp 281s against 1236s). With the rows measured
+          # from that run, six shards put the slowest at about 112 minutes on
+          # macOS and 108 on Windows; eight put it at about 80 and 79.
+          #
+          # The run of those rows (47434758792) cancelled `linux default 3/6`
+          # at the cap in grpc-cpu, its siblings taking 47 to 88 minutes: the
+          # linux rows had the same gaps (godot-cpp 544s, boost-libs 394s,
+          # huxerui-archive 385s untimed). With them measured from that run,
+          # six shards put the slowest at about 90 minutes, eight at about 72;
+          # the llvm leg follows with three more.
+          ln=$(shards_for linux 8)
+          mn=$(shards_for macos 8)
+          wn=$(shards_for windows 8)
           # THE TWO LINUX LEGS ARE NOT THE SAME COST, AND THE PLANNER CANNOT
           # SEE THAT. `plan_shards.lua` takes a PLATFORM and reads one timing
           # table; it has no toolchain dimension, so `linux default` and

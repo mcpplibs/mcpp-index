@@ -67,28 +67,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["2.32.10"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/sdl2/releases/download/2.32.10/sdl2-2.32.10-nosymlinks.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/sdl2/releases/download/2.32.10-nosymlinks/sdl2-2.32.10-nosymlinks.tar.gz",
-                },
-                sha256 = "8823b81a7ecec5c1785dfd3c1fdb6260899d4eaa07574365dd4b8da9e2830385",
-                -- 1: SDL_endian.h defines `_m_prefetch` only where the compiler has no builtin of it (install()).
-                revision = 1,
-            },
-        },
-        windows = {
-            ["2.32.10"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/sdl2/releases/download/2.32.10/sdl2-2.32.10-nosymlinks.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/sdl2/releases/download/2.32.10-nosymlinks/sdl2-2.32.10-nosymlinks.tar.gz",
-                },
-                sha256 = "8823b81a7ecec5c1785dfd3c1fdb6260899d4eaa07574365dd4b8da9e2830385",
-                -- 1: SDL_endian.h defines `_m_prefetch` only where the compiler has no builtin of it (install()).
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

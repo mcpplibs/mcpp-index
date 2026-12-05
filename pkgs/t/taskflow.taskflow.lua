@@ -27,30 +27,8 @@ package = {
                 revision = 2,
             },
         },
-        macosx = {
-            ["4.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/taskflow/taskflow/archive/refs/tags/v4.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/taskflow/releases/download/4.1.0/taskflow-4.1.0.tar.gz",
-                },
-                sha256 = "2107f90e315e48a676922010b036357ff2b0c6b9160ce17fa9396e5860b1d715",
-                -- 1: tfprof.hpp's two namespace-scope helpers are inline, not static inline (install()).
-                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 2,
-            },
-        },
-        windows = {
-            ["4.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/taskflow/taskflow/archive/refs/tags/v4.1.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/taskflow/releases/download/4.1.0/taskflow-4.1.0.tar.gz",
-                },
-                sha256 = "2107f90e315e48a676922010b036357ff2b0c6b9160ce17fa9396e5860b1d715",
-                -- 1: tfprof.hpp's two namespace-scope helpers are inline, not static inline (install()).
-                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 2,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

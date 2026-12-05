@@ -50,30 +50,8 @@ package = {
             },
             ["latest"] = { ref = "0.23.1" },
         },
-        macosx = {
-            ["0.23.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/AccessKit/accesskit-c/releases/download/0.23.1/accesskit-c-0.23.1.zip",
-                    CN = "https://gitcode.com/mcpp-res/accesskit/releases/download/0.23.1/accesskit-0.23.1.zip",
-                },
-                sha256 = "35b7ca8a6f1e038b5da35e1e9e5a0adaed9bfcf21e1496d29598fbbadcc7043f",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-            ["latest"] = { ref = "0.23.1" },
-        },
-        windows = {
-            ["0.23.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/AccessKit/accesskit-c/releases/download/0.23.1/accesskit-c-0.23.1.zip",
-                    CN = "https://gitcode.com/mcpp-res/accesskit/releases/download/0.23.1/accesskit-0.23.1.zip",
-                },
-                sha256 = "35b7ca8a6f1e038b5da35e1e9e5a0adaed9bfcf21e1496d29598fbbadcc7043f",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-            ["latest"] = { ref = "0.23.1" },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

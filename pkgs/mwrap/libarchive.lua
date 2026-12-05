@@ -40,37 +40,7 @@ package = {
                 sha256 = "b55c102f8743112d94bd57ab8e79b31cdfe49935c1bebaed846b1a4508e9c8f8",
             },
         },
-        macosx = {
-            ["3.8.7.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libarchive-m/releases/download/mwrap-3.8.7.1/libarchive-m-3.8.7.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libarchive/releases/download/3.8.7.1/libarchive-m-3.8.7.1.tar.gz",
-                },
-                sha256 = "15e94416622a9cf34011ef274cbe3d03da6fb46207ac63ad18d9dd725279eebb",
-            },
-            ["3.8.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libarchive-m/releases/download/mwrap-3.8.7/libarchive-m-3.8.7.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libarchive/releases/download/3.8.7/libarchive-m-3.8.7.tar.gz",
-                },
-                sha256 = "b55c102f8743112d94bd57ab8e79b31cdfe49935c1bebaed846b1a4508e9c8f8",
-            },
-        },
-        windows = {
-            ["3.8.7.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libarchive-m/releases/download/mwrap-3.8.7.1/libarchive-m-3.8.7.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libarchive/releases/download/3.8.7.1/libarchive-m-3.8.7.1.tar.gz",
-                },
-                sha256 = "15e94416622a9cf34011ef274cbe3d03da6fb46207ac63ad18d9dd725279eebb",
-            },
-            ["3.8.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/libarchive-m/releases/download/mwrap-3.8.7/libarchive-m-3.8.7.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-libarchive/releases/download/3.8.7/libarchive-m-3.8.7.tar.gz",
-                },
-                sha256 = "b55c102f8743112d94bd57ab8e79b31cdfe49935c1bebaed846b1a4508e9c8f8",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

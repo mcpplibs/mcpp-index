@@ -20,14 +20,8 @@ package = {
             url = { GLOBAL = "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.gz", CN = "https://gitcode.com/mcpp-res/ffmpeg/releases/download/8.1.2/ffmpeg-8.1.2.tar.gz" },
             sha256 = "32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22",
         } },
-        macosx = { ["8.1.2"] = {
-            url = { GLOBAL = "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.gz", CN = "https://gitcode.com/mcpp-res/ffmpeg/releases/download/8.1.2/ffmpeg-8.1.2.tar.gz" },
-            sha256 = "32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22",
-        } },
-        windows = { ["8.1.2"] = {
-            url = { GLOBAL = "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.gz", CN = "https://gitcode.com/mcpp-res/ffmpeg/releases/download/8.1.2/ffmpeg-8.1.2.tar.gz" },
-            sha256 = "32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22",
-        } },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
     mcpp = {
         c_standard = "c17",

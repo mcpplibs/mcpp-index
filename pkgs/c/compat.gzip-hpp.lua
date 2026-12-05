@@ -57,24 +57,8 @@ package = {
                 sha256 = "7ce3908cd13f186987820be97083fc5e62a7c6df0877af44b334a92e868eff06",
             },
         },
-        macosx = {
-            ["0.1.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mapbox/gzip-hpp/archive/refs/tags/v0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gzip-hpp/releases/download/0.1.0/gzip-hpp-0.1.0.tar.gz",
-                },
-                sha256 = "7ce3908cd13f186987820be97083fc5e62a7c6df0877af44b334a92e868eff06",
-            },
-        },
-        windows = {
-            ["0.1.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/mapbox/gzip-hpp/archive/refs/tags/v0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gzip-hpp/releases/download/0.1.0/gzip-hpp-0.1.0.tar.gz",
-                },
-                sha256 = "7ce3908cd13f186987820be97083fc5e62a7c6df0877af44b334a92e868eff06",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

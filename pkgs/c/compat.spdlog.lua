@@ -68,28 +68,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.17.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/spdlog/releases/download/1.17.0/spdlog-1.17.0.tar.gz",
-                },
-                sha256 = "d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.17.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/spdlog/releases/download/1.17.0/spdlog-1.17.0.tar.gz",
-                },
-                sha256 = "d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

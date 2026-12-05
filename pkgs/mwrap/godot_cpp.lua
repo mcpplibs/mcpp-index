@@ -34,37 +34,7 @@ package = {
                 sha256 = "b5f6d13d018f2359913c6e6fba92e24810b1a1585f027547f4b20c5fd27eeec5",
             },
         },
-        macosx = {
-            ["10.0.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/godot-cpp-m/releases/download/mwrap-10.0.0.1/godot-cpp-m-10.0.0.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-godot-cpp/releases/download/10.0.0.1/godot-cpp-m-10.0.0.1.tar.gz",
-                },
-                sha256 = "3dfa0507dcff404ac95cd7e2b66ef70c0bf7e56859f4b791cc484a9c9375dcf5",
-            },
-            ["10.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/godot-cpp-m/releases/download/mwrap-10.0.0/godot-cpp-m-10.0.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-godot-cpp/releases/download/10.0.0/godot-cpp-m-10.0.0.tar.gz",
-                },
-                sha256 = "b5f6d13d018f2359913c6e6fba92e24810b1a1585f027547f4b20c5fd27eeec5",
-            },
-        },
-        windows = {
-            ["10.0.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/godot-cpp-m/releases/download/mwrap-10.0.0.1/godot-cpp-m-10.0.0.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-godot-cpp/releases/download/10.0.0.1/godot-cpp-m-10.0.0.1.tar.gz",
-                },
-                sha256 = "3dfa0507dcff404ac95cd7e2b66ef70c0bf7e56859f4b791cc484a9c9375dcf5",
-            },
-            ["10.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/godot-cpp-m/releases/download/mwrap-10.0.0/godot-cpp-m-10.0.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-godot-cpp/releases/download/10.0.0/godot-cpp-m-10.0.0.tar.gz",
-                },
-                sha256 = "b5f6d13d018f2359913c6e6fba92e24810b1a1585f027547f4b20c5fd27eeec5",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

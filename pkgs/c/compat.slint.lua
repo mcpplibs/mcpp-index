@@ -54,26 +54,8 @@ package = {
                 sha256 = "d767912198851eaeaabb8390515ae4eb7e2954f8b39e9cbc4711a5b057b26be0",
             },
         },
-        macosx = {
-            deps = { "xim:slint@1.19.0" },
-            ["1.19.0"] = {
-                url = {
-                    GLOBAL = "https://raw.githubusercontent.com/slint-ui/slint/v1.19.0/LICENSE.md",
-                    CN     = "https://gitcode.com/mcpp-res/slint/releases/download/1.19.0/slint-1.19.0-LICENSE.md",
-                },
-                sha256 = "d767912198851eaeaabb8390515ae4eb7e2954f8b39e9cbc4711a5b057b26be0",
-            },
-        },
-        windows = {
-            deps = { "xim:slint@1.19.0" },
-            ["1.19.0"] = {
-                url = {
-                    GLOBAL = "https://raw.githubusercontent.com/slint-ui/slint/v1.19.0/LICENSE.md",
-                    CN     = "https://gitcode.com/mcpp-res/slint/releases/download/1.19.0/slint-1.19.0-LICENSE.md",
-                },
-                sha256 = "d767912198851eaeaabb8390515ae4eb7e2954f8b39e9cbc4711a5b057b26be0",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

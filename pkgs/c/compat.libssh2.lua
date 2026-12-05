@@ -13,13 +13,6 @@
 --
 -- GLOBAL only: the CN mirror under mcpp-res is a maintainer step; the plain
 -- string form is what the lint allows until then (docs/cn-mirror.md).
-local versions = {
-    ["1.11.1"] = {
-        url    = "https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/libssh2-1.11.1.tar.gz",
-        sha256 = "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
-    },
-}
-
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -37,9 +30,14 @@ package = {
     },
 
     xpm = {
-        linux   = { ["1.11.1"] = versions["1.11.1"] },
-        macosx  = { ["1.11.1"] = versions["1.11.1"] },
-        windows = { ["1.11.1"] = versions["1.11.1"] },
+        linux = {
+            ["1.11.1"] = {
+                url    = "https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/libssh2-1.11.1.tar.gz",
+                sha256 = "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

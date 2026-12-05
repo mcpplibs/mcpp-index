@@ -113,28 +113,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["4.1.4"] = {
-                url    = {
-                    GLOBAL = "https://github.com/SOCI/soci/archive/refs/tags/v4.1.4.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/soci/releases/download/4.1.4/soci-4.1.4.tar.gz",
-                },
-                sha256 = "144f017cccc2e2d806badb3313d6ab3c67a1925bccaa747a46fb3907108a615d",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["4.1.4"] = {
-                url    = {
-                    GLOBAL = "https://github.com/SOCI/soci/archive/refs/tags/v4.1.4.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/soci/releases/download/4.1.4/soci-4.1.4.tar.gz",
-                },
-                sha256 = "144f017cccc2e2d806badb3313d6ab3c67a1925bccaa747a46fb3907108a615d",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

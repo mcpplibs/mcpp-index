@@ -76,54 +76,8 @@ package = {
             },
             ["latest"] = { ref = "0.2.1" },
         },
-        macosx = {
-            ["0.2.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.2.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.2.1/mcpp-platforms-0.2.1.tar.gz",
-                },
-                sha256 = "5e0116a157a8f24e38021fdadab5f940d43792f96759304a788b065c1417eb39",
-            },
-            ["0.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.2.0/mcpp-platforms-0.2.0.tar.gz",
-                },
-                sha256 = "27ab1a3d4d18f0075cbd8888e8894737eb524cfefcd2d3c673a357ea283a66b6",
-            },
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.1.0/mcpp-platforms-0.1.0.tar.gz",
-                },
-                sha256 = "bd09836f9952af28ede3f9c4568aafd999ace803f2cad21fed0aa4ca495893f3",
-            },
-            ["latest"] = { ref = "0.2.1" },
-        },
-        windows = {
-            ["0.2.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.2.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.2.1/mcpp-platforms-0.2.1.tar.gz",
-                },
-                sha256 = "5e0116a157a8f24e38021fdadab5f940d43792f96759304a788b065c1417eb39",
-            },
-            ["0.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.2.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.2.0/mcpp-platforms-0.2.0.tar.gz",
-                },
-                sha256 = "27ab1a3d4d18f0075cbd8888e8894737eb524cfefcd2d3c673a357ea283a66b6",
-            },
-            ["0.1.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.1.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.1.0/mcpp-platforms-0.1.0.tar.gz",
-                },
-                sha256 = "bd09836f9952af28ede3f9c4568aafd999ace803f2cad21fed0aa4ca495893f3",
-            },
-            ["latest"] = { ref = "0.2.1" },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- The package's own manifest, at the archive root.

@@ -38,28 +38,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.9.7"] = {
-                url    = {
-                    GLOBAL = "https://github.com/libgit2/libgit2/archive/refs/tags/v1.9.7.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/libgit2/releases/download/1.9.7/libgit2-1.9.7.tar.gz",
-                },
-                sha256 = "1a4fbe7589e814777ae76b64734ad80f4ecad22cd33a22682a2aaea4ae5375e7",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.9.7"] = {
-                url    = {
-                    GLOBAL = "https://github.com/libgit2/libgit2/archive/refs/tags/v1.9.7.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/libgit2/releases/download/1.9.7/libgit2-1.9.7.tar.gz",
-                },
-                sha256 = "1a4fbe7589e814777ae76b64734ad80f4ecad22cd33a22682a2aaea4ae5375e7",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

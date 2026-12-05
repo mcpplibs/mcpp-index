@@ -1,0 +1,11 @@
+# One project index repo, as the cmdline member: a member-level [indices]
+# replaces the workspace root's table.
+[indices]
+default = { path = "../../.." }
+
+[package]
+name    = "xpkg-tests"
+version = "0.1.0"
+
+[dependencies]
+mcpplibs.xpkg = "0.0.68"

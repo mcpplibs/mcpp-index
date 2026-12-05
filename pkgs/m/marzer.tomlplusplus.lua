@@ -57,30 +57,8 @@ package = {
                 revision = 2,
             },
         },
-        macosx = {
-            ["3.4.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/tomlplusplus/releases/download/3.4.0/tomlplusplus-3.4.0.tar.gz",
-                },
-                sha256 = "8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155",
-                -- 1: Form B -> Form A (install() writes mcpp.toml + the module unit).
-                -- 2: under the MSVC ABI the module unit builds toml++ without its SSE2 path.
-                revision = 2,
-            },
-        },
-        windows = {
-            ["3.4.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/tomlplusplus/releases/download/3.4.0/tomlplusplus-3.4.0.tar.gz",
-                },
-                sha256 = "8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155",
-                -- 1: Form B -> Form A (install() writes mcpp.toml + the module unit).
-                -- 2: under the MSVC ABI the module unit builds toml++ without its SSE2 path.
-                revision = 2,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     -- `*` absorbs the archive's tomlplusplus-<version>/ wrap layer.

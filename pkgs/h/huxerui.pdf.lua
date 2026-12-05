@@ -1,10 +1,3 @@
-local versions = {
-    ["0.2.1"] = {
-        url = "https://github.com/HuxerUI/Lib-PDF/archive/refs/tags/v0.2.1.tar.gz",
-        sha256 = "075cf0a73e51ce722f9404255a3fdf9b95db64fae9ac1948cdf799f587ebcece",
-    },
-}
-
 -- huxerui.pdf — HuxerUI PDF document and declarative view package as a native mcpp module package.
 --
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-PDF-0.2.1/mcpp.toml`) and
@@ -32,13 +25,12 @@ package = {
 
     xpm = {
         linux = {
-            ["0.2.1"] = versions["0.2.1"],
+            ["0.2.1"] = {
+                url = "https://github.com/HuxerUI/Lib-PDF/archive/refs/tags/v0.2.1.tar.gz",
+                sha256 = "075cf0a73e51ce722f9404255a3fdf9b95db64fae9ac1948cdf799f587ebcece",
+            },
         },
-        macosx = {
-            ["0.2.1"] = versions["0.2.1"],
-        },
-        windows = {
-            ["0.2.1"] = versions["0.2.1"],
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

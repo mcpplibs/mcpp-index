@@ -37,28 +37,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["2.10.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.10.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/utf8proc/releases/download/2.10.0/utf8proc-2.10.0.tar.gz",
-                },
-                sha256 = "6f4f1b639daa6dca9f80bc5db1233e9cbaa31a67790887106160b33ef743f136",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["2.10.0"] = {
-                url    = {
-                    GLOBAL = "https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.10.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/utf8proc/releases/download/2.10.0/utf8proc-2.10.0.tar.gz",
-                },
-                sha256 = "6f4f1b639daa6dca9f80bc5db1233e9cbaa31a67790887106160b33ef743f136",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

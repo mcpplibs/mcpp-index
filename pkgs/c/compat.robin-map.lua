@@ -49,28 +49,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["1.4.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/Tessil/robin-map/archive/refs/tags/v1.4.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/robin-map/releases/download/1.4.1/robin-map-1.4.1.tar.gz",
-                },
-                sha256 = "0e3f53a377fdcdc5f9fed7a4c0d4f99e82bbb64175233bd13427fef9a771f4a1",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["1.4.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/Tessil/robin-map/archive/refs/tags/v1.4.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/robin-map/releases/download/1.4.1/robin-map-1.4.1.tar.gz",
-                },
-                sha256 = "0e3f53a377fdcdc5f9fed7a4c0d4f99e82bbb64175233bd13427fef9a771f4a1",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

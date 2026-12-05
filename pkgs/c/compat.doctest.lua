@@ -43,24 +43,8 @@ package = {
                 sha256 = "73381c7aa4dee704bd935609668cf41880ea7f19fa0504a200e13b74999c2d70",
             },
         },
-        macosx = {
-            ["2.4.12"] = {
-                url    = {
-                    GLOBAL = "https://github.com/doctest/doctest/archive/refs/tags/v2.4.12.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/doctest/releases/download/2.4.12/doctest-2.4.12.tar.gz",
-                },
-                sha256 = "73381c7aa4dee704bd935609668cf41880ea7f19fa0504a200e13b74999c2d70",
-            },
-        },
-        windows = {
-            ["2.4.12"] = {
-                url    = {
-                    GLOBAL = "https://github.com/doctest/doctest/archive/refs/tags/v2.4.12.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/doctest/releases/download/2.4.12/doctest-2.4.12.tar.gz",
-                },
-                sha256 = "73381c7aa4dee704bd935609668cf41880ea7f19fa0504a200e13b74999c2d70",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

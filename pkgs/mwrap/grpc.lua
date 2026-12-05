@@ -36,21 +36,6 @@ package = {
                 sha256 = "772403e3d2bc64d00998ba262ebb5edd8476603931e70cd2fea1a3257f6d42ca",
             },
         },
-        macosx = {
-            ["1.83.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/grpc-m/releases/download/mwrap-1.83.0.1/grpc-m-1.83.0.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-grpc/releases/download/1.83.0.1/grpc-m-1.83.0.1.tar.gz",
-                },
-                sha256 = "5f71291472460f980f64e0d8d76ac8bccd5f76fa4ed3fd35904b22f8db9d17f9",
-            },
-            ["1.83.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/grpc-m/releases/download/mwrap-1.83.0/grpc-m-1.83.0.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-grpc/releases/download/1.83.0/grpc-m-1.83.0.tar.gz",
-                },
-                sha256 = "772403e3d2bc64d00998ba262ebb5edd8476603931e70cd2fea1a3257f6d42ca",
-            },
-        },
+        macosx = { ref = "linux" },
     },
 }

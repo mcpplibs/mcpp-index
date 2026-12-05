@@ -36,24 +36,8 @@ package = {
                 sha256 = "1ae8ccfdb1066a731bba6ee0881baad5efd2cd661acd9569b689f2586e1a50e9",
             },
         },
-        macosx = {
-            ["2022-04-01"] = {
-                url = {
-                    GLOBAL = "https://github.com/google/re2/archive/refs/tags/2022-04-01.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/re2/releases/download/2022-04-01/re2-2022-04-01.tar.gz",
-                },
-                sha256 = "1ae8ccfdb1066a731bba6ee0881baad5efd2cd661acd9569b689f2586e1a50e9",
-            },
-        },
-        windows = {
-            ["2022-04-01"] = {
-                url = {
-                    GLOBAL = "https://github.com/google/re2/archive/refs/tags/2022-04-01.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/re2/releases/download/2022-04-01/re2-2022-04-01.tar.gz",
-                },
-                sha256 = "1ae8ccfdb1066a731bba6ee0881baad5efd2cd661acd9569b689f2586e1a50e9",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

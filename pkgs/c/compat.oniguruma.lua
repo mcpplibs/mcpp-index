@@ -1,15 +1,3 @@
-local versions = {
-    ["6.9.10"] = {
-        url    = {
-            GLOBAL = "https://github.com/kkos/oniguruma/archive/refs/tags/v6.9.10.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/oniguruma/releases/download/6.9.10/oniguruma-6.9.10.tar.gz",
-        },
-        sha256 = "ad92309d0d13eebc27f6592e875f3efbfa3dda2bf6da5952e00f0a2120c921a8",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- compat.oniguruma — Oniguruma 6.9.10 regular expression C library (BSD-2-Clause).
 --
 -- Form B source-built package compiling the core engine and built-in character encodings.
@@ -35,9 +23,19 @@ package = {
     },
 
     xpm = {
-        linux   = { ["6.9.10"] = versions["6.9.10"] },
-        macosx  = { ["6.9.10"] = versions["6.9.10"] },
-        windows = { ["6.9.10"] = versions["6.9.10"] },
+        linux = {
+            ["6.9.10"] = {
+                url    = {
+                    GLOBAL = "https://github.com/kkos/oniguruma/archive/refs/tags/v6.9.10.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/oniguruma/releases/download/6.9.10/oniguruma-6.9.10.tar.gz",
+                },
+                sha256 = "ad92309d0d13eebc27f6592e875f3efbfa3dda2bf6da5952e00f0a2120c921a8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

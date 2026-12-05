@@ -32,28 +32,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["2.2.11"] = {
-                url    = {
-                    GLOBAL = "https://github.com/r-barnes/richdem/archive/9a1c97bb2529e386451a7dd54768b8b74bb4d620.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/richdem/releases/download/2.2.11/richdem-2.2.11.tar.gz",
-                },
-                sha256 = "bfa98d00d1d1f3529b2efc6907c9977e65a3c3071f46e24f468fa0db0dc6118b",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["2.2.11"] = {
-                url    = {
-                    GLOBAL = "https://github.com/r-barnes/richdem/archive/9a1c97bb2529e386451a7dd54768b8b74bb4d620.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/richdem/releases/download/2.2.11/richdem-2.2.11.tar.gz",
-                },
-                sha256 = "bfa98d00d1d1f3529b2efc6907c9977e65a3c3071f46e24f468fa0db0dc6118b",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -32,28 +32,8 @@ package = {
                 revision = 1,
             },
         },
-        macosx = {
-            ["3.1.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/zxing-cpp/zxing-cpp/releases/download/v3.1.1/zxing-cpp-3.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/zxing-cpp/releases/download/3.1.1/zxing-cpp-3.1.1.tar.gz",
-                },
-                sha256 = "c3c02c29c0b519de7bd4e25b376e606e87f0761befd1282815642a2246613d14",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["3.1.1"] = {
-                url    = {
-                    GLOBAL = "https://github.com/zxing-cpp/zxing-cpp/releases/download/v3.1.1/zxing-cpp-3.1.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/zxing-cpp/releases/download/3.1.1/zxing-cpp-3.1.1.tar.gz",
-                },
-                sha256 = "c3c02c29c0b519de7bd4e25b376e606e87f0761befd1282815642a2246613d14",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

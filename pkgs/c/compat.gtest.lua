@@ -1,15 +1,3 @@
-local versions = {
-    ["1.18.0"] = {
-        url = {
-            GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz",
-            CN = "https://gitcode.com/mcpp-res/gtest/releases/download/1.18.0/gtest-1.18.0.tar.gz",
-        },
-        sha256 = "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5",
-        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-        revision = 1,
-    },
-}
-
 -- M6.x glob-aware Form B descriptor for gtest.
 -- All paths inside `mcpp = {}` are GLOBS relative to the verdir
 -- (~/.mcpp/registry/data/xpkgs/<idx>-x-gtest/<ver>/).  `*` matches any
@@ -48,44 +36,18 @@ package = {
                 },
                 sha256 = "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926",
             },
-            ["1.18.0"] = versions["1.18.0"],
-        },
-        macosx = {
-            ["1.17.0"] = {
-                url    = "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz",
-                sha256 = "65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c",
-            },
-            ["1.16.0"] = {
-                url    = "https://github.com/google/googletest/archive/refs/tags/v1.16.0.tar.gz",
-                sha256 = "78c676fc63881529bf97bf9d45948d905a66833fbfa5318ea2cd7478cb98f399",
-            },
-            ["1.15.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gtest/releases/download/1.15.2/gtest-1.15.2.tar.gz",
+            ["1.18.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/gtest/releases/download/1.18.0/gtest-1.18.0.tar.gz",
                 },
-                sha256 = "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926",
+                sha256 = "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
-            ["1.18.0"] = versions["1.18.0"],
         },
-        windows = {
-            ["1.17.0"] = {
-                url    = "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz",
-                sha256 = "65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c",
-            },
-            ["1.16.0"] = {
-                url    = "https://github.com/google/googletest/archive/refs/tags/v1.16.0.tar.gz",
-                sha256 = "78c676fc63881529bf97bf9d45948d905a66833fbfa5318ea2cd7478cb98f399",
-            },
-            ["1.15.2"] = {
-                url    = {
-                    GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/gtest/releases/download/1.15.2/gtest-1.15.2.tar.gz",
-                },
-                sha256 = "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926",
-            },
-            ["1.18.0"] = versions["1.18.0"],
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {

@@ -42,37 +42,7 @@ package = {
                 sha256 = "81fb7a80252796069581483b5457271b0312f2a5f4b37431e2ced1bac2f97eb2",
             },
         },
-        macosx = {
-            ["0.11.25.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/miniaudio-m/releases/download/mwrap-0.11.25.1/miniaudio-m-0.11.25.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-miniaudio/releases/download/0.11.25.1/miniaudio-m-0.11.25.1.tar.gz",
-                },
-                sha256 = "33eb231cf18728cf64d9a901ccbd0148f184fbc57c71edea8908b505537a9215",
-            },
-            ["0.11.25"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/miniaudio-m/releases/download/mwrap-0.11.25/miniaudio-m-0.11.25.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-miniaudio/releases/download/0.11.25/miniaudio-m-0.11.25.tar.gz",
-                },
-                sha256 = "81fb7a80252796069581483b5457271b0312f2a5f4b37431e2ced1bac2f97eb2",
-            },
-        },
-        windows = {
-            ["0.11.25.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/miniaudio-m/releases/download/mwrap-0.11.25.1/miniaudio-m-0.11.25.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-miniaudio/releases/download/0.11.25.1/miniaudio-m-0.11.25.1.tar.gz",
-                },
-                sha256 = "33eb231cf18728cf64d9a901ccbd0148f184fbc57c71edea8908b505537a9215",
-            },
-            ["0.11.25"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/miniaudio-m/releases/download/mwrap-0.11.25/miniaudio-m-0.11.25.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-miniaudio/releases/download/0.11.25/miniaudio-m-0.11.25.tar.gz",
-                },
-                sha256 = "81fb7a80252796069581483b5457271b0312f2a5f4b37431e2ced1bac2f97eb2",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }

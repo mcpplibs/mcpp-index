@@ -39,37 +39,7 @@ package = {
                 sha256 = "276a81e640f510db8d491e8ba038e9f68ddc4a64c4371b798c79807e508fc950",
             },
         },
-        macosx = {
-            ["1.5.7.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zstd-m/releases/download/mwrap-1.5.7.1/zstd-m-1.5.7.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zstd/releases/download/1.5.7.1/zstd-m-1.5.7.1.tar.gz",
-                },
-                sha256 = "654e7be287b02467cfa1c8d303204005bf0695ffa4fe3c2c9b436794a359c5e9",
-            },
-            ["1.5.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zstd-m/releases/download/mwrap-1.5.7/zstd-m-1.5.7.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zstd/releases/download/1.5.7/zstd-m-1.5.7.tar.gz",
-                },
-                sha256 = "276a81e640f510db8d491e8ba038e9f68ddc4a64c4371b798c79807e508fc950",
-            },
-        },
-        windows = {
-            ["1.5.7.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zstd-m/releases/download/mwrap-1.5.7.1/zstd-m-1.5.7.1.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zstd/releases/download/1.5.7.1/zstd-m-1.5.7.1.tar.gz",
-                },
-                sha256 = "654e7be287b02467cfa1c8d303204005bf0695ffa4fe3c2c9b436794a359c5e9",
-            },
-            ["1.5.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/mcpplibs/zstd-m/releases/download/mwrap-1.5.7/zstd-m-1.5.7.tar.gz",
-                    CN = "https://gitcode.com/mcpp-res/mwrap-zstd/releases/download/1.5.7/zstd-m-1.5.7.tar.gz",
-                },
-                sha256 = "276a81e640f510db8d491e8ba038e9f68ddc4a64c4371b798c79807e508fc950",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 }
