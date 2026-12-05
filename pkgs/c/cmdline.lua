@@ -92,6 +92,8 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.3.0/cmdline-0.3.0.tar.gz",
                 },
                 sha256 = "b30026156e321b15720d8f1deaa7310ed83dbfbe0cbbc4b3ad15368fd8a9fc42",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },
