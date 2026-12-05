@@ -19,9 +19,13 @@ package = {
     xpm = {
         linux = {
             ["0.0.68"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.68.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.68.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.68/xpkg-0.0.68.tar.gz",
+                },
                 sha256 = "c069ff9ab280d42a8edbe00b4d9f1a7f3377d6d9bbf781e00efa52ddb4e7861d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.0.61"] = {
                 url    = {
