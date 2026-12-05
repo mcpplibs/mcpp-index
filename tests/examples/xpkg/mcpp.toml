@@ -8,4 +8,4 @@ name    = "xpkg-tests"
 version = "0.1.0"
 
 [dependencies]
-mcpplibs.xpkg = "0.0.68"
+mcpplibs.xpkg = "0.0.69"

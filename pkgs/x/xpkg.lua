@@ -18,6 +18,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.0.69"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.69.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.69/xpkg-0.0.69.tar.gz",
+                },
+                sha256 = "40c07239d494e463ed8babdc6a94434715e83831ea66845437d848a8e26cc0ee",
+            },
             ["0.0.68"] = {
                 url    = {
                     GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.68.tar.gz",

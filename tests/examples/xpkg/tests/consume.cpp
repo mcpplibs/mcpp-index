@@ -1,6 +1,7 @@
 // Consuming `mcpplibs.xpkg` through the published index: a recipe is read
-// and what it declares comes back, a recipe that is not there is refused, and
-// the format's specification the library embeds is there to read.
+// and what it declares comes back, a recipe that is not there is refused, a
+// recipe outside an index reads the libs of the index the host names, and the
+// format's specification the library embeds is there to read.
 import std;
 import mcpplibs.xpkg;
 import mcpplibs.xpkg.loader;
@@ -35,6 +36,18 @@ int main() {
     }
     check(!xpkg::load_package(dir / "absent.lua").has_value(), "a recipe that is not there is refused");
     check(xpkg::conformance::specification().contains("xpkg"), "the specification is embedded");
+
+    // 0.0.69: a recipe in no index reads the libs of the index the host names.
+    fs::create_directories(dir / "host" / "libs");
+    std::ofstream(dir / "host" / "libs" / "probelib.lua") << "return { word = function() return 'host' end }\n";
+    const auto loose = dir / "loose.lua";
+    std::ofstream(loose) << R"(package = { spec = "3", name = "loose", xpm = { linux = { ["1.0.0"] = {} } } }
+import("xim.pkgindex.probelib")
+local word = probelib.word()
+)";
+    check(xpkg::load_package(loose, {.platform = "linux", .arch = "x86_64",
+                                     .pkgindex_dir = (dir / "host").string()}).has_value(),
+          "a recipe outside an index reads the host's index libs");
 
     fs::remove_all(dir);
     if (failures == 0) std::println("xpkg: ok");
