@@ -159,7 +159,9 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
 - `every-listed-version`:被改动的描述符为 linux 所列的每个版本各取得一次(在各自的工程里运行 `mcpp fetch`,
   以检出的树为内置索引):归档下载、`install()` 运行、mcpp 读到清单。成员只测试一个包的一个版本;这一步执行
   `install()` 为其余版本所走的分支(`tests/install_every_version.py`)。读法与改动基线相同的描述符 —— `xpm`
-  之外的文本相同,且解析引用之后每个平台的版本与 deps 相同(`tests/xpm.lua`)—— 不安装任何东西。
+  之外的文本相同,且解析引用之后每个平台的版本与 deps 相同(`tests/xpm.lua`)—— 不安装任何东西。已发布的
+  版本不被移除,因此无法安装的所列版本以一行记入 `tests/versions-not-installing.tsv` 并注明原因:作业预期其
+  失败,其能安装时作业失败,以便删去该行。
 - `mirror-cn-reachable`(始终运行):逐个 `curl` CN url,均须返回 200。
 - `select`:一次性决定整个计划,并以数据形式下发给各 runner。三个问题在此处而非各 runner 上回答 ——
   哪些成员要跑、每个平台分几片、哪些成员落在哪一片。

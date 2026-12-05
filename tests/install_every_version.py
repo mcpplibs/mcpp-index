@@ -25,6 +25,10 @@ version another of its dependencies does not take is resolved by them as it is
 for a member). An alias (`latest = { ref = ... }`) names a version already
 listed and is not fetched twice.
 
+A version that does not install and stays listed (a published version is not
+removed) is a line of tests/versions-not-installing.tsv with the reason; it is
+expected to fail, and installing it fails the run so that the line is removed.
+
 A descriptor that reads at the change's base as it reads now is not changed:
 the text outside its xpm table is the same, and every platform's versions and
 deps, resolved through platform references (tests/xpm.lua), are the same. A
@@ -123,6 +127,13 @@ def fetch(mcpp, namespace, name, version, workdir, choices):
     return run.returncode, run.stdout + run.stderr
 
 
+def not_installing():
+    """The `<package>@<version>` this platform lists and does not install."""
+    lines = (ROOT / "tests" / "versions-not-installing.tsv").read_text(encoding="utf-8").splitlines()
+    rows = [line.split("\t") for line in lines if line.strip() and not line.startswith("#")]
+    return {row[1] for row in rows if row[0] == AXIS}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mcpp", required=True)
@@ -130,6 +141,7 @@ def main():
     parser.add_argument("descriptors", nargs="+", type=Path)
     args = parser.parse_args()
     failed = []
+    stated = not_installing()
     choices = graph_choices()
     with tempfile.TemporaryDirectory(prefix="every-version-") as directory:
         workdir = Path(directory)
@@ -145,15 +157,24 @@ def main():
                 continue
             for version in versions:
                 code, log = fetch(args.mcpp, namespace, name, version, workdir, choices)
+                key = f"{dependency_key(namespace, name)}@{version}"
+                if key in stated:
+                    print(f"{key}: {'installs' if code == 0 else 'does not install'}"
+                          " (tests/versions-not-installing.tsv)", flush=True)
+                    if code == 0:
+                        failed.append((descriptor, version))
+                        print(f"::error file={descriptor}::version {version} installs on {AXIS}; remove "
+                              "its line from tests/versions-not-installing.tsv", file=sys.stderr)
+                    continue
                 status = "ok" if code == 0 else f"FAILED ({code})"
-                print(f"{dependency_key(namespace, name)}@{version}: {status}", flush=True)
+                print(f"{key}: {status}", flush=True)
                 if code != 0:
                     failed.append((descriptor, version))
                     print(log, file=sys.stderr)
                     print(f"::error file={descriptor}::version {version} does not install on {AXIS}",
                           file=sys.stderr)
     if failed:
-        print(f"{len(failed)} listed version(s) do not install", file=sys.stderr)
+        print(f"{len(failed)} listed version(s) do not install as stated", file=sys.stderr)
         return 1
     return 0
 
