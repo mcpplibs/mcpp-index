@@ -9,6 +9,7 @@
 
 ### Added
 
+- **mcpplibs.os 0.4.9.** 新模块 `mcpplibs.os.locale`：`locale::region()` 是用户语言环境的地区（ISO 3166-1 两个大写字母，取 `LC_ALL`、`LC_MESSAGES`、`LANG` 中第一个写明地区的值，Windows 先取用户的地理位置），`locale::time_zone()` 是系统的时区（POSIX 上为 IANA 名，取 `TZ`，否则 `/etc/localtime` 指向的 zoneinfo 文件，再否则 `/etc/timezone`；Windows 上为时区的键名）；都不联网、不启动进程。mcpp 2026.12.4.1 以它选择新 home 的下载镜像。CN 镜像是 mcpp-res/os 的 0.4.9 release 资产（与 GitHub 归档同一字节，sha256 6726743a…）。
 - **mcpplibs.cmdline 0.0.7.** 帮助把子命令分组、按名排序，并在列表之后给出结语：`app.group(s)` 声明子命令所在的组，
   `app.help_options({ .order = alphabetical, .ungrouped = "..." })` 让组内与其余命令按名排列并给其余命令一个标题，`app.help_epilogue(s)`
   在子命令之后打印。`print_help`、`snapshot(app)` 与“缺少子命令”的提示读同一份列表，程序的帮助、补全与提示一致；什么都不声明时
