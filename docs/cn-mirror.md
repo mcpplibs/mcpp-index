@@ -36,7 +36,9 @@ fallback is a plain-string url (upstream release only) — lint imposes no mirro
 - Existing precedent: `pkgs/t/tensorvia-cpu.lua` (a user's own mcpp library, no CN mirror, a single upstream string
   url on all three platforms).
 - Later, once access is granted or a maintainer supplies the mirror, that version's `url` can be rewritten into a
-  `{ GLOBAL=…, CN=… }` table (the sha256 stays the same).
+  `{ GLOBAL=…, CN=… }` table (the sha256 stays the same). The version entry then takes the next `revision` with a
+  numbered comment (`-- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.`): the
+  update guard refuses a published version whose url changes without one.
 
 If you need to express "GLOBAL and CN both point at upstream", use the single-string form above rather than a
 `{ GLOBAL=x, CN=x }` table (which cannot pass the "CN must point at gitcode" lint check).
