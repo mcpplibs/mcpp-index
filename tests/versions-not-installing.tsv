@@ -1,0 +1,5 @@
+# Listed versions that do not install, one line each: <platform>\t<package>@<version>\t<why>.
+# A published version stays listed (xpkgindex-update.yml audits that none is removed), so a
+# version that cannot install is stated here rather than dropped. tests/install_every_version.py
+# expects each line's version to fail and fails when it installs; the line is then removed.
+linux	mcpplibs.openkal-musl@0.3.0	its manifest names sibling checkouts (openkal-linux = { path = "../openkal-linux" }), which the tag archive does not carry; 0.3.1 names versions

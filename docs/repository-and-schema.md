@@ -201,7 +201,9 @@ locally with `mcpp xpkg parse pkgs/<x>/<name>.lua`.
   reads the manifest. Members test one version of a package; this runs the branches an `install()` takes for the
   others (`tests/install_every_version.py`). A descriptor that reads as at the change's base — the same text
   outside `xpm`, and the same versions and deps on every platform once references are resolved (`tests/xpm.lua`)
-  — installs nothing.
+  — installs nothing. A published version is not removed, so a listed version that does not install is a line of
+  `tests/versions-not-installing.tsv` with its reason: the job expects it to fail, and fails when it installs so
+  that the line is removed.
 - `mirror-cn-reachable` (always runs): `curl`s each CN url; all must return 200.
 - `select`: decides the entire plan once and emits it to the runners as data. Three questions are answered here
   rather than on each runner — which members run, how many shards each platform gets, and which members land on
