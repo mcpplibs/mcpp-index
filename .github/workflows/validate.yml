@@ -1281,7 +1281,7 @@ jobs:
           # from that run, four shards still put the slowest at about 86 minutes
           # of members; six put it at about 58.
           #
-          # ── 2026-12-04: macos 6 -> 8, windows 6 -> 8 ────────────────────
+          # ── 2026-12-04: macos 6 -> 8, windows 6 -> 8, linux 6 -> 8 ──────
           #
           # Observed on a full cold run (mcpp-index#979, run 47360333124, both
           # attempts): `macos default 1/6`, `4/6`, `5/6` and `windows default
@@ -1292,7 +1292,14 @@ jobs:
           # checks (opencv-webp 281s against 1236s). With the rows measured
           # from that run, six shards put the slowest at about 112 minutes on
           # macOS and 108 on Windows; eight put it at about 80 and 79.
-          ln=$(shards_for linux 6)
+          #
+          # The run of those rows (47434758792) cancelled `linux default 3/6`
+          # at the cap in grpc-cpu, its siblings taking 47 to 88 minutes: the
+          # linux rows had the same gaps (godot-cpp 544s, boost-libs 394s,
+          # huxerui-archive 385s untimed). With them measured from that run,
+          # six shards put the slowest at about 90 minutes, eight at about 72;
+          # the llvm leg follows with three more.
+          ln=$(shards_for linux 8)
           mn=$(shards_for macos 8)
           wn=$(shards_for windows 8)
           # THE TWO LINUX LEGS ARE NOT THE SAME COST, AND THE PLANNER CANNOT

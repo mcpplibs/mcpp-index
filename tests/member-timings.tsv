@@ -14,6 +14,8 @@
 # cold run, both attempts), each the member's time plus its completed installed
 # checks, where that exceeds the row by more than 30% and 180s; a lower reading
 # keeps the row. Members it did not finish count the time they ran.
+# Linux rows raised or added by the same rule: run 47434758792 (2026-12-04),
+# its six linux default shards.
 linux	grpc-codegen	3463
 linux	grpc-module	1771
 linux	protobuf-protoc	885
@@ -53,7 +55,7 @@ windows	ffmpeg-module	526
 windows	protobuf-gzip	238
 windows	protobuf-protoc	152
 windows	protobuf-upb	151
-linux	ffmpeg-cpu	208
+linux	ffmpeg-cpu	350
 linux	godot-math	758
 linux	grpc-cpu	1416
 linux	grpc-protobuf-stack	1800
@@ -134,3 +136,15 @@ windows	tensorvia	385
 windows	wuffs-decode	217
 windows	xz-pack	204
 windows	zstd-squeeze	212
+linux	boost-libs	394
+linux	boost-module	389
+linux	eui-neo	186
+linux	eui-neo-app-main	187
+linux	eui-neo-serial	210
+linux	ffmpeg-module	211
+linux	godot-cpp	544
+linux	godot-cpp-v10	297
+linux	huxerui-archive	385
+linux	jolt-world	215
+linux	sdl3-headless	305
+linux	slint-ui	186

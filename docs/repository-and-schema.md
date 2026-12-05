@@ -213,7 +213,7 @@ locally with `mcpp xpkg parse pkgs/<x>/<name>.lua`.
     select nothing.
   - Sharding applies to full runs only — a selective run is one job per platform. The shard count per platform is
     the platform's measured work (`lua5.4 tests/plan_shards.lua <platform> 0 0`) at about 70 minutes a shard, capped
-    per platform: linux 6 (its llvm leg three more), macOS 8, Windows 8. The cap is the job's 90-minute timeout, not
+    per platform: linux 8 (its llvm leg three more), macOS 8, Windows 8. The cap is the job's 90-minute timeout, not
     the runner concurrency: wall-clock is `ceil(shards / concurrency) × slowest-shard`, so shards beyond the
     concurrency queue and still finish, while a shard over the timeout is cancelled. Each shard pays its own
     checkout, mcpp download and cache restore. Re-measure the concurrency with:
