@@ -280,6 +280,7 @@ members = [
     "tests/examples/tinyhttps",
     "tests/examples/tensorvia",
     "tests/examples/threadschedule-module",
+    "tests/examples/lume-consumer",
     "tests/examples/usockets",
     "tests/examples/opencl",
     "tests/examples/sycl-runtime",
