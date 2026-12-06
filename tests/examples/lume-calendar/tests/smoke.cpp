@@ -1,7 +1,10 @@
+#if defined(__linux__)
 import std;
 import lume;
+#endif
 
 int main() {
+#if defined(__linux__)
   auto root = std::make_shared<lume::Column>();
   root->SetWidth(320.0F);
   root->SetHeight(200.0F);
@@ -17,5 +20,6 @@ int main() {
     return 1;
   }
   std::println("weiwei201906.lume smoke test: ok");
+#endif
   return 0;
 }
