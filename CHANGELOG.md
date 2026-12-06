@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal-musl 0.30.5：程序得到启动时的全部参数与变量。** argv 与 environ 原是 256 与 512 项的定长数组，参数或变量更多的程序只拿到前 255 个参数、前 511 个变量，且没有任何提示（openkal 0.26 第 7.6 条：启动只受系统限制）。经 mcpplibs.os 的 hosted 检查发现（平台 0.31.0–0.32.1，2004 个参数只到 255 个）。现按个数分配，内存不足时以原因结束；`examples/vectors` 在每一行与四个宿主的 ok 镜像上以一千个参数与变量验证。CN 镜像是 mcpp-res/openkal-musl 的 0.30.5 release 资产（与 GitHub 归档同一字节，sha256 b23aace9…）。
+
 - **openkal-image 0.7.4：openkal-ld、openkal-run、openkal-tools、openkal-bind。** okrun 在实现提供 `openkal.secret`（openkal 0.26.2）时绑定它的五个名字，其中会等存储服务的四个按"会等待的调用"进入，请求结束时能点名；okld 把 `kal_secret_*` 记在第 19 位。运行器的默认实现下限是 openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3。弱导入这些名字的镜像在旧的运行器上照常运行（名字为零）。来自 Sunrisepeak/gitany#26。CN 镜像是 mcpp-res/openkal-image 的 0.7.4 release 资产（与 GitHub 归档同一字节，sha256 3a3e4e30…）。
 - **每个列出的版本都能装：构建插件从 `[build-dependencies]` 取。** `tests/install_every_version.py` 以 `[dependencies]` 探测每个版本，构建插件（模块 import mcpp.core，只存在于构建程序中，如 openkal-bind）在那里被 mcpp 拒绝（"is a build plugin"），于是 openkal-bind 的每个版本都报"装不上"。mcpp 这样回答时，改从探测工程的 `[build-dependencies]` 再取一次，与使用它的工程的写法相同；openkal-bind 0.1.2–0.7.4 全部通过（本地以 CI 固定的 mcpp 2026.11.23.1 验证）。
 
