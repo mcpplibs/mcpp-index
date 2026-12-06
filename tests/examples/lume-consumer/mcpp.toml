@@ -1,0 +1,18 @@
+[package]
+name = "lume-consumer-tests"
+version = "0.1.0"
+standard = "c++23"
+
+[toolchain]
+linux = "gcc@16.2.0"
+
+# Resolve the candidate descriptor from this checkout, not the public index.
+[indices]
+weiwei201906 = { path = "../../.." }
+
+# The v0.1.5 archive embeds only the Linux native payload. Windows/macOS
+# consumers need their own native tree, so this fixture imports Lume on Linux
+# and compiles a no-op program elsewhere.
+[target.linux.dependencies]
+weiwei201906.lume = { version = "=0.1.5" }
+
