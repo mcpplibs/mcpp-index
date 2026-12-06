@@ -9,6 +9,8 @@
 
 ### Added
 
+- **mcpplibs.os 0.4.10：系统替用户保管的秘密（`keyring`）。** 新模块 `mcpplibs.os.keyring`：`keyring::available()` 是系统替用户保管凭据的存储（macOS 的钥匙串、Windows 的 Credential Manager、Linux 会话的 Secret Service），或没有的原因：`not_found`（此会话没有）、`again`（要人先解锁）、`permission`、`not_supported`（Emscripten，或运行器不绑定 openkal.secret 的 ok 镜像）。`put`、`get`、`length`、`remove` 以 service 与 account 命名秘密；`get` 返回只移动不复制、析构时覆写的 `secret`；任何操作都不等人。建立在 openkal 0.26.2 的 `openkal.secret` 之上：原生构建的下限升到 openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3；ok 镜像弱导入，在没有它的运行器上照常运行。来自 Sunrisepeak/gitany#26。CN 镜像是 mcpp-res/os 的 0.4.10 release 资产（与 GitHub 归档同一字节，sha256 49beb761…）。
+
 - **openkal-platform 0.32.3：openkal-musl 0.30.6。** 版本组的补丁，只换一个成员：C 库为 openkal-musl 0.30.6，hosted 安排在 macOS 上构建的程序不导出任何名字。在 0.32.2 上，openkal-macos 为问钥匙串是否锁住而载入的 Security.framework 在自己的线程上经程序的弱定义 `operator new` 分配，程序结束于 C 库的 `__okm_get_tp`；以 0.32.2 构建的 okrun 0.7.4 macOS 二进制同样导出它，因此以本版本组重新构建。平台的 CI：macOS 的 hosted 检查断言程序导出 0 个名字。CN 镜像是 mcpp-res/openkal-platform 的 0.32.3 release 资产（与 GitHub 归档同一字节，sha256 7d84f51a…）。
 
 - **openkal-musl 0.30.6：macOS 上的程序不导出任何名字。** 加载器按名字跨映像合并弱定义，hosted 程序自带的 C++ `operator new` 成了系统框架调用的那一个：openkal-macos 为 `openkal.secret` 载入 Security.framework，框架在 dispatch 工作线程上经它分配，进入本库的 `malloc`，而本库从未启动那个线程，程序结束于 `__okm_get_tp`（mcpplibs.os 的 hosted 测试，aarch64-macos，lldb 取得调用栈）。macOS 的链接行加 `-no_exported_symbols`；CI 检查 macOS 上构建的程序导出 0 个名字。CN 镜像是 mcpp-res/openkal-musl 的 0.30.6 release 资产（与 GitHub 归档同一字节，sha256 95034290…）。
