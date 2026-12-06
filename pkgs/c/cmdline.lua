@@ -95,6 +95,13 @@ package = {
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
             },
+            ["0.4.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.4.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.4.0/cmdline-0.4.0.tar.gz",
+                },
+                sha256 = "4e4ed409b9d56f57bbbf863447e077ec81f325909dba73b04b25f346b0e222b5",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
