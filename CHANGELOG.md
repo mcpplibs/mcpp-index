@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal-platform 0.32.2：openkal 0.26.2 家族、openkal-image 0.7.4、openkal-musl 0.30.5。** 版本组改为 openkal 0.26.2 与 openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3（`openkal.secret`：环境替用户保管的秘密），运行器、okld、okprof 为 0.7.4（绑定 `openkal.secret`），C 库为 openkal-musl 0.30.5（程序得到启动时的全部参数与变量）。平台的 CI：i686 与 riscv64 行的一致性套件加 `secret`（私有会话总线与临时 gnome-keyring），hosted 程序以一千个参数启动；family-release 改为真正用最新的 mcpp 比较上一个补丁的导出符号（musl 增 1、减 0）。CN 镜像是 mcpp-res/openkal-platform 的 0.32.2 release 资产（与 GitHub 归档同一字节，sha256 c6e38981…）。
+
 - **openkal-musl 0.30.5：程序得到启动时的全部参数与变量。** argv 与 environ 原是 256 与 512 项的定长数组，参数或变量更多的程序只拿到前 255 个参数、前 511 个变量，且没有任何提示（openkal 0.26 第 7.6 条：启动只受系统限制）。经 mcpplibs.os 的 hosted 检查发现（平台 0.31.0–0.32.1，2004 个参数只到 255 个）。现按个数分配，内存不足时以原因结束；`examples/vectors` 在每一行与四个宿主的 ok 镜像上以一千个参数与变量验证。CN 镜像是 mcpp-res/openkal-musl 的 0.30.5 release 资产（与 GitHub 归档同一字节，sha256 b23aace9…）。
 
 - **openkal-image 0.7.4：openkal-ld、openkal-run、openkal-tools、openkal-bind。** okrun 在实现提供 `openkal.secret`（openkal 0.26.2）时绑定它的五个名字，其中会等存储服务的四个按"会等待的调用"进入，请求结束时能点名；okld 把 `kal_secret_*` 记在第 19 位。运行器的默认实现下限是 openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3。弱导入这些名字的镜像在旧的运行器上照常运行（名字为零）。来自 Sunrisepeak/gitany#26。CN 镜像是 mcpp-res/openkal-image 的 0.7.4 release 资产（与 GitHub 归档同一字节，sha256 3a3e4e30…）。
