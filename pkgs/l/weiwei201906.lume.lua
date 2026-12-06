@@ -2,6 +2,7 @@
 -- Source: mcpp.toml @ v0.1.1
 package = {
     spec = "1",
+    namespace = "weiwei201906",
     name = "lume",
     description = "A modular C++23 UI framework with a Flutter-like layered architecture",
     licenses = {"GPL-3.0-or-later"},
