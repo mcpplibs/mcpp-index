@@ -39,9 +39,20 @@ package = {
             sources = { "*/src/ports/unix/lib/sys_arch.c" },
         },
         macosx = { sources = { "*/src/ports/unix/lib/sys_arch.c" } },
+        ios = { sources = { "*/src/ports/unix/lib/sys_arch.c" } },
         windows = {
             sources = { "*/src/ports/win32/lib/sys_arch.c" },
             ldflags = { "-ladvapi32", "-lws2_32" },
+        },
+        -- Modern Android NDK Bionic `<sys/select.h>` already defines `fd_set`,
+        -- so `unix/include/cc.h` (included from public `<lwip/...>` headers)
+        -- needs `FD_SET_DEFINED` in both library and consumer TUs. `default`
+        -- itself has inert `defines` in mcpp, so `default` implies a named
+        -- feature (same pattern as `compat.ngtcp2` / `compat.curl`); outside
+        -- Android `cc.h` ignores `FD_SET_DEFINED` (`#if defined(LWIP_UNIX_ANDROID)`).
+        features = {
+            ["default"]        = { implies = { "android-fd-set" } },
+            ["android-fd-set"] = { defines = { "FD_SET_DEFINED" } },
         },
         targets = { ["hev-lwip"] = { kind = "lib" } },
     },
