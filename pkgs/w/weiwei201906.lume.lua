@@ -18,7 +18,7 @@ package = {
 
     xpm = {
         linux   = {
-        ['0.1.4'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.4/weiwei201906.lume-0.1.4.tar.gz", sha256 = "24f313dd6492eb1c798867fc2c9585810b463162f4d76dfa96e3a5e2e6658b64" },
+        ['0.1.5'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.5/weiwei201906.lume-0.1.5.tar.gz", sha256 = "f945578c340ae7bcdb85ce4b1204622b458ca7234ca98a973cf71079f68c1509" },
         },
         -- The release payload embeds a Linux OpenGL install tree. Windows and
         -- macOS are declared for identity/version parity only: a consumer on
@@ -31,6 +31,7 @@ package = {
 
     mcpp = "*/mcpp.toml",
 }
+
 
 
 
