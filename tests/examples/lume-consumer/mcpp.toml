@@ -1,0 +1,14 @@
+[package]
+name = "lume-consumer-tests"
+version = "0.1.0"
+standard = "c++23"
+
+[toolchain]
+linux = "gcc@16.2.0"
+
+# Resolve the candidate descriptor from this checkout, not the public index.
+[indices]
+weiwei201906 = { path = "../../.." }
+
+[target.linux.dependencies]
+weiwei201906.lume = { version = "=0.1.4" }
