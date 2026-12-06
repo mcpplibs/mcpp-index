@@ -7,7 +7,7 @@
     "protobuf-protoc": "runs a host code generator",
     "sycl-runtime": "a vendor runtime distributed as binaries for the platform C runtime"
   },
-  "measured": "2026-11-29",
+  "measured": "2026-12-06",
   "members": {
     "archive": {
       "packages": [
@@ -511,11 +511,11 @@
           "status": "runs"
         },
         "x86_64-linux-gnu": {
-          "diagnostic": "alloc ... FAIL (exit 139, 3.27s)",
+          "diagnostic": "alloc ... FAIL (exit 139, 3.25s)",
           "status": "builds"
         },
         "x86_64-linux-musl": {
-          "diagnostic": "alloc ... FAIL (exit 139, 3.29s)",
+          "diagnostic": "alloc ... FAIL (exit 139, 3.23s)",
           "status": "builds"
         },
         "x86_64-windows-musl": {
