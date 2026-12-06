@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal-platform 0.32.3：openkal-musl 0.30.6。** 版本组的补丁，只换一个成员：C 库为 openkal-musl 0.30.6，hosted 安排在 macOS 上构建的程序不导出任何名字。在 0.32.2 上，openkal-macos 为问钥匙串是否锁住而载入的 Security.framework 在自己的线程上经程序的弱定义 `operator new` 分配，程序结束于 C 库的 `__okm_get_tp`；以 0.32.2 构建的 okrun 0.7.4 macOS 二进制同样导出它，因此以本版本组重新构建。平台的 CI：macOS 的 hosted 检查断言程序导出 0 个名字。CN 镜像是 mcpp-res/openkal-platform 的 0.32.3 release 资产（与 GitHub 归档同一字节，sha256 7d84f51a…）。
+
 - **openkal-musl 0.30.6：macOS 上的程序不导出任何名字。** 加载器按名字跨映像合并弱定义，hosted 程序自带的 C++ `operator new` 成了系统框架调用的那一个：openkal-macos 为 `openkal.secret` 载入 Security.framework，框架在 dispatch 工作线程上经它分配，进入本库的 `malloc`，而本库从未启动那个线程，程序结束于 `__okm_get_tp`（mcpplibs.os 的 hosted 测试，aarch64-macos，lldb 取得调用栈）。macOS 的链接行加 `-no_exported_symbols`；CI 检查 macOS 上构建的程序导出 0 个名字。CN 镜像是 mcpp-res/openkal-musl 的 0.30.6 release 资产（与 GitHub 归档同一字节，sha256 95034290…）。
 
 - **openkal-platform 0.32.2：openkal 0.26.2 家族、openkal-image 0.7.4、openkal-musl 0.30.5。** 版本组改为 openkal 0.26.2 与 openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3（`openkal.secret`：环境替用户保管的秘密），运行器、okld、okprof 为 0.7.4（绑定 `openkal.secret`），C 库为 openkal-musl 0.30.5（程序得到启动时的全部参数与变量）。平台的 CI：i686 与 riscv64 行的一致性套件加 `secret`（私有会话总线与临时 gnome-keyring），hosted 程序以一千个参数启动；family-release 改为真正用最新的 mcpp 比较上一个补丁的导出符号（musl 增 1、减 0）。CN 镜像是 mcpp-res/openkal-platform 的 0.32.2 release 资产（与 GitHub 归档同一字节，sha256 c6e38981…）。
