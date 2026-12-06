@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal-image 0.7.4：openkal-ld、openkal-run、openkal-tools、openkal-bind。** okrun 在实现提供 `openkal.secret`（openkal 0.26.2）时绑定它的五个名字，其中会等存储服务的四个按"会等待的调用"进入，请求结束时能点名；okld 把 `kal_secret_*` 记在第 19 位。运行器的默认实现下限是 openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3。弱导入这些名字的镜像在旧的运行器上照常运行（名字为零）。来自 Sunrisepeak/gitany#26。CN 镜像是 mcpp-res/openkal-image 的 0.7.4 release 资产（与 GitHub 归档同一字节，sha256 3a3e4e30…）。
+
 - **openkal 0.26.2 家族：openkal 0.26.2、openkal-linux 0.27.4、openkal-macos 0.24.3、openkal-windows 0.23.3。** 新的可选接口 `openkal.secret`：环境替程序所运行的用户保管的秘密（Linux 的 Secret Service、macOS 的钥匙串、Windows 的 Credential Manager），以 (service, account) 两部分命名；`open` 回答有没有存储，任何操作都不等人（要人时报 `kal_err_again`），每个实现至少保管任意字节的 1024 字节。补丁版本：0.26.1 的实现原样符合 0.26.2，家族的 `^0.26.0` 不变。openkal-macos 经 `/usr/bin/security` 操作条目（条目不绑定某一次构建的程序），先以 Security.framework 只读地问默认钥匙串是否解锁；秘密不上命令行。来自 Sunrisepeak/gitany#26。CN 镜像是 mcpp-res/<仓库> 的 release 资产（与 GitHub 归档同一字节，逐一读回核对 sha256）。
 
 - **mcpplibs.os 0.4.9.** 新模块 `mcpplibs.os.locale`：`locale::region()` 是用户语言环境的地区（ISO 3166-1 两个大写字母，取 `LC_ALL`、`LC_MESSAGES`、`LANG` 中第一个写明地区的值，Windows 先取用户的地理位置），`locale::time_zone()` 是系统的时区（POSIX 上为 IANA 名，取 `TZ`，否则 `/etc/localtime` 指向的 zoneinfo 文件，再否则 `/etc/timezone`；Windows 上为时区的键名）；都不联网、不启动进程。mcpp 2026.12.4.1 以它选择新 home 的下载镜像。CN 镜像是 mcpp-res/os 的 0.4.9 release 资产（与 GitHub 归档同一字节，sha256 6726743a…）。
