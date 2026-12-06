@@ -23,7 +23,10 @@ whose root carries this index's `[workspace.dependencies]`, the choices for the
 whole graph the members are built with (a package whose own manifest pins a
 version another of its dependencies does not take is resolved by them as it is
 for a member). An alias (`latest = { ref = ... }`) names a version already
-listed and is not fetched twice.
+listed and is not fetched twice. A build plugin (its module imports mcpp.core,
+which exists only in a build program) serves the build program: when mcpp
+answers that a package is one, the version is fetched again from the project's
+`[build-dependencies]`, where a project that uses it declares it.
 
 A version that does not install and stays listed (a published version is not
 removed) is a line of tests/versions-not-installing.tsv with the reason; it is
@@ -111,8 +114,9 @@ def graph_choices():
     return "\n".join(lines) + "\n"
 
 
-def fetch(mcpp, namespace, name, version, workdir, choices):
-    root = workdir / f"{namespace or 'default'}.{name}-{version}"
+def fetch(mcpp, namespace, name, version, workdir, choices, table="dependencies"):
+    side = "" if table == "dependencies" else "-build"
+    root = workdir / f"{namespace or 'default'}.{name}-{version}{side}"
     project = root / "probe"
     (project / "src").mkdir(parents=True)
     (project / "src" / "main.cpp").write_text("int main() { return 0; }\n")
@@ -121,7 +125,7 @@ def fetch(mcpp, namespace, name, version, workdir, choices):
         "[package]\n"
         'name = "every-version"\n'
         'version = "0.1.0"\n\n'
-        "[dependencies]\n"
+        f"[{table}]\n"
         f'{dependency_key(namespace, name)} = {{ version = "{version}" }}\n')
     run = subprocess.run([mcpp, "fetch"], cwd=project, capture_output=True, text=True)
     return run.returncode, run.stdout + run.stderr
@@ -157,6 +161,9 @@ def main():
                 continue
             for version in versions:
                 code, log = fetch(args.mcpp, namespace, name, version, workdir, choices)
+                if code != 0 and "is a build plugin" in log:
+                    code, log = fetch(args.mcpp, namespace, name, version, workdir, choices,
+                                      table="build-dependencies")
                 key = f"{dependency_key(namespace, name)}@{version}"
                 if key in stated:
                     print(f"{key}: {'installs' if code == 0 else 'does not install'}"
