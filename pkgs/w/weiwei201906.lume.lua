@@ -18,7 +18,7 @@ package = {
 
     xpm = {
         linux   = {
-        ['0.1.4'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.4/weiwei201906.lume-0.1.4.tar.gz", sha256 = "9bf1dbe6a2341a20aaf35d14bca1e144299670e97ca62fe0fc97db07384ac156" },
+        ['0.1.4'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.4/weiwei201906.lume-0.1.4.tar.gz", sha256 = "24f313dd6492eb1c798867fc2c9585810b463162f4d76dfa96e3a5e2e6658b64" },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
@@ -26,4 +26,5 @@ package = {
 
     mcpp = "*/mcpp.toml",
 }
+
 
