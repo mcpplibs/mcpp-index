@@ -2,11 +2,18 @@
 -- each member selected by a feature.
 --
 --   [dependencies.mcpp]
---   plugins = { version = "0.27.0", features = ["rules-spirv"], host-module = true }
+--   plugins = { version = "0.28.0", features = ["rules-spirv"], host-module = true }
 --
 --   // build.mcpp
 --   import mcpp;
 --   import mcpp.rules.spirv;
+--
+-- 0.28.0 (package floor mcpp 2026.10.30.1): rules-python, a C++23 module's
+-- surface bound to Python from one declaration in build.mcpp: a native CPython
+-- extension over mcpplibs.mwrap.nanobind (binding::nanobind), or extern "C"
+-- glue and a ctypes wrapper with no Python build dependency
+-- (binding::ctypes); with GCC 16 or newer the surface is reflected
+-- (discovery::reflect) and needs no export list.
 --
 -- 0.27.0 (package floor mcpp 2026.10.30.1): rules-qml, QML applications on
 -- rules-qt: each module's moc, qmltyperegistrar, qmlcachegen, rcc and qsb as
@@ -712,6 +719,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.28.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.28.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.28.0/mcpp-plugins-0.28.0.tar.gz",
+                },
+                sha256 = "747bfb7889693d8cc9d228fec16081e3a138f97f6108821d555e183707a89c98",
+            },
             ["0.27.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.27.0.tar.gz",
@@ -1062,7 +1076,7 @@ package = {
                 },
                 sha256 = "adf1f9d6691a5d05a8a4a94e83c733ea39caee1510ce2c9af4cb23bebabea9f5",
             },
-            ["latest"] = { ref = "0.27.0" },
+            ["latest"] = { ref = "0.28.0" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
