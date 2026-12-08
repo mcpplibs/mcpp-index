@@ -1,0 +1,15 @@
+# compat.zlib as a shared library, and the one thing that makes it usable next to
+# a prebuilt library that loads `libz.so.1` (libgio, libpng, ...): its SONAME
+# (mcpp-index#270). Linux only: the other platforms' shared libraries carry no
+# SONAME, and the test body there is empty.
+# `compat` redirect inherited from the workspace root.
+[package]
+name = "zlib-shared-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+zlib = { version = "1.3.2", linkage = "shared" }
+
+# The candidate index: this checkout (compat.*), not the published one.
+[indices]
+compat = { path = "../../.." }

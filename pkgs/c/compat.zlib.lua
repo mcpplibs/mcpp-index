@@ -99,7 +99,12 @@ package = {
             "*/uncompr.c",
             "*/zutil.c",
         },
-        targets = { ["zlib"] = { kind = "lib" } },
+        -- `soname` applies when a consumer asks for `linkage = "shared"`: the library
+        -- then carries the SONAME `libz.so.1`, so a prebuilt library that needs
+        -- `libz.so.1` (libgio, libpng, ...) is satisfied by this one instead of
+        -- loading a second zlib whose symbols collide with it (mcpp-index#270,
+        -- tests/examples/zlib-shared). A static consumer ignores it.
+        targets = { ["zlib"] = { kind = "lib", soname = "libz.so.1" } },
         deps    = {},
     },
 }

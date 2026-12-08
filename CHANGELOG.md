@@ -246,6 +246,8 @@
 
 ### Fixed
 
+- **compat.zlib 共享形态带 SONAME `libz.so.1`（#270）。** 工程用 `linkage = "shared"` 取 `compat.zlib` 时，产出的库原先叫 `libcompat_zlib.so` 且没有 SONAME，而预构建库（libgio、libpng 等）要的是 `libz.so.1`：进程里于是有两份 zlib，带版本的引用还会绑到无版本的定义（实测：`libpng16` 经 `dlopen` 载入后，进程映射了 `libcompat_zlib.so` 与 `xim-x-zlib/1.3.1/lib/libz.so.1.3.1` 两个文件）。现在 `targets = { zlib = { kind = "lib", soname = "libz.so.1" } }`：共享形态的库带 SONAME `libz.so.1`，同名别名放在可执行文件旁，同一情形下进程只映射工程自己的那一份。issue 里担心的 `$ORIGIN` 与依赖包 `runtime_search_dirs` 的次序已实测：RPATH 里 `$ORIGIN` 在 `subos/default/lib` 之前，工程的赢。前置条件早已满足：索引的 `min_mcpp` 是 2026.9.18.3，高于该键被静态目标接受的 2026.8.28.2。新增 `tests/examples/zlib-shared`（Linux）：`dlopen("libz.so.1", RTLD_NOLOAD)` 必须已载入且就是本程序调用的 zlib；在没有 SONAME 的描述符上该测试失败。静态（默认）形态不变。
+
 - **compat.curand 在 LLVM 构建的程序上可加载。** `libcurand.so.10` 需要 `libgcc_s.so.1`；以 LLVM 构建的产物链接 compiler-rt 与
   libunwind，不加载它，mcpp 的运行时闭包检查拒绝该程序（`libgcc_s.so.1 not found on the search path`，linux llvm 行的
   cuda-curand 成员）。compat.curand 依赖 `xim:gcc-runtime`，并把其中的 `libgcc_s.so.1` 与 glibc 的兼容桩一同链接进库目录，
