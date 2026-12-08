@@ -1452,13 +1452,18 @@ package = {
 ]==],
         },
 
-        linux = {
-            -- Frozen configure snapshot, taken verbatim from gRPC 1.83.0's
-            -- third_party/cares/config_linux/ares_config.h. gRPC pins c-ares at this
-            -- exact release (submodule d3a507e == tag v1.34.5) and ships these files
-            -- precisely so the library can be built without running c-ares'
-            -- configure/CMake, which is the same thing this package needs.
-            ldflags = { "-lpthread" },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (#750,
+        -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                -- Frozen configure snapshot, taken verbatim from gRPC 1.83.0's
+                -- third_party/cares/config_linux/ares_config.h. gRPC pins c-ares at this
+                -- exact release (submodule d3a507e == tag v1.34.5) and ships these files
+                -- precisely so the library can be built without running c-ares'
+                -- configure/CMake, which is the same thing this package needs.
+                ldflags = { "-lpthread" },
+            },
         },
         macosx = {
             -- Frozen configure snapshot, taken verbatim from gRPC 1.83.0's

@@ -137,7 +137,15 @@ package = {
         -- (CMakeLists.txt:291-311). A consumer with no C++ in it is linked by
         -- the C driver, which adds no libm, and quickjs.c's Math functions then
         -- fail to link. libdl is left out: only quickjs-libc.c calls dlopen.
-        linux        = { ldflags = { "-lm", "-lpthread" } },
+        linux        = { ldflags = { "-lm" } },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (#750,
+        -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                ldflags = { "-lpthread" },
+            },
+        },
         -- libSystem carries libm and pthreads: nothing to add on macOS.
         -- Windows: upstream's CMake adds _CRT_SECURE_NO_WARNINGS for MSVC-ABI
         -- builds (CMakeLists.txt, `if(MSVC)`), and quickjs.c's thread-safe

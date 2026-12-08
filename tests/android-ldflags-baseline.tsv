@@ -1,0 +1,21 @@
+# Descriptors whose linux link flags still name -lpthread or -lrt, one per line:
+# <descriptor path>\t<why it is not fixed>. An Android row reads the linux block
+# and bionic ships neither library (mcpp-index#750). tests/check_android_ldflags.lua
+# fails a descriptor that is not listed here and names one, and fails a listed
+# descriptor that no longer does: a line is removed when its descriptor is fixed.
+# The list only shrinks. See .github/workflows/validate.yml, job `lint`.
+pkgs/c/compat.abseil.lua	-lrt as well: needs the Android row's own answer, not only -pthread
+pkgs/c/compat.libuv.lua	-lrt as well: needs the Android row's own answer, not only -pthread
+pkgs/c/compat.mimalloc.lua	-lrt as well: needs the Android row's own answer, not only -pthread
+pkgs/c/compat.sdl3.lua	-lrt as well, and a Linux-only backend
+pkgs/c/compat.box2d.lua	states Emscripten itself (cfg(os = "emscripten")): -pthread there turns threads on, needs its own measurement
+pkgs/c/compat.libvpx.lua	states Emscripten itself: -pthread there turns threads on, needs its own measurement
+pkgs/c/compat.ffmpeg.lua	already mixes -pthread and -lpthread across its link lists; own change
+pkgs/c/compat.openssl.lua	install() builds target code; own change
+pkgs/c/compat.sdl2.lua	Linux-only backend: does not build for Android regardless
+pkgs/c/compat.vulkan.lua	Linux-only loader: does not build for Android regardless
+pkgs/c/compat.opencl.lua	Linux-only ICD loader: does not build for Android regardless
+pkgs/c/compat.miniaudio.lua	Linux backend (ALSA/PulseAudio dlopen): Android uses AAudio/OpenSL, own change
+pkgs/c/compat.openmp.lua	ships its own libomp for Linux: does not build for Android regardless
+pkgs/e/compat.eui-neo.lua	Linux-only GUI backend: does not build for Android regardless
+pkgs/c/compat.simdjson.lua	being fixed by #1006; remove this line when it merges

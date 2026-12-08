@@ -616,6 +616,12 @@ jobs:
       # each other form costs and how it was measured.
       - name: Lint the form of xpm
         run: lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua
+      # An Android row reads a descriptor's `linux` block, and bionic ships no
+      # libpthread and no librt: `-lpthread` there fails every Android link
+      # (#750), and the index has no Android leg to see it. A ratchet:
+      # tests/android-ldflags-baseline.tsv lists what still carries the flags.
+      - name: Lint -lpthread and -lrt in linux link flags
+        run: lua5.4 tests/check_android_ldflags.lua tests/android-ldflags-baseline.tsv pkgs/*/*.lua
       # mwrap identities bind the owner prefix to where the wrapper repo is
       # hosted (docs/mwrap.md, "Official and personal mwrap repositories"):
       # `mcpplibs.mwrap.<lib>` names official wrappers under the mcpplibs org,

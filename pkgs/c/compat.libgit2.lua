@@ -179,7 +179,14 @@ package = {
             },
             cflags  = { "-D_GNU_SOURCE", "-DGIT_DEFAULT_CERT_LOCATION=\\\"/etc/ssl/certs/ca-certificates.crt\\\"" },
             deps    = { ["compat.zlib"] = "1.3.2", ["compat.mbedtls"] = "3.6.8" },
-            ldflags = { "-lpthread" },
+        },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (#750,
+        -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                ldflags = { "-lpthread" },
+            },
         },
 
         macosx = {

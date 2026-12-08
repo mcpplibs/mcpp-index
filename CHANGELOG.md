@@ -246,6 +246,8 @@
 
 ### Fixed
 
+- **Android 行链接这些库不再因 `-lpthread` 失败（#750）。** Android 行读描述符的 `linux` 块，而 bionic 把 pthread 放在 libc 里、不带 libpthread，所以 `linux` 块里的 `-lpthread` 让 `compat.harfbuzz` 14.3.0 与 `compat.libwebp` 1.5.0 在 Android 上以 `ld.lld: error: unable to find library -lpthread` 链接失败（mcpp 2026.12.7.2 与 android-ndk 30.0.16248370 上复现，`x86_64-linux-android` 与 `aarch64-linux-android` 均如此）。`-lpthread` 改由 `cfg(all(linux, not(env = "android")))` 选择器声明，只给有 libpthread 的 Linux 行；不用 `-pthread`：它在 Emscripten 上会开启线程与共享内存，harfbuzz 的 wasm 链接因此失败（`wasm-ld: --shared-memory is disallowed … not compiled with 'atomics'`，emsdk 6.0.9 实测），而 `-lpthread` 在那里被忽略。同样处理 `apriltag`、`c-ares`、`curl`、`httplib`、`libcoro`、`libgit2`、`protobuf`、`quickjs-ng`、`re2`、`thorvg`、`wamr`、`websocket`、`wolfssl`，共 15 个描述符；glibc 与 musl 行的链接行不变，harfbuzz 在 Android（x86_64、aarch64）与 Emscripten 上链接通过。新增 `tests/check_android_ldflags.lua`：linux 链接标志里出现 `-lpthread` 或 `-lrt` 的描述符须列在 `tests/android-ldflags-baseline.tsv`，已不再出现的须从中删去，名单只会缩短；其余 15 个描述符（带 `-lrt`、自带 Emscripten 处理、仅 Linux 后端等）列在其中并写明原因。
+
 - **compat.curand 在 LLVM 构建的程序上可加载。** `libcurand.so.10` 需要 `libgcc_s.so.1`；以 LLVM 构建的产物链接 compiler-rt 与
   libunwind，不加载它，mcpp 的运行时闭包检查拒绝该程序（`libgcc_s.so.1 not found on the search path`，linux llvm 行的
   cuda-curand 成员）。compat.curand 依赖 `xim:gcc-runtime`，并把其中的 `libgcc_s.so.1` 与 glibc 的兼容桩一同链接进库目录，

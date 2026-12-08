@@ -135,7 +135,15 @@ package = {
         targets      = { ["harfbuzz"] = { kind = "lib" } },
         deps         = { ["compat.freetype"] = "2.13.3" },
         linux = {
-            ldflags = { "-lm", "-lpthread" },
+            ldflags = { "-lm" },
+        },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (#750,
+        -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                ldflags = { "-lpthread" },
+            },
         },
         macosx = {
             ldflags = { "-lm" },
