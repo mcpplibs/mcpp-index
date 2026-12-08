@@ -153,6 +153,36 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 with self.assertRaisesRegex(RuntimeError, "missing autoupdate"):
                     ci.audit("HEAD", report)
 
+    def test_a_deprecated_descriptor_needs_no_autoupdate_but_an_ordinary_one_does(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "pkgs/c/compat.gone.lua"
+            path.parent.mkdir(parents=True)
+            ordinary = descriptor("gone")
+            path.write_text(ordinary)
+            for args in (("init",), ("add", "."),
+                         ("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "baseline")):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            start = ordinary.index(" extensions")
+            end = ordinary.index(" xpm")
+            without = ordinary[:start] + ordinary[end:]
+            with patch.object(ci, "ROOT", root):
+                report = root / "coverage.json"
+                path.write_text(without)
+                with self.assertRaisesRegex(RuntimeError, "missing autoupdate"):
+                    ci.audit("HEAD", report)
+                path.write_text(without.replace(' spec = "1",', ' spec = "1", status = "deprecated",'))
+                ci.audit("HEAD", report)
+                result = json.loads(report.read_text())
+                self.assertEqual(result["covered"], 0)
+                self.assertEqual([m["id"] for m in result["manual"]], ["compat:gone"])
+                self.assertIn("deprecated", result["manual"][0]["reason"])
+                # Deprecation is not removal: a published version still cannot be dropped.
+                path.write_text(without.replace(' spec = "1",', ' spec = "1", status = "deprecated",').replace(
+                    '["1.0.0"]', '["2.0.0"]'))
+                with self.assertRaisesRegex(RuntimeError, "existing version removed"):
+                    ci.audit("HEAD", report)
+
     def test_a_version_written_in_place_that_names_the_same_table_is_not_a_change(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

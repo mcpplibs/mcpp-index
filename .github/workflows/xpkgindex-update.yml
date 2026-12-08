@@ -39,6 +39,10 @@ jobs:
     timeout-minutes: 45
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      # "true" when a package's upstream source could not be read (a deleted
+      # repository). Read by `source-gate`, not by `propose`: one dead source
+      # must not stop the update PRs of every package that is fine (#781).
+      source_errors: ${{ steps.gate.outputs.source_errors }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,13 +94,19 @@ jobs:
       - name: Discover and download real upstream candidates
         id: scan
         if: github.event_name != 'pull_request'
-        continue-on-error: true # The mandatory gate below accepts only the approved source outage.
+        continue-on-error: true # The gate below reads the plan whatever the outcome.
         uses: openxlings/xpkgindex-update@96f7bd336122f61c153fe44db87fc3fe9b97c19c
         with:
           mode: check
           token: ${{ github.token }}
           package: ${{ inputs.package || steps.coverage.outputs.package }}
-      - name: Reject all scan failures except the approved unavailable source
+      # A scan that produced no usable result stops the run here. A package
+      # whose source cannot be read does not: it is reported as
+      # `source_errors`, the job `source-gate` turns the run red for it, and
+      # `propose` still opens the PRs of the packages that are fine. A source
+      # known to be gone is deprecated instead (docs/automatic-updates.md).
+      - name: Read the scan result; a dead source is reported, not fatal
+        id: gate
         if: always() && steps.scan.outcome != 'skipped'
         env:
           PLAN: ${{ steps.scan.outputs.plan }}
@@ -128,6 +138,19 @@ jobs:
           path: |
             coverage.json
             matrix.json
+
+  # The alarm for a source that cannot be read. It is its own job so that
+  # `propose` (which needs only `scan`) is not skipped by it.
+  source-gate:
+    if: >-
+      always() && needs.scan.result == 'success' &&
+      needs.scan.outputs.source_errors == 'true'
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::an upstream source could not be read; the scan job names it. If it is gone for good, deprecate the package (docs/automatic-updates.md)."
+          exit 1
 
   candidate:
     name: candidate (${{ matrix.id }} ${{ matrix.candidate }}, ${{ matrix.platform }}, ${{ matrix.toolchain }})

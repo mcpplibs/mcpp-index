@@ -151,6 +151,12 @@ def audit(base: str, output: Path):
                             f"{info['id']} {plat}/{version}")
         if info["direct"]:
             if info["autoupdate"] is None:
+                if deprecated(info):
+                    # Its upstream is gone, so there is nothing to scan; every
+                    # published version stays (guarded above), none is added.
+                    manual.append({"id": info["id"], "path": info["path"],
+                                   "reason": "deprecated; the updater no longer scans it"})
+                    continue
                 if immutable_commit_snapshot(info):
                     manual.append({"id": info["id"], "path": info["path"],
                                    "reason": "immutable commit archive; update requires a reviewed source revision"})
@@ -160,6 +166,12 @@ def audit(base: str, output: Path):
     output.write_text(json.dumps({"covered": len(records), "packages": records, "manual": manual}, indent=2))
     print(f"All {len(records)} updateable GitHub-direct descriptors declared; "
           f"{len(manual)} immutable snapshots require manual updates; all existing versions preserved.")
+
+
+def deprecated(info: dict) -> bool:
+    """Whether the descriptor states `status = "deprecated"` (a string)."""
+    node = info["package"].get("status")
+    return node is not None and node.kind == "string" and node.string() == "deprecated"
 
 
 def _literal_field(source: str, name: str) -> int | None:

@@ -79,8 +79,26 @@ python -m xpkgindex_update apply --plan plan.json --package compat:foo
 只有四类均成功才标绿；失败、取消、超时或 head 不一致均不能通过。PR 中的状态链接指向含各 CI 运行链接的提案报告。
 GitHub 自动产生的原生 PR 审批请求无需批准；验证使用显式 dispatch 和该汇总状态。
 
-暂时保留 `wellwei/libmysqlclient` 源故障豁免：扫描错误仍记录，受影响消费者标为
-**NOT TESTED**，不计为成功构建。
+### 读不到的上游源
+
+某个包的上游读不到时（仓库被删，返回 HTTP 404），扫描只为该包记一条错误，不影响其他包：
+`scan` 保持绿色，`propose` 照常为所有正常的包开更新 PR，独立的 `source-gate` job 把本次运行标红并点名该包。
+这次红色运行就是告警；不再有豁免名单。
+
+确认上游已永久消失的包改为**弃用**：
+
+```lua
+package = {
+    -- ...
+    status = "deprecated",   -- 并且不写 `extensions.autoupdate`
+}
+```
+
+在旁边用注释写明原因、日期和后继包（如有），PR 关联跟踪它的 issue。弃用的描述符不需要
+`extensions.autoupdate`：更新器按该声明选包，所以不再扫描它；`tests/autoupdate/ci.py audit` 把它记为
+`manual`（原因 `deprecated`），而不是以 `missing autoupdate` 失败。弃用不是删除：已发布的版本全部保留，
+锁文件里写着它们的工程照常解析，audit 仍拒绝去掉任何一个版本的描述符。没有失效源就构建不了的消费者标为
+**NOT TESTED**，不计为成功构建（`tests/autoupdate/source_outage.py` 的 `MEMBERS`）。
 
 ## 普通包 PR 的范围
 

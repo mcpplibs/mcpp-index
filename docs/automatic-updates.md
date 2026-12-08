@@ -99,8 +99,33 @@ cannot pass. Its link leads to the proposal report containing the CI run links.
 Native PR approval requests can be left untouched: validation uses the explicit
 dispatches and this aggregate status.
 
-The temporary `wellwei/libmysqlclient` outage exception retains its scan error;
-its affected consumers are reported as **NOT TESTED**, not successful builds.
+### A source that cannot be read
+
+When a package's upstream cannot be read (a deleted repository answers HTTP 404),
+the scan records an error for that package only. It does not stop the others:
+`scan` stays green, `propose` still opens the update PRs of every package that is
+fine, and the separate job `source-gate` turns the run red, naming the package.
+That red run is the alarm; there is no exemption list.
+
+A source known to be gone for good is **deprecated** instead:
+
+```lua
+package = {
+    -- ...
+    status = "deprecated",   -- and no `extensions.autoupdate`
+}
+```
+
+Write the reason, the date and the successor (if any) in a comment beside it, and
+open the PR against the issue that tracks it. A deprecated descriptor needs no
+`extensions.autoupdate`: the updater selects packages by that declaration, so the
+package is no longer scanned, and `tests/autoupdate/ci.py audit` lists it as
+`manual` (reason `deprecated`) instead of failing with `missing autoupdate`.
+Deprecation is not removal: every published version stays, so a lock file that
+names one keeps resolving, and the audit still refuses a descriptor that drops
+one. Consumers that cannot be built without the dead source are reported as
+**NOT TESTED**, not as successful builds (`tests/autoupdate/source_outage.py`,
+`MEMBERS`).
 
 ## Contribution scope
 
