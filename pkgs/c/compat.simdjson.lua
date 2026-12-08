@@ -64,7 +64,7 @@ package = {
         },
 
         linux = {
-            ldflags = { "-lpthread" },
+            ldflags = { "-pthread" },
         },
     },
 }
