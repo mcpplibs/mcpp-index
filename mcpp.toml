@@ -67,6 +67,7 @@ members = [
     "tests/mwrap/boost-libs",
     "tests/mwrap/brotli-compress",
     "tests/mwrap/blake3-digest",
+    "tests/mwrap/mpaland-printf-format",
     "tests/examples/abseil",
     "tests/examples/archive",
     "tests/examples/argparse",
