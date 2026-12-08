@@ -180,10 +180,16 @@ package = {
                 "-DWASM_HAVE_MREMAP=1",
                 "-include", "mcpp_wamr_config.h",
             },
-            ldflags = { "-lpthread", "-lm" },
+            ldflags = { "-lm" },
         },
 
         target_cfg = {
+            -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+            -- linux block: an Android row reads that block and bionic ships none (#750,
+            -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                ldflags = { "-lpthread" },
+            },
             -- openkal has no sigaction: with thread-mgr, wasm_runtime_init cannot
             -- install its wakeup handler and returns false
             ["cfg(all(kernel-abi = \"openkal\", c-abi = \"musl\"))"] = {

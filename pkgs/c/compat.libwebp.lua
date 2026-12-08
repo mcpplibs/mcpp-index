@@ -143,7 +143,15 @@ package = {
         -- Both are sysroot components, not third-party host libraries. Windows
         -- needs neither: the CRT carries the math and thread_utils uses the Win32
         -- thread API directly.
-        linux  = { ldflags = { "-lpthread", "-lm" } },
+        linux  = { ldflags = { "-lm" } },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (#750,
+        -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                ldflags = { "-lpthread" },
+            },
+        },
         macosx = { ldflags = { "-lpthread", "-lm" } },
     },
 }

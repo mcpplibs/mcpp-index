@@ -472,8 +472,13 @@ package = {
             },
         },
 
-        linux = {
-            ldflags = { "-lpthread" },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (#750,
+        -- tests/check_android_ldflags.lua). `-pthread` would turn threads on in Emscripten.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = {
+                ldflags = { "-lpthread" },
+            },
         },
         -- macOS: libSystem carries pthread, and the CoreFoundation framework
         -- the time zone lookup needs comes in through compat.abseil.
