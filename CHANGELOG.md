@@ -246,6 +246,8 @@
 
 ### Fixed
 
+- **一个读不到的上游不再挡住全仓的自动更新 PR（#781）。** 每日 `xpkgindex-update` 自 2026-10-29 起一直是红的：`aimol:tensorvia-cpu` 的上游仓库返回 404，而白名单只豁免 `libmysqlclient`，`scan` 因此失败，`propose` 被整体跳过，所有健康的包都没有收到升级 PR。现在 `scan` 只为读不到的包记一条错误，`propose` 照常为其余的包开 PR，独立的 `source-gate` job 把运行标红并点名该包——告警仍在，但不再连坐。豁免名单取消。已确认永久消失的上游改为**弃用**：描述符写 `status = "deprecated"` 且不写 `extensions.autoupdate`（更新器按该声明选包，于是不再扫描），`ci.py audit` 把它记为 `manual`；已发布的版本全部保留，锁文件照常解析。`aimol:tensorvia-cpu`（仓库与 release 已不存在，继任者是 `aimol.tensorvia`）和 `compat:libmysqlclient`（`wellwei` 账号已不存在，没有继任者）按此弃用。新增 `tests/autoupdate/test_source_outage.py` 与 audit 的弃用测试。
+
 - **compat.curand 在 LLVM 构建的程序上可加载。** `libcurand.so.10` 需要 `libgcc_s.so.1`；以 LLVM 构建的产物链接 compiler-rt 与
   libunwind，不加载它，mcpp 的运行时闭包检查拒绝该程序（`libgcc_s.so.1 not found on the search path`，linux llvm 行的
   cuda-curand 成员）。compat.curand 依赖 `xim:gcc-runtime`，并把其中的 `libgcc_s.so.1` 与 glibc 的兼容桩一同链接进库目录，

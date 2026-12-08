@@ -8,12 +8,14 @@ package = {
     repo        = "https://github.com/wellwei/libmysqlclient",
     type        = "package",
 
-    extensions = {
-        autoupdate = {
-            tag = "${version}",
-            url = "https://github.com/wellwei/libmysqlclient/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
+    -- DEPRECATED (mcpp-index#781). The upstream account wellwei no longer exists:
+    -- the repository and its 8.4.6 archive answer HTTP 404, so the version below
+    -- cannot be downloaded from its URL, and no successor is known. The version
+    -- stays listed so a lock file naming it keeps resolving; `extensions.autoupdate`
+    -- is removed so the updater no longer scans the missing repository
+    -- (tests/autoupdate/ci.py audit accepts a deprecated descriptor without one).
+    -- compat.mysql-connector-cpp builds on it and cannot be installed either.
+    status = "deprecated",
 
     xpm = {
         linux = {
