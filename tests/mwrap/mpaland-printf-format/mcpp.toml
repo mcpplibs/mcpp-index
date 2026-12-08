@@ -1,0 +1,7 @@
+[package]
+name = "mpaland-printf-format"
+version = "4.2.2"
+description = "Consume the immutable mpaland/printf wrapper: snprintf, sprintf, printf and fctprintf formatting"
+
+[dependencies]
+zhefeng7110.mwrap.mpaland_printf = "4.2.2"
