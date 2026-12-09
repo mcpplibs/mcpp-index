@@ -8,9 +8,9 @@ package = {
     type = "package",
 
     xpm = {
-        linux   = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "2bdf2e8a85657ca4226c3a6e738579942818691ead51de921f3ae4b7b3f5330b" } },
-        macosx  = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "2bdf2e8a85657ca4226c3a6e738579942818691ead51de921f3ae4b7b3f5330b" } },
-        windows = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "2bdf2e8a85657ca4226c3a6e738579942818691ead51de921f3ae4b7b3f5330b" } },
+        linux   = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "173ff6e5ffdfab998563141ce8481e395c4e586dccf173d029904ced6a99001e" } },
+        macosx  = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "173ff6e5ffdfab998563141ce8481e395c4e586dccf173d029904ced6a99001e" } },
+        windows = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "173ff6e5ffdfab998563141ce8481e395c4e586dccf173d029904ced6a99001e" } },
     },
 
     mcpp = "*/packages/mics/mcpp.toml",
