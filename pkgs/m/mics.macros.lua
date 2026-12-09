@@ -8,7 +8,7 @@ package = {
     type = "package",
 
     xpm = {
-        linux   = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "173ff6e5ffdfab998563141ce8481e395c4e586dccf173d029904ced6a99001e" } },
+        linux   = { ['0.1.0'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.0-mcpp/mics-mcpp-v0.1.0.tar.gz", sha256 = "064cb7f3a45ebd60cb08e3fd4cdec40179ebde56f420452c57ecc8cde1f83284" } },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },
