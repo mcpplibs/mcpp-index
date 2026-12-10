@@ -71,6 +71,7 @@ members = [
     "tests/mwrap/mpaland-printf-format",
     "tests/examples/abseil",
     "tests/examples/archive",
+    "tests/examples/archive-os",
     "tests/examples/argparse",
     "tests/examples/arrow-adbc",
     "tests/examples/arrow-adbc-sqlite",

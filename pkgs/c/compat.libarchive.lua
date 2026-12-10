@@ -24,6 +24,8 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/libarchive/releases/download/3.8.7/libarchive-3.8.7.tar.gz",
                 },
                 sha256 = "4b787cca6697a95c7725e45293c973c208cbdc71ae2279f30ef09f52472b9166",
+                -- 1: -U__APPLE__ only where the graph supplies the C library (no SDK).
+                revision = 1,
             },
         },
         windows = {
@@ -59,13 +61,19 @@ package = {
             ["default"]   = { implies = { "staticlib" } },
             ["staticlib"] = { defines = { "LIBARCHIVE_STATIC" } },
         },
-        -- macOS under openkal (`kernel-abi = "openkal"`). libarchive
-        -- reads __APPLE__ as "the Apple SDK is present" (TargetConditionals.h,
-        -- copyfile, quarantine) in four private translation units and in the
-        -- generated configuration below; the SDK is not in that graph. The
-        -- flag is confined to libarchive's own units, and archive.h and
-        -- archive_entry.h do not test __APPLE__, so consumers read the same
+        -- macOS whose C library is the graph's (`c-abi = "musl"`, an openkal
+        -- graph without the Apple SDK). libarchive reads __APPLE__ as "the
+        -- Apple SDK is present" (TargetConditionals.h, copyfile, quarantine) in
+        -- four private translation units and in the generated configuration
+        -- below. The flag is confined to libarchive's own units, and archive.h
+        -- and archive_entry.h do not test __APPLE__, so consumers read the same
         -- declarations. mcpp-index#434.
+        --
+        -- The condition is the C library, not `kernel-abi = "openkal"`: a
+        -- native macOS build whose graph has an openkal implementation (a
+        -- program over mcpplibs.os) still compiles against the SDK, and the
+        -- SDK's own headers (net/if.h, sys/stat.h) need __APPLE__ -- without it
+        -- they fail with incomplete types and `st_mtim`.
         target_cfg = {
             -- Linux under openkal (`kernel-abi = "openkal"`). The Linux host
             -- configuration names the kernel's own headers (linux/fs.h,
@@ -79,7 +87,7 @@ package = {
             ["cfg(all(linux, kernel-abi = \"openkal\"))"] = {
                 cflags = { "-DMCPP_LIBARCHIVE_NO_LINUX_UAPI" },
             },
-            ["cfg(all(macos, kernel-abi = \"openkal\"))"] = {
+            ["cfg(all(macos, c-abi = \"musl\"))"] = {
                 cflags = { "-U__APPLE__" },
             },
         },
