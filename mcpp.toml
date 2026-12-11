@@ -184,6 +184,7 @@ members = [
     "tests/examples/mtest-manifest",
     "tests/examples/muduo",
     "tests/examples/libmysqlclient",
+    "tests/examples/mwrap",
     "tests/examples/mysql-connector-cpp",
     "tests/examples/nlohmann.json",
     "tests/examples/nghttp2",
