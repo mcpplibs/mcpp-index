@@ -76,6 +76,19 @@ macOS libSystem, openkal-musl, mingw-w64). `mcpplibs.mwrap.libc` links nothing;
 its version names the standard (17.0.0 for ISO/IEC 9899:2018), recorded with
 `standard` in `[package.metadata.mwrap]`.
 
+## Where a wrapper lives
+
+Start with a repository of your own, `<owner>/<lib>-m`, package `<owner>.mwrap.<lib>`, with the layout and README of this
+specification. It is maintained independently and may be submitted to mcpp-index as it is.
+
+A wrapper joins the `mcpplibs.mwrap` collection when it is not complex and its upstream has 1000 or more stars (or the
+standing of a well-known infrastructure project that is not on GitHub), or when the developer's own `-m` repository has 100
+or more stars and the upstream ships headers only, with no module support today. An upstream that already ships modules goes
+to mcpp-index directly, not through mwrap. A complex wrapper stays a repository of its own; the collection may offer a
+re-export module `mcpplibs.mwrap.<lib>` over its package instead of building it in. A new wrapper comes with an issue and a
+pull request, and the author reviews its content by hand at least once, whether written by a person or an AI, runs the tests
+locally and says so in a comment. The collection's rules: https://github.com/mcpplibs/mwrap/blob/main/docs/collection.md.
+
 ## Repository layout
 
 ```text

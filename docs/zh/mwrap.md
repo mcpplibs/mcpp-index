@@ -55,6 +55,16 @@ C 标准库是第三种实现来源：实现由目标的 C 库提供，由 mcpp 
 openkal-musl、mingw-w64）。`mcpplibs.mwrap.libc` 不链接任何实现；版本号表示所依据的标准（ISO/IEC 9899:2018 为 17.0.0），
 记录在 `[package.metadata.mwrap]` 的 `standard` 中。
 
+## 封装放在哪里
+
+先从自己的仓库开始：`<owner>/<lib>-m`，包 `<owner>.mwrap.<lib>`，按本规范的仓库布局与 README 规范。它独立维护，也可以直接提交到
+mcpp-index。
+
+封装不复杂，并且上游仓库有 1000 个以上 star（或有等量的知名度，如不在 GitHub 上的老牌基础设施项目），或者开发者自己维护的 `-m`
+仓库达到 100 个以上 star 而上游当前只有头文件、不支持模块，可以加入 `mcpplibs.mwrap` 集合。上游已经支持模块的，直接添加到
+mcpp-index，不再走 mwrap。复杂的封装保持独立仓库；集合可以不内置它，而提供一个 `mcpplibs.mwrap.<lib>` 的重导出模块。新增封装
+要有 issue 和 PR，PR 作者至少人工审核一次内容（无论是人写的还是 AI 写的），在本地运行测试，并在留言中确认。集合的规则：https://github.com/mcpplibs/mwrap/blob/main/docs/collection.md。
+
 ## 仓库分层
 
 ```text
