@@ -1,6 +1,6 @@
 # 库形态与描述符模板
 
-模块封装统一使用 `mcpplibs.mwrap.<lib>`，描述符位于 `pkgs/mwrap/<lib>.lua`；见 [mwrap 规范](mwrap.md)。每个 -m 仓库必须提供默认英文与中文 README。
+模块封装统一使用 `mcpplibs.mwrap.<lib>`，描述符位于 `pkgs/mwrap/<lib>.lua`；见 [mwrap 规范](mwrap.md)。每个 -m 仓库必须提供默认英文与中文 README 和 agent sheet（`docs/skill.md`，由 `[package] agent_skill_doc` 指定；`mcpplibs` 下必须，其他推荐）。开发者自己的封装是 `<owner>.mwrap.<lib>`，skill [`mwrap-new-wrapper`](https://github.com/mcpplibs/mwrap/blob/main/.agents/skills/mwrap-new-wrapper/SKILL.md) 可以创建它。
 
 构建插件（`build.mcpp` 导入的模块）是 `<owner>.mplugin.<name>`，描述符位于 `pkgs/mcpp/`；见[构建插件](build-plugins.md)。
 

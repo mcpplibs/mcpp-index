@@ -57,13 +57,28 @@ openkal-musl、mingw-w64）。`mcpplibs.mwrap.libc` 不链接任何实现；版�
 
 ## 封装放在哪里
 
-先从自己的仓库开始：`<owner>/<lib>-m`，包 `<owner>.mwrap.<lib>`，按本规范的仓库布局与 README 规范。它独立维护，也可以直接提交到
-mcpp-index。
+- **先从自己的仓库开始。**`<owner>/<lib>-m`，包 `<owner>.mwrap.<lib>`，按本规范的仓库布局、README、sheet 与 CI。它独立维护，也可以直接提交到
+  mcpp-index。开发者自己的仓库，本规范只是指导，[skill `mwrap-new-wrapper`](https://github.com/mcpplibs/mwrap/blob/main/.agents/skills/mwrap-new-wrapper/SKILL.md)让 AI 能直接创建；在 `mcpplibs` 下则严格执行。
+- **`mcpplibs.mwrap` 集合**收封装不复杂、上游知名的库。仅作参考，不做检查：上游约 1000 star，或有等量的知名度（不在 GitHub 上的老牌基础设施项目）；
+  或开发者自己的 `-m` 仓库约 100 star 且上游只有头文件。上游已经支持模块的，直接添加到 mcpp-index。
+- **复杂的封装保持独立仓库**（默认 `mcpplibs/<lib>-m`）。集合只在 README 和 sheet 里列出它，不内置、不接成 feature、不重导出，
+  所以没有版本跨仓库。
+- **每个 `-m` 仓库提供 sheet**（见下）；集合用 `mcpp info <包> --agent-skill-doc` 指向它。
+- 集合里新增封装要有 issue 和 PR。作者至少人工审核一次内容（无论谁写的），在本地运行测试，并在留言中确认（[集合的规则](https://github.com/mcpplibs/mwrap/blob/main/docs/collection.md））。
 
-封装不复杂，并且上游仓库有 1000 个以上 star（或有等量的知名度，如不在 GitHub 上的老牌基础设施项目），或者开发者自己维护的 `-m`
-仓库达到 100 个以上 star 而上游当前只有头文件、不支持模块，可以加入 `mcpplibs.mwrap` 集合。上游已经支持模块的，直接添加到
-mcpp-index，不再走 mwrap。复杂的封装保持独立仓库；集合可以不内置它，而提供一个 `mcpplibs.mwrap.<lib>` 的重导出模块。新增封装
-要有 issue 和 PR，PR 作者至少人工审核一次内容（无论是人写的还是 AI 写的），在本地运行测试，并在留言中确认。集合的规则：https://github.com/mcpplibs/mwrap/blob/main/docs/collection.md。
+## 识别 mwrap 仓库
+
+人和 AI 一眼就能认出：
+
+- 仓库名 `<lib>-m`，GitHub topics `mcpp`、`mwrap`、`cpp-modules`（再加上游的名字）；
+- `mcpp.toml` 的命名空间是 `<owner>.mwrap`（mcpplibs 下是 `mcpplibs.mwrap`），目录布局如下；
+- 中英文 README 符合 README 规范，`docs/skill.md` 由 `[package] agent_skill_doc` 指定；
+- 可运行的 `templates/<名称>/`，以及 import 模块的测试；
+- CI 在 Linux、macOS、Windows 上用 GCC 和 Clang 构建与测试，渲染并运行模板，检查 sheet；
+- 发布 tag 用 `mwrap-<version>`。
+
+参考：[mcpplibs/mwrap](https://github.com/mcpplibs/mwrap)（`modules/` 下内置封装的布局、集合的 sheet、CI）、
+[mcpplibs/cmdline](https://github.com/mcpplibs/cmdline)（`docs/skill.md`）和 [Sunrisepeak/sqlite3-m](https://github.com/Sunrisepeak/sqlite3-m)（个人封装）。
 
 ## 仓库分层
 
@@ -138,7 +153,7 @@ README.zh.md，语言/上游/Releases/mcpp/Index 合为单行导航；每语言�
 
 ## Agent sheet
 
-封装提供 agent 使用它所读的 sheet：`docs/skill.md`，在 `[package] agent_skill_doc` 中指定（mcpp 2026.12.6.1 及以后），
+每个 `-m` 仓库提供 agent 使用它所读的 sheet（`mcpplibs` 下必须，其他推荐）：`docs/skill.md`，在 `[package] agent_skill_doc` 中指定（mcpp 2026.12.6.1 及以后），
 `mcpp info <package> --agent-skill-doc` 会整份打印。它是写给 agent 的，不是 README 的拷贝，并保持简短（约 100 行以内）：
 
 - front matter 含 `name` 与 `description`（什么时候用这个库）；
