@@ -1,0 +1,12 @@
+# The mwrap collection consumed from this repo's own index: three features, each by its own module and all through the
+# umbrella module. Overrides the workspace-root redirect (root declares `compat`, this member needs `default`): a
+# member-level [indices] REPLACES the inherited table, which keeps this to ONE project index repo.
+[indices]
+default = { path = "../../.." }
+
+[package]
+name    = "mwrap-tests"
+version = "0.1.0"
+
+[dependencies]
+mcpplibs.mwrap = { version = "2026.12.12.2", features = ["zlib", "cjson", "lz4"] }
