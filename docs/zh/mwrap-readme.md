@@ -56,8 +56,7 @@ English · 简体中文 · [Upstream](upstream-url) · Releases · mcpp · Index
 快速开始下用 `<details open>` 的 "With an Agent" 放提示词，每条放在 `text` 代码块里：使用这个库（运行
 `mcpp info <package> --agent-skill-doc`，加 feature，编写、构建、运行并汇报），需要时再加一条了解库的能力。
 贡献栏目放一条提示词，指向仓库的 skill（`.agents/skills/<name>/SKILL.md`）。提示词和技术术语（feature、import、
-template、skill、sheet）在 README.zh.md 里同样保持英文。提示词只写真实存在的命令和文件；包尚未发布时，同时写出
-sheet 在仓库中的路径。
+template、skill、sheet）在 README.zh.md 里同样保持英文。提示词只写真实存在的命令和文件。
 
 ## mcpp feature 与示例
 
@@ -80,7 +79,7 @@ sheet 在仓库中的路径。
 ## 长度与双语核对
 
 每种语言通常控制在约 **100–150 行以内**，更短也可以，不为凑 100 行填充内容。
-不删除前提、不压成超长行、不用大段折叠隐藏内容；集合的 README 不计其自动生成的库表格；发布检查可以对超过 150 行的页面提示修订。
+不删除前提、不压成超长行、不用大段折叠隐藏内容；集合的 README 把库表格按分类折叠，`<details>` 之外的行数不超过 150；发布检查可以对超过 150 行的页面提示修订。
 
 中英文版本、命令、feature、平台限制和相关链接保持一致，无需行数机械相等。
 单独验证翻译后的标题锚点与双向链接。
