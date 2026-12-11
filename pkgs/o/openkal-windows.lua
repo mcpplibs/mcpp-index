@@ -21,6 +21,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.23.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openkal-windows/archive/refs/tags/0.23.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-windows/releases/download/0.23.5/openkal-windows-0.23.5.tar.gz",
+                },
+                sha256 = "e6e3833a77eae2705959cb336fea6985f34ee3025a1e16d2c64a9648039a9574",
+            },
             ["0.23.4"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-windows/archive/refs/tags/0.23.4.tar.gz",
