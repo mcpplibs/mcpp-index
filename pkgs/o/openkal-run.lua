@@ -22,6 +22,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.7.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openkal-image/archive/refs/tags/0.7.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.7.6/openkal-image-0.7.6.tar.gz",
+                },
+                sha256 = "db8f4465c322ad559b25967548d048c081ae4f1d713c1a76a358801ed4dad9d9",
+            },
             ["0.7.5"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/archive/refs/tags/0.7.5.tar.gz",
