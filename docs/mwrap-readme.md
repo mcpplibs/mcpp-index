@@ -66,9 +66,10 @@ still be identified where it would otherwise mislead users.
 
 ## Prompts for agents
 
-Under Quick start, a `<details open>` block "With an Agent" holds the prompts, each in a `text` fence:
-use the library (run `mcpp info <package> --agent-skill-doc`, add the feature, write, build, run, report) and,
-when it helps, learn what it offers. Under Contributing, one prompt points at the repository's skill
+Under Quick start, a `<details open>` block "Learn or use with an Agent" holds one prompt in a `text` fence:
+run `mcpp info <package> --agent-skill-doc`, look at the project in the current directory, tell the user what the
+library can do for it and ask what they want to know or do before changing anything. It is for learning first,
+not a demo to write. Under Contributing, one prompt points at the repository's skill
 (`.agents/skills/<name>/SKILL.md`). Prompts and technical terms (feature, import, template, skill, sheet)
 stay English in README.zh.md as well. A prompt names only commands and files that exist.
 

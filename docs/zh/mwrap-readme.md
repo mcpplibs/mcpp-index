@@ -53,9 +53,9 @@ English · 简体中文 · [Upstream](upstream-url) · Releases · mcpp · Index
 
 ## Agent 提示词
 
-快速开始下用 `<details open>` 的 "With an Agent" 放提示词，每条放在 `text` 代码块里：使用这个库（运行
-`mcpp info <package> --agent-skill-doc`，加 feature，编写、构建、运行并汇报），需要时再加一条了解库的能力。
-贡献栏目放一条提示词，指向仓库的 skill（`.agents/skills/<name>/SKILL.md`）。提示词和技术术语（feature、import、
+快速开始下用 `<details open>` 的 "Learn or use with an Agent" 放一条提示词，放在 `text` 代码块里：运行
+`mcpp info <package> --agent-skill-doc`，查看当前目录下的项目，告诉用户这个库能为它做什么，并在改动之前先问用户想了解或做什么。
+重点是先了解，而不是写一个 demo。贡献栏目放一条提示词，指向仓库的 skill（`.agents/skills/<name>/SKILL.md`）。提示词和技术术语（feature、import、
 template、skill、sheet）在 README.zh.md 里同样保持英文。提示词只写真实存在的命令和文件。
 
 ## mcpp feature 与示例
