@@ -7,6 +7,10 @@
 -- the consumer's manifest. A second descriptor over the same archive would add
 -- no reachable API and repeat the same sha256.
 --
+-- 0.1.1 is the first mcpp-branch release whose umbrella manifest states the
+-- same identity. It is a new tag, not a re-upload: the v0.1.0-mcpp tag and its
+-- digest stay untouched.
+--
 -- Identity: `namespace = "skl"` is the author prefix the library's modules are
 -- exported under (`export module skl.mics;`), and `name = "mics"` is the
 -- project name. The upstream manifest `packages/mics/mcpp.toml` states the
