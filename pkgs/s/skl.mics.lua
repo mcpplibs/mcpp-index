@@ -25,6 +25,15 @@ package = {
     repo = "https://github.com/Sukanle/MICS",
     type = "package",
 
+    extensions = {
+        -- The tag carries the branch suffix and the asset repeats the project
+        -- name, so a plain ${tag}.tar.gz template does not describe it.
+        autoupdate = {
+            tag = "v${version}-mcpp",
+            url = "https://github.com/Sukanle/MICS/releases/download/${tag}/mics-mcpp-v${version}.tar.gz",
+        },
+    },
+
     xpm = {
         linux   = { ['0.1.1'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.1-mcpp/mics-mcpp-v0.1.1.tar.gz", sha256 = "96ee08777d0f441301cdad6c17d059fe290aa88f328cdaac5ee9afa32643a157" } },
         macosx  = { ref = "linux" },

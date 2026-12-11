@@ -12,10 +12,10 @@
   `mcpp-res` release exists, so the CN entry is deferred to the maintainer
 - **Features**: upstream declares `std-reflection`; nothing is restated in the
   descriptor, the manifest carries it
-- **Autoupdate**: not connected. The tag is `v0.1.1-mcpp` and the asset name
-  is `mics-mcpp-v0.1.1.tar.gz`, which the `tag = "v${version}"` /
-  `refs/tags/${tag}.tar.gz` templates cannot express. A new mcpp-branch
-  artefact is registered by hand, with its tag cut rather than moved
+- **Autoupdate**: declared — `tag = "v${version}-mcpp"`,
+  `url = ".../releases/download/${tag}/mics-mcpp-v${version}.tar.gz"`. The tag
+  suffix and the project-named asset are both expressible in the template, so
+  the daily updater can follow new mcpp-branch releases
 
 ## Why one entry, not two
 
