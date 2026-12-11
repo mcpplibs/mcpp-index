@@ -1,0 +1,31 @@
+-- skl.mics — the MICS umbrella package from the `mcpp` branch.
+--
+-- One entry, not two. The release asset is the whole mcpp workspace snapshot,
+-- and the umbrella member already reaches the header-only `macros` member
+-- through its own path dependency (`mics.macros`, whose `include_dirs = {"."}`
+-- reaches consumers), so `#include <MICS.h>` works with only this package in
+-- the consumer's manifest. A second descriptor over the same archive would add
+-- no reachable API and repeat the same sha256.
+--
+-- Identity: `namespace = "skl"` is the author prefix the library's modules are
+-- exported under (`export module skl.mics;`), and `name = "mics"` is the
+-- project name. The upstream manifest `packages/mics/mcpp.toml` states the
+-- same pair, so the descriptor and the payload agree — mcpp compares the
+-- manifest's package name against the dependency key at prepare time.
+package = {
+    spec = "1",
+    namespace = "skl",
+    name = "mics",
+    description = "MICS umbrella package: the skl.mics module and the MICS.h registration macros (mcpp branch)",
+    licenses = {"Apache-2.0"},
+    repo = "https://github.com/Sukanle/MICS",
+    type = "package",
+
+    xpm = {
+        linux   = { ['0.1.1'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.1-mcpp/mics-mcpp-v0.1.1.tar.gz", sha256 = "96ee08777d0f441301cdad6c17d059fe290aa88f328cdaac5ee9afa32643a157" } },
+        macosx  = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/packages/mics/mcpp.toml",
+}
