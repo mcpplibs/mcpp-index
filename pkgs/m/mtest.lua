@@ -70,6 +70,9 @@
 -- 0.11.4: a callable message (`<< [&] { ... }`) is called only when the expectation failed;
 -- current_case_failed(); the doctest adapter reports xfail/xpass and timeouts; the protocol's
 -- variables stay out of what a case starts.
+--
+-- 0.11.5: ci coverage judges the programs the request selects (--program, --exclude-program,
+-- a program's own tags against --exclude-tag).
 package = {
     spec        = "1",
     namespace   = "mcpplibs",
@@ -88,6 +91,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.11.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.5/mtest-v0.11.5.tar.gz",
+                },
+                sha256 = "93c94ab3535141566bea346f3037113b2ae7050c85d28dc016a26f202ccdd985",
+            },
             ["0.11.4"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.4.tar.gz",
