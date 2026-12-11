@@ -76,6 +76,35 @@ macOS libSystem, openkal-musl, mingw-w64). `mcpplibs.mwrap.libc` links nothing;
 its version names the standard (17.0.0 for ISO/IEC 9899:2018), recorded with
 `standard` in `[package.metadata.mwrap]`.
 
+## Where a wrapper lives
+
+- **Your own repository first.** `<owner>/<lib>-m`, package `<owner>.mwrap.<lib>`, with this specification's layout, README, sheet and
+  CI. It is maintained independently and may be submitted to mcpp-index as it is. For a developer's own repository this
+  specification is guidance, and [the skill `mwrap-new-wrapper`](https://github.com/mcpplibs/mwrap/blob/main/.agents/skills/mwrap-new-wrapper/SKILL.md) lets an AI create one; under `mcpplibs` it is enforced.
+- **The `mcpplibs.mwrap` collection** takes a wrapper that is not complex when its upstream is known. As a reference, not a check:
+  about 1000 stars, or the standing of an older infrastructure project that is not on GitHub; or the developer's own `-m` repository
+  at about 100 stars over an upstream that ships headers only. An upstream that already ships modules goes to mcpp-index directly.
+- **A complex wrapper stays a repository of its own** (`mcpplibs/<lib>-m` by default). The collection lists it in its README and
+  its sheet and does not build it in, wire it as a feature or re-export it, so no version crosses repositories.
+- **Every `-m` repository ships a sheet** (below); the collection points to it with `mcpp info <package> --agent-skill-doc`.
+- A new wrapper in the collection comes with an issue and a pull request. Its author reviews the content by hand at least once,
+  whoever wrote it, runs the tests locally and says so in a comment ([the collection's rules](https://github.com/mcpplibs/mwrap/blob/main/docs/collection.md)).
+
+## Recognising a mwrap repository
+
+People and AI can tell one at a glance:
+
+- the name `<lib>-m`, and the GitHub topics `mcpp`, `mwrap` and `cpp-modules` (with the upstream's name);
+- `mcpp.toml` with the namespace `<owner>.mwrap` (`mcpplibs.mwrap` under mcpplibs) and the layout below;
+- English and Chinese READMEs in the README layout, and `docs/skill.md` named by `[package] agent_skill_doc`;
+- a runnable `templates/<name>/`, and tests that import the module;
+- CI that builds and tests on Linux, macOS and Windows with GCC and Clang, renders and runs the templates and checks the sheet;
+- releases tagged `mwrap-<version>`.
+
+References: [mcpplibs/mwrap](https://github.com/mcpplibs/mwrap) (a built-in wrapper's layout under `modules/`, a collection sheet,
+the CI), [mcpplibs/cmdline](https://github.com/mcpplibs/cmdline) (`docs/skill.md`) and [Sunrisepeak/sqlite3-m](https://github.com/Sunrisepeak/sqlite3-m)
+(a personal wrapper).
+
 ## Repository layout
 
 ```text
@@ -186,6 +215,22 @@ sections; keep one introductory sentence and place longer detail below badges, f
 Show actual mcpp manifest feature switches in a small table when applicable.
 Omit the fixed tool-version/index-publication boilerplate; keep necessary
 command-specific prerequisites in their relevant section.
+
+## Agent sheet
+
+Every `-m` repository ships the sheet an agent reads to use it (required under `mcpplibs`, recommended elsewhere): `docs/skill.md`, named in `[package] agent_skill_doc`
+(mcpp 2026.12.6.1 and later), which `mcpp info <package> --agent-skill-doc` prints whole. It is written for the
+agent, not copied from the README, and stays short (under about 100 lines):
+
+- front matter with `name` and `description` (when to use the library);
+- the dependency line with its features, one complete program that uses the real module names, the
+  macro rules, and a features table;
+- related pages by relative path; no claim the package cannot back.
+
+A package has one sheet. A collection of libraries (one package, one feature per library) therefore makes
+it the way in: how to turn a feature on, the list of features, where each library's page, tests and
+template are. Prompts for agents, the sheet and technical terms are English in both languages. A wrapper should check in CI that
+the named file exists and that the pinned mcpp knows the key.
 
 ## Every -m package ships a runnable template
 

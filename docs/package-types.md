@@ -1,6 +1,6 @@
 # Library shapes and descriptor templates
 
-Module wrappers preserve upstream APIs under `mcpplibs.mwrap.<lib>`. Use `pkgs/mwrap/<lib>.lua`; see [the wrapper specification](mwrap.md). Every -m repository has English and Chinese READMEs.
+Module wrappers preserve upstream APIs under `mcpplibs.mwrap.<lib>`. Use `pkgs/mwrap/<lib>.lua`; see [the wrapper specification](mwrap.md). Every -m repository has English and Chinese READMEs and an agent sheet (`docs/skill.md`, named by `[package] agent_skill_doc`; required under mcpplibs, recommended elsewhere). A developer's own wrapper is `<owner>.mwrap.<lib>`; the skill [`mwrap-new-wrapper`](https://github.com/mcpplibs/mwrap/blob/main/.agents/skills/mwrap-new-wrapper/SKILL.md) creates one.
 
 Build plugins (modules a `build.mcpp` imports) are `<owner>.mplugin.<name>`, descriptors in `pkgs/mcpp/`; see [build plugins](build-plugins.md).
 
