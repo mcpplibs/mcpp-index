@@ -126,6 +126,19 @@ README.zh.md，语言/上游/Releases/mcpp/Index 合为单行导航；每语言�
 保留有用原栏目，页首只留一句介绍，较长说明放在 badges 下、Modules 前，不增加 Characteristics 标题；实际存在的 mcpp 清单 feature 开关
 可用简洁表格说明。省略固定工具版本/索引发布提示段，必要的命令前提在相关栏目说明。
 
+## Agent sheet
+
+封装提供 agent 使用它所读的 sheet：`docs/skill.md`，在 `[package] agent_skill_doc` 中指定（mcpp 2026.12.6.1 及以后），
+`mcpp info <package> --agent-skill-doc` 会整份打印。它是写给 agent 的，不是 README 的拷贝，并保持简短（约 100 行以内）：
+
+- front matter 含 `name` 与 `description`（什么时候用这个库）；
+- 带 feature 的依赖写法、一个使用真实模块名的完整程序、宏的规则、feature 表；
+- 相关页面用相对路径；不写包无法兑现的说法。
+
+一个包只有一份 sheet。所以一个集合（一个包、每个库一个 feature）以它为入口：怎么开 feature、feature 列表、
+各库的页面、测试和 template 在哪里。写给 agent 的提示词、sheet 和技术术语在两种语言里都用英文。
+建议在 CI 中检查指定的文件存在，且锁定的 mcpp 认识这个键。
+
 ## 每个 -m 包必须有可运行快捷模板
 
 至少提供一个默认 templates/<名称>/template.toml 与项目骨架。默认模板不要求 GPU、摄像头、

@@ -187,6 +187,22 @@ Show actual mcpp manifest feature switches in a small table when applicable.
 Omit the fixed tool-version/index-publication boilerplate; keep necessary
 command-specific prerequisites in their relevant section.
 
+## Agent sheet
+
+A wrapper ships the sheet an agent reads to use it: `docs/skill.md`, named in `[package] agent_skill_doc`
+(mcpp 2026.12.6.1 and later), which `mcpp info <package> --agent-skill-doc` prints whole. It is written for the
+agent, not copied from the README, and stays short (under about 100 lines):
+
+- front matter with `name` and `description` (when to use the library);
+- the dependency line with its features, one complete program that uses the real module names, the
+  macro rules, and a features table;
+- related pages by relative path; no claim the package cannot back.
+
+A package has one sheet. A collection of libraries (one package, one feature per library) therefore makes
+it the way in: how to turn a feature on, the list of features, where each library's page, tests and
+template are. Prompts for agents, the sheet and technical terms are English in both languages. A wrapper should check in CI that
+the named file exists and that the pinned mcpp knows the key.
+
 ## Every -m package ships a runnable template
 
 At least one default `templates/<name>/template.toml` and project skeleton is

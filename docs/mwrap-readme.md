@@ -51,7 +51,9 @@ point for a new README, adapting to the library:
    Use the actual declared names and state any required feature.
 3. Quick start using the actual default `mcpp new` template; dependency and import
    examples for existing projects when useful. Actual mcpp feature switches may
-   have their own concise table afterwards.
+   have their own concise table afterwards. Fold what only some readers need in `<details>`
+   (the agent prompts, the templates, the notes on a package that is not published yet), and keep the
+   dependency line and the import visible.
 4. Examples, important platform/runtime conditions, detailed documentation links
    and license information in their existing sections.
 
@@ -61,6 +63,15 @@ installable after index publication.` paragraph. Keep the exact tested tool pin 
 requirement in the relevant section only when the reader needs it for the command.
 Candidate status belongs in release/PR documentation; an unavailable example must
 still be identified where it would otherwise mislead users.
+
+## Prompts for agents
+
+Under Quick start, a `<details open>` block "With an Agent" holds the prompts, each in a `text` fence:
+use the library (run `mcpp info <package> --agent-skill-doc`, add the feature, write, build, run, report) and,
+when it helps, learn what it offers. Under Contributing, one prompt points at the repository's skill
+(`.agents/skills/<name>/SKILL.md`). Prompts and technical terms (feature, import, template, skill, sheet)
+stay English in README.zh.md as well. A prompt names only commands and files that exist; while the package
+is unpublished it also names the sheet's path in the repository.
 
 ## mcpp features and examples
 
@@ -90,7 +101,7 @@ templates. A small example must exercise a real library contract.
 Aim for a concise page, roughly within **100–150 lines per language**. Shorter
 pages are welcome; do not pad them to reach 100 lines. Do not hide prerequisites,
 compress paragraphs into very long lines or use large folded blocks to meet the
-target. A release guard may flag pages above 150 lines for editing.
+target. A README of a collection counts the lines outside its generated library tables. A release guard may flag pages above 150 lines for editing.
 
 English and Chinese must agree on versions, commands, features, platform limits
 and relevant links. They need not have identical line counts. Check translated
