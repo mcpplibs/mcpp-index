@@ -1,0 +1,13 @@
+[package]
+name = "mics-tests"
+version = "0.1.0"
+
+[dependencies]
+skl.mics = "0.1.1"
+
+[indices]
+skl = { path = "../../.." }
+
+[targets.mics-tests]
+kind = "bin"
+main = "tests/main.cpp"

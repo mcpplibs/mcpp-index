@@ -70,6 +70,7 @@ members = [
     "tests/mwrap/blake3-digest",
     "tests/mwrap/mpaland-printf-format",
     "tests/examples/abseil",
+    "tests/examples/mics-module",
     "tests/examples/archive",
     "tests/examples/archive-os",
     "tests/examples/argparse",
