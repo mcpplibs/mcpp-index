@@ -484,7 +484,7 @@ env:
   # collection keeps the store roots builds register. The runtime closure
   # check expands $ORIGIN at the directory a library was opened in
   # (mcpp-community/mcpp#1009), so cuda-curand on the LLVM leg passes.
-  MCPP_VERSION: "2026.11.23.1"
+  MCPP_VERSION: "2026.12.12.1"
 
 jobs:
   lint:
