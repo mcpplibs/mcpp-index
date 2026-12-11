@@ -6,6 +6,9 @@ version = "0.1.0"
 
 [dependencies.compat]
 xxhash = "0.8.3"
+# compat.lz4 ships its own, older xxhash.h in lib/: the test below is the regression for it not reaching us.
+lz4    = "1.10.0"
+zstd   = "1.5.7"   # lib/common holds another private xxhash.h; the package keeps it private too
 
 # The candidate index: this checkout (compat.*), not the published one.
 [indices]

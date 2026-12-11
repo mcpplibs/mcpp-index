@@ -1,3 +1,12 @@
+-- INCLUDE LAYOUT. Upstream installs five headers (lz4.h, lz4hc.h, lz4frame.h, lz4frame_static.h,
+-- lz4file.h), but the tarball keeps them in `lib/` beside xxhash.h and xxhash.c, lz4frame's private copy
+-- of xxHash. Putting `*/lib` on the include path therefore SHADOWED the real xxHash for every consumer TU:
+-- with compat.lz4 in the graph, `#include <xxhash.h>` found lz4's older copy (no XXH_AVX512, XXH_NEON, ...),
+-- and a program or wrapper built against compat.xxhash failed to compile. So the package ships a
+-- one-line forwarder per public header through `generated_files` and exposes only the directory that holds
+-- them (the compat.libaio and compat.gmp pattern). The copy also defined its functions under xxHash's own
+-- names; see XXH_NAMESPACE below. The package's own sources include their neighbours in
+-- quote form, which resolves next to the including .c, so they need no -I into `lib/` at all.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -25,10 +34,23 @@ package = {
         language     = "c++23",
         import_std   = false,
         c_standard   = "c11",
-        include_dirs = {"*/lib"},
-        cflags       = { "-D_GNU_SOURCE" },
+        include_dirs = {"*/mcpp/include"},
+        -- XXH_NAMESPACE: lib/xxhash.c is part of upstream's SRCFILES and defines XXH32_digest, XXH64_digest, ...
+        -- under xxHash's own names, so any program that also links compat.xxhash got "multiple definition".
+        -- xxHash's namespace emulation prefixes every one of them (xxhash.h and lz4frame.c see the same macro),
+        -- which keeps lz4's private copy private.
+        cflags       = { "-D_GNU_SOURCE", "-DXXH_NAMESPACE=LZ4_" },
         sources      = {"*/lib/*.c"},
         targets      = { ["lz4"] = { kind = "lib" } },
         deps         = {},
+
+        -- The public headers, as installed by upstream's lib/Makefile; nothing else of `lib/` is exposed.
+        generated_files = {
+            ["lz4-1.10.0/mcpp/include/lz4.h"] = '#pragma once\n#include "../../lib/lz4.h"\n',
+            ["lz4-1.10.0/mcpp/include/lz4hc.h"] = '#pragma once\n#include "../../lib/lz4hc.h"\n',
+            ["lz4-1.10.0/mcpp/include/lz4frame.h"] = '#pragma once\n#include "../../lib/lz4frame.h"\n',
+            ["lz4-1.10.0/mcpp/include/lz4frame_static.h"] = '#pragma once\n#include "../../lib/lz4frame_static.h"\n',
+            ["lz4-1.10.0/mcpp/include/lz4file.h"] = '#pragma once\n#include "../../lib/lz4file.h"\n',
+        },
     },
 }

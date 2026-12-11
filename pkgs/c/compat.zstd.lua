@@ -25,8 +25,17 @@ package = {
         language     = "c++23",
         import_std   = false,
         c_standard   = "c11",
+        -- The three public headers (zstd.h, zdict.h, zstd_errors.h) are in lib/; the others are zstd's own
+        -- build. lib/common holds a private xxhash.h (an older copy) and lib/ headers such as mem.h and
+        -- bits.h, which a consumer must not get: `#include <xxhash.h>` in a program built against
+        -- compat.xxhash found zstd's copy or xxHash's depending on which package came first.
         include_dirs = {
             "*/lib",
+            "*/lib/common",
+            "*/lib/compress",
+            "*/lib/decompress",
+        },
+        private_include_dirs = {
             "*/lib/common",
             "*/lib/compress",
             "*/lib/decompress",
