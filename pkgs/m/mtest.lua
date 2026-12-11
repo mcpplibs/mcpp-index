@@ -66,6 +66,10 @@
 --
 -- 0.11.3: a ledger is judged by a set that runs every case; another set's gate notes that it
 -- did not judge them.
+--
+-- 0.11.4: a callable message (`<< [&] { ... }`) is called only when the expectation failed;
+-- current_case_failed(); the doctest adapter reports xfail/xpass and timeouts; the protocol's
+-- variables stay out of what a case starts.
 package = {
     spec        = "1",
     namespace   = "mcpplibs",
@@ -84,6 +88,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.11.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.4/mtest-v0.11.4.tar.gz",
+                },
+                sha256 = "65db3477be2530457915cfaaceaa1cd8ac611d37fd40f08608021f1244b4ee06",
+            },
             ["0.11.3"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.3.tar.gz",
