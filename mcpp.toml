@@ -357,6 +357,7 @@ members = [
     "tests/examples/simdjson",
     "tests/examples/simdjson-nothreads",
     "tests/examples/pugixml",
+    "tests/examples/cmdly-module",
 ]
 
 # ── The index each member tests through ─────────────────────────────────
