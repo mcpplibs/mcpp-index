@@ -1,0 +1,12 @@
+# skl.cmdly Form A consumer: the only test that exercises the descriptor's
+# `mcpp = "*/packages/cmdly/mcpp.toml"` lookup. `[indices]` points the `skl`
+# namespace at this checkout instead of the published index.
+[indices]
+skl = { path = "../../.." }
+
+[package]
+name    = "cmdly-module-tests"
+version = "0.1.0"
+
+[dependencies.skl]
+cmdly = "2.0.1"
