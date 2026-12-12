@@ -153,6 +153,30 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 with self.assertRaisesRegex(RuntimeError, "missing autoupdate"):
                     ci.audit("HEAD", report)
 
+    def test_what_mwrap_versions_needs_no_update_bot_but_the_rest_does(self):
+        descriptor = ('package = { spec = "1", namespace = "%s", name = "%s",\n'
+                      ' xpm = { linux = { ["1.0.0"] = { url = "https://github.com/acme/shared/archive/refs/tags/v1.0.0.tar.gz",'
+                      ' sha256 = "%s" } } } }\n')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative, namespace, name in (("pkgs/mwrap-compat/shared.lua", "compat", "shared"),
+                                              ("pkgs/mwrap/mwrap.lua", "mcpplibs", "mwrap")):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(descriptor % (namespace, name, "a" * 64))
+            for args in (("init",), ("add", "."),
+                         ("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "baseline")):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            with patch.object(ci, "ROOT", root):
+                report = root / "coverage.json"
+                ci.audit("HEAD", report)
+                self.assertEqual({m["id"] for m in json.loads(report.read_text())["manual"]}, {"compat:shared", "mcpplibs:mwrap"})
+                other = root / "pkgs/compat/other.lua"
+                other.parent.mkdir(parents=True)
+                other.write_text(descriptor % ("compat", "other", "b" * 64))
+                with self.assertRaisesRegex(RuntimeError, "missing autoupdate: compat:other"):
+                    ci.audit("HEAD", report)
+
     def test_a_version_written_in_place_that_names_the_same_table_is_not_a_change(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
