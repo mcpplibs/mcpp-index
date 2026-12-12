@@ -136,7 +136,7 @@ int main() {
                      "session bus is present, yet initializeTray() failed, which "
                      "is what tray_bridge.c's EUI_TRAY_HAS_BACKEND=0 stub does "
                      "unconditionally. Expected -DEUI_TRAY_SNI=1 and glib on the "
-                     "link line (see pkgs/e/compat.eui-neo.lua).");
+                     "link line (see pkgs/compat/eui-neo.lua).");
         return 1;
     }
 

@@ -4,7 +4,7 @@
 # version and requests no feature; this member exists to prove the feature.
 #
 # Part of the self-referential workspace: the dependency resolves to the
-# checked-in descriptor (pkgs/c/compat.ftxui.lua) through the workspace-root
+# checked-in descriptor (pkgs/compat/ftxui.lua) through the workspace-root
 # `[indices]` redirect, which this member inherits.
 #
 # ⚠️ EVERY TU HERE STAYS ON THE MODULE SURFACE — `import std;` beside

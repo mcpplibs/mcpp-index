@@ -1,7 +1,7 @@
 # websocket test project: consumes compat.websocket and asserts client behavior
 # under `mcpp test`. Part of the mcpp-index self-referential workspace — the
 # workspace-root `[indices]` redirect points at this repo, so the dependency
-# resolves to the checked-in recipe (pkgs/c/compat.websocket.lua).
+# resolves to the checked-in recipe (pkgs/compat/websocket.lua).
 #
 # The test is entirely OFFLINE and self-contained: it runs a minimal RFC 6455
 # echo server inside the test process (raw loopback sockets) and drives the

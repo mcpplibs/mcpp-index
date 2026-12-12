@@ -15,13 +15,6 @@ package = {
     licenses    = {"Apache-2.0"},
     repo        = "https://github.com/mcpplibs/mwrap",
     type        = "package",
-    extensions  = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v${version}.tar.gz",
-        },
-    },
-
     xpm = {
         linux = {
             ["2026.12.12.1"] = {

@@ -1,7 +1,7 @@
 # recastnavigation 测试工程：用 Recast 烘一张导航网格，用 Detour 在上面
 # 走路，并对路径做断言。mcpp-index 自引用 workspace 的一员——workspace 根
 # 的 [indices] 重定向指向本仓库，所以 compat.recastnavigation 解析到签入的
-# 描述符（pkgs/c/compat.recastnavigation.lua）。
+# 描述符（pkgs/compat/recastnavigation.lua）。
 #
 # 地面是 20x20、中间挖穿一个 4x4 洞的正方形，因此从 (2,2) 到 (18,18) 的
 # 路线不可能是一条直线段。「包坏了但测试依然绿」的情况有三种，这里逐项

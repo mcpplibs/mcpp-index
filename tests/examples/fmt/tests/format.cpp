@@ -36,7 +36,7 @@ int main() {
     // the package, and on MSVC it is only read correctly under a source charset
     // the descriptor cannot impose on a consumer, so a chrono assertion would
     // be a statement about this member's toolchain rather than about the
-    // package. See pkgs/c/compat.fmt.lua.
+    // package. See pkgs/compat/fmt.lua.
 
     return ok ? 0 : 1;
 }
