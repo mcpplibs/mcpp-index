@@ -7,10 +7,6 @@
 
 ## [Unreleased]
 
-### Changed
-
-- **compat 描述符按维护者分两个目录：`pkgs/compat/` 与 `pkgs/mwrap-compat/`。** 命名空间为 `compat` 的 213 个包不再散在 `pkgs/<首字母>/` 下：本索引维护的在 `pkgs/compat/<name>.lua`，mwrap 集合需要的 53 个在 `pkgs/mwrap-compat/<name>.lua`，它们写在 mcpplibs/mwrap（`mcpp/index`），提交 mwrap 新版本时由 `tools/compat_index.py sync` 复制过来，不在这里编辑（`SYNC.toml` 记录目录哈希，`tests/check_compat_layout.py` 检查），也不带 `extensions.autoupdate`；`pkgs/m/mwrap.lua` 同样去掉了自动更新。身份不变，没有版本丢失。
-
 ### Added
 
 - **openkal-platform 0.32.6：openkal 0.26.4 一族。** 版本组的补丁：openkal 0.26.4 与 openkal-linux 0.27.6、openkal-macos 0.24.5、openkal-windows 0.23.6；其余成员不变（读这个位置为清除，仍然符合，条款 8）。平台的 CI 全部通过。选择本版本：`[target.<selector>] platform = "openkal-platform@0.32.6"`。由 `tools/family_release.py index` 写出；CN 镜像是 mcpp-res/openkal-platform 的 0.32.6 release 资产（与 GitHub 归档同一字节，sha256 cdfc5a70…，已读回）。mcpplibs/openkal-platform#49。
@@ -240,6 +236,7 @@
 
 ### Changed
 
+- **compat 描述符按维护者分两个目录：`pkgs/compat/` 与 `pkgs/mwrap-compat/`。** 命名空间为 `compat` 的 213 个包不再散在 `pkgs/<首字母>/` 下：本索引维护的在 `pkgs/compat/<name>.lua`，mwrap 集合需要的 53 个在 `pkgs/mwrap-compat/<name>.lua`，它们写在 mcpplibs/mwrap（`mcpp/index`），提交 mwrap 新版本时由 `tools/compat_index.py sync` 复制过来，不在这里编辑（`SYNC.toml` 记录目录哈希，`tests/check_compat_layout.py` 检查），也不带 `extensions.autoupdate`；`pkgs/m/mwrap.lua` 同样去掉了自动更新。身份不变，没有版本丢失。
 - **工作区不再陈述索引，每个成员陈述自己测试所经的索引。** 根 `mcpp.toml` 的 `[indices] compat = { path = "." }` 由位置读取
   （2026.10.10.1 弃用，2027.1 移除）；149 个成员改为各自写 `compat = { path = "<到检出的相对路径>" }`，与已以其他名字指向检出的
   79 个成员同形；57 个 mwrap 成员与 5 个 mtest 示例为避开根的重定向而写的空 `[indices]` 删去。改用 `[workspace.indices]` 不可行：
