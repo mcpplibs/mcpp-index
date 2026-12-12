@@ -20,13 +20,13 @@ version = "0.1.0"
 
 # The specification is chosen for the whole graph: a patch release (openkal
 # clause 8) is consumed by implementations written against an earlier patch of
-# its minor version, which is what a candidate for it measures here. 0.26.2: the
-# family's implementations from openkal-linux 0.27.4, openkal-macos 0.24.3 and
-# openkal-windows 0.23.3 provide openkal.secret and name ^0.26.2, so a candidate
-# of one is measured over 0.26.2 (over 0.26.0 its secret.h is not there); a
+# its minor version, which is what a candidate for it measures here. 0.26.4: the
+# family's implementations from openkal-linux 0.27.6, openkal-macos 0.24.5 and
+# openkal-windows 0.23.6 declare KAL_TERM_PASS_OUTPUT and name ^0.26.4, so a
+# candidate of one is measured over 0.26.4 (over 0.26.2 the flag is not there); a
 # candidate of the specification replaces this version with its own.
 [dependencies]
-mcpplibs.openkal = { version = "0.26.2", override = true }
+mcpplibs.openkal = { version = "0.26.4", override = true }
 
 [target.'cfg(os = "linux")'.dependencies.mcpplibs]
 openkal-linux = "0.27.0"
