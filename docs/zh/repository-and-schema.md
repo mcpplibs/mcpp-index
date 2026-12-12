@@ -10,7 +10,7 @@
 pkgs/<x>/<name>.lua          描述符。<x> 取完整包名首字母(nlohmann.json → n,imgui → i)
 pkgs/compat/<name>.lua       本索引维护的 compat.* 包
 pkgs/mwrap-compat/<name>.lua mwrap 集合需要的 compat.* 包:在 mcpplibs/mwrap(mcpp/index)里编写,提交 mwrap 新版本时由
-                             `tools/compat_index.py sync` 复制过来,不在这里编辑;SYNC.toml 记录它的哈希
+                             `tools/compat_index.py sync` 复制过来,不在这里编辑;tools/mwrap-compat/SYNC.toml 记录它的哈希
 mcpp.toml                    workspace 清单(members 列表);不写 [indices]
 tests/examples/<member>/     每库测试工程(workspace 成员;<member> 为包名去前缀,模块包为
   mcpp.toml                  <name>-module)。消费 compat 的成员写 [indices] compat =
@@ -46,9 +46,9 @@ tools/compat-ffmpeg/ 等      compat 大包的描述符再生成流水线
 - `pkgs/compat/`:本索引维护,消费者测试在 `tests/examples/`,能跟踪发布系列的包带更新机器人(`extensions.autoupdate`)。
 - `pkgs/mwrap-compat/`:[mwrap](https://github.com/mcpplibs/mwrap) 集合需要的包(它的 feature 的 `compat.<lib>` 依赖、测试工程以及这些包依赖的包)。
   它们写在 mwrap(`mcpp/index/pkgs/compat/`),在那里与封装一起测试;把 mwrap 新版本提交到本索引时,用
-  `python3 tools/compat_index.py sync` 复制过来,和 `pkgs/m/mwrap.lua` 在同一个 PR 里。**不要在这里编辑,也不要加
-  `extensions.autoupdate`**:lint 会拿目录和 `SYNC.toml` 比较(`tree_sha256`,即按名字排序的 `<name>.lua NUL <文件 sha256> LF` 各行的
-  SHA-256)。它们的问题和 PR 提到 mcpplibs/mwrap。仓库管理员在特殊情况下可以在这里改一个:PR 同时更新 `SYNC.toml`(哈希,以及
+  `python3 tools/compat_index.py sync` 复制过来,和 `pkgs/mwrap/mwrap.lua` 在同一个 PR 里。**不要在这里编辑,也不要加
+  `extensions.autoupdate`**:lint 会拿目录和 `tools/mwrap-compat/SYNC.toml` 比较(`tree_sha256`,即按名字排序的 `<name>.lua NUL <文件 sha256> LF` 各行的
+  SHA-256)。它们的问题和 PR 提到 mcpplibs/mwrap。仓库管理员在特殊情况下可以在这里改一个:PR 同时更新 `tools/mwrap-compat/SYNC.toml`(哈希,以及
   `hotfix = "<原因>"`),并在 mwrap 里做同样的改动,mwrap 的下一次同步会确认它。
 - 一个包在两者之间用 `git mv` 移动(身份取决于它声明的内容,不会丢版本);移进 `pkgs/mwrap-compat/` 会结束它的更新机器人,逐个包决定,
   并且描述符先放进 mwrap 的 `mcpp/index`。镜像包在 `tests/examples/` 的消费者测试留在这里,测的是镜像。

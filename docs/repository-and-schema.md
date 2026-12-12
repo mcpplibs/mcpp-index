@@ -10,7 +10,7 @@ Module wrapper descriptors use `pkgs/mwrap/<lib>.lua` and their consumers use `t
 pkgs/<x>/<name>.lua          descriptors. <x> is the initial of the full package name (nlohmann.json → n, imgui → i)
 pkgs/compat/<name>.lua       the compat.* packages this index maintains
 pkgs/mwrap-compat/<name>.lua the compat.* packages the mwrap collection needs: written in mcpplibs/mwrap (mcpp/index), copied here by
-                             `tools/compat_index.py sync` when a mwrap version is submitted, not edited here; SYNC.toml holds its hash
+                             `tools/compat_index.py sync` when a mwrap version is submitted, not edited here; tools/mwrap-compat/SYNC.toml holds its hash
 mcpp.toml                    workspace manifest (the members list); it states no [indices]
 tests/examples/<member>/     one test project per library (a workspace member; <member> is the package name minus its
   mcpp.toml                  prefix, or <name>-module for module packages). Members consuming compat write
@@ -50,10 +50,10 @@ Every package of namespace `compat` is `<name>.lua` in one of two directories, a
 - `pkgs/mwrap-compat/`: the packages the [mwrap](https://github.com/mcpplibs/mwrap) collection needs (its features' `compat.<lib>`
   dependencies, its test projects, and what those depend on). They are written in mwrap (`mcpp/index/pkgs/compat/`), where they are tested
   with the wrappers, and copied here by `python3 tools/compat_index.py sync` when a mwrap version is submitted to this index, in the same
-  pull request as `pkgs/m/mwrap.lua`. **Do not edit them here and do not add `extensions.autoupdate`**: the lint compares the directory
-  with `SYNC.toml` (`tree_sha256`, the SHA-256 of the lines `<name>.lua NUL <sha256 of the file> LF` in name order). Problems and pull
+  pull request as `pkgs/mwrap/mwrap.lua`. **Do not edit them here and do not add `extensions.autoupdate`**: the lint compares the directory
+  with `tools/mwrap-compat/SYNC.toml` (`tree_sha256`, the SHA-256 of the lines `<name>.lua NUL <sha256 of the file> LF` in name order). Problems and pull
   requests about them go to mcpplibs/mwrap. A repository administrator may, in a special case, change one here: the pull request also
-  updates `SYNC.toml` (the hash, and `hotfix = "<why>"`) and the same change is made in mwrap, whose next sync acknowledges it.
+  updates `tools/mwrap-compat/SYNC.toml` (the hash, and `hotfix = "<why>"`) and the same change is made in mwrap, whose next sync acknowledges it.
 - A package moves between the two with `git mv` (its identity is what it declares, so no version is lost); moving one into
   `pkgs/mwrap-compat/` ends its update bot, so it is decided package by package, and the descriptor first goes to mwrap's `mcpp/index`.
   The consumer tests in `tests/examples/` of a mirrored package stay here and test the mirror.

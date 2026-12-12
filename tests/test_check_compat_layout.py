@@ -24,7 +24,7 @@ class Layout(unittest.TestCase):
     def mirror(self, files: dict[str, str], hotfix: str | None = None) -> dict[str, str]:
         base = self.tree({f"pkgs/mwrap-compat/{n}": t for n, t in files.items()})
         record = f'source = "mcpplibs/mwrap"\ntree_sha256 = "{layout.tree_hash(base / "pkgs/mwrap-compat")}"\n'
-        return {**{f"pkgs/mwrap-compat/{n}": t for n, t in files.items()}, "pkgs/mwrap-compat/SYNC.toml": record}
+        return {**{f"pkgs/mwrap-compat/{n}": t for n, t in files.items()}, "tools/mwrap-compat/SYNC.toml": record}
 
     def test_a_good_tree(self):
         root = self.tree({"pkgs/compat/curl.lua": descriptor("compat", "curl"), "pkgs/c/cmdline.lua": descriptor("mcpplibs", "cmdline"),
@@ -48,7 +48,7 @@ class Layout(unittest.TestCase):
         root = self.tree({"pkgs/compat/x.lua": descriptor("mcpplibs", "x"), "pkgs/compat/notes.txt": "x"})
         found = layout.check(root)
         self.assertTrue(any("compat packages only" in p for p in found))
-        self.assertTrue(any("README.md and SYNC.toml only" in p for p in found))
+        self.assertTrue(any("descriptors only" in p for p in found))
 
     def test_a_hand_edited_mirror_is_found(self):
         files = self.mirror({"zlib.lua": descriptor("compat", "zlib")})

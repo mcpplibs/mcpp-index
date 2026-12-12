@@ -5,8 +5,9 @@
     pkgs/mwrap-compat/    the compat packages the mwrap collection needs: written in mcpplibs/mwrap (mcpp/index), copied here
                           by `tools/compat_index.py sync` when a mwrap version is submitted. Not edited here.
 
-A descriptor whose namespace is `compat` is `<name>.lua` in one of them, in one only; neither holds anything else
-but README.md and, in pkgs/mwrap-compat, SYNC.toml. SYNC.toml records the hash of the directory (the SHA-256 of the lines
+A descriptor whose namespace is `compat` is `<name>.lua` in one of them, in one only; neither holds anything else (the site's
+build replays the history of pkgs/ and takes every file there for a package). tools/mwrap-compat/SYNC.toml records the hash
+of pkgs/mwrap-compat/ (the SHA-256 of the lines
 `<name>.lua NUL <sha256 of the file> LF` in name order); a directory that differs from it was edited by hand, and a
 mirror has no extensions.autoupdate (its version moves with mwrap's pins, not with an update bot). A repository
 administrator may change the mirror in a special case: the same pull request updates SYNC.toml (the hash, and
@@ -65,15 +66,15 @@ def check(root: Path) -> list[str]:
     for where in DIRECTORIES:
         directory = pkgs / where
         for other in sorted(directory.glob("*")) if directory.is_dir() else []:
-            if other.suffix != ".lua" and other.name not in ("README.md", "SYNC.toml"):
-                problems.append(f"{other.relative_to(root)}: pkgs/{where}/ holds descriptors, README.md and SYNC.toml only")
+            if other.suffix != ".lua":
+                problems.append(f"{other.relative_to(root)}: pkgs/{where}/ holds descriptors only (tools/mwrap-compat/ holds the notes and SYNC.toml)")
     mirror = pkgs / "mwrap-compat"
     if mirror.is_dir():
-        sync = mirror / "SYNC.toml"
+        sync = root / "tools" / "mwrap-compat" / "SYNC.toml"
         if not sync.is_file():
-            problems.append("pkgs/mwrap-compat/SYNC.toml is missing (tools/compat_index.py sync in mcpplibs/mwrap writes it)")
+            problems.append("tools/mwrap-compat/SYNC.toml is missing (tools/compat_index.py sync in mcpplibs/mwrap writes it)")
         elif tomllib.loads(sync.read_text(encoding="utf-8")).get("tree_sha256") != tree_hash(mirror):
-            problems.append("pkgs/mwrap-compat/ is not what its SYNC.toml records: it is written in mcpplibs/mwrap (mcpp/index) "
+            problems.append("pkgs/mwrap-compat/ is not what tools/mwrap-compat/SYNC.toml records: it is written in mcpplibs/mwrap (mcpp/index) "
                             "and not edited here; send the change there")
         for path in sorted(mirror.glob("*.lua")):
             if re.search(r"\bautoupdate\s*=", code(path.read_text(encoding="utf-8"))):
