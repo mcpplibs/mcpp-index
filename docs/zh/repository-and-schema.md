@@ -7,7 +7,10 @@
 ## 仓库布局
 
 ```
-pkgs/<x>/<name>.lua          描述符。<x> 取完整包名首字母(compat.* → c,nlohmann.json → n,imgui → i)
+pkgs/<x>/<name>.lua          描述符。<x> 取完整包名首字母(nlohmann.json → n,imgui → i)
+pkgs/compat/<name>.lua       本索引维护的 compat.* 包
+pkgs/mwrap-compat/<name>.lua mwrap 集合需要的 compat.* 包:在 mcpplibs/mwrap(mcpp/index)里编写,提交 mwrap 新版本时由
+                             `tools/compat_index.py sync` 复制过来,不在这里编辑;tools/mwrap-compat/SYNC.toml 记录它的哈希
 mcpp.toml                    workspace 清单(members 列表);不写 [indices]
 tests/examples/<member>/     每库测试工程(workspace 成员;<member> 为包名去前缀,模块包为
   mcpp.toml                  <name>-module)。消费 compat 的成员写 [indices] compat =
@@ -35,6 +38,20 @@ tools/gtc                    gitcode CLI,见 cn-mirror.md
 tools/compat-ffmpeg/ 等      compat 大包的描述符再生成流水线
 .xpkgindex.json              站点配置(标题、链接、install 模板),通常无需改动
 ```
+
+## compat 包在哪里,谁维护
+
+命名空间为 `compat` 的包都是下面两个目录之一里的 `<name>.lua`,由 lint(`tests/check_compat_layout.py`)检查:
+
+- `pkgs/compat/`:本索引维护,消费者测试在 `tests/examples/`,能跟踪发布系列的包带更新机器人(`extensions.autoupdate`)。
+- `pkgs/mwrap-compat/`:[mwrap](https://github.com/mcpplibs/mwrap) 集合需要的包(它的 feature 的 `compat.<lib>` 依赖、测试工程以及这些包依赖的包)。
+  它们写在 mwrap(`mcpp/index/pkgs/compat/`),在那里与封装一起测试;把 mwrap 新版本提交到本索引时,用
+  `python3 tools/compat_index.py sync` 复制过来,和 `pkgs/mwrap/mwrap.lua` 在同一个 PR 里。**不要在这里编辑,也不要加
+  `extensions.autoupdate`**:lint 会拿目录和 `tools/mwrap-compat/SYNC.toml` 比较(`tree_sha256`,即按名字排序的 `<name>.lua NUL <文件 sha256> LF` 各行的
+  SHA-256)。它们的问题和 PR 提到 mcpplibs/mwrap。仓库管理员在特殊情况下可以在这里改一个:PR 同时更新 `tools/mwrap-compat/SYNC.toml`(哈希,以及
+  `hotfix = "<原因>"`),并在 mwrap 里做同样的改动,mwrap 的下一次同步会确认它。
+- 一个包在两者之间用 `git mv` 移动(身份取决于它声明的内容,不会丢版本);移进 `pkgs/mwrap-compat/` 会结束它的更新机器人,逐个包决定,
+  并且描述符先放进 mwrap 的 `mcpp/index`。镜像包在 `tests/examples/` 的消费者测试留在这里,测的是镜像。
 
 ## 外部仓库与文档
 
@@ -265,13 +282,13 @@ bash tests/run_members.sh --all --cache local               # 绕过包构建缓
 
 | 形态 | 描述符 | example | 设计文档 / PR |
 |---|---|---|---|
-| C 源码 + feature | `pkgs/c/compat.cjson.lua`、`compat.gtest.lua` | `tests/examples/cjson/` | `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md` / #48 |
+| C 源码 + feature | `pkgs/mwrap-compat/cjson.lua`、`compat.gtest.lua` | `tests/examples/cjson/` | `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md` / #48 |
 | C++23 module(generated wrapper) | `pkgs/n/nlohmann.json.lua` | `tests/examples/nlohmann.json/` | 同上 / #48 |
-| header-only + source-gated feature | `pkgs/c/compat.eigen.lua` | `tests/examples/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
-| header-only(纯头) | `pkgs/c/compat.opengl.lua`、`compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
-| 外部构建系统(`install()` 驱动) | `pkgs/c/compat.openblas.lua`(Make)、`compat.openssl.lua`(Perl Configure + Make) | `tests/examples/openblas/`、`openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
+| header-only + source-gated feature | `pkgs/compat/eigen.lua` | `tests/examples/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
+| header-only(纯头) | `pkgs/mwrap-compat/opengl.lua`、`compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
+| 外部构建系统(`install()` 驱动) | `pkgs/compat/openblas.lua`(Make)、`compat.openssl.lua`(Perl Configure + Make) | `tests/examples/openblas/`、`openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
 | feature 拉起依赖(跨包) | `pkgs/c/chriskohlhoff.asio.lua` 的 `ssl` feature → `compat.openssl` | `tests/examples/asio-ssl/` | 同上 |
-| 多组件上游拍平进单个库 | `pkgs/c/compat.recastnavigation.lua`(上游五个 CMake target → 核心构建 + `crowd`/`tilecache`/`debug-utils`;`debug-utils` `implies` `tilecache`) | `tests/examples/recastnavigation/`、`recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
+| 多组件上游拍平进单个库 | `pkgs/compat/recastnavigation.lua`(上游五个 CMake target → 核心构建 + `crowd`/`tilecache`/`debug-utils`;`debug-utils` `implies` `tilecache`) | `tests/examples/recastnavigation/`、`recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
 
 ## 自动版本更新
 

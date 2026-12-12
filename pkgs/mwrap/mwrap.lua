@@ -1,0 +1,38 @@
+-- The mwrap collection: C++23 module wrappers for well-known C and C++ libraries, one feature per library
+-- (`import mcpplibs.mwrap.<lib>;`, or `import mcpplibs.mwrap;` for every library whose feature is on).
+-- Form A: the repository's own `mcpp.toml` carries the features, the compat.* dependencies of each and the
+-- agent sheet (`agent_skill_doc`: `mcpp info mcpplibs.mwrap --agent-skill-doc`). The leading `*/` in the
+-- manifest glob absorbs the GitHub tarball's `mwrap-<version>/` wrap layer.
+--
+-- The version is a calendar version, YYYY.M.D.N as mcpp's. The package is `mcpplibs.mwrap` (namespace `mcpplibs`,
+-- name `mwrap`); the wrappers of single libraries that are repositories of their own stay
+-- `mcpplibs.mwrap.<lib>` descriptors in pkgs/mwrap/.
+package = {
+    spec        = "1",
+    namespace   = "mcpplibs",
+    name        = "mwrap",
+    description = "import mcpplibs.mwrap; - C++23 module wrappers for well-known C and C++ libraries: zlib, SQLite, Lua, libpng, Dear ImGui and more",
+    licenses    = {"Apache-2.0"},
+    repo        = "https://github.com/mcpplibs/mwrap",
+    type        = "package",
+    xpm = {
+        linux = {
+            ["2026.12.12.1"] = {
+                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
+                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.12.1.tar.gz",
+                sha256 = "f78f48237c64952723ea900fa5d2703d792c9c89bcb67e7e04b53b49da089bc5",
+            },
+            ["2026.12.12.2"] = {
+                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
+                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.12.2.tar.gz",
+                sha256 = "e2ab160f9a8d648a75334e29d01c309fbfb855218ff61587a7d9d78788983b8a",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/mcpp.toml",
+}
+
+import("xim.libxpkg.pkginfo")

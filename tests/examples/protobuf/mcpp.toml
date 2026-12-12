@@ -2,7 +2,7 @@
 # compat.abseil) and asserts behavior under `mcpp test`. Part of the
 # mcpp-index self-referential workspace — the workspace-root `[indices]`
 # redirect points at this repo, so both dependencies resolve to the checked-in
-# recipes (pkgs/c/compat.protobuf.lua, pkgs/c/compat.abseil.lua) rather than
+# recipes (pkgs/compat/protobuf.lua, pkgs/mwrap-compat/abseil.lua) rather than
 # the published remote index.
 #
 # No .proto codegen anywhere in this member, by design: compat.protobuf ships

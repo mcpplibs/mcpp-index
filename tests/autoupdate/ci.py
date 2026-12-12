@@ -43,6 +43,12 @@ def moved_descriptors(base: str) -> dict[str, str]:
     return moved
 
 
+def versioned_by_mwrap(info: dict) -> bool:
+    """A descriptor whose versions move with mcpplibs/mwrap's pins, not with the update bot: the compat packages the
+    collection needs (written there, mirrored in pkgs/mwrap-compat/) and the collection's own package."""
+    return info["path"].startswith("pkgs/mwrap-compat/") or info["id"] == "mcpplibs:mwrap"
+
+
 def immutable_commit_snapshot(info: dict) -> bool:
     """Commit archives have no release-version substitution to automate."""
     urls = []
@@ -151,6 +157,10 @@ def audit(base: str, output: Path):
                             f"{info['id']} {plat}/{version}")
         if info["direct"]:
             if info["autoupdate"] is None:
+                if versioned_by_mwrap(info):
+                    manual.append({"id": info["id"], "path": info["path"],
+                                   "reason": "versions move with mwrap's pins (mcpplibs/mwrap); the update bot does not change it"})
+                    continue
                 if immutable_commit_snapshot(info):
                     manual.append({"id": info["id"], "path": info["path"],
                                    "reason": "immutable commit archive; update requires a reviewed source revision"})

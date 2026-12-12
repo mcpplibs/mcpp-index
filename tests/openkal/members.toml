@@ -51,7 +51,7 @@ cmp-module     = "coroutines, C++ modules"
 # THE BAR IS "NO MANIFEST KEY REACHES IT". A generated configuration header
 # this index writes is a RECIPE DEFECT and belongs in the recipe, not here ---
 # `curl`'s `linux/tcp.h` is exactly that, `#define HAVE_LINUX_TCP_H 1` inside
-# `#if defined(__linux__)` in `pkgs/c/compat.curl.lua`. What qualifies is
+# `#if defined(__linux__)` in `pkgs/compat/curl.lua`. What qualifies is
 # upstream source that asks in the preprocessor where no key can answer.
 [not-portable.curl]
 # Both targets, one cause: this graph supplies no TLS provider, and the member's

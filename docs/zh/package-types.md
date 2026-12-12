@@ -14,15 +14,15 @@ A–D 是四种**基础**形态,先按它们判定;E–G 是在基础形态之�
 
 | 形态 | 特征 | 样例 | 关键字段 |
 |---|---|---|---|
-| **A. C 源码 compat** | 纯 C 或少量源码,用户 `#include <foo.h>` | `pkgs/c/compat.cjson.lua`、`compat.zlib.lua`、`compat.gtest.lua` | `sources` 与 `c_standard` |
-| **B. header-only** | 纯头文件,无需编译 | `pkgs/c/compat.eigen.lua`、`compat.opengl.lua`、`compat.khrplatform.lua` | `include_dirs` 与 anchor 源 |
+| **A. C 源码 compat** | 纯 C 或少量源码,用户 `#include <foo.h>` | `pkgs/mwrap-compat/cjson.lua`、`compat.zlib.lua`、`compat.gtest.lua` | `sources` 与 `c_standard` |
+| **B. header-only** | 纯头文件,无需编译 | `pkgs/compat/eigen.lua`、`compat.opengl.lua`、`compat.khrplatform.lua` | `include_dirs` 与 anchor 源 |
 | **C. C++23 module** | 暴露 `import x.y;` | `pkgs/n/nlohmann.json.lua`(合成包装体)、`pkgs/k/khronos.vulkan-hpp.lua`(上游自带 `.cppm`) | `modules` 与 `generated_files` 或源 `.cppm` |
 | **D. 外部 Form-A 模块仓** | 上游自带 mcpp 描述符的独立仓库,或者构建需要内联描述符表达不了的东西(`build.mcpp`、workspace、必须先编译出来才能跑的代码生成器) | `pkgs/i/imgui.lua`、`pkgs/m/mcpplibs.*`、`pkgs/f/freedesktop.wayland*.lua`(一个 fork 出四个条目) | `mcpp = "<repo 路径>"`(Form A) |
-| **E. 生成 config 的全源码直编** | 上游用 configure/CMake 生成配置头,此处以 `generated_files` 落一份快照 | `pkgs/c/compat.libpng.lua`、`compat.curl.lua`、`compat.sdl2.lua`、`compat.ffmpeg.lua` | `generated_files` + `include_dirs` |
-| **F. 共享库 compat** | 必须是进程里**唯一**的那个 `.so` —— 或因为会被第三方 `dlopen`,或因为生态 payload 链的是同一个 soname | `pkgs/c/compat.x11.lua` 等 X11 家族、`compat.vulkan.lua`、`compat.libdrm.lua`、`compat.libffi.lua`、`compat.expat.lua` | `targets = { kind = "shared", soname = … }` |
-| **G. 宿主运行时适配** | 驱动之类无法 vendor 的东西,只做符号链接农场 + 元数据 | `pkgs/c/compat.glx-runtime.lua`、`compat.vulkan-runtime.lua` | `runtime.library_dirs` / `capabilities` |
-| **H. 宿主工具提供方** | 上游 tarball 里除了库,还带着消费者在构建期要跑的**代码生成器** | `pkgs/c/compat.protobuf.lua`(`protoc`) | `targets` 里一条 `kind = "bin"` + `main`,配 `required_features` |
-| **I. 生态栈绑定** | 这个库是某个**生态已经拥有**的项目的内部 build target,且上游不单独发布,vendor 它就等于 fork 那个项目。**不适用**于只是「和 payload 共存」的库 —— 见下 | `pkgs/c/compat.libgbm.lua`(Mesa 的 GBM,经 `xim:mesa`) | `xpm.<plat>.deps.runtime = { "xim:<pkg>" }` + 从 `system.subos_sysrootdir()` 建农场,`runtime.runtime_search_dirs` **和** `link_library_dirs` 都要 |
+| **E. 生成 config 的全源码直编** | 上游用 configure/CMake 生成配置头,此处以 `generated_files` 落一份快照 | `pkgs/mwrap-compat/libpng.lua`、`compat.curl.lua`、`compat.sdl2.lua`、`compat.ffmpeg.lua` | `generated_files` + `include_dirs` |
+| **F. 共享库 compat** | 必须是进程里**唯一**的那个 `.so` —— 或因为会被第三方 `dlopen`,或因为生态 payload 链的是同一个 soname | `pkgs/mwrap-compat/x11.lua` 等 X11 家族、`compat.vulkan.lua`、`compat.libdrm.lua`、`compat.libffi.lua`、`compat.expat.lua` | `targets = { kind = "shared", soname = … }` |
+| **G. 宿主运行时适配** | 驱动之类无法 vendor 的东西,只做符号链接农场 + 元数据 | `pkgs/mwrap-compat/glx-runtime.lua`、`compat.vulkan-runtime.lua` | `runtime.library_dirs` / `capabilities` |
+| **H. 宿主工具提供方** | 上游 tarball 里除了库,还带着消费者在构建期要跑的**代码生成器** | `pkgs/compat/protobuf.lua`(`protoc`) | `targets` 里一条 `kind = "bin"` + `main`,配 `required_features` |
+| **I. 生态栈绑定** | 这个库是某个**生态已经拥有**的项目的内部 build target,且上游不单独发布,vendor 它就等于 fork 那个项目。**不适用**于只是「和 payload 共存」的库 —— 见下 | `pkgs/compat/libgbm.lua`(Mesa 的 GBM,经 `xim:mesa`) | `xpm.<plat>.deps.runtime = { "xim:<pkg>" }` + 从 `system.subos_sysrootdir()` 建农场,`runtime.runtime_search_dirs` **和** `link_library_dirs` 都要 |
 
 ### 源码构建还是绑定:判据只有「可否独立分发」
 
