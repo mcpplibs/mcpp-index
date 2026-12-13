@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- Form B inline descriptor for spdlog — a very fast, header-only / compiled C++
 -- logging library. spdlog is DUAL-MODAL and this recipe exposes both modes off
 -- one descriptor:
@@ -48,13 +51,6 @@ package = {
     licenses    = {"MIT"},
     repo        = "https://github.com/gabime/spdlog",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/gabime/spdlog/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {
