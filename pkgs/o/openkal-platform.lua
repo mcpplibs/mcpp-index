@@ -14,7 +14,7 @@ package = {
     name        = "openkal-platform",
     description = "The platform of ok images (<arch>-openkal): toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, and the openkal family's version group, as one versioned statement mcpp reads",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-platform",
+    repo        = "https://github.com/openkal-org/openkal-platform",
     type        = "package",
 
     -- The rows this platform serves, for mcpp's platform column (SPEC-013 §14): derived
@@ -29,6 +29,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.33.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.0/openkal-platform-0.33.0.tar.gz",
+                },
+                sha256 = "fefd400e29b9c661d762967f970fd8b409dcee55e71bee1f0ae18d162f5eb336",
+            },
             ["0.32.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-platform/archive/refs/tags/0.32.6.tar.gz",

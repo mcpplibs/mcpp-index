@@ -15,11 +15,18 @@ package = {
     name        = "openkal-tools",
     description = "okrun, okld and okprof: the runner of ok images; the tool that writes an image's notes (requirements, placement, touches), checks the convention, signs and bundles it; and the reader of the runner's reports",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-image",
+    repo        = "https://github.com/openkal-org/openkal-image",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.8.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.8.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.8.0/openkal-image-0.8.0.tar.gz",
+                },
+                sha256 = "37c54d1ce001bf30241477449d05d52c3be4e3239b057d161bdf0b40aded2d55",
+            },
             ["0.7.7"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/archive/refs/tags/0.7.7.tar.gz",

@@ -9,11 +9,18 @@ package = {
     name        = "openkal-dos",
     description = "An implementation of openkal on DOS through DPMI (technical experiment only)",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-dos",
+    repo        = "https://github.com/openkal-org/openkal-dos",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.4.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-dos/archive/refs/tags/0.4.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-dos/releases/download/0.4.0/openkal-dos-0.4.0.tar.gz",
+                },
+                sha256 = "16ea77aff8f55c2f271032f12df0010a610b40acb6ec3463d0beb2b3c21980d1",
+            },
             ["0.3.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-dos/archive/refs/tags/0.3.0.tar.gz",

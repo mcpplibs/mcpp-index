@@ -719,6 +719,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.29.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.29.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.29.0/mcpp-plugins-0.29.0.tar.gz",
+                },
+                sha256 = "2fb8bbd6e2fddbf2684e5b6ccbb31c1a3ed592169af3c9ba33bab169735d6e57",
+            },
             ["0.28.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.28.0.tar.gz",
@@ -1076,7 +1083,7 @@ package = {
                 },
                 sha256 = "adf1f9d6691a5d05a8a4a94e83c733ea39caee1510ce2c9af4cb23bebabea9f5",
             },
-            ["latest"] = { ref = "0.28.0" },
+            ["latest"] = { ref = "0.29.0" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

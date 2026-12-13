@@ -41,11 +41,18 @@ package = {
     name        = "openkal-emscripten",
     description = "An implementation of openkal for Emscripten, written above a C library rather than beneath one",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-emscripten",
+    repo        = "https://github.com/openkal-org/openkal-emscripten",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.16.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-emscripten/archive/refs/tags/0.16.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-emscripten/releases/download/0.16.0/openkal-emscripten-0.16.0.tar.gz",
+                },
+                sha256 = "e7d9be9ea980df348568475b5537d2117a645752d7e9e0da58568978a49bb6a5",
+            },
             ["0.15.1"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-emscripten/archive/refs/tags/0.15.1.tar.gz",

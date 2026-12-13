@@ -14,11 +14,18 @@ package = {
     name        = "openkal-macos",
     description = "An implementation of openkal for macOS, which exists as much to test the specification as to be used",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-macos",
+    repo        = "https://github.com/openkal-org/openkal-macos",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.25.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.1/openkal-macos-0.25.1.tar.gz",
+                },
+                sha256 = "c591db19bc42864499c726fd71529826c908be71310cebb4af42215c6e725e21",
+            },
             ["0.24.5"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-macos/archive/refs/tags/0.24.5.tar.gz",

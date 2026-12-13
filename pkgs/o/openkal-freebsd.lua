@@ -17,11 +17,18 @@ package = {
     name        = "openkal-freebsd",
     description = "An implementation of openkal for FreeBSD, written on the kernel's system-call interface, hosted beside the system's C library or standalone beneath openkal-musl",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-freebsd",
+    repo        = "https://github.com/openkal-org/openkal-freebsd",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.3.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-freebsd/archive/refs/tags/0.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-freebsd/releases/download/0.3.1/openkal-freebsd-0.3.1.tar.gz",
+                },
+                sha256 = "26cc4e7edf2759908e1c7b2535049191baa2373bfa312b11921cc301afe4856b",
+            },
             ["0.2.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-freebsd/archive/refs/tags/0.2.0.tar.gz",

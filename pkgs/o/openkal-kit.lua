@@ -36,7 +36,7 @@ package = {
     name        = "openkal-kit",
     description = "Facilities composed from openkal's interfaces, and not part of the specification",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal",
+    repo        = "https://github.com/openkal-org/openkal",
     type        = "package",
 
     xpm = {

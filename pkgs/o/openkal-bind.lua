@@ -20,11 +20,18 @@ package = {
     name        = "openkal-bind",
     description = "A build plugin: a library published as an ok image (.okso) and a C header is called from a program of Linux, macOS or Windows, through a binding generated from the header and libokrun",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-image",
+    repo        = "https://github.com/openkal-org/openkal-image",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.8.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.8.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.8.0/openkal-image-0.8.0.tar.gz",
+                },
+                sha256 = "37c54d1ce001bf30241477449d05d52c3be4e3239b057d161bdf0b40aded2d55",
+            },
             ["0.7.7"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/archive/refs/tags/0.7.7.tar.gz",

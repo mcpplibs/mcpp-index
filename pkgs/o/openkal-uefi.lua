@@ -13,11 +13,18 @@ package = {
     name        = "openkal-uefi",
     description = "An implementation of openkal on UEFI Boot Services, for applications the firmware loads before an operating system exists",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-uefi",
+    repo        = "https://github.com/openkal-org/openkal-uefi",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.14.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-uefi/archive/refs/tags/0.14.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-uefi/releases/download/0.14.0/openkal-uefi-0.14.0.tar.gz",
+                },
+                sha256 = "30188f5a6926392aa6d99a7b49a7c04180ec99adc5d76aee819f979134553981",
+            },
             ["0.13.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-uefi/archive/refs/tags/0.13.0.tar.gz",

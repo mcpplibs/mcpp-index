@@ -17,11 +17,18 @@ package = {
     name        = "openkal",
     description = "openkal: a portable kernel ABI specification, and the C++ modules that declare it",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal",
+    repo        = "https://github.com/openkal-org/openkal",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.27.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.1/openkal-0.27.1.tar.gz",
+                },
+                sha256 = "a7da120081625e3449b5e62e9eba6ae0ae632b534c90445f064c2287c3ef8509",
+            },
             ["0.26.4"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal/archive/refs/tags/0.26.4.tar.gz",
