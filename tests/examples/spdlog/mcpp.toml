@@ -3,7 +3,7 @@
 # Part of the mcpp-index self-referential workspace: the workspace-root
 # `[indices]` redirect points at this repo, so the dependency resolves to the
 # checked-in recipe
-# (pkgs/c/compat.spdlog.lua). Compiled mode is covered by the sibling member
+# (pkgs/compat/spdlog.lua). Compiled mode is covered by the sibling member
 # tests/examples/spdlog-compiled/.
 [package]
 name = "spdlog-tests"

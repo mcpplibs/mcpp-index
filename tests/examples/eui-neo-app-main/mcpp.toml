@@ -8,7 +8,7 @@
 # per consuming project, and — because mcpp links a dependency's objects
 # EAGERLY rather than as lazily-selected archive members — a project that
 # enables `app-main` may not contain any translation unit of its own that
-# defines main(). See the note in pkgs/e/compat.eui-neo.lua.
+# defines main(). See the note in pkgs/compat/eui-neo.lua.
 #
 # ALL THREE PLATFORMS, deliberately not cfg-gated. `app-main` selects upstream's
 # GLFW entry point, which is the default window backend on every platform, and

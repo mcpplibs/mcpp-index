@@ -665,6 +665,12 @@ jobs:
           else
             lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
           fi
+      # A compat package is pkgs/compat/<name>.lua (maintained here) or pkgs/mwrap-compat/<name>.lua (the mwrap
+      # collection's, written in mcpplibs/mwrap and copied here: its SYNC.toml records the hash of the directory).
+      - name: Compat descriptors are in their directory, the mwrap mirror is not edited by hand
+        run: |
+          python3 tests/test_check_compat_layout.py
+          python3 tests/check_compat_layout.py
       # A platform entry's `platform_rows` is derived from the manifest of its newest
       # version (mcpp SPEC-013 §14): the list matches it, and a row has one platform.
       - name: Platform rows match their manifests, one platform a row
@@ -1145,7 +1151,7 @@ jobs:
           # anything else: 1 each — which asserts two things that are not
           # true. "A partial run is small": touching a widely consumed
           # descriptor selects every member that consumes it, and this PR's
-          # `pkgs/c/compat.openssl.lua` selected four; one linux shard took
+          # `pkgs/compat/openssl.lua` selected four; one linux shard took
           # grpc-codegen (3563s) and grpc-module (1701s) back to back and was
           # cancelled at exactly 1h30m, the job cap. "A full macOS run fits in
           # one shard": at 6922s measured it does not — it fit only while the
@@ -1672,7 +1678,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, io, re, subprocess, tarfile, urllib.request
           from pathlib import Path
-          lua = Path("pkgs/c/compat.ffmpeg.lua").read_text()
+          lua = Path("pkgs/compat/ffmpeg.lua").read_text()
           entry = re.search(r'linux\s*=\s*\{\s*\["([^"]+)"\]\s*=\s*\{.*?GLOBAL\s*=\s*"([^"]+)".*?CN\s*=\s*"([^"]+)".*?sha256\s*=\s*"([0-9a-f]{64})"', lua, re.S)
           version, urls, sha = entry.group(1), (entry.group(2), entry.group(3)), entry.group(4)
           data = None

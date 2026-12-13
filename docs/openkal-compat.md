@@ -132,7 +132,7 @@ that is true in order to hide one that is also true.
 preprocessor qualifies; a generated configuration header this index writes
 does not, and belongs in the recipe instead. `curl`'s `linux/tcp.h` is the
 second kind — `#define HAVE_LINUX_TCP_H 1` inside `#if defined(__linux__)` in
-`pkgs/c/compat.curl.lua`, which reads a correct fact about the kernel as a
+`pkgs/compat/curl.lua`, which reads a correct fact about the kernel as a
 claim about which userspace headers are installed.
 
 **The cell is measured anyway, and `compat.py check` fails if it builds.** A

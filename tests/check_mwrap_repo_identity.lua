@@ -96,7 +96,8 @@ for _, path in ipairs(arg) do
                 io.stderr:write(string.format(
                     "::warning file=%s::namespace %q is not the mwrap shape <owner>.mwrap " ..
                     "(docs/mwrap.md); the kind segment .mwrap is the second segment\n", path, ns))
-            elseif in_mwrap_dir then
+            elseif in_mwrap_dir and not (ns == "mcpplibs" and p.name == "mwrap") then
+                -- (the collection's own package, mcpplibs:mwrap, is the one thing that is not a wrapper and lives here)
                 io.stderr:write(string.format(
                     "::warning file=%s::descriptor in pkgs/mwrap/ declares namespace %q, " ..
                     "not <owner>.mwrap — the mwrap category holds mwrap identities\n", path, ns))

@@ -1,7 +1,7 @@
 # abseil test project: consumes compat.abseil and asserts behavior under
 # `mcpp test`. Part of the mcpp-index self-referential workspace — the
 # workspace-root `[indices]` redirect points at this repo, so the dependency
-# resolves to the checked-in recipe (pkgs/c/compat.abseil.lua) rather than the
+# resolves to the checked-in recipe (pkgs/mwrap-compat/abseil.lua) rather than the
 # published remote index.
 #
 # The test deliberately exercises symbols that live in COMPILED TUs

@@ -2,7 +2,7 @@
 # and `zlib` features enabled and asserts them under `mcpp test`. Part of the
 # mcpp-index self-referential workspace — the workspace-root `[indices]`
 # redirect points at this repo, so the dependency resolves to the checked-in
-# recipe (pkgs/c/compat.websocket.lua).
+# recipe (pkgs/compat/websocket.lua).
 #
 # The test is entirely OFFLINE: it runs an ix::WebSocketServer (the `server`
 # feature) on loopback and drives the ix::WebSocket client against it, then

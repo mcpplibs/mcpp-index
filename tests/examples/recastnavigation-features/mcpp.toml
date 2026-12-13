@@ -2,7 +2,7 @@
 # compat.recastnavigation——`crowd`、`tilecache`、`debug-utils`——并逐个断言
 # 它们干了真实的活。mcpp-index 自引用 workspace 的一员；workspace 根的
 # [indices] 重定向让依赖解析到签入的描述符
-# （pkgs/c/compat.recastnavigation.lua）。
+# （pkgs/compat/recastnavigation.lua）。
 #
 # 兄弟成员 tests/examples/recastnavigation 覆盖无 feature 的核心构建
 # （Recast + Detour）；本成员证明三个被门控的组件——每个都只在被点名时

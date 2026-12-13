@@ -142,7 +142,7 @@ class ThisIndex(unittest.TestCase):
             self.assertRegex(text, r"(?m)^\s*openkal(-[a-z-]+)?\s*[=.]")
 
     def test_a_dependency_stated_by_descriptors_reaches_its_consumers(self):
-        selected = self.select("pkgs/c/compat.boost-config.lua")
+        selected = self.select("pkgs/compat/boost-config.lua")
         self.assertIn("boost-config", selected)
         self.assertIn("boost-asio", selected)      # boost-asio -> boost-config, by descriptor
         self.assertNotIn("fmt", selected)
