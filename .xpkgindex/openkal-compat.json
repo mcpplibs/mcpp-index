@@ -7,7 +7,7 @@
     "protobuf-protoc": "runs a host code generator",
     "sycl-runtime": "a vendor runtime distributed as binaries for the platform C runtime"
   },
-  "measured": "2026-11-29",
+  "measured": "2026-12-13",
   "members": {
     "archive": {
       "packages": [
@@ -269,11 +269,11 @@
         "x86_64-linux-gnu": {
           "declared": "not-portable",
           "declared_reason": "curl's TLS backend here is compat.openssl, which builds through OpenSSL's own Configure from an install() hook and is therefore a glibc artefact: it declares provides = [\"platform-sdk\"] and fails this graph's link at setcontext and __isoc23_strtol, which musl does not have. Building OpenSSL inside the graph would change this cell.",
-          "diagnostic": "ld.lld: error: undefined symbol: __memcpy_chk",
+          "diagnostic": "ld.lld: error: undefined symbol: fopen64",
           "status": "fails"
         },
         "x86_64-linux-musl": {
-          "diagnostic": "ld.lld: error: undefined symbol: __memcpy_chk",
+          "diagnostic": "ld.lld: error: undefined symbol: __memset_chk",
           "status": "fails"
         },
         "x86_64-windows-musl": {
@@ -511,11 +511,11 @@
           "status": "runs"
         },
         "x86_64-linux-gnu": {
-          "diagnostic": "alloc ... FAIL (exit 139, 3.27s)",
+          "diagnostic": "alloc ... FAIL (exit 139, 3.32s)",
           "status": "builds"
         },
         "x86_64-linux-musl": {
-          "diagnostic": "alloc ... FAIL (exit 139, 3.29s)",
+          "diagnostic": "alloc ... FAIL (exit 139, 3.23s)",
           "status": "builds"
         },
         "x86_64-windows-musl": {
@@ -670,7 +670,9 @@
     },
     "xxhash": {
       "packages": [
-        "compat.xxhash"
+        "compat.lz4",
+        "compat.xxhash",
+        "compat.zstd"
       ],
       "portable": true,
       "targets": {
