@@ -73,11 +73,18 @@ package = {
     name        = "openkal-llvm-runtime",
     description = "LLVM's C++ runtime libraries -- libc++, libc++abi and libunwind -- configured for openkal-musl rather than for a host C library",
     licenses    = {"Apache-2.0 WITH LLVM-exception"},
-    repo        = "https://github.com/mcpplibs/openkal-llvm-runtime",
+    repo        = "https://github.com/openkal-org/openkal-llvm-runtime",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.22.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.22.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-llvm-runtime/releases/download/0.22.0/openkal-llvm-runtime-0.22.0.tar.gz",
+                },
+                sha256 = "177c08db6fdb8f002fd1e1868df622f1228d31f3a5d5564c58dc687e6827a6ed",
+            },
             ["0.21.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-llvm-runtime/archive/refs/tags/0.21.0.tar.gz",

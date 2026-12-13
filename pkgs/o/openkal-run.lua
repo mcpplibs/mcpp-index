@@ -17,11 +17,18 @@ package = {
     name        = "openkal-run",
     description = "libokrun: the runner of ok images over this system's openkal implementation --- it maps an image with libokld and binds the kal_* names it imports to this process's implementation",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-image",
+    repo        = "https://github.com/openkal-org/openkal-image",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.8.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.8.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.8.0/openkal-image-0.8.0.tar.gz",
+                },
+                sha256 = "37c54d1ce001bf30241477449d05d52c3be4e3239b057d161bdf0b40aded2d55",
+            },
             ["0.7.7"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/archive/refs/tags/0.7.7.tar.gz",

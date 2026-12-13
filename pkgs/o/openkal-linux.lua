@@ -14,11 +14,18 @@ package = {
     name        = "openkal-linux",
     description = "The reference implementation of openkal for Linux, maintained as a worked example",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-linux",
+    repo        = "https://github.com/openkal-org/openkal-linux",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.28.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.1/openkal-linux-0.28.1.tar.gz",
+                },
+                sha256 = "5a7c573cf5fc2ffc76279fe051943eefa079e639687f8302928a1f872cf003ee",
+            },
             ["0.27.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-linux/archive/refs/tags/0.27.6.tar.gz",

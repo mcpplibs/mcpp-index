@@ -8,7 +8,7 @@ package = {
     name        = "openkal-dos-tools",
     description = "okdos: seals an ELF32 i386 executable as a DOS program behind openkal-dos's DPMI stub (technical experiment only)",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-dos",
+    repo        = "https://github.com/openkal-org/openkal-dos",
     type        = "package",
 
     xpm = {

@@ -16,11 +16,18 @@ package = {
     name        = "openkal-windows",
     description = "An implementation of openkal for Windows, on the Win32 interfaces and the object manager beneath them, using no C runtime symbol",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-windows",
+    repo        = "https://github.com/openkal-org/openkal-windows",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.24.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-windows/archive/refs/tags/0.24.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-windows/releases/download/0.24.1/openkal-windows-0.24.1.tar.gz",
+                },
+                sha256 = "e15807f64c924c3e7b47305d5ea6a064a4a29d1376e97e4531b0ea1d7a55fbe6",
+            },
             ["0.23.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-windows/archive/refs/tags/0.23.6.tar.gz",
