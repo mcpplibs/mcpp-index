@@ -1,0 +1,12 @@
+# skl.ljson Form A consumer: the descriptor points mcpp at `*/mcpp.toml` in
+# the release archive. `[indices]` points the `skl` namespace at this checkout
+# instead of the published index.
+[indices]
+skl = { path = "../../.." }
+
+[package]
+name    = "ljson-module-tests"
+version = "0.1.0"
+
+[dependencies.skl]
+ljson = "5.0.6"
