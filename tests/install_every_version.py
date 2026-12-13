@@ -32,7 +32,8 @@ A version that does not install and stays listed (a published version is not
 removed) is a line of tests/versions-not-installing.tsv with the reason; it is
 expected to fail, and installing it fails the run so that the line is removed.
 
-A descriptor that reads at the change's base as it reads now is not changed:
+A descriptor that reads at the change's base as it reads now is not changed (a descriptor that only moved is read at the path
+it had):
 the text outside its xpm table is the same, and every platform's versions and
 deps, resolved through platform references (tests/xpm.lua), are the same. A
 change of form alone -- three platforms written once, `macosx = { ref =
@@ -64,10 +65,22 @@ def read_as(lua, path):
                  for mode in ("outside", "values"))
 
 
-def unchanged_as_read(descriptor, base, workdir):
+def renamed_from(base):
+    """{new path: old path} of the files the change moved: a descriptor that only moved to another directory is read at the
+    path it had, so that moving 213 of them (compat descriptors by who maintains them) does not install every version of all."""
+    out = subprocess.run(["git", "diff", "--find-renames", "--name-status", "--diff-filter=R", base, "HEAD"],
+                         cwd=ROOT, capture_output=True, text=True).stdout
+    moved = {}
+    for line in out.splitlines():
+        status, old, new = line.split("\t")[:3]
+        moved[new] = old
+    return moved
+
+
+def unchanged_as_read(descriptor, base, workdir, moved=None):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     relative = descriptor.resolve().relative_to(ROOT).as_posix()
-    before = subprocess.run(["git", "show", f"{base}:{relative}"], cwd=ROOT,
+    before = subprocess.run(["git", "show", f"{base}:{(moved or {}).get(relative, relative)}"], cwd=ROOT,
                             capture_output=True, text=True)
     if not lua or before.returncode != 0:
         return False  # new at this change, or nothing to read it with
@@ -147,12 +160,13 @@ def main():
     failed = []
     stated = not_installing()
     choices = graph_choices()
+    moved = renamed_from(args.base) if args.base else {}
     with tempfile.TemporaryDirectory(prefix="every-version-") as directory:
         workdir = Path(directory)
         for descriptor in args.descriptors:
             if not descriptor.is_file():
                 continue  # removed by the change
-            if args.base and unchanged_as_read(descriptor, args.base, workdir):
+            if args.base and unchanged_as_read(descriptor, args.base, workdir, moved):
                 print(f"{descriptor}: reads as at {args.base[:12]}; nothing to install")
                 continue
             namespace, name, versions = listed(args.mcpp, descriptor)
