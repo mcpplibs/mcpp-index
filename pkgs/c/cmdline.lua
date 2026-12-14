@@ -116,6 +116,13 @@ package = {
                 },
                 sha256 = "2e99b2daa23d0acad885da134a0fb8fb5c9fe8262f3826db2adfac25a9e5cd01",
             },
+            ["0.6.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.6.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.6.0/cmdline-0.6.0.tar.gz",
+                },
+                sha256 = "73363187d954a24565141cff0e516bc31a97c4476071b033fc83f18137b74841",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
