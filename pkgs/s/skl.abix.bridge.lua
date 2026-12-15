@@ -1,13 +1,13 @@
--- abix.loader-capi — ABIX loader C ABI: OS modules, backends, resolvers and integrity.
+-- skl.abix.bridge — ABIX MICS reflection bridge.
 --
 -- Form A: the manifest lives in Sukanle/ABIX, a C++23 module workspace.
 -- One tag and archive back every ABIX package entry; this descriptor points
--- at the workspace member at packages/loader-capi/mcpp.toml.
+-- at the workspace member at packages/bridge/mcpp.toml.
 package = {
     spec = "1",
-    namespace = "abix",
-    name = "loader-capi",
-    description = "ABIX loader C ABI: OS modules, backends, resolvers and integrity",
+    namespace = "skl.abix",
+    name = "bridge",
+    description = "ABIX MICS reflection bridge",
     licenses = {"Apache-2.0"},
     repo = "https://github.com/Sukanle/ABIX",
     type = "package",
@@ -20,10 +20,10 @@ package = {
     },
 
     xpm = {
-        linux   = { ["0.7.0"] = { url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz", sha256 = "01bd32424fd68b7a07e5ca0cf7c2a7fb9975a50f386fc721a43abfd2e079dfd7" } },
+        linux   = { ["0.7.0"] = { url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz", sha256 = "10f82d9396ffe16fb9a0dba9744a18297733fe679d51fa2d21d0caf2680b188b" } },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },
 
-    mcpp = "*/packages/loader-capi/mcpp.toml",
+    mcpp = "*/packages/bridge/mcpp.toml",
 }

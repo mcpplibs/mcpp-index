@@ -1,16 +1,17 @@
-# Add `abix.*` packages from ABIX 0.7.0
+# Add `skl.abix.*` packages from ABIX 0.7.0
 
 ## Summary
 
 - **Upstream**: https://github.com/Sukanle/ABIX
 - **Tag / version**: `v0.7.0` / `0.7.0`
 - **Archive**: `https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz`
-- **SHA256**: `01bd32424fd68b7a07e5ca0cf7c2a7fb9975a50f386fc721a43abfd2e079dfd7`
+- **SHA256**: `10f82d9396ffe16fb9a0dba9744a18297733fe679d51fa2d21d0caf2680b188b`
 - **Shape**: Form A (`mcpp = "*/packages/<member>/mcpp.toml"`), one archive backing
   all 23 public package entries
-- **Namespace**: `abix` matches the `[package] namespace = "abix"` declared by
-  every ABIX workspace member; each descriptor's `name` matches that member's
-  `[package] name`
+- **Namespace**: the umbrella package is `skl.abix` (`namespace = "skl"`,
+  `name = "abix"`); every public subpackage uses `namespace = "skl.abix"` and
+  the member's `[package] name`. This matches the upstream manifests and the
+  exported modules (`export module skl.abix;`, `skl.abix.<member>`).
 - **Autoupdate**: `tag = "v${version}"`, URL
   `https://github.com/Sukanle/ABIX/archive/refs/tags/${tag}.tar.gz`
 - **Mirror**: GLOBAL only (plain URL string). No `mcpp-res` release exists, so
@@ -19,9 +20,10 @@
 
 ## Entries
 
-`pkgs/a/abix.<name>.lua` for:
+`pkgs/s/skl.abix.lua` for the umbrella and
+`pkgs/s/skl.abix.<name>.lua` for:
 
-- `abix.abix` (umbrella), `binary`, `binary-capi`, `bridge`, `config`, `dll`,
+- `binary`, `binary-capi`, `bridge`, `config`, `dll`,
   `error`, `interface`, `interface-capi`, `lifetime`, `loader`, `loader-capi`,
   `metadata`, `model`, `plugin`, `proxy`, `rcu`, `runtime`, `runtime-capi`,
   `state`, `std`, `utils`, `utils-core`
@@ -43,20 +45,20 @@ in a consumer graph.
 
 Added to the root workspace and `tests/examples/`:
 
-- `abix-module` — depends on `abix.abix`; imports `skl.abix` and checks the
+- `abix-module` — depends on `skl.abix`; imports `skl.abix` and checks the
   umbrella types plus the transitive `SKL/ABIX/CABI/CAPI.h` header.
-- `abix-plugin-module` — depends on `abix.plugin`; checks plugin manifest
+- `abix-plugin-module` — depends on `skl.abix.plugin`; checks plugin manifest
   validation and semantic-version comparison.
-- `abix-binary-capi` — depends on `abix.binary-capi`; calls the ABI version,
+- `abix-binary-capi` — depends on `skl.abix.binary-capi`; calls the ABI version,
   format probes and parse failure path.
-- `abix-interface-capi` — depends on `abix.interface-capi`; creates/destroys a
+- `abix-interface-capi` — depends on `skl.abix.interface-capi`; creates/destroys a
   catalog and checks the version and fixed capacities.
-- `abix-loader-capi` — depends on `abix.loader-capi`; checks the ABI version
+- `abix-loader-capi` — depends on `skl.abix.loader-capi`; checks the ABI version
   and stable loader-id mapping.
 
 ## Verification
 
-- `mcpp xpkg parse pkgs/a/abix.*.lua --all-os` — `parse OK`, all three
+- `mcpp xpkg parse pkgs/s/skl.abix*.lua --all-os` — `parse OK`, all three
   platforms list `0.7.0`.
 - `lua tests/check_package_name.lua`, `check_mirror_urls.lua`,
   `check_xpm_form.lua`, `check_reserved_namespace.lua`,

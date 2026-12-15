@@ -4,7 +4,7 @@ version = "0.1.0"
 standard = "c++23"
 
 [dependencies]
-abix.plugin = "0.7.0"
+skl.abix.plugin = "0.7.0"
 
 [indices]
-abix = { path = "../../.." }
+skl = { path = "../../.." }
