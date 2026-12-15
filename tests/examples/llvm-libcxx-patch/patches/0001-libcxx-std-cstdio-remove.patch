@@ -1,0 +1,10 @@
+--- a/llvm/libcxx/modules/std/cstdio.inc
++++ b/llvm/libcxx/modules/std/cstdio.inc
+@@ -38,7 +38,6 @@
+   using std::putc _LIBCPP_USING_IF_EXISTS;
+   using std::putchar _LIBCPP_USING_IF_EXISTS;
+   using std::puts _LIBCPP_USING_IF_EXISTS;
+-  using std::remove _LIBCPP_USING_IF_EXISTS;
+   using std::rename _LIBCPP_USING_IF_EXISTS;
+   using std::rewind _LIBCPP_USING_IF_EXISTS;
+   using std::scanf _LIBCPP_USING_IF_EXISTS;

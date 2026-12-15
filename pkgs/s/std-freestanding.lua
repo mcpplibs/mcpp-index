@@ -122,7 +122,7 @@ package = {
         -- compat.openssl pins glibc: these headers are read by the SAME
         -- clang the payload ships, and a newer libc++ is free to require
         -- a newer compiler than the one that will read it.
-        windows = { ref = "linux", deps = { "xim:libcxx-headers@22.1.8" } },
+        windows = { ref = "linux", deps = { "xim:libcxx-headers@23.1.3" } },
     },
 
     -- The package's own manifest, inside the tarball's wrap directory.
