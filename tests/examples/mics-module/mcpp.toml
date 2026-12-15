@@ -3,7 +3,7 @@ name = "mics-tests"
 version = "0.1.0"
 
 [dependencies]
-skl.mics = "0.1.1"
+skl.mics = "0.1.2"
 
 [indices]
 skl = { path = "../../.." }

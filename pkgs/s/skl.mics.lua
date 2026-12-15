@@ -11,6 +11,10 @@
 -- same identity. It is a new tag, not a re-upload: the v0.1.0-mcpp tag and its
 -- digest stay untouched.
 --
+-- 0.1.2 adds shared-library package targets and Windows exported anchors for
+-- the MICS utility and runtime DLLs. The 0.1.1 entry and its digest stay
+-- untouched.
+--
 -- Identity: `namespace = "skl"` is the author prefix the library's modules are
 -- exported under (`export module skl.mics;`), and `name = "mics"` is the
 -- project name. The upstream manifest `packages/mics/mcpp.toml` states the
@@ -35,7 +39,10 @@ package = {
     },
 
     xpm = {
-        linux   = { ['0.1.1'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.1-mcpp/mics-mcpp-v0.1.1.tar.gz", sha256 = "96ee08777d0f441301cdad6c17d059fe290aa88f328cdaac5ee9afa32643a157" } },
+        linux   = {
+            ['0.1.1'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.1-mcpp/mics-mcpp-v0.1.1.tar.gz", sha256 = "96ee08777d0f441301cdad6c17d059fe290aa88f328cdaac5ee9afa32643a157" },
+            ['0.1.2'] = { url = "https://github.com/Sukanle/MICS/releases/download/v0.1.2-mcpp/mics-mcpp-v0.1.2.tar.gz", sha256 = "c77d3169d422f069afbc0ddb6f103233932a5d2101962326e15ec3d11770f4fb" },
+        },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },
