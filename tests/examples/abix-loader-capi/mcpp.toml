@@ -1,0 +1,10 @@
+[package]
+name = "abix-loader-capi-tests"
+version = "0.1.0"
+standard = "c++23"
+
+[dependencies]
+skl.abix.loader-capi = "0.7.0"
+
+[indices]
+skl = { path = "../../.." }
