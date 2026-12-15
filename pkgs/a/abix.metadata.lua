@@ -20,7 +20,7 @@ package = {
     },
 
     xpm = {
-        linux   = { ["0.7.0"] = { url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz", sha256 = "d462306b18ed1c9b425d1a1ac03a9891814fec6617f34f197c56eae1653beddc" } },
+        linux   = { ["0.7.0"] = { url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz", sha256 = "01bd32424fd68b7a07e5ca0cf7c2a7fb9975a50f386fc721a43abfd2e079dfd7" } },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },
