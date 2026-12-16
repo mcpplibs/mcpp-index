@@ -71,7 +71,7 @@ kit 自己的 `clang`（`mcpp::dep_dir("llvm.libclang")`）加载，因为该 cl
 
 ```toml
 [build-dependencies.mcpp]
-plugins = { version = "0.29.0", features = ["deps-cmake"], host-module = true }
+plugins = { version = "0.30.1", features = ["deps-cmake"], host-module = true }
 ```
 
 ```cpp
@@ -85,27 +85,10 @@ int main() {
     const std::filesystem::path clang_kit =
         std::filesystem::path(mcpp::dep_dir("llvm.libclang")) / "mcpp_generated/llvm_libclang";
 
-    const std::string cc = mcpp::tool("cc");
-    const std::string cxx = mcpp::tool("cxx");
-    const std::string ar = mcpp::tool("ar");
-    const std::string ninja = mcpp::ninja_program();
-    std::string toolchain_flags;
-    if (const char* sysroot = mcpp::toolchain_sysroot(); sysroot && *sysroot)
-        toolchain_flags += "--sysroot=" + std::string(sysroot) + " ";
-    if (const char* binutils = mcpp::toolchain_binutils_dir(); binutils && *binutils)
-        toolchain_flags += "-B" + std::string(binutils) + " ";
-
     mcpp::deps::cmake::options o;
     o.source      = "cmake";
     o.prefix_path = { llvm_kit.generic_string(), clang_kit.generic_string() };
     o.cache_args  = {
-        "-G", "Ninja",
-        "-DCMAKE_MAKE_PROGRAM=" + ninja,
-        "-DCMAKE_C_COMPILER=" + cc,
-        "-DCMAKE_CXX_COMPILER=" + cxx,
-        "-DCMAKE_AR=" + ar,
-        "-DCMAKE_C_FLAGS=" + toolchain_flags,
-        "-DCMAKE_CXX_FLAGS=" + toolchain_flags,
         "-DLLVM_DIR=" + (llvm_kit / "lib/cmake/llvm").generic_string(),
         "-DClang_DIR=" + (clang_kit / "lib/cmake/clang").generic_string(),
     };
@@ -114,13 +97,11 @@ int main() {
 }
 ```
 
-`LLVM_DIR`/`Clang_DIR` 只指向包 farm，CMake 不会回退到宿主 LLVM。上面的编译器固定是
-必要的：`deps-cmake` 0.29.0 在 Linux GCC 行把编译器选择交还给 CMake 自身探测（GCC
-载荷需要 mcpp 的 sysroot/binutils 参数）；通过 `cache_args` 传入 mcpp 解析出的工具与
-参数，可让 CMake 子项目继续使用与根工程相同的 GCC 载荷、libstdc++ ABI 与 Ninja。
-该例外通道已用 GCC/libstdc++ 工具链验证；原生构建也可使用 `llvm@23.1.3` 配
-`gcc.libstdcxx`。CMake 子项目在 clang+`gcc.libstdcxx` 下目前还拿不到依赖图的
-stdlib 参数，见 `mcpp-community/mcpp-plugins#79`。
+`LLVM_DIR`/`Clang_DIR` 只指向包 farm，CMake 不会回退到宿主 LLVM。`deps-cmake`
+0.30.1 会把子项目固定在 mcpp 解析出的 C++ 工具链上：在 Linux GCC 行指定 GCC 载荷并
+传入 mcpp 的 sysroot/binutils 参数，在 clang+`gcc.libstdcxx` 下传入依赖图的
+libstdc++ 头文件与运行时。该例外通道已用 GCC/libstdc++ 工具链验证；原生构建也可使用
+`llvm@23.1.3` 配 `gcc.libstdcxx`。见 `mcpp-community/mcpp-plugins#79`。
 
 ## 面向 agent 的契约
 

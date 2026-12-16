@@ -8,6 +8,12 @@
 --   import mcpp;
 --   import mcpp.rules.spirv;
 --
+-- 0.30.1 (package floor mcpp 2026.10.30.1): deps-cmake keeps a CMake
+-- subproject on mcpp's resolved C++ toolset: the Linux GCC row is named with
+-- mcpp's sysroot/binutils prefixes (or the engine contract in payload-first
+-- mode), and a graph-supplied libstdc++ under clang uses the engine's contract
+-- headers and runtime directory (mcpp-community/mcpp-plugins#79).
+--
 -- 0.28.0 (package floor mcpp 2026.10.30.1): rules-python, a C++23 module's
 -- surface bound to Python from one declaration in build.mcpp: a native CPython
 -- extension over mcpplibs.mwrap.nanobind (binding::nanobind), or extern "C"
@@ -719,6 +725,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.30.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.30.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.30.1/mcpp-plugins-0.30.1.tar.gz",
+                },
+                sha256 = "e51dcc0eba496560577a06be4144fb7337bda51c22c09395477c05ec0ed53dfe",
+            },
             ["0.29.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.29.0.tar.gz",
@@ -1083,7 +1096,7 @@ package = {
                 },
                 sha256 = "adf1f9d6691a5d05a8a4a94e83c733ea39caee1510ce2c9af4cb23bebabea9f5",
             },
-            ["latest"] = { ref = "0.29.0" },
+            ["latest"] = { ref = "0.30.1" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
