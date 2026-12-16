@@ -20,28 +20,11 @@ int main() {
         return 1;
     }
 
-    const std::string cc = mcpp::tool("cc");
-    const std::string cxx = mcpp::tool("cxx");
-    const std::string ar = mcpp::tool("ar");
-    const std::string ninja = mcpp::ninja_program();
-    std::string toolchain_flags;
-    if (const char* sysroot = mcpp::toolchain_sysroot(); sysroot && *sysroot)
-        toolchain_flags += "--sysroot=" + std::string(sysroot) + " ";
-    if (const char* binutils = mcpp::toolchain_binutils_dir(); binutils && *binutils)
-        toolchain_flags += "-B" + std::string(binutils) + " ";
-
     mcpp::deps::cmake::options o;
     o.source      = "cmake";
     o.name        = "llvm_cmake_probe";
     o.prefix_path = { llvm_kit.generic_string(), clang_kit.generic_string() };
     o.cache_args  = {
-        "-G", "Ninja",
-        "-DCMAKE_MAKE_PROGRAM=" + ninja,
-        "-DCMAKE_C_COMPILER=" + cc,
-        "-DCMAKE_CXX_COMPILER=" + cxx,
-        "-DCMAKE_AR=" + ar,
-        "-DCMAKE_C_FLAGS=" + toolchain_flags,
-        "-DCMAKE_CXX_FLAGS=" + toolchain_flags,
         "-DLLVM_DIR=" + (llvm_kit / "lib/cmake/llvm").generic_string(),
         "-DClang_DIR=" + (clang_kit / "lib/cmake/clang").generic_string(),
     };
