@@ -1,4 +1,4 @@
-# The CN mirror loop (gtc / gitcode / mcpp-res)
+# The CN mirror loop (gtc / gitany / gitcode / mcpp-res)
 
 **English** | [简体中文](zh/cn-mirror.md)
 
@@ -60,6 +60,49 @@ gtc pr create    <owner>/<repo> --title --head --base [--body-file]
 
 `gtc` cannot create an org; `mcpp-res` already exists. To create a new org, call `POST /api/v5/orgs` and supply both
 the `name` and the `path` field.
+
+## The gitany workflow
+
+`gitany` is a static CLI for GitHub, GitLab, Gitee, GitCode and other platforms. For `mcpp-res` it can ensure a
+repository, write the initial branch, and run a plan of releases and assets with digest verification. Uploading is a
+write: rehearse the plan with `--dry-run` before the real run. Pass `--account <name>` (or a `--pool <name>` of
+accounts to spread GitCode's rate limit) for authenticated operations; the token stays in gitany's account store.
+
+```bash
+# 1. ensure the repository exists in mcpp-res (idempotent; -R and --org select the gitcode target)
+gitany repo create mcpp-res/eigen -R gitcode.com/mcpp-res/eigen --org mcpp-res \
+  --description "Eigen — CN mirror for mcpp-index"
+
+# 2. a new repo has no branch yet: put an initial file on main before creating a release
+printf '# Eigen — CN mirror\n' > init.md
+gitany file put README.md -R gitcode.com/mcpp-res/eigen --branch main \
+  --from init.md -m "Initialize the CN mirror repository"
+
+# 3. a mirror plan: an entry without assets ensures the release, an entry with assets uploads and
+#    reads the asset back; `after` points at its release step, and `file`/`path` share the asset name
+cat > plan.json <<'JSON'
+[
+  {"platform": "gitcode", "org": "mcpp-res", "repo": "eigen", "tag": "5.0.1"},
+  {"platform": "gitcode", "org": "mcpp-res", "repo": "eigen", "tag": "5.0.1", "after": 0,
+   "assets": [{"file": "eigen-5.0.1.tar.gz", "path": "eigen-5.0.1.tar.gz",
+               "sha256": "<sha256 of the GLOBAL archive>"}]}
+]
+JSON
+
+# 4. rehearse, upload, then verify without a credential
+gitany mirror --plan plan.json --dry-run
+gitany mirror --plan plan.json --account <name> --parallel 2
+gitany mirror --plan plan.json --verify --anonymous
+```
+
+- A step already in place is reported `unchanged`, so the same plan can be rerun. If GitCode answers an upload with
+  401 after five to nine uploads (a known transient of its upload host), rerun the plan until every step is
+  `uploaded`, `unchanged` or `verified`; a transport failure is `uncertain` and is checked before retrying.
+- Every asset step carries its digest, and `--verify` is read-only (with `--anonymous` it needs no token). A direct
+  `curl` of the CN URL and sha256 comparison closes the loop, as step 4 of the standard operation does.
+- A mirror plan is maintainer resource maintenance, not part of a normal library pull request: the library pull
+  request keeps the single upstream URL, and the maintainer rewrites that version entry to `{ GLOBAL, CN }` with the
+  next `revision` comment once the uploaded asset verifies.
 
 ## Standard operation (with slug=`eigen`, ver=`5.0.1` as the example)
 

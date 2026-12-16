@@ -1,4 +1,4 @@
-# CN 镜像闭环(gtc / gitcode / mcpp-res)
+# CN 镜像闭环(gtc / gitany / gitcode / mcpp-res)
 
 [English](../cn-mirror.md) | **简体中文**
 
@@ -52,6 +52,47 @@ gtc pr create    <owner>/<repo> --title --head --base [--body-file]
 ```
 
 `gtc` 不能创建 org;`mcpp-res` 已存在。如需新建 org,应调用 `POST /api/v5/orgs` 并同时提供 `name` 与 `path` 字段。
+
+## gitany 流程
+
+`gitany` 是面向 GitHub、GitLab、Gitee、GitCode 等平台的静态 CLI。对 `mcpp-res`,它可以确保仓库存在、写入初始
+分支,并按计划创建 release、上传资产并校验摘要。上传属于写操作:正式执行前先用 `--dry-run` 演练。需要认证时传
+`--account <name>`(或用 `--pool <name>` 在多个账号间分摊 GitCode 的限流);token 保存在 gitany 的账号配置中。
+
+```bash
+# 1. 确保 mcpp-res 中的仓库存在(幂等;-R 与 --org 指定 gitcode 目标)
+gitany repo create mcpp-res/eigen -R gitcode.com/mcpp-res/eigen --org mcpp-res \
+  --description "Eigen — CN mirror for mcpp-index"
+
+# 2. 新仓尚无分支:先往 main 写一个初始文件,再创建 release
+printf '# Eigen — CN mirror\n' > init.md
+gitany file put README.md -R gitcode.com/mcpp-res/eigen --branch main \
+  --from init.md -m "Initialize the CN mirror repository"
+
+# 3. 镜像计划:无 assets 的条目确保 release 存在,有 assets 的条目上传并回读资产;
+#    after 指向其 release 步骤,file 与 path 使用同一个资产名
+cat > plan.json <<'JSON'
+[
+  {"platform": "gitcode", "org": "mcpp-res", "repo": "eigen", "tag": "5.0.1"},
+  {"platform": "gitcode", "org": "mcpp-res", "repo": "eigen", "tag": "5.0.1", "after": 0,
+   "assets": [{"file": "eigen-5.0.1.tar.gz", "path": "eigen-5.0.1.tar.gz",
+               "sha256": "<GLOBAL 归档的 sha256>"}]}
+]
+JSON
+
+# 4. 演练、上传,再在不带凭据的情况下校验
+gitany mirror --plan plan.json --dry-run
+gitany mirror --plan plan.json --account <name> --parallel 2
+gitany mirror --plan plan.json --verify --anonymous
+```
+
+- 已完成的步骤报告为 `unchanged`,同一计划可以重复执行。GitCode 在一次运行上传 5–9 个资产后可能返回 401
+  (其上传主机的已知瞬时现象):重跑同一计划,直到所有步骤为 `uploaded`、`unchanged` 或 `verified`;传输失败
+  报告为 `uncertain`,重试前应先核对目标。
+- 每个资产步骤都带摘要,`--verify` 只读(配合 `--anonymous` 无需 token)。直接 `curl` CN URL 并比对 sha256
+  可完成闭环校验,与标准操作第 4 步一致。
+- 镜像计划属于维护者的资源维护,不是普通加库 PR 的一部分:加库 PR 保持单一上游 URL,维护者在确认上传资产
+  校验通过后,再把该版本条目改写为 `{ GLOBAL, CN }` 并递增 `revision`、写编号注释。
 
 ## 标准操作(以 slug=`eigen`、ver=`5.0.1` 为例)
 
