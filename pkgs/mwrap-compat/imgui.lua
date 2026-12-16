@@ -12,10 +12,14 @@ package = {
 
     xpm = {
         linux = {
-            -- No CN mirror credentials: use upstream URLs for the new releases.
             ["1.93.0"] = {
-                url    = "https://github.com/ocornut/imgui/archive/refs/tags/v1.93.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/ocornut/imgui/archive/refs/tags/v1.93.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/imgui/releases/download/1.93.0/imgui-1.93.0.tar.gz",
+                },
                 sha256 = "f7bf6bc76e5d79d40d751096663e6c5d18daf08129dd52e7f7b09e4251c8eeee",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.93.0-docking"] = {
                 url    = {

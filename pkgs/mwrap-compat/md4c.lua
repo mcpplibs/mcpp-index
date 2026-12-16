@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.md4c — MD4C Markdown parser for C.
 -- Single-source ANSI C library, no dependencies.
 -- EUI-NEO uses this for Markdown rendering via `#include "md4c.h"`.
@@ -13,18 +16,16 @@ package = {
     repo        = "https://github.com/mity/md4c",
     type        = "package",
 
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/mity/md4c/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
-
     xpm = {
         linux = {
             ["0.5.3"] = {
-                url    = "https://github.com/mity/md4c/archive/refs/tags/release-0.5.3.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mity/md4c/archive/refs/tags/release-0.5.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/md4c/releases/download/0.5.3/md4c-0.5.3.tar.gz",
+                },
                 sha256 = "353c346f376b87c954a13f3415ede2d51264cc61dc5abcd38ff1d2aa0d059b9e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.6.0"] = {
                 url    = {
@@ -46,6 +47,10 @@ package = {
         c_standard   = "c99",
         include_dirs = { "*/src" },
         sources      = { "*/src/md4c.c" },
+        features     = {
+            -- md4c-html, upstream's second library: the HTML renderer over the parser.
+            ["html"] = { sources = { "*/src/md4c-html.c", "*/src/entity.c" } },
+        },
         targets      = { ["md4c"] = { kind = "lib" } },
         deps         = {},
     },
