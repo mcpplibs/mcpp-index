@@ -20,7 +20,14 @@ package = {
     },
 
     xpm = {
-        linux   = { ["0.7.0"] = { url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz", sha256 = "10f82d9396ffe16fb9a0dba9744a18297733fe679d51fa2d21d0caf2680b188b" } },
+        linux = {
+            ["0.7.0"] = {
+                url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz",
+                sha256 = "776b24fa67259554213aa898dde6333b0c7f804e952bdd43d79f7a74c47fa893",
+                -- 1: rebuilt tag archive with transitive header dependencies and smaller BMI surfaces.
+                revision = 1,
+            },
+        },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },
