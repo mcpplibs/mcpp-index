@@ -57,9 +57,13 @@ package = {
     xpm = {
         linux = {
             ["2026.12.11"] = {
-                -- The upstream archive only: a CN mirror (gitcode mcpp-res) is added by a maintainer, not by the author.
-                url    = "https://github.com/nothings/stb/archive/21866938dc8288aec83f31bb02e655a0d3847cd7.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/nothings/stb/archive/21866938dc8288aec83f31bb02e655a0d3847cd7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/stb/releases/download/2026.12.11/stb-2026.12.11.tar.gz",
+                },
                 sha256 = "53acae7521c3456309e5ca44a738819040e2c458b1a8e808d2950abbea5e146c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

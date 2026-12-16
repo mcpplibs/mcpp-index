@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.tinygltf — syoyo/tinygltf v3 C11-first glTF 2.0 loader and writer.
 -- Three-file archive root layout: tiny_gltf_v3.h, tiny_gltf_v3.c, and
 -- tinygltf_json_c.h. `default` implies `fs` (defines TINYGLTF3_ENABLE_FS so
@@ -16,13 +19,6 @@ package = {
     licenses    = {"MIT"},
     repo        = "https://github.com/syoyo/tinygltf",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/syoyo/tinygltf/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {
