@@ -38,8 +38,9 @@ cross-package dependencies by index version instead of archive-relative
 
 ## Descriptor and workspace changes
 
-- `pkgs/s/skl.abix*.lua`: append `0.7.1` to `xpm.linux`; keep `0.7.0` and its
-  digest. Add a note explaining the version-dependency manifest change.
+- `pkgs/s/skl.abix*.lua`: append `0.7.1` to `xpm.linux`; preserve `0.7.0`
+  with the upstream `revision = 1` refreshed archive digest. Add a note
+  explaining the version-dependency manifest change.
 - `pkgs/s/skl.epcd*.lua`: append `0.2.1` to `xpm.linux`; keep `0.2.0` and its
   digest. Add `extensions.autoupdate` and update the snapshot comment.
 - Consumer members under `tests/examples/abix-*` and `tests/examples/epcd-*`
@@ -69,4 +70,5 @@ cross-package dependencies by index version instead of archive-relative
   lines.
 - `python3 tests/install_every_version.py --mcpp mcpp <new-version descriptors>`
   — all 27 new entries (`skl.abix.*@0.7.1`, `skl.epcd.*@0.2.1`) install. The
-  `0.7.0`/`0.2.0` entries keep their original URLs and digests unchanged.
+  `0.7.0`/`0.2.0` entries keep their existing URLs; ABIX `0.7.0` retains
+  upstream's refreshed archive digest and `revision = 1`.

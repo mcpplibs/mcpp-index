@@ -5,7 +5,7 @@
 - **Upstream**: https://github.com/Sukanle/ABIX
 - **Tag / version**: `v0.7.0` / `0.7.0`
 - **Archive**: `https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz`
-- **SHA256**: `10f82d9396ffe16fb9a0dba9744a18297733fe679d51fa2d21d0caf2680b188b`
+- **SHA256**: `776b24fa67259554213aa898dde6333b0c7f804e952bdd43d79f7a74c47fa893`
 - **Shape**: Form A (`mcpp = "*/packages/<member>/mcpp.toml"`), one archive backing
   all 23 public package entries
 - **Namespace**: the umbrella package is `skl.abix` (`namespace = "skl"`,

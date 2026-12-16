@@ -1,0 +1,33 @@
+// The CMake exception lane, driven from build.mcpp with the official
+// deps-cmake plugin. LLVM_DIR comes from llvm.dev's farm and Clang_DIR from
+// llvm.libclang's; the subproject is built with the toolset mcpp resolved.
+import std.compat;
+import mcpp;
+import mcpp.deps.cmake;
+
+namespace fs = std::filesystem;
+
+int main() {
+    if (std::string(mcpp::target_os()) != "linux") return 0;
+
+    const fs::path llvm_kit =
+        fs::path(mcpp::dep_dir("llvm.dev")) / "mcpp_generated/llvm_dev";
+    const fs::path clang_kit =
+        fs::path(mcpp::dep_dir("llvm.libclang")) / "mcpp_generated/llvm_libclang";
+    if (!fs::exists(llvm_kit / "lib/cmake/llvm/LLVMConfig.cmake")
+        || !fs::exists(clang_kit / "lib/cmake/clang/ClangConfig.cmake")) {
+        std::println(std::cerr, "llvm-libclang-cmake: the llvm.dev/llvm.libclang CMake farms are missing");
+        return 1;
+    }
+
+    mcpp::deps::cmake::options o;
+    o.source      = "cmake";
+    o.name        = "llvm_cmake_probe";
+    o.prefix_path = { llvm_kit.generic_string(), clang_kit.generic_string() };
+    o.cache_args  = {
+        "-DLLVM_DIR=" + (llvm_kit / "lib/cmake/llvm").generic_string(),
+        "-DClang_DIR=" + (clang_kit / "lib/cmake/clang").generic_string(),
+    };
+    o.libraries   = { "llvm_cmake_probe" };
+    return mcpp::deps::cmake::use(o) ? 0 : 1;
+}
