@@ -4,9 +4,9 @@
 -- One archive backs every EPCD package entry; this descriptor points at the
 -- workspace member at packages/capi/mcpp.toml.
 --
--- The upstream has no release tag yet, so this version pins the commit snapshot
--- 963762976c2cbf0afb9c434f48ee2b9c4a67b5f3; autoupdate is intentionally absent
--- until a release tag exists.
+-- 0.2.0 pinned the commit snapshot 963762976c2cbf0afb9c434f48ee2b9c4a67b5f3
+-- before a release tag existed. 0.2.1 is the first tagged release; its package
+-- manifests declare inter-package dependencies by version.
 package = {
     spec = "1",
     namespace = "skl.epcd",
@@ -16,8 +16,18 @@ package = {
     repo = "https://github.com/Sukanle/EPCD",
     type = "package",
 
+    extensions = {
+        autoupdate = {
+            tag = "v${version}",
+            url = "https://github.com/Sukanle/EPCD/archive/refs/tags/${tag}.tar.gz",
+        },
+    },
+
     xpm = {
-        linux   = { ["0.2.0"] = { url = "https://github.com/Sukanle/EPCD/archive/963762976c2cbf0afb9c434f48ee2b9c4a67b5f3.tar.gz", sha256 = "b434ad6cfc841d48e6623ded7a326cd9595cb99a147300f805f06e55098692be" } },
+        linux   = {
+            ["0.2.0"] = { url = "https://github.com/Sukanle/EPCD/archive/963762976c2cbf0afb9c434f48ee2b9c4a67b5f3.tar.gz", sha256 = "b434ad6cfc841d48e6623ded7a326cd9595cb99a147300f805f06e55098692be" },
+            ["0.2.1"] = { url = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.2.1.tar.gz", sha256 = "bd4000afffa1b8218b983aa006f79148e3f66c6bfa99be2b514d5ffa69b921a1" },
+        },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },
