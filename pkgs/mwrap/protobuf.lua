@@ -10,8 +10,7 @@
 -- `codegen` (protoc and the mcpplibs.protogen build rule, re-exported, so a
 -- consumer's build.mcpp says `protogen::generate_all()`). The wrapper's own CI
 -- covers Linux, macOS, Windows and the Web (wasm32-emscripten, tests under
--- node); `codegen` on Linux and macOS (compat.protobuf 35.1 does not build
--- protoc on Windows).
+-- node). The codegen feature uses the native protoc host tool.
 package = {
     spec = "1",
     namespace = "mcpplibs.mwrap",
