@@ -591,9 +591,6 @@ int main(int argc, char** argv) {
             -- hand users a failure with no explanation. Left off until the
             -- sub-build issue is diagnosed on a windows host; nothing else about
             -- this descriptor is windows-gated.
-            targets = {
-                ["protobuf"] = { kind = "lib" },
-            },
         },
     },
 }
