@@ -1503,8 +1503,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     # One shard is a fraction of the work, so this is a real ceiling rather
     # than the thing that decides whether the job finishes (a full linux run
-    # used to hit 150 exactly and get cancelled).
-    timeout-minutes: 90
+    # used to hit 150 exactly and get cancelled). 120 minutes: a macOS shard
+    # carrying protobuf-codegen builds both protoc and protoc-gen-cppm (the
+    # installed codegen template, then the workspace member) cold, and the
+    # 35.1.1 run spent 28 min in the template step before its 49 min test step
+    # hit the old 90 minute ceiling.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       # Whole matrix from `select`: the shard count is per-platform, because it
@@ -2017,7 +2021,7 @@ jobs:
         run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.protobuf --deploy
 
       - name: Installed protobuf wrapper archive, codegen template (protoc through the protogen rule)
-        if: contains(format(' {0} ', env.MEMBERS), ' protobuf-codegen ') && matrix.toolchain == 'default' && runner.os != 'Windows'
+        if: contains(format(' {0} ', env.MEMBERS), ' protobuf-codegen ') && matrix.toolchain == 'default'
         shell: bash
         run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.protobuf --template codegen
 

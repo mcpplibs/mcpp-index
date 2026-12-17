@@ -186,7 +186,87 @@ package = {
             "*/third_party/utf8_range/utf8_range.c",
         },
 
+        generated_files = {
+            ["mcpp_generated/protoc-gen-cppm.cc"] = [==[
+// protoc plugin for protobuf 35.1. Use libprotoc's own C++ spelling rules.
+#include <google/protobuf/compiler/code_generator.h>
+#include <google/protobuf/compiler/cpp/names.h>
+#include <google/protobuf/compiler/plugin.h>
+#include <google/protobuf/descriptor.pb.h>
+#include <google/protobuf/io/printer.h>
+#include <memory>
+#include <string>
+
+namespace gpb = google::protobuf;
+namespace compiler = gpb::compiler;
+namespace cpp = compiler::cpp;
+
+class ModuleGenerator final : public compiler::CodeGenerator {
+ public:
+  uint64_t GetSupportedFeatures() const override {
+    return FEATURE_PROTO3_OPTIONAL | FEATURE_SUPPORTS_EDITIONS;
+  }
+  gpb::Edition GetMinimumEdition() const override { return compiler::ProtocMinimumEdition(); }
+  gpb::Edition GetMaximumEdition() const override { return compiler::ProtocMaximumEdition(); }
+
+  bool Generate(const gpb::FileDescriptor* file, const std::string& module,
+                compiler::GeneratorContext* context, std::string* error) const override {
+    const auto base = cpp::StripProto(file->name());
+    if (module.empty()) {
+      std::unique_ptr<gpb::io::ZeroCopyOutputStream> out(context->Open(base + ".pb.h"));
+      gpb::io::Printer printer(out.get());
+      printer.PrintRaw("#pragma once\n#include <mwrap/protobuf/prelude.hpp>\n"
+                       "#include \"mwrap_detail/" + base + ".pb.h\"\n");
+      return !printer.failed();
+    }
+    if (module.find_first_not_of(
+          "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.") != std::string::npos) {
+      *error = "expected a C++ module name";
+      return false;
+    }
+    const auto ns = cpp::Namespace(file);
+    std::string code = "module;\n"
+                       "#include <mwrap/protobuf/prelude.hpp>\n\n"
+                       "#include \"" + base + ".pb.h\"\n"
+                       "#include <mwrap/protobuf/epilogue.hpp>\n\nexport module " + module + ";\n";
+    if (!ns.empty()) code += "export namespace " + ns.substr(2) + " {\n";
+    auto expose = [&](const std::string& name) {
+      if (ns.empty()) code += "export ";
+      code += "using " + name + ";\n";
+    };
+    for (int i = 0; i < file->message_type_count(); ++i)
+      expose(cpp::QualifiedClassName(file->message_type(i)));
+    for (int i = 0; i < file->enum_type_count(); ++i) {
+      const auto* e = file->enum_type(i);
+      const auto type = cpp::QualifiedClassName(e);
+      expose(type);
+      for (int j = 0; j < e->value_count(); ++j)
+        expose(ns + "::" + cpp::EnumValueName(e->value(j)));
+      for (auto suffix : {"_IsValid", "_Name", "_Parse"}) expose(type + suffix);
+    }
+    for (int i = 0; i < file->extension_count(); ++i)
+      expose(cpp::QualifiedExtensionName(file->extension(i)));
+    if (!ns.empty()) code += "}\n";
+    std::unique_ptr<gpb::io::ZeroCopyOutputStream> out(context->Open(base + ".pb.cppm"));
+    gpb::io::Printer printer(out.get());
+    printer.PrintRaw(code);
+    return !printer.failed();
+  }
+};
+
+int main(int argc, char** argv) {
+  ModuleGenerator generator;
+  return compiler::PluginMain(argc, argv, &generator);
+}
+]==],
+        },
+
         targets = {
+            ["protoc-gen-cppm"] = {
+                kind = "bin",
+                main = "mcpp_generated/protoc-gen-cppm.cc",
+                required_features = { "protoc", "upb" },
+            },
             ["protobuf"] = { kind = "lib" },
             -- #355 (mcpp 2026.8.5.1+): protoc as a HOST tool a consumer can ask
             -- for, so it never has to supply a matching one by hand:
@@ -483,37 +563,9 @@ package = {
             -- std::min/std::max throughout. Upstream's CMake does not spell
             -- NOMINMAX out because its Abseil dependency's copts already do;
             -- here each package carries its own compile flags, so it has to be
-            -- stated. No extra import libs: -ladvapi32 arrives with abseil.
+            -- stated. protoc uses CommandLineToArgvW in compiler/main.cc.
+            ldflags = { "-lshell32" },
             cxxflags = { "-DNOMINMAX", "-DWIN32_LEAN_AND_MEAN", "-D_CRT_SECURE_NO_WARNINGS" },
-
-            -- NO `protoc` TARGET ON WINDOWS — a platform `targets` replaces the
-            -- top-level one, so this drops the tool while keeping the library.
-            --
-            -- Not a protobuf problem and not a flags problem: the tool SUB-BUILD
-            -- fails there. In the same CI run, tests/examples/protobuf,
-            -- protobuf-upb and protobuf-gzip all pass on windows — the very same
-            -- abseil + protobuf sources, built as an ordinary dependency. Only
-            -- the sub-build dies, and only on three abseil TUs whose `.ddi` scan
-            -- outputs never appear:
-            --
-            --   error: building host tool 'compat.protobuf:protoc' failed
-            --   error: cannot read 'obj/compat_abseil/…/absl/time/internal/test_util.cc.ddi'
-            --   …/cctz/src/time_zone_posix.cc.ddi, …/cctz/src/zone_info_source.cc.ddi
-            --
-            -- It is NOT path length (MAX_PATH was the obvious guess and it is
-            -- wrong: those three relative paths are 31/46/47 chars, while
-            -- absl/container/internal/hashtablez_sampler_force_weak_definition.cc
-            -- at 67 compiles fine in the same sub-build). The sub-build's inner
-            -- ninja output is summarized, so the underlying scan error is not in
-            -- the log and the cause is UNKNOWN.
-            --
-            -- Declaring the target on a platform where it cannot be built would
-            -- hand users a failure with no explanation. Left off until the
-            -- sub-build issue is diagnosed on a windows host; nothing else about
-            -- this descriptor is windows-gated.
-            targets = {
-                ["protobuf"] = { kind = "lib" },
-            },
         },
     },
 }
