@@ -1,6 +1,6 @@
 // llvm.dev: parse and verify LLVM IR through the kit's libLLVM, using the
 // farm include dirs and link flags the package declares.
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 #include <llvm/AsmParser/Parser.h>
 #include <llvm/Config/llvm-config.h>
 #include <llvm/IR/BasicBlock.h>

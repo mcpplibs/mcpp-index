@@ -8,7 +8,8 @@ import mcpp.deps.cmake;
 namespace fs = std::filesystem;
 
 int main() {
-    if (std::string(mcpp::target_os()) != "linux") return 0;
+    const std::string os = mcpp::target_os();
+    if (os != "linux" && os != "macos") return 0;
 
     const fs::path llvm_kit =
         fs::path(mcpp::dep_dir("llvm.dev")) / "mcpp_generated/llvm_dev";
