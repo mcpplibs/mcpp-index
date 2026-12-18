@@ -42,6 +42,11 @@ package = {
                 url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.17.1.tar.gz",
                 sha256 = "177e64bd6f784b50927d0a39b8b16f2d841e51db3338ff34b7a68917e0fedd8e",
             },
+            ["2026.12.18.1"] = {
+                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
+                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.18.1.tar.gz",
+                sha256 = "238ac3addb53ba5ea7f61492010ce24396bb53225bb3ff6172d98cb43c0a54b0",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
