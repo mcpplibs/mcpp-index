@@ -439,6 +439,29 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 with self.assertRaisesRegex(RuntimeError, "existing version removed"):
                     ci.audit("HEAD~2", root / "coverage.json")
 
+    def test_mysql_namespace_move_preserves_published_versions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "pkgs/compat/libmysqlclient.lua"
+            new = root / "pkgs/m/mysql.libmysqlclient.lua"
+            old.parent.mkdir(parents=True)
+            new.parent.mkdir()
+            old.write_text(descriptor("libmysqlclient"))
+            for args in (("init",), ("add", "."), ("commit", "-m", "baseline")):
+                subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                                *args], cwd=root, check=True, capture_output=True)
+            text = old.read_text().replace('namespace = "compat"', 'namespace = "mysql"')
+            old.unlink()
+            with patch.object(ci, "ROOT", root):
+                new.write_text(text)
+                ci.audit("HEAD", root / "coverage.json")
+                new.write_text(text.replace('["1.0.0"]', '["2.0.0"]'))
+                with self.assertRaisesRegex(RuntimeError, "existing version removed"):
+                    ci.audit("HEAD", root / "coverage.json")
+                new.unlink()
+                with self.assertRaisesRegex(RuntimeError, "existing descriptors removed"):
+                    ci.audit("HEAD", root / "coverage.json")
+
     def test_revision_allows_packaging_fix_but_not_resource_drift(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

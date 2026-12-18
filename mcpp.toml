@@ -196,6 +196,7 @@ members = [
     "tests/examples/libmysqlclient",
     "tests/examples/mwrap",
     "tests/examples/mysql-connector-cpp",
+    "tests/examples/mysql-connector-cpp-jdbc",
     "tests/examples/nlohmann.json",
     "tests/examples/nghttp2",
     "tests/examples/nghttp3",

@@ -3,25 +3,25 @@ name = "libmysqlclient-tests"
 version = "0.1.0"
 
 # libmysqlclient 的源码构建在 Linux、macOS 和 Windows 上都执行真实断言。
-[target.'cfg(linux)'.dependencies.compat]
+[target.'cfg(linux)'.dependencies.mysql]
 libmysqlclient = "8.4.6"
 
 [target.'cfg(linux)'.build]
 cxxflags = ["-DHAVE_LIBMYSQLCLIENT=1"]
 
-[target.'cfg(macos)'.dependencies.compat]
+[target.'cfg(macos)'.dependencies.mysql]
 libmysqlclient = "8.4.6"
 
 [target.'cfg(macos)'.build]
 cxxflags = ["-DHAVE_LIBMYSQLCLIENT=1"]
 
 # Windows 也必须执行真实客户端 ABI 和运行时句柄断言。
-[target.'cfg(windows)'.dependencies.compat]
+[target.'cfg(windows)'.dependencies.mysql]
 libmysqlclient = "8.4.6"
 
 [target.'cfg(windows)'.build]
 cxxflags = ["-DHAVE_LIBMYSQLCLIENT=1"]
 
-# The candidate index: this checkout (compat.*), not the published one.
+# The candidate index: this checkout (mysql.*), not the published one.
 [indices]
-compat = { path = "../../.." }
+mysql = { path = "../../.." }
