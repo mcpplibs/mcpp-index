@@ -241,36 +241,24 @@ jobs:
           TOOLCHAIN: ${{ matrix.toolchain }}
           PACKAGE: ${{ matrix.id }}
         run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # mcpp 2026.12.13.2 bundles xlings 2026.12.5.3, which cannot read
+            # the current xim-pkgindex snapshot, and curl.se/windows rotated
+            # dl-8.21.0_7 while xim:wix@5.0.2-1 (pulled by mcpp.plugins
+            # dist-wix on Windows) still pins xim:curl@8.21.0. Upgrade xlings
+            # and let it install the pinned curl from the current index, whose
+            # curl entry carries the Wayback mirror fallback.
+            xlings_home="$(cygpath -u "$MCPP_HOME")/registry"
+            export XLINGS_HOME="$(cygpath -m "$xlings_home")"
+            export PATH="$xlings_home/bin:$PATH"
+            xlings self update
+            xlings update
+            xlings install xim:curl@8.21.0 -g -y --no-declare
+          fi
           "$MCPP" index update
           # Refresh replaces the candidate with the published snapshot.
           # Apply the candidate last, to both descriptor reader and installer.
           python tests/prepare_builtin_index.py --home "$MCPP_HOME"
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            python - <<'PY'
-          import hashlib, os, shutil, subprocess
-          from pathlib import Path
-          sha = "e469dcdb219d0eca9236b01c7e4bb34fe04af3d4036d350829178dc60f241ae4"
-          name = "curl-8.21.0_7-win64-mingw.zip"
-          primary = f"https://curl.se/windows/dl-8.21.0_7/{name}"
-          fallback = f"https://web.archive.org/web/20260823203042id_/{primary}"
-          runtimedir = Path.home() / ".mcpp/registry/data/runtimedir"
-          targets = [runtimedir / name, runtimedir / "downloads" / sha / name]
-          digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else ""
-          if not all(digest(t) == sha for t in targets):
-              tmp = Path(os.environ["RUNNER_TEMP"]) / name
-              if subprocess.run(["curl", "-fsSL", "--retry", "2", "-o", str(tmp), primary],
-                                stderr=subprocess.DEVNULL).returncode != 0:
-                  subprocess.run(["curl", "-fsSL", "--retry", "4", "--retry-all-errors",
-                                  "--retry-delay", "5", "-o", str(tmp), fallback], check=True)
-              got = digest(tmp)
-              if got != sha:
-                  raise SystemExit(f"::error::unexpected sha256 for {name}: {got} (expected {sha})")
-              for t in targets:
-                  t.parent.mkdir(parents=True, exist_ok=True)
-                  shutil.copy2(tmp, t)
-              tmp.unlink(missing_ok=True)
-          PY
-          fi
           if [[ "$TOOLCHAIN" != default ]]; then
             "$MCPP" toolchain install "$TOOLCHAIN"
             "$MCPP" toolchain default "$TOOLCHAIN"

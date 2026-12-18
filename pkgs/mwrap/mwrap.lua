@@ -18,29 +18,63 @@ package = {
     xpm = {
         linux = {
             ["2026.12.12.1"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.12.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.12.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.12.1/mwrap-2026.12.12.1.tar.gz",
+                },
                 sha256 = "f78f48237c64952723ea900fa5d2703d792c9c89bcb67e7e04b53b49da089bc5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.12.12.2"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.12.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.12.2.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.12.2/mwrap-2026.12.12.2.tar.gz",
+                },
                 sha256 = "e2ab160f9a8d648a75334e29d01c309fbfb855218ff61587a7d9d78788983b8a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.12.13.1"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.13.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.13.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.13.1/mwrap-2026.12.13.1.tar.gz",
+                },
                 sha256 = "066be0ccc750d86f6d78b52e7c12526f4173f388f599ac4d3977decbb7504a48",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.12.14.1"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.14.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.14.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.14.1/mwrap-2026.12.14.1.tar.gz",
+                },
                 sha256 = "9ae1d3ace472c255465b0825181992486b7df799222e199b7c6cac96704e1c85",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.12.17.1"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.17.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.17.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.17.1/mwrap-2026.12.17.1.tar.gz",
+                },
                 sha256 = "177e64bd6f784b50927d0a39b8b16f2d841e51db3338ff34b7a68917e0fedd8e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+            ["2026.12.18.1"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.18.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.18.1/mwrap-2026.12.18.1.tar.gz",
+                },
+                sha256 = "238ac3addb53ba5ea7f61492010ce24396bb53225bb3ff6172d98cb43c0a54b0",
+            },
+            ["2026.12.18.2"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.18.2.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.18.2/mwrap-2026.12.18.2.tar.gz",
+                },
+                sha256 = "c6b70b878af1ae78957e0f5db5b4083f79fda9c6c6ed715612b3eac366710ec0",
             },
         },
         macosx = { ref = "linux" },

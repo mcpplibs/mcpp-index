@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.recastnavigation — Recast 与 Detour，大量上线游戏背后共用的导航
 -- 网格工具集：Recast 负责把关卡几何烘成导航网格，Detour 负责在网格上跑
 -- 运行时寻路。
@@ -45,10 +48,7 @@
 -- 得到「库按一种方式编、消费者按另一种方式编」的 ODR/ABI 分裂——失败
 -- 既晚又难查。因此两者保持上游默认（OFF），这也是所有二进制发行版的取值。
 --
--- 镜像：暂无 CN 镜像。发布需要 mcpp-res 的写权限，编写本描述符时没有，
--- 所以 url 写成纯字符串；CN 用户回落到 GitHub。有 gtc 权限的维护者可以
--- 改成惯用的 { GLOBAL = ..., CN = ... } 表——要上传的 tarball 与 GLOBAL
--- 那份逐字节一致，因此下面的 sha256 不变。
+-- 镜像：GLOBAL 与 CN（gitcode mcpp-res）逐字节一致，sha256 不变。
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -57,13 +57,6 @@ package = {
     licenses    = {"Zlib"},
     repo        = "https://github.com/recastnavigation/recastnavigation",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/recastnavigation/recastnavigation/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {
