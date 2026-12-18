@@ -1,0 +1,9 @@
+[package]
+name = "icu-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+icu = "78.3"
+
+[indices]
+compat = { path = "../../.." }

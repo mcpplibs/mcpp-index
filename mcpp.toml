@@ -177,6 +177,7 @@ members = [
     "tests/examples/grpc-module",
     "tests/examples/glfw",
     "tests/examples/gui-stack",
+    "tests/examples/icu",
     "tests/examples/imgui",
     "tests/examples/imgui-module",
     "tests/examples/imgui-window",
