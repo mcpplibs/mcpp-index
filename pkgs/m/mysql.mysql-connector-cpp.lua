@@ -21,7 +21,7 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0.tar.gz",
                 },
                 sha256 = "b2299862eefc33fd71c0aac68328305671805fc955e6bd2578ef205c10f98550",
-                revision = 6,
+                revision = 7,
             },
         },
         macosx = {
@@ -205,7 +205,7 @@ function install()
     -- The external build drops the count after --parallel. Limit nested jobs.
     replace(path.join(src, "cdk/cmake/dependency.cmake"), "-DOPTS=${build_opt}", "-DOPTS=")
     if windows then
-        -- Protobuf object paths exceed MAX_PATH under the nested xlings source tree.
+        -- Keep both MSVC input and output paths short under the xlings download cache.
         build = quote("%MYSQL_CPP_BUILD%")
         local ninja = pkginfo.build_dep("xim:ninja")
         options = options .. " -G Ninja -DCMAKE_MAKE_PROGRAM=" .. quote(path.join(ninja.path, "ninja.exe"))
@@ -240,13 +240,19 @@ function install()
         end
     end
     cmake = quote(cmake)
+    if windows then
+        local short_src = "%MYSQL_CPP_BUILD%/src"
+        table.insert(commands, cmake .. " -E copy_directory " .. quote(src) .. " " .. quote(short_src))
+        src = short_src
+        build = quote("%MYSQL_CPP_BUILD%/build")
+    end
     table.insert(commands, cmake .. " -S " .. quote(src) .. " -B " .. build .. options)
     table.insert(commands, cmake .. " --build " .. build .. " --target connector --parallel " .. jobs)
     for _, component in ipairs({"XDevAPIDev", "JDBCDev"}) do
         table.insert(commands, cmake .. " --install " .. build .. " --component " .. component)
     end
     if windows then
-        table.insert(commands, 'rmdir /s /q ' .. build)
+        table.insert(commands, 'rmdir /s /q "%MYSQL_CPP_BUILD%"')
     end
     local script = path.join(prefix, windows and "build.bat" or "build.sh")
     local logf = path.join(prefix, "mcpp_mysql_connector_cpp_build.log")
