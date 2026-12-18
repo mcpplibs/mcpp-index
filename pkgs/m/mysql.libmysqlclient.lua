@@ -14,7 +14,7 @@ package = {
             ["8.4.6"] = {
                 url = "https://gitcode.com/wellwei/libmysqlclient/releases/download/8.4.6/libmysqlclient-8.4.6.tar.gz",
                 sha256 = "536300b0a5f5bbc6a28877dda1fa4e54ae646ad88d9a611fef22c0e39549bc84",
-                revision = 4,
+                revision = 5,
             },
         },
         macosx = { ref = "linux", deps = { "compat:openssl@3.5.9", "xim:cmake@latest" } },
@@ -80,13 +80,25 @@ function install()
         end
     end
     local jobs = tonumber(os.getenv("MCPP_JOBS")) or 4
-    local commands = {
-        quote(cmake) .. " -S " .. quote(src) .. " -B " .. build .. options,
-        quote(cmake) .. " --build " .. build .. " --config Release --target mysqlclient --parallel " .. jobs,
-        quote(cmake) .. " --install " .. build .. " --config Release --prefix " .. quote(prefix),
-    }
+    local commands = {}
+    cmake = quote(cmake)
     if windows then
-        table.insert(commands, 1, [=[if not defined VSCMD_VER for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"]=])
+        -- Keep MSVC source, object and compiler probe PDB paths below MAX_PATH.
+        local short_src = "%MYSQL_CLIENT_ROOT%/src"
+        build = quote("%MYSQL_CLIENT_ROOT%/build")
+        commands = {
+            'set "MYSQL_CLIENT_ROOT=%TEMP%\\mcpp-client-%RANDOM%-%RANDOM%"',
+            'mkdir "%MYSQL_CLIENT_ROOT%"',
+            [=[if not defined VSCMD_VER for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"]=],
+            cmake .. " -E copy_directory " .. quote(src) .. " " .. quote(short_src),
+        }
+        src = short_src
+    end
+    table.insert(commands, cmake .. " -S " .. quote(src) .. " -B " .. build .. options)
+    table.insert(commands, cmake .. " --build " .. build .. " --config Release --target mysqlclient --parallel " .. jobs)
+    table.insert(commands, cmake .. " --install " .. build .. " --config Release --prefix " .. quote(prefix))
+    if windows then
+        table.insert(commands, 'rmdir /s /q "%MYSQL_CLIENT_ROOT%"')
     end
     local logfile = path.join(prefix, "mcpp_mysqlclient_build.log")
     local script = path.join(prefix, windows and "build.bat" or "build.sh")
