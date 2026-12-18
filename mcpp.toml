@@ -41,6 +41,7 @@ members = [
     "tests/mwrap/xxhash-digest",
     "tests/mwrap/meshoptimizer-simplify",
     "tests/mwrap/cgltf-inspect",
+    "tests/mwrap/tinygltf-parse",
     "tests/mwrap/manifold-boolean",
     "tests/mwrap/jolt-world",
     "tests/mwrap/recastnavigation-path",

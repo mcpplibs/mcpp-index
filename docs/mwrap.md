@@ -26,7 +26,9 @@ mwrap wrappers come in two hosting classes. The enforced core is the
 **official-keyword boundary**: the `mcpplibs.mwrap` namespace and
 mcpplibs-org hosting belong to official wrappers only. A package declaring
 `mcpplibs.mwrap.<lib>` must have its repo and GLOBAL download URLs actually
-under the mcpplibs org (`github.com/mcpplibs/<...>-m`);
+under the mcpplibs org. Standalone wrappers use `github.com/mcpplibs/<...>-m`.
+A built-in such as `mcpplibs.mwrap.tinygltf` may forward its matching feature to
+`mcpplibs.mwrap` and must reuse the collection’s indexed release URLs and digest.
 `tests/check_mwrap_repo_identity.lua` rejects violations in lint, so
 non-official wrappers cannot squat the official package names, namespaces or
 module names. Personal/third-party-style wrappers isolate themselves by using
@@ -35,14 +37,14 @@ file name MUST carry the owner prefix (`pkgs/mwrap/<owner>.<lib>.lua`,
 enforced — the prefix is the visible non-official marker in the flat
 directory). Everything else in the personal shape — repo `<owner>/<...>-m`,
 URL ownership — is a RECOMMENDATION: reported as `::warning`, never failing
-lint. CN mirrors point at gitcode `mcpp-res` and are exempt:
+lint. Standalone CN mirrors use GitCode `mcpp-res`. Built-ins reuse the collection mirror.
 
 | | official | personal / third-party |
 |---|---|---|
-| Repository hosting | `mcpplibs/<lib>-m` (the org, enforced) | `<owner>/<lib>-m` (the owner's own account or org, recommended) |
+| Repository hosting | `mcpplibs/<lib>-m` or the official `mcpplibs/mwrap` collection | `<owner>/<lib>-m` (the owner's own account or org, recommended) |
 | Package identity | `mcpplibs.mwrap.<lib>` | `<owner>.mwrap.<lib>` (owner lower-case, disjoint from official keywords) |
 | Descriptor file | `pkgs/mwrap/<lib>.lua` (enforced) | `pkgs/mwrap/<owner>.<lib>.lua` (owner prefix, enforced) |
-| GLOBAL download URLs | `github.com/mcpplibs/<...>-m/…` (enforced) | `github.com/<owner>/<...>-m/…` (recommended) |
+| GLOBAL download URLs | Official wrapper or indexed collection archive | `github.com/<owner>/<...>-m/…` (recommended) |
 | Root module / C++ namespace | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
 
 - The short name and the repo slug may keep legacy variants (`llamacpp` ↔

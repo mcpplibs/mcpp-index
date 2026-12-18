@@ -10,8 +10,9 @@
 --
 --   namespace = "mcpplibs.mwrap"  →  HARD requirements
 --     - descriptor lives in pkgs/mwrap/<name>.lua (flat, one file per lib)
---     - repo is https://github.com/mcpplibs/<...>-m
---     - every GLOBAL / bare-string download URL is under
+--     - standalone repo is https://github.com/mcpplibs/<...>-m
+--     - built-ins forward the matching feature and reuse an indexed collection archive
+--     - every standalone GLOBAL / bare-string download URL is under
 --       https://github.com/mcpplibs/<...>-m/ (CN mirrors on gitcode mcpp-res
 --       are exempt)
 --
@@ -74,6 +75,35 @@ local function github_repo(url)
     return url:lower():match("^https://github%.com/([^/]+)/([^/]+)/")
 end
 
+-- A built-in forwards its own feature and uses a release already published
+-- by the collection. Check the archive even in a single-descriptor PR scan.
+local collection = "https://github.com/mcpplibs/mwrap"
+local function check_builtin(p)
+    local m = type(p.mcpp) == "table" and p.mcpp or {}
+    local feature = (m.features or {})[p.name] or {}
+    if not (m.deps and m.deps["mcpplibs.mwrap"])
+        or not (feature.implies and feature.implies[1] == "mcpplibs.mwrap/" .. p.name) then
+        return "a built-in must depend on mcpplibs.mwrap and forward its own feature"
+    end
+    local env = {import = import}
+    assert(loadfile("pkgs/mwrap/mwrap.lua", "t", env))()
+    local archives = {}
+    for _, release in pairs(env.package.xpm.linux) do
+        archives[release.sha256] = release.url
+    end
+    for _, platform in pairs(p.xpm) do
+        for version, entry in pairs(platform) do
+            if version ~= "ref" and version ~= "deps" then
+                local source = type(entry) == "table" and archives[entry.sha256]
+                if type(source) ~= "table" or type(entry.url) ~= "table"
+                    or entry.url.GLOBAL ~= source.GLOBAL or entry.url.CN ~= source.CN then
+                    return "a built-in must reuse an indexed mcpplibs/mwrap archive and its mirrors"
+                end
+            end
+        end
+    end
+end
+
 for _, path in ipairs(arg) do
     package = nil
     local chunk = loadfile(path, "t")
@@ -122,7 +152,10 @@ for _, path in ipairs(arg) do
             end
 
             local repo = p.repo
-            if type(repo) ~= "string" then
+            if repo == collection and name_ok then
+                local err = check_builtin(p)
+                if err then msgs[#msgs + 1] = err end
+            elseif type(repo) ~= "string" then
                 msgs[#msgs + 1] = "repo must be a string"
             else
                 local host, slug = github_repo(repo .. "/")
@@ -137,7 +170,8 @@ for _, path in ipairs(arg) do
 
             for _, u in ipairs(collect_urls(p)) do
                 local host, slug = github_repo(u)
-                if host ~= "mcpplibs" or not slug or not slug:match("%-m$") then
+                local builtin = repo == collection and slug == "mwrap"
+                if host ~= "mcpplibs" or not slug or not (builtin or slug:match("%-m$")) then
                     msgs[#msgs + 1] = string.format(
                         "download URL %q is not under the mcpplibs org (<...>-m/): an official " ..
                         "mcpplibs.mwrap.<lib> wrapper's GLOBAL sources must be published by the org " ..

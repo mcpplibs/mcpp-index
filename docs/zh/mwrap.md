@@ -22,20 +22,22 @@
 
 mwrap 封装按托管归属分两类。**强制的是官方关键字边界**：`mcpplibs.mwrap` 命名空间与
 mcpplibs 组织托管专属于官方封装——声明 `mcpplibs.mwrap` 的包，其仓库与 GLOBAL 下载
-URL 必须真的在 mcpplibs 组织下（`github.com/mcpplibs/<...>-m`），由
-`tests/check_mwrap_repo_identity.lua` 在 lint 中硬性拦截，防止非官方包冒用官方的包名、
+URL 必须在 mcpplibs 组织下。独立封装使用 `github.com/mcpplibs/<...>-m`。
+像 `mcpplibs.mwrap.tinygltf` 这样的内置模块可将同名功能转发给 `mcpplibs.mwrap`，
+下载地址、镜像和摘要必须与索引中登记的集合包一致。
+`tests/check_mwrap_repo_identity.lua` 负责检查来源，防止非官方包冒用官方的包名、
 命名空间与模块名。个人/第三方风格封装使用自己的前缀 `<owner>.mwrap.<lib>`（owner 全小写）
 即可与官方关键字完全隔离；描述符文件名必须带 owner 前缀（`<owner>.<lib>.lua`，强制——
 这是平铺目录中非官方包的可见标识），其余个人形态（仓库 `<owner>/<...>-m`、URL 归属）
 为规范**推荐**，检查器只给 `::warning` 不拦截。
-CN 镜像指向 gitcode `mcpp-res`，不受此约束：
+独立封装的 CN 镜像使用 GitCode `mcpp-res`，内置模块沿用集合包的镜像。
 
 | | 官方封装 | 个人/第三方封装 |
 |---|---|---|
-| 仓库托管 | `mcpplibs/<lib>-m`（组织下，强制） | `<owner>/<lib>-m`（owner 自己的账号或组织，推荐） |
+| 仓库托管 | `mcpplibs/<lib>-m` 或官方集合仓库 `mcpplibs/mwrap` | `<owner>/<lib>-m`（owner 自己的账号或组织，推荐） |
 | 包身份 | `mcpplibs.mwrap.<lib>` | `<owner>.mwrap.<lib>`（owner 全小写，与官方关键字隔离） |
 | 描述符文件 | `pkgs/mwrap/<lib>.lua`（强制） | `pkgs/mwrap/<owner>.<lib>.lua`（owner 前缀，强制） |
-| GLOBAL 下载 URL | `github.com/mcpplibs/<...>-m/…`（强制） | `github.com/<owner>/<...>-m/…`（推荐） |
+| GLOBAL 下载 URL | 官方独立仓库或索引中登记的集合包 | `github.com/<owner>/<...>-m/…`（推荐） |
 | 根模块 / C++ 命名空间 | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
 
 - 包短名与仓库 slug 允许既有变体（`llamacpp` ↔ `llama.cpp-m`、`basis_universal` ↔
