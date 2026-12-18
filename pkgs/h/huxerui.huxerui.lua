@@ -35,7 +35,7 @@
 -- `xlings.workspace`). Like 0.4.0, 0.5.5 uses the plain GitHub URL without a
 -- CN mirror yet.
 --
--- ── 0.7.0 / 0.7.1 ─────────────────────────────────────────────────────────
+-- ── 0.7.0 / 0.7.1 / 0.8.0 ─────────────────────────────────────────────────
 --
 -- This descriptor skips 0.6.0/0.6.1 (which lacked `mcpp::runtime_search_dir()`
 -- after moving the 36 Linux `xlings.workspace` entries to `provision =
@@ -43,10 +43,12 @@
 -- `mcpp::runtime_search_dir()` for resolved xlings payload directories in
 -- non-host-sysroot mode. `standard = "c++23"`, the `modules/huxerui.cppm` Form A
 -- layout, and the 36-entry Linux GTK/epoxy/glib/libsoup/font pin set remain
--- unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.7.0 and
--- 0.7.1 (macOS title-bar double-click fix and Linux AppImage/doc updates;
--- `mcpp.toml` only bumps `version`) use the plain GitHub URL without a CN
--- mirror yet.
+-- unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.7.0, 0.7.1
+-- (macOS title-bar double-click fix and Linux AppImage/doc updates), and 0.8.0
+-- (new built-in controls SpinBox/RangeSlider/Breadcrumb, desktop global
+-- shortcuts, window geometry/display APIs, external open, single-instance, and
+-- Backdrop GPU repaint; `mcpp.toml` only bumps `version`, `build.mcpp`
+-- unchanged) use the plain GitHub URL without a CN mirror yet.
 --
 -- ── Two fields deliberately DISAGREE with `mcpp emit xpkg` ────────────────
 --
@@ -174,6 +176,10 @@ package = {
             ["0.7.1"] = {
                 url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.1.tar.gz",
                 sha256 = "675cdc082f8944a0b87e1414593df0cf0120a3c77fdc267267df514fe3020699",
+            },
+            ["0.8.0"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.8.0.tar.gz",
+                sha256 = "050f367fa52955b1143b61318893fbe7869a381cb169b6fdf733e292161089b5",
             },
         },
         macosx = { ref = "linux", deps = {} },
