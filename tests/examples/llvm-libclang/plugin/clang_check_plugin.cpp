@@ -2,7 +2,7 @@
 // handler, so an input containing `#pragma llvm_dev_check` compiles only when
 // the plugin is actually loaded by the kit's clang. The build.mcpp check action
 // enforces that with -Werror=unknown-pragmas.
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 
 #include "clang/AST/ASTConsumer.h"
 #include "clang/Frontend/CompilerInstance.h"

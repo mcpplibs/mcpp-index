@@ -1,7 +1,7 @@
 // llvm.libclang: build and inspect a Clang AST through the kit's libclang-cpp,
 // then load the mcpp-built Clang plugin into the kit's own clang. llvm.dev is
 // brought in transitively, so LLVM headers and libLLVM are present.
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 #include <clang/AST/ASTContext.h>
 #include <clang/AST/Decl.h>
 #include <clang/Basic/Version.h>
@@ -10,7 +10,11 @@
 
 #include <dlfcn.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -32,14 +36,69 @@ std::string shell_quote(const std::string& value) {
     return out;
 }
 
-int check_clang_plugin_load() {
+// The file the loaded libclang-cpp was read from. ELF: the object holding a
+// libclang-cpp function. Mach-O: the dyld image named libclang-cpp (an address
+// taken in the executable can be a stub of the executable itself).
+fs::path loaded_libclang_cpp() {
+#if defined(__APPLE__)
+    for (uint32_t i = 0, n = _dyld_image_count(); i < n; ++i) {
+        const char* name = _dyld_get_image_name(i);
+        if (name == nullptr) continue;
+        const fs::path image(name);
+        if (image.filename().generic_string().rfind("libclang-cpp", 0) == 0) return image;
+    }
+    return {};
+#else
     Dl_info info{};
     if (dladdr(reinterpret_cast<void*>(&clang::tooling::buildASTFromCodeWithArgs), &info) == 0
-        || info.dli_fname == nullptr) {
+        || info.dli_fname == nullptr) return {};
+    return fs::path(info.dli_fname);
+#endif
+}
+
+// The running executable's path (`/proc/self/exe`; `_NSGetExecutablePath`).
+fs::path self_executable() {
+#if defined(__APPLE__)
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string buffer(size, '\0');
+    if (_NSGetExecutablePath(buffer.data(), &size) != 0) return {};
+    buffer.resize(std::char_traits<char>::length(buffer.c_str()));
+    std::error_code ec;
+    return fs::canonical(fs::path(buffer), ec);
+#else
+    std::error_code ec;
+    return fs::canonical("/proc/self/exe", ec);
+#endif
+}
+
+// The mcpp-built plugin beside the executable: `libclang_check_plugin.so` on
+// Linux, `.dylib` on macOS.
+fs::path find_plugin(const fs::path& dir) {
+    const std::string suffix =
+#if defined(__APPLE__)
+        ".dylib";
+#else
+        ".so";
+#endif
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator(dir, ec)) {
+        const std::string name = entry.path().filename().generic_string();
+        if (name.find("clang_check_plugin") != std::string::npos
+            && name.size() > suffix.size()
+            && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0
+            && entry.is_regular_file(ec)) return entry.path();
+    }
+    return {};
+}
+
+int check_clang_plugin_load() {
+    const fs::path loaded = loaded_libclang_cpp();
+    if (loaded.empty()) {
         std::fprintf(stderr, "cannot locate the loaded libclang-cpp\n");
         return 5;
     }
-    const fs::path lib = fs::weakly_canonical(fs::path(info.dli_fname));
+    const fs::path lib = fs::weakly_canonical(loaded);
     const fs::path kit_clang = lib.parent_path().parent_path() / "bin" / "clang";
     if (!fs::is_regular_file(kit_clang)) {
         std::fprintf(stderr, "the kit clang is missing beside libclang-cpp: %s\n",
@@ -47,12 +106,11 @@ int check_clang_plugin_load() {
         return 6;
     }
 
-    std::error_code ec;
-    const fs::path self = fs::canonical("/proc/self/exe", ec);
-    const fs::path plugin = self.parent_path() / "libclang_check_plugin.so";
-    if (ec || !fs::is_regular_file(plugin)) {
-        std::fprintf(stderr, "the mcpp-built clang plugin is missing: %s\n",
-                     plugin.generic_string().c_str());
+    const fs::path self = self_executable();
+    const fs::path plugin = self.empty() ? fs::path() : find_plugin(self.parent_path());
+    if (plugin.empty() || !fs::is_regular_file(plugin)) {
+        std::fprintf(stderr, "the mcpp-built clang plugin is missing beside %s\n",
+                     self.generic_string().c_str());
         return 7;
     }
 
@@ -74,6 +132,7 @@ int check_clang_plugin_load() {
         + " -Xclang -plugin -Xclang llvm-dev-check "
         + shell_quote(input.generic_string());
     const int status = std::system(command.c_str());
+    std::error_code ec;
     fs::remove(input, ec);
     if (status != 0) {
         std::fprintf(stderr, "the kit clang did not load the mcpp-built plugin (status %d)\n", status);

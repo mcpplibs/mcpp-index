@@ -13,17 +13,27 @@
 -- Clang lives in `llvm.libclang` (same namespace, same xim kit), so an
 -- LLVM-only consumer never links `libclang-cpp`.
 --
--- ABI. The kit is GCC/libstdc++ built with RTTI on (`glibc >= 2.44`,
--- `gcc-runtime >= 15`). The generated manifest requires
--- `mcpp:c++-abi=libstdc++` and `mcpp:c-abi=glibc`; a libc++ graph (including
--- `llvm.libcxx`) is refused before compilation. `llvm.libcxx` remains the
+-- ABI, per platform (the generated manifest is written by install() for the
+-- host it runs on):
+--   Linux x86_64/aarch64  GCC/libstdc++ kit, RTTI on (`glibc >= 2.44`,
+--                         `gcc-runtime >= 15`):
+--                         `mcpp:c++-abi=libstdc++`, `mcpp:c-abi=glibc`
+--   macOS arm64           Apple Clang + Xcode's libc++ kit, RTTI on,
+--                         deployment target 14.0:
+--                         `mcpp:c++-abi=libc++`, `mcpp:c-abi=libSystem`
+-- A graph resolving the other C++ ABI (on Linux a libc++ one, `llvm.libcxx`
+-- included) is refused before compilation. `llvm.libcxx` remains the
 -- standard-library source package and is not a substitute for this kit.
 --
--- Platform scope. Linux x86_64/aarch64 only, matching the published
--- `xim:llvm-dev@23.1.3` assets and targets (X86;AMDGPU;SPIRV). The package is
--- build-time development support; `xim:llvm-dev` must not enter a shipped
--- artifact's runtime closure. `xim:libllvm@23.1.3` is the libLLVM runtime
--- companion.
+-- Platform scope. Linux x86_64/aarch64 and macOS arm64, matching the published
+-- `xim:llvm-dev@23.1.3` assets and targets (X86;AMDGPU;SPIRV). No Windows
+-- kit yet. The package is build-time development support; `xim:llvm-dev` must
+-- not enter a shipped artifact's runtime closure. `xim:libllvm@23.1.3` is the
+-- libLLVM runtime companion. macOS shares the Linux version and anchor
+-- (`macosx = { ref = "linux" }`), as `tests/check_xpm_form.lua` rule 2 asks.
+--
+-- HOOK. install() uses libxpkg `fs`/`path` only (no POSIX shell: no `ln`,
+-- `find`, `io.popen`), and asserts the contract files of its platform.
 --
 -- NO AUTOUPDATE. A new version requires the matching xim `llvm-dev` asset, the
 -- contract gate, and the mcpp binding together.
@@ -31,7 +41,7 @@ package = {
     spec        = "1",
     namespace   = "llvm",
     name        = "dev",
-    description = "LLVM core development kit from xim:llvm-dev@23.1.3 as an mcpp dependency (headers, libLLVM, llvm-config, llvm-tblgen, LLVMConfig.cmake)",
+    description = "LLVM core development kit from xim:llvm-dev@23.1.3 as an mcpp dependency (headers, libLLVM, llvm-config, llvm-tblgen, LLVMConfig.cmake); Linux x86_64/aarch64 and macOS arm64",
     licenses    = {"Apache-2.0 WITH LLVM-exception"},
     repo        = "https://github.com/llvm/llvm-project",
     type        = "package",
@@ -53,6 +63,9 @@ package = {
             },
             ["latest"] = { ref = "23.1.3" },
         },
+        -- Same version, anchor and build-only xim kit; xim resolves the macOS
+        -- arm64 payload of `xim:llvm-dev@23.1.3` itself.
+        macosx = { ref = "linux" },
     },
 
     -- Written by install(); the target directory is derived from the xim
@@ -62,12 +75,57 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 local KIT_VERSION = "23.1.3"
 
-local function sh_quote(value)
-    return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+-- The platform this install runs for: the pkginfo answer, else the host's.
+local function platform()
+    local name = pkginfo.platform and pkginfo.platform() or nil
+    if name == nil or name == "" then name = os.host() end
+    return name
 end
+
+-- What the xim kit must hold for this binding, per platform. The shared
+-- library names differ (ELF `.so` versioned by suffix, Mach-O `.dylib`
+-- versioned in the middle); headers, CMake package and tools do not.
+local CONTRACT = {
+    linux = {
+        files = {
+            "include/llvm/IR/Module.h",
+            "include/llvm-c/Core.h",
+            "lib/libLLVM.so",
+            "lib/libLLVM.so.23.1",
+            "lib/cmake/llvm/LLVMConfig.cmake",
+            "bin/llvm-config",
+            "bin/llvm-tblgen",
+        },
+        -- The shared library the manifest links, as farmed.
+        library = "libLLVM.so.23.1",
+        -- Library names farmed from the kit's lib/: `libLLVM.so*`, `libLLVM-*.so*`.
+        wanted = function(name)
+            return name:find("^libLLVM%.so") ~= nil or name:find("^libLLVM%-.*%.so") ~= nil
+        end,
+        requires = '["mcpp:c++-abi=libstdc++", "mcpp:c-abi=glibc"]',
+    },
+    macosx = {
+        files = {
+            "include/llvm/IR/Module.h",
+            "include/llvm-c/Core.h",
+            "lib/libLLVM.dylib",
+            "lib/libLLVM.23.1.dylib",
+            "lib/cmake/llvm/LLVMConfig.cmake",
+            "bin/llvm-config",
+            "bin/llvm-tblgen",
+        },
+        library = "libLLVM.23.1.dylib",
+        -- `libLLVM.dylib`, `libLLVM.23.1.dylib`, `libLLVM-23.dylib`.
+        wanted = function(name)
+            return name:find("^libLLVM[%.%-].*%.dylib$") ~= nil
+        end,
+        requires = '["mcpp:c++-abi=libc++", "mcpp:c-abi=libSystem"]',
+    },
+}
 
 -- The xim kit payload: the build dependency's own answer first, then the
 -- registry stores a shared dependency may live in (same fallback as
@@ -113,23 +171,19 @@ local function need_dir(root, rel)
 end
 
 local function link(target, linkpath)
-    os.exec("ln -sfn " .. sh_quote(target) .. " " .. sh_quote(linkpath))
+    fs.symlink(target, linkpath)
 end
 
-local function link_matching(src, dst, patterns)
-    for _, pat in ipairs(patterns) do
-        local p = io.popen(string.format([[find %s -maxdepth 1 -name %s 2>/dev/null]],
-                                         sh_quote(src), sh_quote(pat)))
-        if p then
-            for line in p:lines() do
-                local full = line:gsub("[\r\n]+$", "")
-                if full ~= "" then
-                    link(full, path.join(dst, path.filename(full)))
-                end
-            end
-            p:close()
+-- Link every entry of `src` whose name `wanted` accepts into `dst`.
+local function link_matching(src, dst, wanted)
+    local count = 0
+    for _, entry in ipairs(fs.list(src)) do
+        if wanted(entry.name) then
+            link(path.join(src, entry.name), path.join(dst, entry.name))
+            count = count + 1
         end
     end
+    return count
 end
 
 local SKILL = [==[
@@ -141,16 +195,22 @@ projects that develop against LLVM's C/C++ libraries and tools.
 ## What you get
 
 - `include/llvm` and `include/llvm-c` headers
-- `lib/libLLVM.so` (`libLLVM.so.23.1`)
+- `lib/libLLVM.so` (`libLLVM.so.23.1`) on Linux, `lib/libLLVM.dylib`
+  (`libLLVM.23.1.dylib`) on macOS
 - `llvm-config` and `llvm-tblgen` through the package farm
 - `lib/cmake/llvm/LLVMConfig.cmake`
-- ABI contract: `mcpp:c++-abi=libstdc++`, `mcpp:c-abi=glibc`
-  (the kit is GCC/libstdc++ built, RTTI on; glibc >= 2.44, gcc-runtime >= 15)
+- RTTI on, targets X86;AMDGPU;SPIRV, shared library
+
+| Platform | Kit built with | ABI contract |
+|---|---|---|
+| Linux x86_64/aarch64 | GCC/libstdc++ (glibc >= 2.44, gcc-runtime >= 15) | `mcpp:c++-abi=libstdc++`, `mcpp:c-abi=glibc` |
+| macOS arm64 | Apple Clang, Xcode's libc++ (deployment target 14.0) | `mcpp:c++-abi=libc++`, `mcpp:c-abi=libSystem` |
 
 Use `llvm.dev` for LLVM IR / pass / backend / JIT / TableGen library work.
 Use `llvm.libclang` for Clang AST / tooling / Clang plugins instead; it
 depends on `llvm.dev`. For the compiler toolchain use `xim:llvm@23.1.3`, and
-for runtime deployment of `libLLVM.so.23.1` use `xim:libllvm@23.1.3`.
+for runtime deployment of the libLLVM shared library use
+`xim:libllvm@23.1.3`.
 
 ## Smallest manifest
 
@@ -161,6 +221,7 @@ version = "0.1.0"
 
 [toolchain]
 linux = "gcc@16.2.0"       # libstdc++ ABI; or llvm@23.1.3 + gcc.libstdcxx
+macos = "llvm@23.1.3"      # libc++ / libSystem
 
 [dependencies]
 llvm.dev = "23.1.3"
@@ -174,14 +235,19 @@ llvm.dev = "23.1.3"
 ```
 
 Build with `mcpp build`, test with `mcpp test`, run with `mcpp run`. No
-`LLVM_DIR`, `LD_LIBRARY_PATH` or manual `-I`/`-L` flags are needed.
+`LLVM_DIR`, `LD_LIBRARY_PATH`/`DYLD_LIBRARY_PATH` or manual `-I`/`-L` flags are
+needed (the farm lib directory is a runtime search dir, an rpath on both
+platforms).
 
 ## ABI rule
 
-The kit is built with libstdc++. A graph resolving `c++-abi=libc++` (for
-example `llvm.libcxx` or a libc++ toolchain without `gcc.libstdcxx`) is
-refused before compilation. Do not mix `llvm.libcxx` into a program linking
-this kit. Use GCC, or Clang with `gcc.libstdcxx`.
+On Linux the kit is built with libstdc++. A graph resolving
+`c++-abi=libc++` (for example `llvm.libcxx` or a libc++ toolchain without
+`gcc.libstdcxx`) is refused before compilation. Do not mix `llvm.libcxx` into
+a program linking this kit. Use GCC, or Clang with `gcc.libstdcxx`.
+
+On macOS the kit is built with Xcode's libc++ and `libSystem`; use the
+`llvm@23.1.3` toolchain (libc++). A libstdc++ graph is refused.
 
 ## LLVM headers and mcpp modules
 
@@ -198,7 +264,9 @@ the existing `mcpp.plugins` `deps-cmake` feature and pass `LLVM_DIR` from the
 farm under `mcpp::dep_dir("llvm.dev")`. Do not use CMake just to find LLVM
 headers or libraries.
 
-For the GCC toolset, pass the mcpp-resolved tools and flags in `cache_args` so
+On macOS the toolset is mcpp's resolved `llvm@23.1.3` (Clang/libc++); the
+member in this index's tests runs the same lane there. For the GCC toolset on
+Linux, pass the mcpp-resolved tools and flags in `cache_args` so
 CMake does not fall back to a host compiler: `-G Ninja`,
 `-DCMAKE_MAKE_PROGRAM=mcpp::ninja_program()`,
 `-DCMAKE_C_COMPILER=mcpp::tool("cc")`,
@@ -210,8 +278,10 @@ lane is verified with GCC/libstdc++; native builds also work with
 
 ## Not in scope
 
-- Linux x86_64/aarch64 only; targets X86;AMDGPU;SPIRV; no cross-target link
-- macOS/Windows kits, MLIR/lld/lldb development libraries, building LLVM itself
+- Linux x86_64/aarch64 and macOS arm64 only; targets X86;AMDGPU;SPIRV; no
+  cross-target link
+- a Windows kit (not published yet), MLIR/lld/lldb development libraries,
+  building LLVM itself
 - shipping `xim:llvm-dev` in an artifact runtime closure
 ]==]
 
@@ -220,22 +290,20 @@ function install()
     os.mkdir(pkginfo.install_dir())
     local root = pkginfo.install_dir()
 
+    local plat = platform()
+    local contract = CONTRACT[plat]
+    if not contract then
+        log.error("llvm.dev: no xim:llvm-dev %s kit for platform %s (Linux and macOS arm64 only)", KIT_VERSION, plat)
+        return false
+    end
+
     local kit = kit_dir()
     if not kit then
         log.error("llvm.dev: xim:llvm-dev %s payload was not found; declare the xim index and retry", KIT_VERSION)
         return false
     end
 
-    local required = {
-        "include/llvm/IR/Module.h",
-        "include/llvm-c/Core.h",
-        "lib/libLLVM.so",
-        "lib/libLLVM.so.23.1",
-        "lib/cmake/llvm/LLVMConfig.cmake",
-        "bin/llvm-config",
-        "bin/llvm-tblgen",
-    }
-    for _, rel in ipairs(required) do
+    for _, rel in ipairs(contract.files) do
         if not need_file(kit, rel) then return false end
     end
     for _, rel in ipairs({ "include/llvm", "include/llvm-c", "lib/cmake/llvm" }) do
@@ -248,12 +316,12 @@ function install()
     local lib = path.join(farm, "lib")
     local cmake = path.join(lib, "cmake")
     local bin = path.join(farm, "bin")
-    os.mkdir(generated)
-    os.mkdir(farm)
-    os.mkdir(inc)
-    os.mkdir(lib)
-    os.mkdir(cmake)
-    os.mkdir(bin)
+    fs.mkdir(generated)
+    fs.mkdir(farm)
+    fs.mkdir(inc)
+    fs.mkdir(lib)
+    fs.mkdir(cmake)
+    fs.mkdir(bin)
 
     -- Headers: only LLVM's include roots.
     for _, name in ipairs({ "llvm", "llvm-c" }) do
@@ -261,10 +329,9 @@ function install()
     end
 
     -- Core shared library and its versioned/symlinked names.
-    link_matching(path.join(kit, "lib"), lib, { "libLLVM.so*", "libLLVM-*.so*" })
-    local so = path.join(lib, "libLLVM.so.23.1")
-    if not os.isfile(so) then
-        log.error("llvm.dev: farm has no libLLVM.so.23.1 after linking the xim kit")
+    link_matching(path.join(kit, "lib"), lib, contract.wanted)
+    if not os.isfile(path.join(lib, contract.library)) then
+        log.error("llvm.dev: farm has no %s after linking the xim kit", contract.library)
         return false
     end
 
@@ -289,7 +356,7 @@ description = "LLVM core development kit from xim:llvm-dev@%s as an mcpp depende
 license   = "Apache-2.0 WITH LLVM-exception"
 repo      = "https://github.com/llvm/llvm-project"
 mcpp      = ">=2026.12.6.1"
-requires  = ["mcpp:c++-abi=libstdc++", "mcpp:c-abi=glibc"]
+requires  = %s
 agent_skill_doc = "docs/skill.md"
 
 [build]
@@ -301,7 +368,7 @@ ldflags      = ["-Lmcpp_generated/llvm_dev/lib", "-lLLVM"]
 [runtime]
 runtime_search_dirs = ["mcpp_generated/llvm_dev/lib"]
 link_library_dirs   = ["mcpp_generated/llvm_dev/lib"]
-]], pkginfo.version(), pkginfo.version()))
+]], pkginfo.version(), pkginfo.version(), contract.requires))
 
     return true
 end

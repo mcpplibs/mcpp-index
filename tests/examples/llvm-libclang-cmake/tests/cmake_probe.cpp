@@ -1,6 +1,6 @@
 // Consumes the library installed by the CMake subproject (built via the
 // deps-cmake build plugin) and asserts the kit versions and module name.
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 #include "llvm_cmake_probe.hpp"
 
 #include <cstdio>
