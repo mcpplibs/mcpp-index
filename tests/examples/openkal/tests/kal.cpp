@@ -18,7 +18,9 @@
 // refused as unsupported where the implementation does not state it; (0.23) a
 // region at an address, zero; a read-only attenuation; the machine's memory
 // and the resource preference; (0.25) where the volume states it, a second name
-// for a file reads as the first, and a name that is taken is refused.
+// for a file reads as the first, and a name that is taken is refused; (0.27)
+// a handle of every kind is released by kal_close and an interface's
+// properties are kal_props', the converged surface.
 // The terminal is not observed here,
 // because a test run has none; the implementations observe it on a terminal
 // they make.
@@ -79,7 +81,7 @@ int main() {
         kal_fs_mkdir(root, "okt.d", 5);
         kal_dir d{}; kal_uintptr it = 0;
         if (kal_fs_open_dir(root, "okt.d", 5, &d) == kal_ok && kal_fs_list_begin(d, &it) == kal_ok) {
-            kal_fs_close_dir(d);
+            kal_close(kal_handle{KAL_KIND_DIR, d.h});
             char name[64]; kal_uintptr len = 0; int kind = 0;
             check(kal_fs_list_next(d, &it, name, sizeof name, &len, &kind) == kal_err_invalid,
                   "an enumeration of a closed directory is refused");
@@ -99,12 +101,12 @@ int main() {
         check(kal_process_self(&me) == kal_ok && kal_process_info(me, KAL_PINFO_ALL, &info) == kal_ok
                   && info.id != 0 && info.started_ns != 0 && info.ended == 0,
               "this program names itself, with the moment it started");
-        if (me.h) kal_process_close(me);
+        if (me.h) kal_close(kal_handle{KAL_KIND_PROCESS, me.h});
     }
     if (root.h && (kal_fs_props(root) & KAL_FS_PROP_RENAME_NO_REPLACE) != 0) {
         kal_file f{};
-        if (kal_fs_open(root, "okt.a", 5, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) kal_fs_close_file(f);
-        if (kal_fs_open(root, "okt.b", 5, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) kal_fs_close_file(f);
+        if (kal_fs_open(root, "okt.a", 5, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) kal_close(kal_handle{KAL_KIND_FILE, f.h});
+        if (kal_fs_open(root, "okt.b", 5, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) kal_close(kal_handle{KAL_KIND_FILE, f.h});
         check(kal_fs_rename_flags(root, "okt.a", 5, root, "okt.b", 5, KAL_RENAME_NO_REPLACE) == kal_err_exists,
               "a rename that does not replace refuses a name that is taken");
         kal_fs_remove(root, "okt.a", 5);
@@ -113,16 +115,16 @@ int main() {
     if (root.h && (kal_fs_props(root) & KAL_FS_PROP_HARD_LINKS) != 0) {
         kal_file f{};
         if (kal_fs_open(root, "okt.h", 5, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) {
-            kal_stream_write(kal_fs_stream(f), "linked", 6);
-            kal_fs_close_file(f);
+            kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "linked", 6);
+            kal_close(kal_handle{KAL_KIND_FILE, f.h});
         }
         check(kal_fs_hard_link(root, "okt.h", 5, root, "okt.l", 5) == kal_ok, "a file is given a second name");
         char b[8] = {};
         kal_file g{};
         if (kal_fs_open(root, "okt.l", 5, KAL_OPEN_READ, &g) == kal_ok) {
-            check(kal_stream_read(kal_fs_stream(g), b, sizeof b) == 6 && b[0] == 'l' && b[5] == 'd',
+            check(kal_stream_read(kal_stream_of(kal_handle{KAL_KIND_FILE, g.h}), b, sizeof b) == 6 && b[0] == 'l' && b[5] == 'd',
                   "and the second name reads as the first");
-            kal_fs_close_file(g);
+            kal_close(kal_handle{KAL_KIND_FILE, g.h});
         }
         check(kal_fs_hard_link(root, "okt.h", 5, root, "okt.l", 5) == kal_err_exists,
               "a second name that is taken is refused");
@@ -130,7 +132,7 @@ int main() {
         kal_fs_remove(root, "okt.h", 5);
     }
 
-    if ((kal_process_props() & KAL_PROCESS_PROP_ONE_STRING) == 0 && root.h) {
+    if ((kal_props(KAL_IFACE_PROCESS) & KAL_PROCESS_PROP_ONE_STRING) == 0 && root.h) {
         // Where a program receives a vector, a joined command line has no
         // meaning and the start is refused before anything runs.
         const char* argv[] = { "x" };
@@ -146,21 +148,21 @@ int main() {
         const char* argv[] = { "x" };
         const kal_uintptr lens[] = { 1 };
         kal_process p{};
-        if ((kal_process_props() & KAL_PROCESS_PROP_NULL_STREAMS) == 0) {
+        if ((kal_props(KAL_IFACE_PROCESS) & KAL_PROCESS_PROP_NULL_STREAMS) == 0) {
             const kal_spawn how{ root, root, nullptr, nullptr, 0, KAL_SPAWN_NULL_OUT };
             check(kal_process_spawn(&how, "x", 1, argv, lens, 1, nullptr, nullptr, 0, nullptr, &p)
                       == kal_err_not_supported,
                   "the null device is refused where the implementation does not state it");
-        } else if (kal_process_props() & KAL_PROCESS_PROP_CHANNEL) {
+        } else if (kal_props(KAL_IFACE_PROCESS) & KAL_PROCESS_PROP_PIPE) {
             kal_stream mine{}, theirs{};
-            if (kal_process_channel(&mine, &theirs) == kal_ok) {
+            if (kal_process_pipe(&mine, &theirs) == kal_ok) {
                 const kal_spawn_streams placed{ kal_stream{0}, theirs, kal_stream{0} };
                 const kal_spawn how{ root, root, nullptr, nullptr, 0, KAL_SPAWN_NULL_OUT };
                 check(kal_process_spawn(&how, "x", 1, argv, lens, 1, nullptr, nullptr, 0, &placed, &p)
                           == kal_err_invalid,
                       "the null device beside a stream at one position is refused");
-                kal_process_channel_close(theirs);
-                kal_process_channel_close(mine);
+                kal_close(kal_handle{KAL_KIND_STREAM_OWNED, theirs.h});
+                kal_close(kal_handle{KAL_KIND_STREAM_OWNED, mine.h});
             }
         }
     }
@@ -168,7 +170,7 @@ int main() {
     if (root.h && (kal_interfaces() & KAL_IFACE_MAP) != 0) {
         kal_file f{};
         if (kal_fs_open(root, "okt.m", 5, KAL_OPEN_READ | KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) {
-            kal_stream_write(kal_fs_stream(f), "mapped", 6);
+            kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "mapped", 6);
             void* region = nullptr;
             check(kal_map_file(f, 0, 6, 0, &region) == kal_ok, "a file is mapped");
             if (region) {
@@ -176,7 +178,7 @@ int main() {
                 check(b[0] == 'm' && b[5] == 'd' && b[6] == 0, "the region holds the file's bytes and zero after its end");
                 kal_map_release(region, 6);
             }
-            kal_fs_close_file(f);
+            kal_close(kal_handle{KAL_KIND_FILE, f.h});
         }
         kal_fs_remove(root, "okt.m", 5);
     }
@@ -187,7 +189,7 @@ int main() {
         kal_task t{};
         if (kal_task_start(lowers, nullptr, &t) == kal_ok) {
             kal_task_join(t);
-            const bool claims = (kal_task_props() & KAL_TASK_PROP_PRIORITY) != 0;
+            const bool claims = (kal_props(KAL_IFACE_TASK) & KAL_TASK_PROP_PRIORITY) != 0;
             check(claims ? g_claim == kal_ok : g_claim == kal_err_not_supported,
                   "a started context lowers its claim to background, or is told the implementation has none");
         }
@@ -196,7 +198,7 @@ int main() {
     if (kal_fs_preopen_count() > 0 && kal_fs_preopen(0, &root, nullptr, 0, nullptr) == kal_ok) {
         kal_file f{};
         if (kal_fs_open(root, "okt.p", 5, KAL_OPEN_READ | KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) {
-            kal_stream_write(kal_fs_stream(f), "abcdef", 6);
+            kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "abcdef", 6);
             check(kal_fs_write_at(f, "XY", 2, 1) == 2, "a write at an offset writes the whole buffer");
             kal_u64 at = 0;
             check(kal_fs_seek(f, 0, KAL_SEEK_CURRENT, &at) == kal_ok && at == 6,
@@ -205,7 +207,7 @@ int main() {
             check(kal_fs_read_at(f, b, 6, 0) == 6 && b[0] == 'a' && b[1] == 'X' && b[2] == 'Y' && b[5] == 'f',
                   "a read at an offset reads what is there");
             check(kal_fs_read_at(f, b, 6, 6) == 0, "a read at the end reads nothing");
-            kal_fs_close_file(f);
+            kal_close(kal_handle{KAL_KIND_FILE, f.h});
         }
         kal_fs_remove(root, "okt.p", 5);
     }
@@ -218,7 +220,7 @@ int main() {
             if (kal_process_info(me, KAL_PINFO_MEMORY, &info) == kal_ok && (info.present & KAL_PINFO_MEMORY))
                 check(info.memory_bytes > 0 && info.memory_peak_bytes >= info.memory_bytes,
                       "this program is told the memory it occupies, and a peak no smaller");
-            kal_process_close(me);
+            kal_close(kal_handle{KAL_KIND_PROCESS, me.h});
         }
     }
 
@@ -236,18 +238,18 @@ int main() {
         }
     }
 
-    if ((kal_interfaces() & KAL_IFACE_EXEC) && (kal_exec_props() & KAL_EXEC_PROP_FILE)
+    if ((kal_interfaces() & KAL_IFACE_EXEC) && (kal_props(KAL_IFACE_EXEC) & KAL_EXEC_PROP_FILE)
         && kal_fs_preopen_count() > 0 && kal_fs_preopen(0, &root, nullptr, 0, nullptr) == kal_ok) {
         const kal_uintptr a = 65536;
         kal_file f{};
         if (kal_fs_open(root, "okt.x", 5, KAL_OPEN_READ | KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) {
             static unsigned char block[65536];
             for (kal_uintptr i = 0; i < a; ++i) block[i] = static_cast<unsigned char>(i * 7 + 1);
-            kal_stream_write(kal_fs_stream(f), block, a);
+            kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), block, a);
             auto* r = static_cast<unsigned char*>(kal_exec_alloc(a));
             check(r != nullptr && kal_exec_map_part(r, 0, a, f, 0, 0) == kal_ok,
                   "part of an executable region is made a file's bytes");
-            kal_fs_close_file(f);
+            kal_close(kal_handle{KAL_KIND_FILE, f.h});
             if (r) {
                 check(r[0] == 1 && r[a - 1] == static_cast<unsigned char>((a - 1) * 7 + 1),
                       "and holds them after the file's handle is closed");
@@ -260,7 +262,7 @@ int main() {
     // 0.23: a region at an address, and a region zero when returned; a
     // directory attenuated read-only refuses a creation beneath it; the
     // machine's memory and this program's resource preference are told.
-    if ((kal_interfaces() & KAL_IFACE_EXEC) && (kal_exec_props() & KAL_EXEC_PROP_PLACE)) {
+    if ((kal_interfaces() & KAL_IFACE_EXEC) && (kal_props(KAL_IFACE_EXEC) & KAL_EXEC_PROP_PLACE)) {
         const kal_uintptr a = 65536;
         void* any = kal_exec_alloc(a);
         if (any) {
@@ -285,7 +287,7 @@ int main() {
         check(kal_fs_open(ro, "okt.ro", 6, KAL_OPEN_WRITE | KAL_OPEN_CREATE, &f) != kal_ok,
               "and a creation beneath it is refused");
         kal_fs_remove(root, "okt.ro", 6);
-        kal_fs_close_dir(ro);
+        kal_close(kal_handle{KAL_KIND_DIR, ro.h});
     }
     {
         kal_memory_status m{};
