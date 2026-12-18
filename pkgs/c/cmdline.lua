@@ -33,6 +33,9 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.1/cmdline-0.0.1.tar.gz",
                 },
                 sha256 = "3fb2f5495c1a144485b3cbb2e43e27059151633460f702af0f3851cbff387ef0",
+                -- 1: install() writes the manifest into the tree (#979); a payload
+                -- installed before it has none, so it is installed again.
+                revision = 1,
             },
             ["0.0.2"] = {
                 url    = {
@@ -40,6 +43,9 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.2/cmdline-0.0.2.tar.gz",
                 },
                 sha256 = "4f3e2b8dc4d9f11bdd9a784a9914e889234ac305e1020282ffa03f506b75d52a",
+                -- 1: install() writes the manifest into the tree (#979); a payload
+                -- installed before it has none, so it is installed again.
+                revision = 1,
             },
             ["0.0.3"] = {
                 url    = {
