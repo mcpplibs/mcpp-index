@@ -443,14 +443,14 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             old = root / "pkgs/compat/libmysqlclient.lua"
-            new = root / "pkgs/m/mysql.libmysqlclient.lua"
+            new = root / "pkgs/w/wellwei.libmysqlclient.lua"
             old.parent.mkdir(parents=True)
             new.parent.mkdir()
             old.write_text(descriptor("libmysqlclient"))
             for args in (("init",), ("add", "."), ("commit", "-m", "baseline")):
                 subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
                                 *args], cwd=root, check=True, capture_output=True)
-            text = old.read_text().replace('namespace = "compat"', 'namespace = "mysql"')
+            text = old.read_text().replace('namespace = "compat"', 'namespace = "wellwei"')
             old.unlink()
             with patch.object(ci, "ROOT", root):
                 new.write_text(text)

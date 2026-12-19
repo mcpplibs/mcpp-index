@@ -1,7 +1,7 @@
--- mysql.mysql-connector-cpp -- MySQL Connector/C++ X DevAPI and JDBC.
+-- compat.mysql-connector-cpp -- MySQL Connector/C++ X DevAPI and JDBC.
 package = {
     spec        = "1",
-    namespace   = "mysql",
+    namespace   = "compat",
     name        = "mysql-connector-cpp",
     description = "MySQL Connector/C++ X DevAPI and optional JDBC (C++23 module)",
     licenses    = {"GPL-2.0-only", "Universal-FOSS-exception-1.0"},
@@ -21,7 +21,7 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0.tar.gz",
                 },
                 sha256 = "b2299862eefc33fd71c0aac68328305671805fc955e6bd2578ef205c10f98550",
-                revision = 7,
+                revision = 8,
             },
         },
         macosx = {
@@ -46,7 +46,7 @@ package = {
         deps = { ["compat.openssl"] = "3.5.9" },
         features = {
             jdbc = {
-                deps = { ["mysql.libmysqlclient"] = "8.4.6" },
+                deps = { ["wellwei.libmysqlclient"] = "8.4.6" },
                 defines = { "CPPCONN_LIB_BUILD", "MYSQLCLIENT_STATIC_BINDING",
                             "NOGDI", "NOMINMAX", "WIN32_LEAN_AND_MEAN" },
                 -- mysql_client_api.cpp includes the selected proxy itself.
@@ -77,7 +77,7 @@ module;
 #include <mysql/jdbc.h>
 #endif
 
-export module mysql.mysql_connector_cpp;
+export module compat.mysql_connector_cpp;
 
 export namespace mysqlx {
 using ::mysqlx::Session;
@@ -120,7 +120,7 @@ using ::sql::mysql::MySQL_Connection;
 }
 }
 
-export namespace mysql::mysql_connector_cpp {
+export namespace compat::mysql_connector_cpp {
 sql::mysql::MySQL_Driver* get_mysql_driver_instance() {
     return sql::mysql::get_mysql_driver_instance();
 }
@@ -273,7 +273,7 @@ function install()
         local message = first and output:sub(first):gsub("[^\n]+", function(line)
             return line:sub(1, 280)
         end):sub(1, 2800) or output:sub(-2800)
-        log.error("mysql.mysql-connector-cpp: %s", message)
+        log.error("compat.mysql-connector-cpp: %s", message)
         return false
     end
     io.writefile(path.join(prefix, "connector.cppm"), module_source)

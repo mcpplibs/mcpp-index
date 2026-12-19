@@ -1,7 +1,7 @@
 -- MySQL 8.4.6 的 mysqlclient 目标会合并客户端、zlib 和 zstd。
 package = {
     spec        = "1",
-    namespace   = "mysql",
+    namespace   = "wellwei",
     name        = "libmysqlclient",
     description = "MySQL C API client library and C++23 module (static)",
     licenses    = {"GPL-2.0-only", "Universal-FOSS-exception-1.0"},
@@ -14,7 +14,7 @@ package = {
             ["8.4.6"] = {
                 url = "https://gitcode.com/wellwei/libmysqlclient/releases/download/8.4.6/libmysqlclient-8.4.6.tar.gz",
                 sha256 = "536300b0a5f5bbc6a28877dda1fa4e54ae646ad88d9a611fef22c0e39549bc84",
-                revision = 5,
+                revision = 6,
             },
         },
         macosx = { ref = "linux", deps = { "compat:openssl@3.5.9", "xim:cmake@latest" } },
@@ -114,15 +114,15 @@ function install()
     local ok = os.exec(run .. quote(script))
     local archive = path.join(prefix, "lib", windows and "mysqlclient.lib" or "libmysqlclient.a")
     if not ok or not os.isfile(archive) then
-        log.error("mysql.libmysqlclient: %s", (io.readfile(logfile) or ""):sub(-3000))
+        log.error("wellwei.libmysqlclient: %s", (io.readfile(logfile) or ""):sub(-3000))
         return false
     end
     -- These waitid constants in the 8.4.6 archive come from Darwin headers.
     local module = path.join(prefix, "modules/libmysqlclient.cppm")
     local content = io.readfile(module)
-    -- The published 8.4.6 archive predates the mysql namespace.
-    content = content:gsub("export module compat%.libmysqlclient;", "export module mysql.libmysqlclient;")
-    content = content:gsub("namespace compat::libmysqlclient::", "namespace mysql::libmysqlclient::")
+    -- The published 8.4.6 archive predates the wellwei namespace.
+    content = content:gsub("export module compat%.libmysqlclient;", "export module wellwei.libmysqlclient;")
+    content = content:gsub("namespace compat::libmysqlclient::", "namespace wellwei::libmysqlclient::")
     for _, name in ipairs({"P_ALL", "P_PGID", "P_PID"}) do
         content = content:gsub("using ::" .. name .. ";\n", "")
     end

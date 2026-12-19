@@ -1,7 +1,7 @@
-import mysql.libmysqlclient;
+import wellwei.libmysqlclient;
 
 int main() {
-    namespace constants = mysql::libmysqlclient::macros;
+    namespace constants = wellwei::libmysqlclient::macros;
     static_assert(constants::MYSQL_VERSION_ID == 80406);
     if (mysql_get_client_version() != constants::MYSQL_VERSION_ID) return 1;
     MYSQL* client = mysql_init(nullptr);

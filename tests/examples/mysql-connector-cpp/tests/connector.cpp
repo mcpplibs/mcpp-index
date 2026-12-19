@@ -1,5 +1,5 @@
 #include <string>
-import mysql.mysql_connector_cpp;
+import compat.mysql_connector_cpp;
 
 int main() {
     mysqlx::Value value(std::string("mcpp"));

@@ -106,14 +106,12 @@ def audit(base: str, output: Path):
     infos = inventory(ROOT)
     moved = moved_descriptors(base)
     current = {info["path"]: info["id"] for info in infos}
-    # Both MySQL recipes were rewritten during the namespace move. Keep
-    # auditing each published version even when Git cannot pair the files.
-    for name in ("libmysqlclient", "mysql-connector-cpp"):
-        old_path = f"pkgs/compat/{name}.lua"
-        new_path = f"pkgs/m/mysql.{name}.lua"
-        if (old_path in previous and old_path not in current and new_path not in previous
-                and current.get(new_path) == f"mysql:{name}"):
-            moved[new_path] = old_path
+    # The client rewrite is too large for Git to detect the namespace move.
+    old_path = "pkgs/compat/libmysqlclient.lua"
+    new_path = "pkgs/w/wellwei.libmysqlclient.lua"
+    if (old_path in previous and old_path not in current and new_path not in previous
+            and current.get(new_path) == "wellwei:libmysqlclient"):
+        moved[new_path] = old_path
     removed = previous - current.keys() - set(moved.values())
     if removed:
         raise RuntimeError(f"existing descriptors removed: {sorted(removed)}")
