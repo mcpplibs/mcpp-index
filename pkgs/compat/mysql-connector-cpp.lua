@@ -21,7 +21,7 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0.tar.gz",
                 },
                 sha256 = "b2299862eefc33fd71c0aac68328305671805fc955e6bd2578ef205c10f98550",
-                revision = 8,
+                revision = 9,
             },
         },
         macosx = {
@@ -44,7 +44,15 @@ package = {
         include_dirs = { "include", "include/jdbc", "include/jdbc/cppconn" },
         targets = { mysql_connector_cpp = { kind = "lib" } },
         deps = { ["compat.openssl"] = "3.5.9" },
+        -- <mysqlx/common/api.h> decorates the API with __declspec(dllimport)
+        -- unless STATIC_CONCPP is defined, so a consumer that includes the
+        -- headers instead of importing the module (Windows) would look for
+        -- import stubs this static library does not have. The define has to be
+        -- always on and consumer-visible: the `default` feature implies it, as
+        -- compat.curl does for CURL_STATICLIB.
         features = {
+            ["default"] = { implies = { "staticlib" } },
+            staticlib = { defines = { "STATIC_CONCPP" } },
             jdbc = {
                 deps = { ["wellwei.libmysqlclient"] = "8.4.6" },
                 defines = { "CPPCONN_LIB_BUILD", "MYSQLCLIENT_STATIC_BINDING",
@@ -71,7 +79,9 @@ import("xim.libxpkg.log")
 
 local module_source = [=[
 module;
+#ifndef STATIC_CONCPP
 #define STATIC_CONCPP
+#endif
 #include <mysqlx/xdevapi.h>
 #ifdef MCPP_FEATURE_JDBC
 #include <mysql/jdbc.h>
@@ -169,10 +179,21 @@ local function quote(value)
     return '"' .. tostring(value) .. '"'
 end
 
+-- Patch `before` into `after` in a source file, once. A source that has
+-- neither is not the one this hook was written for, and that is an error.
+-- "Already patched" is told apart from "not yet patched" by which text is
+-- present: when `after` merely extends `before` the patched file contains both,
+-- so there `after` decides; otherwise `before` decides. Testing `after` alone
+-- is wrong when `after` is a prefix of `before` (`-DOPTS=` of `-DOPTS=${x}`):
+-- the unpatched file already contains it and the patch is silently skipped.
 local function replace(file, before, after)
     local content = io.readfile(file)
-    if content:find(after, 1, true) then return end
     local first, last = content:find(before, 1, true)
+    if after:find(before, 1, true) then
+        if content:find(after, 1, true) then return end
+    elseif not first then
+        if content:find(after, 1, true) then return end
+    end
     if not first then error("Connector/C++ source changed: " .. file) end
     io.writefile(file, content:sub(1, first - 1) .. after .. content:sub(last + 1))
 end
@@ -256,7 +277,10 @@ function install()
     end
     local script = path.join(prefix, windows and "build.bat" or "build.sh")
     local logf = path.join(prefix, "mcpp_mysql_connector_cpp_build.log")
-    local separator = windows and "\r\nif errorlevel 1 exit /b 1\r\n" or "\n"
+    -- A failed step removes the short build directory too; the log lives in the prefix.
+    local separator = windows
+        and '\r\nif errorlevel 1 (rmdir /s /q "%MYSQL_CPP_BUILD%" 2>nul & exit /b 1)\r\n'
+        or "\n"
     -- Keep vcvars and its child processes out of the CMake log.
     for i, command in ipairs(commands) do
         if command:sub(1, 1) == '"' then
