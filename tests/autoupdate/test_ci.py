@@ -25,6 +25,18 @@ def descriptor(name):
 
 
 class BaselineTests(unittest.TestCase):
+    def test_linux_candidate_respects_static_library_abi(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(ci, "ROOT", Path(directory)):
+            record = {"path": "pkgs/compat/example.lua"}
+            path = ci.ROOT / record["path"]
+            path.parent.mkdir(parents=True)
+            text = descriptor("example")
+            path.write_text(text)
+            self.assertEqual(ci.candidate_toolchains(record, "linux"), ("default", "llvm"))
+            path.write_text(text.replace("xpm = ", 'mcpp = { linux = { requires = { "mcpp:c++-abi=libstdc++" } } }, xpm = '))
+            for platform in ("linux", "macosx", "windows"):
+                self.assertEqual(ci.candidate_toolchains(record, platform), ("default",))
+
     def test_several_added_releases_are_proven_at_the_newest(self):
         self.assertEqual(ci.newest({"0.2.0", "0.3.0"}), "0.3.0")
         self.assertEqual(ci.newest({"0.9.0", "0.10.0"}), "0.10.0")

@@ -13,7 +13,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from xpkgindex_update.manifest import inventory, version_blocks
+from xpkgindex_update.manifest import inventory, package_info, version_blocks
 
 ROOT = Path(__file__).resolve().parents[2]
 # The index's reading of a descriptor's xpm table, beside this file's tree.
@@ -333,6 +333,21 @@ def newest(versions: set[str]) -> str:
     return max(versions, key=version_key)
 
 
+def candidate_toolchains(record: dict, platform: str):
+    if platform != "linux":
+        return ("default",)
+    # The Linux LLVM runner uses libc++. A static library requiring
+    # libstdc++ is covered by the default runner, as in workspace validation.
+    if record.get("path"):
+        package = package_info(ROOT / record["path"], ROOT)["package"]
+        mcpp = package.get("mcpp")
+        linux = mcpp.fields.get("linux") if mcpp else None
+        requires = linux.fields.get("requires") if linux else None
+        if requires and any(item.value == "mcpp:c++-abi=libstdc++" for item in requires.fields.values()):
+            return ("default",)
+    return ("default", "llvm")
+
+
 def matrix(plan: Path, output: Path, base: str):
     build_plan = json.loads(plan.read_text(encoding="utf-8"))
     # A normal bump PR already contains its candidate, so discovery says up-to-date.
@@ -393,7 +408,7 @@ def matrix(plan: Path, output: Path, base: str):
                 "windows": ("windows-2022", "windows-x86_64", "zip"),
             }
             runner, suffix, ext = rows[platform]
-            for toolchain in (["default", "llvm"] if platform == "linux" else ["default"]):
+            for toolchain in candidate_toolchains(record, platform):
                 jobs.append({"id": record["id"], "candidate": record["candidate"],
                              "member": member or "probe", "platform": platform,
                              "os": runner, "suffix": suffix, "ext": ext, "toolchain": toolchain})
