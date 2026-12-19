@@ -12,9 +12,11 @@ failed at link time. v0.1.7 was verified by building and running a clean
 Windows consumer against the published archive.
 
 The descriptor is Form A and names the archive, its SHA-256, the
-`weiwei201906` namespace, and the `v<version>` autoupdate pattern. macOS is
-declared for version parity only and remains experimental; a macOS consumer
-must supply its own native tree.
+`weiwei201906` namespace, and the `v<version>` autoupdate pattern. Existing
+published version 0.1.5 is preserved alongside 0.1.7; the scan gate rejects
+any update that removes an existing version. macOS is declared for version
+parity only and remains experimental; a macOS consumer must supply its own
+native tree.
 
 The index consumer test imports Lume and runs on Linux and Windows (with the
 mcpp MinGW GCC toolchain); macOS compiles a no-op. Validation: `mcpp xpkg parse
