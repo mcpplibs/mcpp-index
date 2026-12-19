@@ -25,6 +25,18 @@ def descriptor(name):
 
 
 class BaselineTests(unittest.TestCase):
+    def test_linux_candidate_respects_static_library_abi(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(ci, "ROOT", Path(directory)):
+            record = {"path": "pkgs/compat/example.lua"}
+            path = ci.ROOT / record["path"]
+            path.parent.mkdir(parents=True)
+            text = descriptor("example")
+            path.write_text(text)
+            self.assertEqual(ci.candidate_toolchains(record, "linux"), ("default", "llvm"))
+            path.write_text(text.replace("xpm = ", 'mcpp = { linux = { requires = { "mcpp:c++-abi=libstdc++" } } }, xpm = '))
+            for platform in ("linux", "macosx", "windows"):
+                self.assertEqual(ci.candidate_toolchains(record, platform), ("default",))
+
     def test_several_added_releases_are_proven_at_the_newest(self):
         self.assertEqual(ci.newest({"0.2.0", "0.3.0"}), "0.3.0")
         self.assertEqual(ci.newest({"0.9.0", "0.10.0"}), "0.10.0")
@@ -438,6 +450,29 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 git("commit", "-am", "drop a version")
                 with self.assertRaisesRegex(RuntimeError, "existing version removed"):
                     ci.audit("HEAD~2", root / "coverage.json")
+
+    def test_mysql_namespace_move_preserves_published_versions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "pkgs/compat/libmysqlclient.lua"
+            new = root / "pkgs/w/wellwei.libmysqlclient.lua"
+            old.parent.mkdir(parents=True)
+            new.parent.mkdir()
+            old.write_text(descriptor("libmysqlclient"))
+            for args in (("init",), ("add", "."), ("commit", "-m", "baseline")):
+                subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                                *args], cwd=root, check=True, capture_output=True)
+            text = old.read_text().replace('namespace = "compat"', 'namespace = "wellwei"')
+            old.unlink()
+            with patch.object(ci, "ROOT", root):
+                new.write_text(text)
+                ci.audit("HEAD", root / "coverage.json")
+                new.write_text(text.replace('["1.0.0"]', '["2.0.0"]'))
+                with self.assertRaisesRegex(RuntimeError, "existing version removed"):
+                    ci.audit("HEAD", root / "coverage.json")
+                new.unlink()
+                with self.assertRaisesRegex(RuntimeError, "existing descriptors removed"):
+                    ci.audit("HEAD", root / "coverage.json")
 
     def test_revision_allows_packaging_fix_but_not_resource_drift(self):
         with tempfile.TemporaryDirectory() as directory:

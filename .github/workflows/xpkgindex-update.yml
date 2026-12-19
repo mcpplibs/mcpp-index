@@ -90,23 +90,11 @@ jobs:
       - name: Discover and download real upstream candidates
         id: scan
         if: github.event_name != 'pull_request'
-        continue-on-error: true # The mandatory gate below accepts only the approved source outage.
         uses: openxlings/xpkgindex-update@96f7bd336122f61c153fe44db87fc3fe9b97c19c
         with:
           mode: check
           token: ${{ github.token }}
           package: ${{ inputs.package || steps.coverage.outputs.package }}
-      - name: Reject all scan failures except the approved unavailable source
-        if: always() && steps.scan.outcome != 'skipped'
-        env:
-          PLAN: ${{ steps.scan.outputs.plan }}
-          OUTCOME: ${{ steps.scan.outcome }}
-        run: |
-          if [[ -z "$PLAN" ]]; then
-            echo "::error::the updater scan produced no plan; inspect the previous step"
-            exit 1
-          fi
-          python tests/autoupdate/source_outage.py scan-gate --plan "$PLAN" --outcome "$OUTCOME"
       - name: Plan actual candidate build/run jobs
         id: matrix
         if: always() && (steps.pr-plan.outputs.plan != '' || steps.scan.outputs.plan != '')
