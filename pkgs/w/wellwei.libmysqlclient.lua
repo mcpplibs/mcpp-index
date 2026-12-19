@@ -69,8 +69,13 @@ function install()
         local ninja = pkginfo.build_dep("xim:ninja")
         options = options .. " -G Ninja -DCMAKE_MAKE_PROGRAM=" .. quote(path.join(ninja.path, "ninja.exe"))
         local config = path.join(src, "mysql/CMakeLists.txt")
-        local content = io.readfile(config):gsub("set%(DEFAULT_TMPDIR P_tmpdir%)", 'set(DEFAULT_TMPDIR [=[""]=])')
-        io.writefile(config, content)
+        local content = io.readfile(config)
+        local patched = content:gsub("set%(DEFAULT_TMPDIR P_tmpdir%)", 'set(DEFAULT_TMPDIR [=[""]=])')
+        -- Not the source this hook was written for: fail here, not later in MSVC.
+        if patched == content and not content:find('set(DEFAULT_TMPDIR [=[""]=])', 1, true) then
+            error("wellwei.libmysqlclient: DEFAULT_TMPDIR setting not found in " .. config)
+        end
+        io.writefile(config, patched)
     else
         if os.host() == "macosx" then options = options .. " -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0" end
         options = options .. " -DCMAKE_C_COMPILER=/usr/bin/cc -DCMAKE_CXX_COMPILER=/usr/bin/c++"
@@ -102,7 +107,10 @@ function install()
     end
     local logfile = path.join(prefix, "mcpp_mysqlclient_build.log")
     local script = path.join(prefix, windows and "build.bat" or "build.sh")
-    local separator = windows and "\r\nif errorlevel 1 exit /b 1\r\n" or " &&\n"
+    -- A failed step removes the short build directory too; the log lives in the prefix.
+    local separator = windows
+        and '\r\nif errorlevel 1 (rmdir /s /q "%MYSQL_CLIENT_ROOT%" 2>nul & exit /b 1)\r\n'
+        or " &&\n"
     -- Keep vcvars and its child processes out of the CMake log.
     for i, command in ipairs(commands) do
         if command:sub(1, 1) == '"' then
@@ -117,12 +125,24 @@ function install()
         log.error("wellwei.libmysqlclient: %s", (io.readfile(logfile) or ""):sub(-3000))
         return false
     end
-    -- These waitid constants in the 8.4.6 archive come from Darwin headers.
     local module = path.join(prefix, "modules/libmysqlclient.cppm")
     local content = io.readfile(module)
-    -- The published 8.4.6 archive predates the wellwei namespace.
-    content = content:gsub("export module compat%.libmysqlclient;", "export module wellwei.libmysqlclient;")
-    content = content:gsub("namespace compat::libmysqlclient::", "namespace wellwei::libmysqlclient::")
+    -- The published 8.4.6 archive predates the wellwei namespace and still names
+    -- the module compat.libmysqlclient. Rewrite it, and fail if neither the old
+    -- nor the new name is there: a silent miss would leave consumers importing
+    -- a module that does not exist under this package's name.
+    local function rename(text, from, to, plain_to)
+        local out, count = text:gsub(from, to)
+        if count == 0 and not text:find(plain_to, 1, true) then
+            error("wellwei.libmysqlclient: module source has neither " .. from .. " nor " .. plain_to)
+        end
+        return out
+    end
+    content = rename(content, "export module compat%.libmysqlclient;",
+                     "export module wellwei.libmysqlclient;", "export module wellwei.libmysqlclient;")
+    content = rename(content, "namespace compat::libmysqlclient::",
+                     "namespace wellwei::libmysqlclient::", "namespace wellwei::libmysqlclient::")
+    -- These waitid constants in the 8.4.6 archive come from Darwin headers.
     for _, name in ipairs({"P_ALL", "P_PGID", "P_PID"}) do
         content = content:gsub("using ::" .. name .. ";\n", "")
     end

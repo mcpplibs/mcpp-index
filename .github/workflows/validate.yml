@@ -1754,14 +1754,15 @@ jobs:
           # play. That is the whole reason this list is in CI and not in a
           # descriptor; it is not a convenience.
           #
-          # Both MySQL packages build static libraries with
-          # CMake and the system compiler, so `std::__cxx11::` crosses the
-          # boundary and a libc++ consumer fails at link:
+          # `wellwei.libmysqlclient` and `compat.mysql-connector-cpp` build
+          # static libraries with CMake and the system compiler, so
+          # `std::__cxx11::` crosses the boundary and a libc++ consumer fails
+          # at link:
           #
           #     ld.lld: error: undefined symbol:
           #         std::__cxx11::basic_string<...>::_M_create(...)
           #
-          # Its install hook cannot adapt: mcpp resolves the toolchain after the
+          # Their install hooks cannot adapt: mcpp resolves the toolchain after the
           # dependency graph, so the consumer's standard library does not exist
           # yet when the hook runs, and MCPP_CXX_STDLIB is nil (older mcpp) or
           # empty (2026.9.12.2 and later) there (#392; mcpp-community/mcpp#613,
@@ -1773,6 +1774,13 @@ jobs:
           # toolchain there resolves.)
           # That refusal follows the hook's source build, so the member stays off
           # this leg: the leg would spend the build to reach a known refusal.
+          #
+          # The members are the client (`libmysqlclient`), the connector
+          # (`mysql-connector-cpp`) and the connector with its `jdbc` feature,
+          # which also consumes the client (`mysql-connector-cpp-jdbc`). The
+          # list is by hand: a member that consumes either package has to be
+          # added to it. The updater makes the same call for its candidates from
+          # the descriptor itself (tests/autoupdate/ci.py, candidate_toolchains).
           #
           # SKIPPED, NOT MARKED GREEN: the incompatibility is real for users on
           # a libc++ toolchain. This stops CI from re-measuring a known answer
