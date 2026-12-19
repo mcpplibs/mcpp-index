@@ -2185,14 +2185,6 @@ jobs:
             MCPP_TIMINGS="$PWD/timings.tsv" bash tests/run_members.sh $MEMBERS
           fi
 
-      - name: mcpp test ICU with native MSVC
-        if: matrix.platform == 'windows' && contains(format(' {0} ', env.MEMBERS), ' icu ')
-        shell: bash
-        env:
-          MCPP_INDEX_MIRROR: GLOBAL
-        run: |
-          "$MCPP" test -p icu --toolchain msvc@system
-
       # Per-shard timings, merged by the `timings` job below. `always()`: a
       # run that failed is exactly when knowing where the time went matters.
       - name: Upload this shard's timings

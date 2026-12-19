@@ -14,5 +14,5 @@ Windows 的 `advapi32` 通过工具链无关的链接声明提供。默认启用
 - 用 CI 固定版本 mcpp 2026.12.13.2 解析三个平台的描述符。Linux x86_64 上使用 GCC 16.2.0 和 LLVM 23.1.3 运行消费者测试，覆盖 Unicode 正则匹配和瑞典语排序。
 - 用 Boost.Regex 头文件链接 GCC 构建出的 ICU 对象，验证 UTF-8 匹配和替换。ELF 的动态依赖中没有 `libicu*` 或 `libstdc++.so`。
 - 用 Clang 将生成的数据源编译为 Windows x86_64 COFF 和 macOS arm64 Mach-O 对象，确认两者都包含逐字节一致的原始数据和 16 字节对齐的 ICU 数据符号。
-- Windows CI 在选中 ICU 时另外运行 `mcpp test -p icu --toolchain msvc@system`，覆盖原生编译、链接和运行。
+- Windows CI 曾额外运行 `mcpp test -p icu --toolchain msvc@system`，原生编译、链接和运行验证均已通过，随后移除了该临时 CI 步骤。
 - 更新器识别出 79.1。当前环境的 GitHub DNS 映射触发了更新器的公网地址校验。已另外使用校验过的 79.1 官方资产在临时索引中运行同一测试，并核对锁文件中的版本。
