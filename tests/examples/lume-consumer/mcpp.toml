@@ -11,11 +11,12 @@ windows = "gcc@16.2.0"
 [indices]
 weiwei201906 = { path = "../../.." }
 
-# The v0.1.8 archive embeds Linux and Windows native payloads; the smoke test
+# The v0.1.9 archive embeds Linux and Windows native payloads; the smoke test
 # imports Lume on both. macOS has no embedded payload and compiles a no-op.
 [target.linux.dependencies]
-weiwei201906.lume = { version = "=0.1.8" }
+weiwei201906.lume = { version = "=0.1.9" }
 
 [target.windows.dependencies]
-weiwei201906.lume = { version = "=0.1.8" }
+weiwei201906.lume = { version = "=0.1.9" }
+
 
