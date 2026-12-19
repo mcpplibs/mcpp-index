@@ -1855,9 +1855,28 @@ jobs:
       # still pins xim:curl@8.21.0. Upgrade the bundled xlings to the latest
       # release and let xlings install the pinned curl from the current index,
       # whose curl entry carries the Wayback mirror fallback.
-      - name: Upgrade xlings and install xim:curl@8.21.0 through xlings
+      #
+      # The xlings that `xlings self update` leaves in the registry is not what
+      # mcpp is given. From 2026.12.18.1 xlings is the entry of an openkal
+      # bundle: it finds its image in the home it is run against or in an
+      # installed xlings home, and stops with `no xlings image found` (exit 127)
+      # where there is neither. The sandbox mcpp creates for a template check or
+      # a build holds no image, and a runner has no installed xlings, so
+      # `xlings self init` and the ninja install of every new sandbox failed.
+      # openxlings/setup-xlings installs xlings whole, and its path is what
+      # mcpp takes as MCPP_VENDORED_XLINGS.
+      - name: Install xlings 2026.12.18.1 whole
+        id: xlings
+        if: runner.os == 'Windows'
+        uses: openxlings/setup-xlings@v1
+        with:
+          version: 2026.12.18.1
+          add-to-path: false
+      - name: Upgrade the registry's xlings and install xim:curl@8.21.0 through xlings
         if: runner.os == 'Windows'
         shell: bash
+        env:
+          WHOLE_XLINGS: ${{ steps.xlings.outputs.path }}
         run: |
           xlings_home="$(cygpath -u "$MCPP_HOME")/registry"
           export XLINGS_HOME="$(cygpath -m "$xlings_home")"
@@ -1865,7 +1884,7 @@ jobs:
           xlings self update
           xlings update
           xlings install xim:curl@8.21.0 -g -y --no-declare
-          echo "MCPP_VENDORED_XLINGS=$(cygpath -m "$xlings_home/bin/xlings.exe")" >> "$GITHUB_ENV"
+          echo "MCPP_VENDORED_XLINGS=$WHOLE_XLINGS" >> "$GITHUB_ENV"
 
       - name: Namespace view preparation regression
         shell: bash
