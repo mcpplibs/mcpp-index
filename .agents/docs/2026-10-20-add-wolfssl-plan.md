@@ -43,11 +43,20 @@ what detects that, and the bump PR then needs a manual recipe update (the
 
 ## Feature evaluation
 
-No source-gated `features` are offered. CMake's optional components would
-need different `options.h` values, and a feature's `defines` cannot be
-depended on to rebuild the config header; adding one would silently produce
-a library and consumers that disagree about its layout. TLS 1.3, which is a
-define-only feature, is always on for the same reason.
+The default build retains the configuration above. The opt-in `asio` feature
+mirrors CMake's `WOLFSSL_ASIO` option. Its interface define `MCPP_WOLFSSL_ASIO`
+selects a branch of the same generated `options.h` for the archive and its
+consumers. The branch enables the full OpenSSL compatibility API, OCSP,
+encrypted keys, MD5 and DES3, and adds `md5.c` and `des3.c` to the source list.
+DES3 TLS suites and old TLS remain disabled. The default and feature-on
+source lists and generated macro sets were compared against CMake 5.9.4.
+
+The optional compatibility headers are included as `<wolfssl/openssl/...>`
+until mcpp supports feature-gated include directories
+([mcpp#1106](https://github.com/mcpp-community/mcpp/issues/1106)). This avoids
+adding `*/wolfssl` to all consumers' include paths. The Asio member test
+exercises SSL context creation, BIO-pair I/O and the extra crypto API. The
+default member checks that the compatibility profile stays disabled.
 
 ## Download and mirror
 
