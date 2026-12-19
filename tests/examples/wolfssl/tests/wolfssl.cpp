@@ -23,6 +23,10 @@
 #ifndef HAVE_ECC
 #error "compat.wolfssl: the consumer did not inherit HAVE_ECC"
 #endif
+#if defined(WOLFSSL_ASIO) || defined(OPENSSL_EXTRA) || defined(OPENSSL_ALL) || \
+    !defined(NO_MD5) || !defined(NO_DES3)
+#error "compat.wolfssl: the default build unexpectedly enabled Asio compatibility"
+#endif
 
 #include <cstdio>
 #include <cstring>
