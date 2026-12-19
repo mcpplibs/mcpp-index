@@ -130,9 +130,13 @@ package = {
                 sha256 = "73363187d954a24565141cff0e516bc31a97c4476071b033fc83f18137b74841",
             },
             ["0.7.0"] = {
-                -- No CN mirror yet: a plain-string url (see docs/cn-mirror.md).
-                url    = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.7.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.7.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.7.0/cmdline-0.7.0.tar.gz",
+                },
                 sha256 = "9276b5f7723b0f20c1bc361ac8987fe1904bd3bc028fdfbe585e0c99fd927f5c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },
