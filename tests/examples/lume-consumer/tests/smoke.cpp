@@ -1,10 +1,10 @@
-#if defined(__linux__)
+#if defined(__linux__) || defined(_WIN32)
 import std;
 import lume;
 #endif
 
 int main() {
-#if defined(__linux__)
+#if defined(__linux__) || defined(_WIN32)
   auto root = std::make_shared<lume::Column>();
   root->SetWidth(320.0F);
   root->SetHeight(200.0F);
