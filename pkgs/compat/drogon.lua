@@ -7,6 +7,12 @@ package = {
     licenses = { "MIT" },
     repo = "https://github.com/drogonframework/drogon",
     type = "package",
+    extensions = {
+        autoupdate = {
+            tag = "v${version}",
+            url = "https://github.com/drogonframework/drogon/archive/refs/tags/${tag}.tar.gz",
+        },
+    },
     xpm = { linux = { ["1.9.14"] = {
         url = "https://github.com/drogonframework/drogon/archive/refs/tags/v1.9.14.tar.gz",
         sha256 = "3831bfae74eb6b47965a424e5c9d593d5efa31e9f7e6a5e02d4754039facff5e",

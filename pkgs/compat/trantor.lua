@@ -7,6 +7,12 @@ package = {
     licenses = { "BSD-3-Clause" },
     repo = "https://github.com/an-tao/trantor",
     type = "package",
+    extensions = {
+        autoupdate = {
+            tag = "v${version}",
+            url = "https://github.com/an-tao/trantor/archive/refs/tags/${tag}.tar.gz",
+        },
+    },
     xpm = { linux = { ["1.5.29"] = {
         url = "https://github.com/an-tao/trantor/archive/refs/tags/v1.5.29.tar.gz",
         sha256 = "0e6b9cc32720cbca61ac2e04d4d9b8e1afac3f4007b5978a91461d3eb21d653b",
