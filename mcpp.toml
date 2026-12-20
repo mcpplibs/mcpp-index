@@ -206,6 +206,7 @@ members = [
     "tests/examples/ngtcp2-openssl",
     "tests/examples/openblas",
     "tests/examples/openmp",
+    "tests/examples/oatpp",
     "tests/examples/openssl",
     "tests/examples/opus",
     "tests/examples/recastnavigation",
