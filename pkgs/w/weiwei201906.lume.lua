@@ -22,6 +22,8 @@ package = {
         ['0.1.7'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.7/weiwei201906.lume-0.1.7.tar.gz", sha256 = "6e0dc775c449f28d40602ec54a3c29c27e35a3c7739dd44c5ca88f82cc2f4a9d" },
         ['0.1.8'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.8/weiwei201906.lume-0.1.8.tar.gz", sha256 = "648d2a244acc3564e8ffd80cbc7f94669f2fb4b1111613d0593a8fab203d7200" },
         ['0.1.9'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.1.9/weiwei201906.lume-0.1.9.tar.gz", sha256 = "ec4f3a3e5c4cacb02c4a59e38cac3f4150bfe0e01ecd88b7af091a22f3665377" },
+        ['0.2.0'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.2.0/weiwei201906.lume-0.2.0.tar.gz", sha256 = "1bae04d1e083e9c17a063ada2a861a69413c5adf538def27eb19111a69d91772" },
+        ['0.2.1'] = { url = "https://github.com/weiwei201906/Lume/releases/download/v0.2.1/weiwei201906.lume-0.2.1.tar.gz", sha256 = "12767787f033bd41da86c2eb1ea6aa8aed82f7cfd35ae514ea58885d0285d5c9" },
         },
         -- The archive embeds both the Linux OpenGL install tree and the Windows
         -- MinGW install tree (build.mcpp picks the matching one). macOS is
@@ -33,6 +35,7 @@ package = {
 
     mcpp = "*/mcpp.toml",
 }
+
 
 
 
