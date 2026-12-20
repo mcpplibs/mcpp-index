@@ -1564,7 +1564,7 @@ jobs:
           # Linux, and the cache holds TOOLCHAINS and built compat packages.
           # Sharing one entry would let the gcc leg's objects answer for the
           # llvm leg — exactly the confusion this second leg exists to catch.
-          echo "REGISTRY_CACHE_KEY=mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-$h" >> "$GITHUB_ENV"
+          echo "REGISTRY_CACHE_KEY=mcpp-registry-v2-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-$h" >> "$GITHUB_ENV"
       - name: Restore mcpp registry cache
         uses: actions/cache@v4
         with:
@@ -1592,13 +1592,21 @@ jobs:
           # a developer machine, the index trees are ~8 MB against ~28 GB of
           # `data/xpkgs`. Re-fetching 8 MB per job is the cheap half, and it is
           # the half that has to be current.
+          #
+          # `~/.mcpp/xpkgs` is the store of the packages mcpp's own indices
+          # serve (compat, freedesktop, mcpp.plugins ...), and of the xim ones a
+          # build asks for, from mcpp 2026.12.20.1 on; before, they lived under
+          # `registry/data/xpkgs`. A cache of the registry alone restores the
+          # record of a package without its payload (`install path missing
+          # after fetch`), so the key prefix moved to `v2` with the path.
           path: |
             ~/.mcpp/registry
             !~/.mcpp/registry/data/xim-pkgindex
             !~/.mcpp/registry/data/mcpplibs
+            ~/.mcpp/xpkgs
           key: ${{ env.REGISTRY_CACHE_KEY }}
           restore-keys: |
-            mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
+            mcpp-registry-v2-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
       # Host tools built from source (protoc, grpc_cpp_plugin, …).
       #
       # Measured on the run that added grpc-codegen: 636s to build protoc and

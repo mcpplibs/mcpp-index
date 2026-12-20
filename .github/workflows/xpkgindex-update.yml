@@ -175,9 +175,10 @@ jobs:
             ~/.mcpp/registry
             !~/.mcpp/registry/data/xim-pkgindex
             !~/.mcpp/registry/data/mcpplibs
+            ~/.mcpp/xpkgs
           key: candidate-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-${{ github.run_id }}
           restore-keys: |
-            mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
+            mcpp-registry-v2-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
       - name: Install the same mcpp release as index validation
         uses: mcpp-community/setup-mcpp@v1
         with:

@@ -127,7 +127,7 @@ int check_clang_plugin_load() {
     }
 
     const std::string command = shell_quote(kit_clang.generic_string())
-        + " -fsyntax-only -Werror=unknown-pragmas"
+        + " --target=" LLVM_HOST_TRIPLE " -fsyntax-only -Werror=unknown-pragmas"
           " -Xclang -load -Xclang " + shell_quote(plugin.generic_string())
         + " -Xclang -plugin -Xclang llvm-dev-check "
         + shell_quote(input.generic_string());
@@ -153,8 +153,13 @@ int main() {
         std::fprintf(stderr, "llvm.dev did not provide LLVM 23.1 transitively\n");
         return 2;
     }
+    // The target is named: the macOS kit of 23.1.3 was configured with an empty
+    // LLVM_DEFAULT_TARGET_TRIPLE (llvm/Config/llvm-config.h), so a tool that
+    // names none sees `unknown target triple 'unknown'`. LLVM_HOST_TRIPLE is the
+    // triple the kit was built for.
     std::unique_ptr<clang::ASTUnit> ast =
-        clang::tooling::buildASTFromCode("int square(int x) { return x * x; }");
+        clang::tooling::buildASTFromCodeWithArgs(
+            "int square(int x) { return x * x; }", {"--target=" LLVM_HOST_TRIPLE});
     if (!ast) {
         std::fprintf(stderr, "Clang tooling did not build an AST\n");
         return 3;
