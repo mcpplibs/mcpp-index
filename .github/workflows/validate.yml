@@ -1500,6 +1500,13 @@ jobs:
           mcpp_bin=$(command -v mcpp)
           if [[ "$RUNNER_OS" == Windows ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
           echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
+      # The check makes its own MCPP_HOME and sets its mirror there
+      # (`mcpp self config --mirror`), which an mcpp that reuses the runner's
+      # xlings refuses (`provider-not-owned`): the home has to be one that owns
+      # its registry.
+      - name: Provider of the check's homes
+        shell: bash
+        run: echo "MCPP_XLINGS_PROVIDER=builtin" >> "$GITHUB_ENV"
       - name: Immutable archive, default scaffold, strict build and loopback RPC
         run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
 
