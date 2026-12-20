@@ -3,7 +3,7 @@ name = "httplib-brotli-tests"
 version = "0.1.0"
 
 [dependencies.compat]
-httplib = { version = "0.62.0", features = ["brotli"] }
+httplib = { version = "0.72.0", features = ["brotli"] }
 
 # The candidate index: this checkout (compat.*), not the published one.
 [indices]

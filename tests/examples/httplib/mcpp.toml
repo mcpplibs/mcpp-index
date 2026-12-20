@@ -3,7 +3,7 @@ name = "httplib-tests"
 version = "0.1.0"
 
 [dependencies.compat]
-httplib = "0.62.0"
+httplib = "0.72.0"
 
 # The candidate index: this checkout (compat.*), not the published one.
 [indices]
