@@ -9,4 +9,4 @@ name    = "mwrap-tests"
 version = "0.1.0"
 
 [dependencies]
-mcpplibs.mwrap = { version = "2026.12.18.2", features = ["zlib", "cjson", "lz4"] }
+mcpplibs.mwrap = { version = "2026.12.20.2", features = ["zlib", "cjson", "lz4"] }
