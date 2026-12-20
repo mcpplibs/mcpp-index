@@ -2168,6 +2168,21 @@ jobs:
             MCPP_TIMINGS="$PWD/timings.tsv" bash tests/run_members.sh $MEMBERS
           fi
 
+      # What an install hook said. A failed hook reports its error and the log's
+      # path, and the log is on the runner only: without this the reason of a
+      # `[pkg] failed: install hook returned false` is gone with the job.
+      - name: Install hook logs of this job
+        if: failure()
+        shell: bash
+        run: |
+          for f in "$HOME/.mcpp/registry/logs/hooks/"*.install.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$(basename "$f")"
+            tail -n 80 "$f"
+            echo "::endgroup::"
+          done
+          uname -a; ldd --version 2>/dev/null | head -1 || true
+
       # Per-shard timings, merged by the `timings` job below. `always()`: a
       # run that failed is exactly when knowing where the time went matters.
       - name: Upload this shard's timings
