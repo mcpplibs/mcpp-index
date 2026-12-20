@@ -1,3 +1,4 @@
+#include <oatpp/core/utils/ConversionUtils.hpp>
 #include <oatpp/core/Types.hpp>
 #include <oatpp/core/base/Environment.hpp>
 #include <oatpp/core/macro/codegen.hpp>
@@ -70,6 +71,14 @@ bool check_http_json() {
 } // namespace
 
 int main() {
+    namespace conversion = oatpp::utils::conversion;
+    if (conversion::int32ToStdStr(-42) != "-42" ||
+        conversion::uint32ToStdStr(42) != "42" ||
+        conversion::int64ToStdStr(-5000000000LL) != "-5000000000" ||
+        conversion::uint64ToStdStr(5000000000ULL) != "5000000000") {
+        std::cerr << "Oat++ integer conversion failed\n";
+        return 1;
+    }
     oatpp::base::Environment::init();
     bool ok = false;
     try {
