@@ -119,9 +119,13 @@ local CONTRACT = {
             "bin/llvm-tblgen",
         },
         library = "libLLVM.23.1.dylib",
-        -- `libLLVM.dylib`, `libLLVM.23.1.dylib`, `libLLVM-23.dylib`.
+        link_name = "libLLVM.dylib",
+        -- `libLLVM.dylib` (the name `-lLLVM` finds), `libLLVM.23.1.dylib`,
+        -- `libLLVM-23.dylib`. The earlier pattern needed a character between
+        -- `libLLVM` and `.dylib`, so the unversioned name was left out of the
+        -- farm and every macOS link failed with `library not found for -lLLVM`.
         wanted = function(name)
-            return name:find("^libLLVM[%.%-].*%.dylib$") ~= nil
+            return name:find("^libLLVM.*%.dylib$") ~= nil
         end,
         requires = '["mcpp:c++-abi=libc++", "mcpp:c-abi=libSystem"]',
     },
@@ -330,9 +334,11 @@ function install()
 
     -- Core shared library and its versioned/symlinked names.
     link_matching(path.join(kit, "lib"), lib, contract.wanted)
-    if not os.isfile(path.join(lib, contract.library)) then
-        log.error("llvm.dev: farm has no %s after linking the xim kit", contract.library)
-        return false
+    for _, name in ipairs({ contract.library, contract.link_name }) do
+        if not os.isfile(path.join(lib, name)) then
+            log.error("llvm.dev: farm has no %s after linking the xim kit", name)
+            return false
+        end
     end
 
     -- CMake package and the two kit tools the native contract names.
