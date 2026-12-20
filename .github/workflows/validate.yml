@@ -484,7 +484,7 @@ env:
   # collection keeps the store roots builds register. The runtime closure
   # check expands $ORIGIN at the directory a library was opened in
   # (mcpp-community/mcpp#1009), so cuda-curand on the LLVM leg passes.
-  MCPP_VERSION: "2026.12.13.2"
+  MCPP_VERSION: "2026.12.20.2"
 
 jobs:
   lint:
@@ -696,12 +696,16 @@ jobs:
       # silently ignored at build time). This also mechanically enforces
       # the rollout rule "floor first, new grammar after": descriptors
       # needing a newer grammar cannot pass a lint pinned to an older mcpp.
-      - name: Download pinned mcpp
+      - name: Install pinned mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      - name: Locate mcpp
+        shell: bash
         run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o mcpp.tar.gz \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
-          tar -xzf mcpp.tar.gz
-          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin/mcpp" >> "$GITHUB_ENV"
+          mcpp_bin=$(command -v mcpp)
+          if [[ "$RUNNER_OS" == Windows ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
+          echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
       - name: Parse descriptors with the resolver grammar (mcpp xpkg parse)
         run: |
           fail=0
@@ -822,12 +826,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Download pinned mcpp
+      - name: Install pinned mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      - name: Locate mcpp
+        shell: bash
         run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o mcpp.tar.gz \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
-          tar -xzf mcpp.tar.gz
-          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin/mcpp" >> "$GITHUB_ENV"
+          mcpp_bin=$(command -v mcpp)
+          if [[ "$RUNNER_OS" == Windows ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
+          echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
       # What a descriptor reads as, at the base and now (tests/xpm.lua).
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
@@ -1434,27 +1442,26 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Download mcpp
+      - name: Install pinned mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      - name: Locate mcpp
         shell: bash
-        env:
-          MCPP_ARCHIVE: mcpp-${{ env.MCPP_VERSION }}-linux-x86_64.tar.gz
-          MCPP_ROOT: mcpp-${{ env.MCPP_VERSION }}-linux-x86_64
         run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$MCPP_ARCHIVE" \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/${MCPP_ARCHIVE}"
-          tar -xzf "$MCPP_ARCHIVE"
-          root="$PWD/$MCPP_ROOT"
-          # MCPP_HOME is the tarball root, not ~/.mcpp.
-          #
-          # A released mcpp is self-contained: it resolves its registry from
-          # beside its own executable. Copying the payload tree into ~/.mcpp
-          # and pointing MCPP_HOME there therefore watches one home while the
-          # build uses another -- which this check detects and refuses to call
-          # green (it did, on the first run). Aligning them is the fix; the
-          # check was right.
-          echo "MCPP=$root/bin/mcpp" >> "$GITHUB_ENV"
-          echo "MCPP_HOME=$root" >> "$GITHUB_ENV"
-          echo "MCPP_VENDORED_XLINGS=$root/registry/bin/xlings" >> "$GITHUB_ENV"
+          mcpp_bin=$(command -v mcpp)
+          if [[ "$RUNNER_OS" == Windows ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
+          echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
+      # MCPP_HOME is stated, not left to be derived from where the installer
+      # put mcpp: the check below watches one home and the build must use that
+      # same one (it refused to call a run green when they differed). The
+      # builtin provider keeps the registry in the home, whatever xlings the
+      # machine has.
+      - name: Home and provider of the build
+        shell: bash
+        run: |
+          echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
+          echo "MCPP_XLINGS_PROVIDER=builtin" >> "$GITHUB_ENV"
       - name: Side-effect check
         shell: bash
         run: |
@@ -1483,13 +1490,16 @@ jobs:
             toolchain: llvm@23.1.3
     steps:
       - uses: actions/checkout@v4
-      - name: Install pinned mcpp
+      - name: Install pinned mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      - name: Locate mcpp
         shell: bash
         run: |
-          archive="mcpp-${MCPP_VERSION}-${{ matrix.suffix }}.tar.gz"
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$archive" "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/$archive"
-          tar -xzf "$archive"
-          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-${{ matrix.suffix }}/bin/mcpp" >> "$GITHUB_ENV"
+          mcpp_bin=$(command -v mcpp)
+          if [[ "$RUNNER_OS" == Windows ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
+          echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
       - name: Immutable archive, default scaffold, strict build and loopback RPC
         run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
 
@@ -1608,45 +1618,30 @@ jobs:
           key: mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-${{ github.run_id }}-${{ matrix.platform }}-${{ matrix.shard }}
           restore-keys: |
             mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
-      - name: Download mcpp
+      - name: Install pinned mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      # Point mcpp AT the home the caches above cover, and keep its registry
+      # its own.
+      #
+      # setup-mcpp installs mcpp through xlings, and an mcpp installed that way
+      # reuses the machine's xlings as its provider (mcpp docs/25 section 5),
+      # so its payloads would go to ~/.xlings while the caches above restore and
+      # save ~/.mcpp/registry. The builtin provider is the one the registry
+      # caches are made for: the registry is written by the library mcpp links,
+      # under MCPP_HOME, whatever xlings the runner has. Without MCPP_HOME the
+      # restored registry is not the one in play and every job downloads
+      # xim:glibc and the toolchains again (measured on the run that added
+      # grpc-codegen, on a job that reported a registry cache HIT).
+      - name: Locate mcpp, state its home and provider
         shell: bash
-        env:
-          MCPP_ARCHIVE: mcpp-${{ env.MCPP_VERSION }}-${{ matrix.suffix }}.${{ matrix.ext }}
-          MCPP_ROOT: mcpp-${{ env.MCPP_VERSION }}-${{ matrix.suffix }}
         run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$MCPP_ARCHIVE" \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/${MCPP_ARCHIVE}"
-          case "$MCPP_ARCHIVE" in
-            *.zip) powershell -NoProfile -Command "Expand-Archive -Force -Path '${MCPP_ARCHIVE}' -DestinationPath '.'" ;;
-            *)     tar -xzf "$MCPP_ARCHIVE" ;;
-          esac
-          root="$PWD/$MCPP_ROOT"
-          mkdir -p "$HOME/.mcpp/registry"
-          cp -a "$root/registry/." "$HOME/.mcpp/registry/"
-          # Point mcpp AT the home the caches above cover.
-          #
-          # Without this the copy above is one-way scenery: a released mcpp is
-          # self-contained and resolves its registry from beside its own
-          # executable, so every build used <tarball>/registry while the cache
-          # restored, and saved, ~/.mcpp/registry. Proof from the run that
-          # added grpc-codegen: abseil compiled from
-          # `<tarball>/registry/data/xpkgs/compat-x-abseil/...`, and
-          # xim:glibc@2.44 / xim:python@3.13.12 were downloaded again on a job
-          # that reported a registry cache HIT.
-          #
-          # With MCPP_HOME set, the restored registry is the one in play — so
-          # payloads stop being re-downloaded per job, and the tool store cache
-          # below lands where the build looks for it.
+          mcpp_bin=$(command -v mcpp)
+          if [[ "$RUNNER_OS" == "Windows" ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
+          echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
           echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            echo "MCPP=$(cygpath -m "$root/${{ matrix.mcpp }}")" >> "$GITHUB_ENV"
-            echo "MCPP_VENDORED_XLINGS=$(cygpath -m "$root/${{ matrix.xlings }}")" >> "$GITHUB_ENV"
-            echo "$(cygpath -m "$root/bin")" >> "$GITHUB_PATH"
-          else
-            echo "MCPP=$root/${{ matrix.mcpp }}" >> "$GITHUB_ENV"
-            echo "MCPP_VENDORED_XLINGS=$root/${{ matrix.xlings }}" >> "$GITHUB_ENV"
-            echo "$root/bin" >> "$GITHUB_PATH"
-          fi
+          echo "MCPP_XLINGS_PROVIDER=builtin" >> "$GITHUB_ENV"
       # compat.ffmpeg / compat.opencv5 carry NASM .asm sources. No host
       # install and no index-refresh pre-step needed: mcpp >= 0.0.97
       # resolves nasm itself through the same synchronous gate as the
@@ -1856,43 +1851,6 @@ jobs:
           MCPP_INDEX_MIRROR: GLOBAL
         run: |
           "$MCPP" index update
-
-      # mcpp 2026.12.13.2 bundles xlings 2026.12.5.3, which cannot read the
-      # current xim-pkgindex snapshot, and curl.se/windows rotated dl-8.21.0_7
-      # while xim:wix@5.0.2-1 (pulled by mcpp.plugins dist-wix on Windows)
-      # still pins xim:curl@8.21.0. Upgrade the bundled xlings to the latest
-      # release and let xlings install the pinned curl from the current index,
-      # whose curl entry carries the Wayback mirror fallback.
-      #
-      # The xlings that `xlings self update` leaves in the registry is not what
-      # mcpp is given. From 2026.12.18.1 xlings is the entry of an openkal
-      # bundle: it finds its image in the home it is run against or in an
-      # installed xlings home, and stops with `no xlings image found` (exit 127)
-      # where there is neither. The sandbox mcpp creates for a template check or
-      # a build holds no image, and a runner has no installed xlings, so
-      # `xlings self init` and the ninja install of every new sandbox failed.
-      # openxlings/setup-xlings installs xlings whole, and its path is what
-      # mcpp takes as MCPP_VENDORED_XLINGS.
-      - name: Install xlings 2026.12.18.1 whole
-        id: xlings
-        if: runner.os == 'Windows'
-        uses: openxlings/setup-xlings@v1
-        with:
-          version: 2026.12.18.1
-          add-to-path: false
-      - name: Upgrade the registry's xlings and install xim:curl@8.21.0 through xlings
-        if: runner.os == 'Windows'
-        shell: bash
-        env:
-          WHOLE_XLINGS: ${{ steps.xlings.outputs.path }}
-        run: |
-          xlings_home="$(cygpath -u "$MCPP_HOME")/registry"
-          export XLINGS_HOME="$(cygpath -m "$xlings_home")"
-          export PATH="$xlings_home/bin:$PATH"
-          xlings self update
-          xlings update
-          xlings install xim:curl@8.21.0 -g -y --no-declare
-          echo "MCPP_VENDORED_XLINGS=$WHOLE_XLINGS" >> "$GITHUB_ENV"
 
       - name: Namespace view preparation regression
         shell: bash

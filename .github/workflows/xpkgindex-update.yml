@@ -25,7 +25,7 @@ concurrency:
 
 env:
   PYTHONUTF8: '1'
-  MCPP_VERSION: '2026.12.13.2'
+  MCPP_VERSION: '2026.12.20.2'
   # CROSS-VALIDATION BEFORE A RELEASE: a candidate that needs an mcpp newer
   # than the pin (its package states the floor) is built with mcpp built from
   # this branch of mcpp-community/mcpp, as openkal-compat.yml measures with it.
@@ -179,28 +179,20 @@ jobs:
           restore-keys: |
             mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
       - name: Install the same mcpp release as index validation
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      # The registry caches above belong to the builtin provider, which writes
+      # under MCPP_HOME; an mcpp installed through xlings would otherwise reuse
+      # the runner's xlings and write to ~/.xlings.
+      - name: Locate mcpp, state its provider
         shell: bash
-        env:
-          SUFFIX: ${{ matrix.suffix }}
-          EXT: ${{ matrix.ext }}
         run: |
-          root="mcpp-${MCPP_VERSION}-${SUFFIX}"
-          archive="$RUNNER_TEMP/$root.$EXT"
-          curl -fsSL --retry 2 -o "$archive" "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/$root.$EXT"
-          if [[ "$EXT" == zip ]]; then
-            powershell -NoProfile -Command "Expand-Archive -Force -Path '$archive' -DestinationPath '$RUNNER_TEMP'"
-          else
-            tar -xzf "$archive" -C "$RUNNER_TEMP"
-          fi
-          root="$RUNNER_TEMP/$root"
-          mkdir -p "$HOME/.mcpp/registry"
-          cp -a "$root/registry/." "$HOME/.mcpp/registry/"
+          mcpp_bin=$(command -v mcpp)
+          if [[ "$RUNNER_OS" == Windows ]]; then mcpp_bin=$(cygpath -m "$mcpp_bin"); fi
+          echo "MCPP=$mcpp_bin" >> "$GITHUB_ENV"
           echo "MCPP_HOME=$CANDIDATE_MCPP_HOME" >> "$GITHUB_ENV"
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            echo "MCPP=$(cygpath -m "$root/bin/mcpp.exe")" >> "$GITHUB_ENV"
-          else
-            echo "MCPP=$root/bin/mcpp" >> "$GITHUB_ENV"
-          fi
+          echo "MCPP_XLINGS_PROVIDER=builtin" >> "$GITHUB_ENV"
       - name: The mcpp under review, built from MCPP_SOURCE_REF when it is set
         if: env.MCPP_SOURCE_REF != ''
         shell: bash

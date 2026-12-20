@@ -4,6 +4,3 @@
 # summary when a member fails and has no line here; a line is removed when its
 # issue is closed. See .github/workflows/validate.yml, job `red-members`.
 *	boost-family	mcpplibs/mcpp-index#1036
-macos-default	llvm-dev	mcpplibs/mcpp-index#1072
-macos-default	llvm-libclang	mcpplibs/mcpp-index#1072
-macos-default	llvm-libclang-cmake	mcpplibs/mcpp-index#1072
