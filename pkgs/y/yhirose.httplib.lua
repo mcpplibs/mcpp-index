@@ -5,6 +5,8 @@
 -- upstream's CMake does and nothing else: install() writes that file with the script's own rule (the header's "Headers"
 -- section, minus its `using` lines, is the global module fragment; then `export module httplib;` and the header inside
 -- `export extern "C++" { ... }`), so the module is whatever the release's header says, and the next release needs no edit here.
+-- The one difference from the script's file is a line it should drop and does not (see install()): without it ssize_t is
+-- undeclared on Windows.
 -- The module is the package's one translation unit; nothing is compiled in a consumer. Every name is upstream's own
 -- (`httplib::Server`, `httplib::Client`, ...). The optional backends are features, because the module is built once with what
 -- they define (a consumer cannot define them).
@@ -96,7 +98,8 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
 
 -- generate_module.py of the release, in Lua: httplib.h's global module fragment is the lines from the comment that opens
--- ` * Headers` up to (not including) the comment that opens ` * Declaration`, without the lines that contain `using`.
+-- ` * Headers` up to (not including) the comment that opens ` * Declaration`, without the lines that contain `using` and,
+-- on top of that, the `#define _SSIZE_T_DEFINED` line (below).
 function install()
     local wrap = "cpp-httplib-" .. pkginfo.version()
     local header = io.readfile(path.join(wrap, "httplib.h"))
@@ -123,10 +126,14 @@ function install()
         return false
     end
 
+    -- One line more than the script drops. Its filter removes `using ssize_t = __int64;` (MSVC-ABI Windows) and keeps the
+    -- `#define _SSIZE_T_DEFINED` that guards it, so when the header is included again in the module, `#ifndef _SSIZE_T_DEFINED`
+    -- is false and `ssize_t` is never declared (`use of undeclared identifier 'ssize_t'`). The define goes with the alias.
     local out = { "module;", "" }
     for i = first, last do
-        if not lines[i]:find("using", 1, true) then
-            out[#out + 1] = lines[i]
+        local line = lines[i]
+        if not line:find("using", 1, true) and line ~= "#define _SSIZE_T_DEFINED" then
+            out[#out + 1] = line
         end
     end
     out[#out + 1] = ""

@@ -15,8 +15,11 @@ The package is `yhirose.httplib`, `pkgs/y/yhirose.httplib.lua`, namespace of the
 
 `install()` runs upstream's generator, rewritten in Lua: the global module fragment is the part of `httplib.h` from the comment that
 opens ` * Headers` to the one that opens ` * Declaration`, without the lines that contain `using`; then `export module httplib;` and
-`export extern "C++" { #include "httplib.h" }`. Checked against upstream: the file it writes for 0.72.0 is byte-identical to the one
-`generate_module.py` writes (331 lines; `cmp`). A release whose header drops the markers makes `install()` fail with a message that says
+`export extern "C++" { #include "httplib.h" }`. Checked against upstream: the file it writes for 0.72.0 is the one `generate_module.py` writes (331 lines) except for one line
+(330 lines; `diff`): `#define _SSIZE_T_DEFINED`. The script drops `using ssize_t = __int64;` (MSVC-ABI Windows: a `using` is a
+declaration, which a global module fragment does not take) and keeps the define that guards it, so when the header is included again
+in the module `#ifndef _SSIZE_T_DEFINED` is false and `ssize_t` is never declared; the first Windows run of this package failed on
+exactly that (`use of undeclared identifier 'ssize_t'`). Linux and macOS never read that block. A release whose header drops the markers makes `install()` fail with a message that says
 so, not build something else. Because the unit is derived from the release's own header, `extensions.autoupdate` applies (the
 descriptor is the same for every version).
 
