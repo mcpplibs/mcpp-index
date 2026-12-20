@@ -342,6 +342,7 @@ members = [
     "tests/examples/nanobind",
     "tests/examples/nanosvg",
     "tests/examples/nanodbc",
+    "tests/examples/nanoflann",
     "tests/examples/plf-hive",
     "tests/examples/pybind11",
     "tests/examples/spirv-reflect",
