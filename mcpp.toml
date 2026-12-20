@@ -328,6 +328,8 @@ members = [
     "tests/examples/harfbuzz",
     "tests/examples/httplib",
     "tests/examples/jsoncpp",
+    "tests/examples/trantor",
+    "tests/examples/drogon",
     "tests/examples/httplib-brotli",
     "tests/examples/httplib-no-exceptions",
     "tests/examples/httplib-tls",
