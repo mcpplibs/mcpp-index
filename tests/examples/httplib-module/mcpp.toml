@@ -1,0 +1,10 @@
+# yhirose.httplib, the module `httplib`: no feature.
+[indices]
+yhirose = { path = "../../.." }
+
+[package]
+name = "httplib-module-tests"
+version = "0.1.0"
+
+[dependencies.yhirose]
+httplib = "0.72.0"

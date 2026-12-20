@@ -1,0 +1,10 @@
+# yhirose.httplib, the module `httplib`: brotli.
+[indices]
+yhirose = { path = "../../.." }
+
+[package]
+name = "httplib-module-brotli-tests"
+version = "0.1.0"
+
+[dependencies.yhirose]
+httplib = { version = "0.72.0", features = ["brotli"] }
