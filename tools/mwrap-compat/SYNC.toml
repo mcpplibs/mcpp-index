@@ -1,5 +1,5 @@
 # Written by tools/compat_index.py sync (mcpplibs/mwrap). Do not edit.
 source      = "mcpplibs/mwrap"
-version     = "2026.12.18.2"
-files       = 65
-tree_sha256 = "21a2d935de3f982fee343714a2f80cc7f520366208a538cecd5bfe84e809d4ad"
+version     = "2026.12.20.2"
+files       = 66
+tree_sha256 = "d5c912fbc62b504b7e94128731a51f9dc2f28039900ce54ab6c2c3c701d12e97"

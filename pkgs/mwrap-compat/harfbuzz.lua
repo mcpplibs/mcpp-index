@@ -50,7 +50,8 @@ package = {
                 -- (the HAVE_FT_* below): installed copies take them.
                 -- 2: the switch no-freetype, read in the generated config.h.
                 -- 3: the switches no-unused-api and no-aat-vertical, read there too.
-                revision = 3,
+                -- 4: the switch math, which keeps the MATH table's API in a no-unused-api build.
+                revision = 4,
             },
         },
         macosx = { ref = "linux" },
@@ -97,13 +98,15 @@ package = {
 #define HAVE_FT_GET_TRANSFORM 1
 #endif
 /* compat.harfbuzz: parts of HarfBuzz a consumer leaves out (hb-config.hh's
-   HB_NO_*). mcpp defines MCPP_FEATURE_NO_UNUSED_API, MCPP_FEATURE_NO_AAT_VERTICAL
-   for this package's units when those switches are on. */
+   HB_NO_*). mcpp defines MCPP_FEATURE_NO_UNUSED_API, MCPP_FEATURE_MATH and
+   MCPP_FEATURE_NO_AAT_VERTICAL for this package's units when those switches are on. */
 #ifdef MCPP_FEATURE_NO_UNUSED_API
 #define HB_NO_BUFFER_SERIALIZE
 #define HB_NO_BUFFER_VERIFY
 #define HB_NO_BUFFER_MESSAGE
+#ifndef MCPP_FEATURE_MATH
 #define HB_NO_MATH
+#endif
 #define HB_NO_META
 #define HB_NO_LAYOUT_UNUSED
 #define HB_NO_OT_FONT_GLYPH_NAMES
@@ -125,6 +128,13 @@ package = {
         --                    Measured (emsdk 6.0.9, -Oz, a program linking the 57
         --                    hb_* functions a shaper over its own fonts calls):
         --                    wasm 556,891 → 531,727 B, gzip 218,946 → 208,442.
+        --   math             With no-unused-api: keeps the MATH table's API
+        --                    (hb_ot_math_*: constants, glyph variants and
+        --                    assemblies, italic corrections, accent attachment,
+        --                    math kerning), what a program that sets formulas
+        --                    reads. Without no-unused-api it changes nothing.
+        --                    CFF outlines (a math font's usual kind, Latin
+        --                    Modern Math's) are in every build of these switches.
         --   no-aat-vertical  Also without Apple's AAT shaping (morx, kerx, trak)
         --                    and vertical layout: a program whose fonts carry
         --                    OpenType layout and that shapes horizontally only.
@@ -133,6 +143,7 @@ package = {
         features     = {
             ["no-freetype"] = {},
             ["no-unused-api"] = {},
+            ["math"] = {},
             ["no-aat-vertical"] = {},
         },
         targets      = { ["harfbuzz"] = { kind = "lib" } },

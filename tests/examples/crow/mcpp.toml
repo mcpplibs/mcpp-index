@@ -1,0 +1,9 @@
+[package]
+name = "crow-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+crow = "1.3.5"
+
+[indices]
+compat = { path = "../../.." }

@@ -1,4 +1,7 @@
--- compat.c-ares — c-ares 1.34.5, the asynchronous DNS resolver gRPC uses.
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
+-- compat.c-ares — c-ares, the asynchronous DNS resolver gRPC uses (1.34.5, 1.34.9).
 --
 -- Shape A (C source compat) with ONE wrinkle: c-ares normally learns about its
 -- host from a configure/CMake step that writes `ares_config.h`. That step is
@@ -12,7 +15,11 @@
 --
 -- Version follows upstream verbatim, and 1.34.5 is also gRPC 1.83.0's pin
 -- (third_party/cares/cares submodule == tag v1.34.5), so the gRPC package can
--- depend on this one instead of vendoring a second copy.
+-- depend on this one instead of vendoring a second copy; it stays listed for
+-- that. 1.34.9 is the mwrap collection's pin (1.34.6 fixed CVE-2025-62408, a
+-- use-after-free in read_answers() since 1.32.3). Between the two releases the
+-- set of `src/lib/**/*.c`, the public header files and the switches of
+-- `ares_config.h.cmake` are the same, so the snapshots below serve both.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -30,6 +37,10 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/c-ares/releases/download/1.34.5/c-ares-1.34.5.tar.gz",
                 },
                 sha256 = "7d935790e9af081c25c495fd13c2cfcda4792983418e96358ef6e7320ee06346",
+            },
+            ["1.34.9"] = {
+                url    = "https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz",
+                sha256 = "9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f",
             },
         },
         macosx = { ref = "linux" },
@@ -1460,6 +1471,15 @@ package = {
             -- configure/CMake, which is the same thing this package needs.
             ldflags = { "-lpthread" },
         },
+        -- AN OK IMAGE (openkal SPEC 12) NAMES NOTHING AT ITS LINK. Its C library supplies
+        -- threads, and openkal-musl ships no libpthread archive: an ok target otherwise
+        -- reads the `linux` block above, and `-lpthread` stopped the link with
+        -- `ld.lld: unable to find library -lpthread` (every test of mcpplibs.mwrap.c_ares
+        -- on x86_64-openkal; the 91 sources and the tests had compiled). c-ares itself
+        -- needs no pthread archive here: CARES_THREADS is off in the snapshots, and none
+        -- of the built objects names a pthread_* symbol. The key is written out: a block
+        -- with no key is read as no block (compat.mimalloc does the same).
+        openkal = { ldflags = {} },
         macosx = {
             -- Frozen configure snapshot, taken verbatim from gRPC 1.83.0's
             -- third_party/cares/config_darwin/ares_config.h. gRPC pins c-ares at this
