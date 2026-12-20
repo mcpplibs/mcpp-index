@@ -126,6 +126,7 @@ members = [
     "tests/examples/concurrentqueue",
     "tests/examples/concurrentqueue-c-api",
     "tests/examples/core",
+    "tests/examples/crow",
     "tests/examples/cuda-curand",
     "tests/examples/cuda-driver",
     "tests/examples/curl",
