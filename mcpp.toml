@@ -327,6 +327,7 @@ members = [
     "tests/examples/mimalloc",
     "tests/examples/harfbuzz",
     "tests/examples/httplib",
+    "tests/examples/nanoflann",
     "tests/examples/httplib-brotli",
     "tests/examples/httplib-no-exceptions",
     "tests/examples/httplib-tls",

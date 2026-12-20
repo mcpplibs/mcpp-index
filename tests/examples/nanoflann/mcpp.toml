@@ -1,0 +1,9 @@
+[package]
+name = "nanoflann-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+nanoflann = "2.1.1"
+
+[indices]
+compat = { path = "../../.." }
