@@ -5,6 +5,9 @@
 -- 3.4.18.1 is a wrapper revision: its templates write the dependency selector
 -- unquoted (`mcpplibs.mwrap.sdl3 = ...`); the quoted form is deprecated
 -- since mcpp 2026.11.8.1 and removed in 2027.2.
+--
+-- 3.4.18.2 adds SDL's build switches as the package's features (no-render,
+-- no-hidapi, no-render-accelerated), each forwarding to compat.sdl3's.
 package = {
     spec = "1",
     namespace = "mcpplibs.mwrap",
@@ -21,6 +24,13 @@ package = {
     },
     xpm = {
         linux = {
+            ["3.4.18.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.2/sdl3-m-3.4.18.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-sdl3/releases/download/3.4.18.2/sdl3-m-3.4.18.2.tar.gz",
+                },
+                sha256 = "6c0704208f4b58af832225827b75008c42687ba1b251754d90f1c6004e666430",
+            },
             ["3.4.18.1"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/sdl3-m/releases/download/mwrap-3.4.18.1/sdl3-m-3.4.18.1.tar.gz",
