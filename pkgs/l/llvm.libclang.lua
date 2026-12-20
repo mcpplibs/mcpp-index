@@ -117,11 +117,13 @@ local CONTRACT = {
             "bin/clang++",
             "lib/clang/23/include/stddef.h",
         },
-        libraries = { "libclang-cpp.23.1.dylib", "libclang.dylib" },
+        libraries = { "libclang-cpp.23.1.dylib", "libclang-cpp.dylib", "libclang.dylib" },
         -- `libclang-cpp.dylib`, `libclang-cpp.23.1.dylib`, `libclang.dylib`
         -- and their versioned names.
         wanted = function(name)
-            return name:find("^libclang%-cpp[%.%-].*%.dylib$") ~= nil
+            -- `libclang-cpp.dylib` is the name `-lclang-cpp` finds: the
+            -- earlier `[%.%-].*%.dylib` needed a character before `.dylib`.
+            return name:find("^libclang%-cpp.*%.dylib$") ~= nil
                 or name:find("^libclang%..*dylib$") ~= nil
         end,
         requires = '["mcpp:c++-abi=libc++", "mcpp:c-abi=libSystem"]',

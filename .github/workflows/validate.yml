@@ -1493,6 +1493,61 @@ jobs:
       - name: Immutable archive, default scaffold, strict build and loopback RPC
         run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
 
+  # The consumers of the LLVM kits (`llvm-dev`, `llvm-libclang`,
+  # `llvm-libclang-cmake`) on macOS run here, with the mcpp release that can
+  # read the xim index they install the kit from. The pinned MCPP_VERSION
+  # bundles xlings 2026.12.5.3, which cannot (mcpp-community/mcpp#1102), so the
+  # three members were red on macOS from the day they were added
+  # (mcpplibs/mcpp-index#1072). mcpp 2026.12.20.x carries a libxlings that reads
+  # it, but changes more than that (a packed program's loader loses its execute
+  # bit, mcpp-community/mcpp#1113, among others), so the pin of the whole
+  # workspace stays where it is until those are gone, and this job is the one
+  # place the macOS kit is built against.
+  llvm-native:
+    name: llvm kit consumers, mcpp ${{ matrix.mcpp }} (${{ matrix.platform }})
+    needs: select
+    if: >-
+      needs.select.outputs.members == '__ALL__'
+      || contains(format(' {0} ', needs.select.outputs.members), ' llvm-dev ')
+      || contains(format(' {0} ', needs.select.outputs.members), ' llvm-libclang ')
+      || contains(format(' {0} ', needs.select.outputs.members), ' llvm-libclang-cmake ')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            os: macos-15
+            mcpp: "2026.12.20.2"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ matrix.mcpp }}
+      # An mcpp installed through xlings reuses the runner's xlings as its
+      # provider; the members run in a home of their own, whose registry is
+      # mcpp's (the same state the workspace job's homes are in).
+      - name: Locate mcpp, state its home and provider
+        shell: bash
+        run: |
+          echo "MCPP=$(command -v mcpp)" >> "$GITHUB_ENV"
+          echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
+          echo "MCPP_XLINGS_PROVIDER=builtin" >> "$GITHUB_ENV"
+      - name: Refresh the published package index
+        shell: bash
+        env:
+          MCPP_INDEX_MIRROR: GLOBAL
+        run: '"$MCPP" index update'
+      - name: Build and run the three members
+        shell: bash
+        env:
+          MCPP_INDEX_MIRROR: GLOBAL
+        run: |
+          "$MCPP" --version
+          bash tests/run_members.sh llvm-dev llvm-libclang llvm-libclang-cmake
+
   workspace:
     # The shard suffix appears only when the platform is actually split, and
     # the toolchain only when it is not mcpp's default — so the existing job
@@ -1792,6 +1847,22 @@ jobs:
                 libmysqlclient|mysql-connector-cpp|mysql-connector-cpp-jdbc)
                   echo "skipping '$m' on the llvm leg: static libs are built" \
                        "against the system stdlib; see the comment above" ;;
+                *) kept="$kept $m" ;;
+              esac
+            done
+            mine="${kept# }"
+          fi
+
+          # `llvm-dev`, `llvm-libclang`, `llvm-libclang-cmake` on macOS: the
+          # `llvm-native` job builds them with the mcpp release that can read
+          # the xim index. Here, with the pinned one, they could only repeat the
+          # refusal of mcpplibs/mcpp-index#1072.
+          if [ "${{ matrix.platform }}" = "macos" ]; then
+            kept=""
+            for m in $mine; do
+              case "$m" in
+                llvm-dev|llvm-libclang|llvm-libclang-cmake)
+                  echo "skipping '$m' on macOS: it runs in the llvm-native job" ;;
                 *) kept="$kept $m" ;;
               esac
             done
