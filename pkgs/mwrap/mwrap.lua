@@ -76,6 +76,13 @@ package = {
                 },
                 sha256 = "c6b70b878af1ae78957e0f5db5b4083f79fda9c6c6ed715612b3eac366710ec0",
             },
+            ["2026.12.20.1"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/mwrap/archive/refs/tags/v2026.12.20.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mwrap/releases/download/2026.12.20.1/mwrap-2026.12.20.1.tar.gz",
+                },
+                sha256 = "4f63c80b5c3320381bb7f8cf7ccccf5dd4be91c1044de7c9a8944e96fa22b2f8",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
