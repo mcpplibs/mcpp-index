@@ -1,6 +1,5 @@
 # compat.openssl test project — the dedicated member that validates the
-# from-source OpenSSL build (static libssl.a + libcrypto.a + headers on
-# linux/macOS; libssl.lib + libcrypto.lib on Windows).
+# from-source OpenSSL build (TLS and crypto compiled into the consumer graph).
 #
 # It inherits the workspace-root `compat` redirect, so the descriptor in THIS
 # checkout is what gets built and linked. tests/examples/asio-ssl covers the
@@ -8,10 +7,9 @@
 # and this member is what isolates a failure to openssl itself rather than to
 # the feature wiring around it.
 #
-# All three platforms: linux/macOS build via perl Configure + GNU Make, windows
-# via VC-WIN64A + nmake (see _install_windows in the descriptor). The member
-# declares the dependency and HAVE_OPENSSL on every platform, so the test is a
-# real test everywhere — not a no-op main() on windows.
+# All three platforms generate the required files through upstream Configure
+# and make, then mcpp compiles the selected sources. The member declares the
+# dependency and HAVE_OPENSSL on every platform.
 [package]
 name    = "openssl-tests"
 version = "0.1.0"

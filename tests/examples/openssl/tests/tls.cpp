@@ -1,14 +1,8 @@
-// compat.openssl end-to-end: headers resolve, both archives link, and the
-// library initialises far enough to stand up a TLS context and run a digest.
+// compat.openssl end-to-end: generated headers resolve, and the TLS and
+// crypto sources link and initialise in the consumer's target environment.
 //
-// Touching BOTH archives is the point: libssl.a (SSL_CTX_new, TLS_method) and
-// libcrypto.a (EVP_*) — libssl.lib / libcrypto.lib on Windows. A link that
-// silently dropped one, or picked up a host libssl.so instead of the package's
-// own static build, fails here.
-//
-// HAVE_OPENSSL comes from this project's own cfg-gated cxxflags. The package
-// is supported on all three platforms now (linux/macOS: perl Configure + GNU
-// Make; windows: VC-WIN64A + nmake), so the real test runs everywhere.
+// Exercise both upstream libraries through SSL_CTX_new, TLS_client_method
+// and EVP_*; HAVE_OPENSSL is enabled by this project's cfg-gated cxxflags.
 #ifdef HAVE_OPENSSL
 #include <openssl/ssl.h>
 #include <openssl/evp.h>
@@ -17,7 +11,7 @@
 #include <cstring>
 
 int main() {
-    // Built from the 3.5.1 tarball this descriptor pins.
+    // Both supported releases are from the OpenSSL 3.5 LTS series.
     if (OPENSSL_VERSION_MAJOR != 3 || OPENSSL_VERSION_MINOR != 5) return 1;
 
     // libssl: a usable client context.

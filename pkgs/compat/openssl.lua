@@ -1,87 +1,21 @@
--- compat.openssl — OpenSSL 3.5 LTS (3.5.9; 3.5.1 kept) built from source as a portable, static
--- library that provides TLS/crypto for consumers (e.g. chriskohlhoff.asio's
--- `ssl` feature, which wraps asio::ssl::context / asio::ssl::stream).
---
--- OpenSSL builds through its own Perl Configure + GNU Make system, which does
--- not fit mcpp's "list the .c files" model. The xpkg install() hook runs that
--- build and lays the lib + headers under the install dir. GNU Make comes from
--- the `xim:make@latest` build dep on linux; that package has no macOS build,
--- so there resolve_make() falls back to PATH.
---
--- Because that build runs OUTSIDE mcpp's compile rules, it inherits none of
--- the resolved toolchain's flags — it just calls `cc`. Anything the host
--- toolchain needs spelled out (macOS SDK, ranlib) has to be handed to it
--- explicitly; see cc_override() and the install_sw step.
---
--- PERL. `./config` execs `Configure`, which is `#!/usr/bin/env perl` and opens
--- with `use Config; use FindBin;`. So what this build needs is not "a perl
--- binary on PATH" but "a perl whose CORE MODULES are present" — and those are
--- different things on a distro that splits perl into sub-packages or in a
--- trimmed container image. Probing with `command -v perl` accepts such a host
--- and the build then dies fifteen lines into Configure with
--- `Can't locate FindBin.pm in @INC`, which reads like an OpenSSL problem
--- (#140).
---
--- Two changes follow from that. The package now DECLARES `xim:perl@latest` as
--- a build dep on both platforms and puts that perl's bindir at the front of
--- PATH for the build, so it brings its own known-complete interpreter instead
--- of auditing the host's. And the probe now RUNS perl with the modules
--- Configure needs rather than looking it up, so a host perl reached through
--- the fallback path is checked for the property that actually matters.
---
--- (xim:perl ships linux x86_64/aarch64 as fully static musl builds and
--- macosx x86_64/arm64 as relocatable-perl. Unlike xim:make it HAS a macosx
--- entry, so declaring it there resolves — see the macosx block below for what
--- goes wrong when it doesn't.)
---
--- Platforms:
---   * linux/macosx — build a fully static libcrypto.a + libssl.a from source
---     via install() hook (anchor-triggered build, same pattern as compat.openblas).
---   * windows — still deferred, but NOT for the reason written here before:
---     a source build was attempted and the blocker is not a missing prebuilt
---     archive. vswhere finds the toolset fine, and then running vcvars in ANY
---     form takes the whole process chain down — plain `call`, a child
---     `cmd /c`, and the standard `cmd /c "vcvars & set"` environment dump all
---     stop dead at that line with no RESULT and no error. See
---     .agents/docs/2026-08-05-openssl-windows-todo.md for the evidence, the
---     two host requirements it brings (perl — xim:perl has no windows build;
---     a VS C++ toolset for nmake, since VC-WIN64A's build_scheme is an NMAKE
---     makefile), and why a manual run on a windows machine should come before
---     the next code attempt.
+-- Configure the upstream release at install time; compile its selected C
+-- sources in mcpp's consumer graph. The no-asm configuration is shared by
+-- native 64-bit builds of each OS, including glibc and musl on Linux.
+-- External installers requiring physical archives use compat.openssl-host.
 package = {
-    spec        = "1",
-    namespace   = "compat",
-    name        = "openssl",
-    description = "OpenSSL — TLS/crypto library (static, install()-driven build)",
-    licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/openssl/openssl",
-    type        = "package",
-
+    spec = "1", namespace = "compat", name = "openssl",
+    description = "OpenSSL — TLS/crypto library (static source build)",
+    licenses = { "Apache-2.0" }, repo = "https://github.com/openssl/openssl", type = "package",
     xpm = {
         linux = {
-            -- glibc + linux-headers are here for the same reason make and perl
-            -- are: this package builds through its own Makefile with a bare
-            -- `cc`, so every tool it uses has to be something this descriptor
-            -- resolved, not something it hopes to find. See cc_override().
-            --
-            -- The specs are xim:gcc's own, character for character, and NOT
-            -- `@latest`. openssl's objects are linked into projects built by
-            -- that gcc, so the C library it compiles against has to be the one
-            -- the toolchain uses; `@latest` would be free to resolve a NEWER
-            -- glibc than the toolchain's and introduce symbols the final link
-            -- cannot satisfy. Matching the ranges means both resolve the same
-            -- node -- already on disk wherever gcc is, so this costs a
-            -- resolution rather than a download.
-            deps = {
-                "xim:make@latest", "xim:perl@latest",
-                "xim:glibc@>=2.39", "xim:linux-headers@5.11.1",
-            },
+            deps = { "xim:perl@latest", "xim:make@latest" },
             ["3.5.9"] = {
                 url = {
                     GLOBAL = "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.9/openssl-3.5.9.tar.gz",
                 },
                 sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+                revision = 1,
             },
             ["3.5.1"] = {
                 url = {
@@ -89,106 +23,35 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.1/openssl-3.5.1.tar.gz",
                 },
                 sha256 = "529043b15cffa5f36077a4d0af83f3de399807181d607441d734196d889b641f",
+                revision = 1,
             },
         },
-        -- NO xim:make here: that package is linux-only
-        -- (xim-pkgindex pkgs/m/make.lua declares only an `xpm.linux`
-        -- block), so declaring it fails resolution outright with
-        -- `E_INVALID_INPUT: package 'xim:make@latest' not found` — before
-        -- install() ever runs. compat.openblas declares it on macosx and
-        -- is broken the same way; it goes unnoticed because that package
-        -- is Windows-only in the test suite, so its macOS path is never
-        -- taken. resolve_make() therefore falls back to PATH here.
-        --
-        -- xim:perl IS declared: it ships a macosx x86_64/arm64 build, so
-        -- it resolves here and the platform gets the same
-        -- known-complete interpreter linux does.
         macosx = { ref = "linux", deps = { "xim:perl@latest" } },
-        -- Same source tarball as the other platforms; the build differs
-        -- (VC-WIN64A + nmake), not the source. See _install_windows().
         windows = { ref = "linux", deps = {} },
     },
-
     mcpp = {
-        language     = "c++23",
-        import_std   = false,
-        c_standard   = "c11",
-        -- Anchor TU is NOT a generated_files entry on linux/macosx: it is emitted
-        -- by install() so mcpp must run install() (which also builds the lib)
-        -- before it can compile this source. include/ + lib/ are produced by
-        -- `make install_sw`.
-        sources      = { "mcpp_openssl_anchor.c" },
-        targets      = { ["openssl"] = { kind = "lib" } },
-        include_dirs = { "include" },
-        deps         = { },
-
-        -- THIS ARCHIVE IS BOUND TO THE C LIBRARY IT WAS BUILT AGAINST, AND
-        -- SAYING SO IS THE ONLY THING THAT MAKES THAT VISIBLE.
-        --
-        -- `install()` runs OpenSSL's own Configure and make, outside mcpp's
-        -- compile rules, once per installed package. `cc_override()` hands
-        -- that build `gcc --sysroot=<xim:glibc payload>` on linux and
-        -- `/usr/bin/cc` on macOS, so the archive it produces is a glibc (or
-        -- libSystem) artefact -- and the hook cannot be otherwise, because it
-        -- runs at install time and knows nothing about the graph any later
-        -- consumer will resolve.
-        --
-        -- Linked into a graph with a different C library, it fails at symbols
-        -- that library does not have. Measured on x86_64-linux-gnu over
-        -- openkal, whose c-abi is musl:
-        --
-        --     ld.lld: error: undefined symbol: setcontext
-        --     >>> referenced by async.c
-        --     >>>    libcrypto-lib-async.o in archive .../libcrypto.a
-        --
-        -- (musl omits the `*context` family deliberately), and
-        -- `__isoc23_strtol`, which is glibc's header redirection for
-        -- `strtol`.
-        --
-        -- `platform-sdk` is the engine's existing word for "this package
-        -- brings the platform's own side into the graph" (docs/06, "Making it
-        -- visible to the closure"). Declaring it does not make the link
-        -- succeed, and is not meant to: it puts the package on every build's
-        -- `Target` report and lets `[build] platform-dependencies = "refuse"`
-        -- fail the build with the cause rather than with a missing symbol
-        -- three layers down. Building OpenSSL inside the graph is what would
-        -- make the link succeed, and that is a different change: its source
-        -- list comes from Configure, so it needs the snapshot treatment
-        -- compat.c-ares and compat.ffmpeg have.
-        provides     = { "platform-sdk" },
-
-        linux = {
-            ldflags = {
-                "-Llib",
-                -- `-l:<archive>` names the file and goes straight to ld, so the
-                -- static archive is what gets linked no matter what else is on
-                -- the search path. Plain `-lssl` asks the driver to *resolve* a
-                -- name, and a resolver prefers a shared object — one stray -L
-                -- ahead of ours (a toolchain sysroot, a distro multiarch dir)
-                -- and the link silently picks up the host libssl.so.3, giving
-                -- the consumer a runtime dependency this package exists to
-                -- avoid. ssl precedes crypto: libssl depends on libcrypto.
-                "-l:libssl.a",
-                "-l:libcrypto.a",
-                -- Static libcrypto's own system deps. Configured `no-dso
-                -- no-engine` (so no dlopen) and glibc >= 2.34 folds both into
-                -- libc, which is why CI links without them — but musl and
-                -- older glibc still need them spelled out.
-                "-ldl",
-                "-lpthread",
-            },
+        language = "c++23", import_std = false, c_standard = "c11",
+        targets = { openssl = { kind = "lib" } },
+        -- The literal anchor forces installation before the source glob expands.
+        sources = { "mcpp_openssl_anchor.c", "openssl/mcpp_sources/*.c" },
+        include_dirs = {
+            "openssl/include", "openssl", "openssl/crypto", "openssl/crypto/modes",
+            "openssl/providers/common/include", "openssl/providers/common/include/prov",
+            "openssl/providers/fips/include", "openssl/providers/implementations/include",
         },
-        -- macOS: ld64 has no `-l:` spelling. lib/ holds only the .a archives
-        -- this package built, so name resolution has nothing else to find, and
-        -- libSystem already carries dl/pthread.
-        macosx = { ldflags = { "-Llib", "-lssl", "-lcrypto" } },
-        -- Render link intent in the consumer's linker dialect (MSVC or GNU).
+        cflags = { "-DOPENSSL_BUILDING_OPENSSL", "-DSTATIC_LEGACY", "-DNDEBUG" },
+        linux = {
+            cflags = { "-D_GNU_SOURCE", "-DOPENSSL_PIC", "-DOPENSSL_USE_NODELETE", "-pthread" },
+            runtime = { libraries = { "dl", "pthread" } },
+        },
+        macosx = {
+            cflags = { "-D_DARWIN_C_SOURCE", "-D_REENTRANT", "-DOPENSSL_PIC", "-DL_ENDIAN" },
+        },
         windows = {
-            runtime = {
-                link_library_dirs = { "lib" },
-                libraries = { "libssl", "libcrypto", "ws2_32", "crypt32",
-                              "advapi32", "user32" },
-            },
+            cflags = { "-DUNICODE", "-D_UNICODE", "-DWIN32_LEAN_AND_MEAN", "-DL_ENDIAN",
+                        "-D_CRT_SECURE_NO_WARNINGS", "-D_CRT_NONSTDC_NO_DEPRECATE",
+                        "-D_WINSOCK_DEPRECATED_NO_WARNINGS" },
+            runtime = { libraries = { "ws2_32", "crypt32", "advapi32", "user32", "gdi32", "bcrypt" } },
         },
     },
 }
@@ -214,96 +77,6 @@ local function resolve_make()
     return "make"
 end
 
--- The C compiler OpenSSL's own Makefile should use.
---
--- OpenSSL is configured and built outside mcpp's compile rules, so it does not
--- inherit the resolved toolchain's sysroot flags — it just runs `cc`. On macOS
--- the toolchain in PATH is xim's llvm, which has no macOS SDK wired up, so
--- every compile would fail on <stdio.h>. Pin Apple's own driver, which finds
--- the SDK by itself.
---
--- On linux the compiler used to be left to PATH, on the strength of "the xim
--- gcc carries its own payload and is the right compiler to use". The binary is
--- right; the assumption that it is SELF-SUFFICIENT is not. PATH reaches it
--- through its xvm shim, and the shim injects `--sysroot=<subos>` resolved
--- against **the subos the calling process resolved to** (xim-pkgindex
--- pkgs/g/gcc.lua) -- whose own comment states the other half of the contract:
---
---     Consumers that bypass the shim supply their own header flags.
---
--- OpenSSL's Makefile is exactly such a consumer: it calls a bare `cc`. So the
--- flags are this hook's business, the same way `make` and `perl` already are.
---
--- Leaving it ambient breaks whenever the resolved subos is not the one holding
--- the toolchain. This hook runs with its cwd inside the CONSUMING PROJECT's
--- xlings home (<proj>/.mcpp/.xlings/data/runtimedir/openssl-<v>), so the subos
--- resolves to the PROJECT one, which holds only what that project installed --
--- no usr/include, usually no usr/ at all. A `--sysroot` at an empty tree does
--- not fall back to the default search, it SUPPRESSES it, and every compile
--- dies a long way from the cause:
---
---     include/internal/common.h:14:11: fatal error: stdlib.h: No such file
---     .../xim-x-gcc/16.1.0/lib/gcc/.../limits.h:210:15: fatal error: limits.h
---
--- (the second is gcc's own `#include_next`, which reads like a broken compiler
--- and is not).
---
--- So resolve the C library the way make and perl are resolved -- from declared
--- build deps -- and hand openssl the three things the payload gcc needs:
--- headers (-isystem), crt objects (-B) and -lc (-L). `--sysroot` is re-pointed
--- at the glibc payload root, which is NOT FHS-shaped and therefore contributes
--- no search path of its own: it neutralises whatever the shim injected without
--- opening a door to the host's /usr/include. A later --sysroot wins, so this
--- needs no cooperation from the shim.
---
--- This is a local restatement of what mcpp's own link model does
--- (src/build/flags.cppm, "payload-first, --sysroot fallback"). Duplicating a
--- decision is a real cost; the alternative is worse, because openssl builds
--- outside mcpp's compile rules by construction and has no other way to be told.
--- If xim ever hands install() hooks a ready CC/CFLAGS, this should become that.
-local function libc_payloads()
-    local glibc = pkginfo.build_dep("xim:glibc") or pkginfo.build_dep("glibc")
-    local kern  = pkginfo.build_dep("xim:linux-headers")
-                  or pkginfo.build_dep("linux-headers")
-    local groot = glibc and glibc.path
-    local kroot = kern and kern.path
-    if not (groot and os.isfile(path.join(groot, "include", "stdlib.h"))) then
-        return nil
-    end
-    return groot, kroot
-end
-
-local function cc_override()
-    if os.host() == "macosx" and os.isfile("/usr/bin/cc") then
-        return "CC=/usr/bin/cc "
-    end
-    if os.host() ~= "linux" then return "" end
-
-    local groot, kroot = libc_payloads()
-    if not groot then
-        log.warn("openssl: no xim:glibc payload resolved; leaving CC to PATH"
-            .. " (fails if the active subos carries no libc headers)")
-        return ""
-    end
-    local libdir = os.isdir(path.join(groot, "lib64"))
-                   and path.join(groot, "lib64") or path.join(groot, "lib")
-    local cc = "gcc --sysroot=" .. groot
-        .. " -isystem " .. path.join(groot, "include")
-    if kroot and os.isdir(path.join(kroot, "include")) then
-        cc = cc .. " -isystem " .. path.join(kroot, "include")
-    end
-    cc = cc .. " -B " .. libdir .. " -L " .. libdir
-    return "CC=" .. sh_quote(cc) .. " "
-end
-
--- Does this perl actually RUN, with the core modules Configure opens with?
---
--- `command -v perl` answers a different question, and the difference is the
--- whole of #140: a host can have /usr/bin/perl and no FindBin.pm, and then the
--- failure lands inside OpenSSL's Configure where it reads as an OpenSSL bug.
--- The module list is Configure's own opening lines (Config, FindBin,
--- File::Basename/File::Spec/File::Path), plus POSIX, which the Makefile's
--- perl helpers use.
 local function perl_usable(perl)
     local ok, success = pcall(function()
         return os.exec(string.format("bash -c %s",
@@ -366,137 +139,6 @@ local function run(step, logf, cmd)
     return false
 end
 
-local function _install_impl()
-    local perl, perlbin = resolve_perl()
-    if not perl then
-        log.error("compat.openssl: no usable perl. OpenSSL's ./config execs "
-               .. "Configure, which needs a perl WITH its core modules "
-               .. "(Config, FindBin, File::Path, POSIX) — a perl binary alone "
-               .. "is not enough, and a perl missing them fails inside "
-               .. "Configure with `Can't locate FindBin.pm in @INC`. The "
-               .. "xim:perl build dep should have supplied one; if it could "
-               .. "not be resolved, install a complete perl (e.g. Debian "
-               .. "perl-modules, Fedora perl-core) and retry.")
-        return false
-    end
-
-    -- Put the resolved perl FIRST on PATH for every build step. Configure's
-    -- shebang is `#!/usr/bin/env perl`, so this — not the command we type — is
-    -- what decides which interpreter runs it. Empty when the fallback picked
-    -- up the host's own perl, which is already on PATH by definition.
-    local perl_path = ""
-    if perlbin then
-        perl_path = "export PATH=" .. sh_quote(perlbin) .. ':"$PATH"; '
-    end
-
-    -- The fetched tarball unpacks to openssl-<ver>/ beside the archive. Every
-    -- command below cd's into srcroot itself, so the process cwd is left alone
-    -- (an os.cd here would break the relative-path fallback on the next line).
-    local ifile   = pkginfo.install_file()
-    local srcroot = ifile and tostring(ifile):replace(".tar.gz", "")
-                            or ("openssl-" .. pkginfo.version())
-    if not os.isdir(srcroot) then
-        srcroot = "openssl-" .. pkginfo.version()
-    end
-
-    -- Build in the extracted source directory with --prefix pointing at a
-    -- clean install directory. Building in-place (prefix == srcroot) makes
-    -- `make install_sw` fail with "cp: source and dest are identical".
-    --
-    -- The prefix is emptied HERE, before the build, so the build log can live
-    -- inside it: a log that a later os.tryrm would delete, or one left in the
-    -- transient srcroot, is gone exactly when a failed build needs reading.
-    -- xim's interface mode swallows subprocess stdout, so this file is the
-    -- only record of what the compiler said.
-    local prefix = pkginfo.install_dir()
-    os.tryrm(prefix)
-    os.mkdir(prefix)
-    local logf = path.join(prefix, "mcpp_openssl_build.log")
-
-    -- Static-only build: no shared libs, no DSO, no tests, no apps, no engine.
-    -- `./config` auto-detects the target (equivalent to `perl Configure
-    -- <detected-target>`).
-    --
-    -- --libdir=lib is NOT cosmetic. Left unset, OpenSSL derives the install
-    -- libdir as "lib$target{multilib}" (Configurations/unix-Makefile.tmpl),
-    -- and Configurations/10-main.conf gives linux-x86_64 `multilib => "64"`.
-    -- So on the single most common target the archives land in $prefix/lib64
-    -- while `-Llib` and the check below look at $prefix/lib. linux-aarch64 and
-    -- both darwin64 targets declare no multilib and resolve to plain "lib" —
-    -- which is how a source build can pass on an arm64 Mac and still be broken
-    -- for everyone on x86_64 Linux.
-    local make  = resolve_make()
-    local jobs  = (os.default_njob and os.default_njob()) or 4
-    local flags = "no-shared no-dso no-tests no-apps no-engine"
-
-    -- Record which make is in play: "3.81 vs 4.x" is the difference between a
-    -- build and a wall of Makefile syntax errors, and it is invisible after
-    -- the fact otherwise. `command -v perl` is logged under the same PATH the
-    -- build will use, so the log says which interpreter Configure got rather
-    -- than which one we hoped it would get.
-    run("build environment", logf, string.format(
-        "%s{ %s --version; echo \"cc: $(command -v cc)\"; cc --version; " ..
-        "echo \"perl: $(command -v perl)\"; perl --version; } >> %s 2>&1 || true",
-        perl_path, make, sh_quote(logf)))
-
-    local cc = cc_override()
-    if not run("./config", logf, string.format(
-        "%scd %s && %s./config --prefix=%s --libdir=lib %s >> %s 2>&1",
-        perl_path, sh_quote(srcroot), cc, sh_quote(prefix), flags,
-        sh_quote(logf))) then
-        return false
-    end
-    if not run("make", logf, string.format(
-        "%scd %s && %s -j%d >> %s 2>&1",
-        perl_path, sh_quote(srcroot), make, jobs, sh_quote(logf))) then
-        return false
-    end
-
-    -- macOS only: Configure bakes `RANLIB = ranlib -c` into the Makefile for
-    -- darwin targets, and the `ranlib` that PATH resolves to is the
-    -- toolchain's llvm-ranlib, which rejects `-c` — install_dev then dies
-    -- right after copying libcrypto.a. Point RANLIB at Apple's own, without
-    -- the flag. Confined to the platform that needs it: a Linux container
-    -- without /usr/bin/ranlib should not fail install_sw for no reason.
-    --
-    -- It MUST be spelled `make RANLIB=… install_sw` and not
-    -- `RANLIB=… make install_sw`. The first is a command-line assignment,
-    -- which beats the Makefile's own; the second is merely an environment
-    -- variable, which a Makefile assignment overrides (absent `make -e`), so
-    -- the override silently does nothing and the build fails exactly as if it
-    -- were not there.
-    local ranlib = (os.host() == "macosx") and " RANLIB=/usr/bin/ranlib" or ""
-    if not run("make install_sw", logf, string.format(
-        "%scd %s && %s%s install_sw >> %s 2>&1",
-        perl_path, sh_quote(srcroot), make, ranlib, sh_quote(logf))) then
-        return false
-    end
-
-    -- Verify the build produced the expected archives.
-    local libdir   = path.join(prefix, "lib")
-    local crypto_a = path.join(libdir, "libcrypto.a")
-    local ssl_a    = path.join(libdir, "libssl.a")
-    if not os.isfile(crypto_a) or not os.isfile(ssl_a) then
-        log.error("compat.openssl: build produced no libcrypto.a / libssl.a "
-               .. "under %s (see %s)", libdir, logf)
-        return false
-    end
-
-    -- Emit the anchor TU mcpp compiles. Its absence after extraction is what
-    -- makes mcpp run this install() before the build (same trigger as
-    -- compat.openblas / compat.xcb).
-    io.writefile(path.join(prefix, "mcpp_openssl_anchor.c"),
-                 "int mcpp_compat_openssl_anchor(void) { return 0; }\n")
-    return true
-end
-
--- ── Windows: VC-WIN64A + nmake ────────────────────────────────────────────
-
--- Locate vcvars64.bat: vswhere first (canonical), then well-known paths.
---
--- NOTE: this xpkg runtime has no os.rm (calling it throws `attempt to call a
--- nil value`), so it is invoked through pcall; the missing temp file is not an
--- error worth surfacing anyway.
 local function find_vcvars()
     local vswhere = "C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhere.exe"
     if os.isfile(vswhere) then
@@ -599,112 +241,188 @@ local function resolve_perl_windows()
     return nil, nil
 end
 
--- Build OpenSSL on Windows. VC-WIN64A generates an NMAKE makefile, so this
--- needs the MSVC toolset (nmake + cl). Everything runs inside ONE generated
--- .bat invoked once under vcvars64, so every step shares the same toolset env
--- (a vcvars invocation per command would re-enter `call` and is what the old
--- "vcvars kills the process chain" report was chasing). A child `cmd /c`
--- really does run vcvars fine on a normal machine; this hook captures that
--- environment by simply doing all the work inside it.
-local function _install_windows()
-    local vcvars = find_vcvars()
-    if not vcvars then
-        log.error("compat.openssl: no Visual Studio C++ toolset found. Install "
-               .. "\"Desktop development with C++\" (MSVC + Windows SDK) and retry.")
-        return false
-    end
+-- Configure describes each archive as a graph of sources and support
+-- libraries. Walk that graph and ask upstream's makefile to generate only
+-- the required headers and C files. Each wrapper is a separate translation
+-- unit and preserves the original source file's quoted include lookup.
+local prepare_sources = [=[
+use strict;
+use warnings;
+use lib '.';
+use configdata;
+use File::Path qw(make_path);
 
-    local perl, perlbin = resolve_perl_windows()
+my ($make) = @ARGV;
+my (%visited, %sources, %generated);
+sub visit {
+    my ($name) = @_;
+    return if $visited{$name}++;
+    if (!exists $unified_info{sources}{$name}) {
+        die "Unexpected library source: $name\n" unless $name =~ /\.c$/;
+        $sources{$name} = 1;
+        $generated{$name} = 1 if exists $unified_info{generate}{$name};
+        return;
+    }
+    for my $dep (@{$unified_info{depends}{$name} // []}) {
+        if (exists $unified_info{sources}{$dep}) {
+            visit($dep);
+        } elsif (exists $unified_info{generate}{$dep} && $dep =~ /\.(c|h)$/) {
+            $generated{$dep} = 1;
+        }
+    }
+    visit($_) for @{$unified_info{sources}{$name}};
+}
+
+visit('libcrypto');
+visit('libssl');
+system($make, 'build_generated', sort keys %generated) == 0
+    or die "OpenSSL source generation failed: $?\n";
+
+make_path('mcpp_sources');
+my %wrappers;
+for my $source (sort keys %sources) {
+    die "Missing OpenSSL source: $source\n" unless -f $source;
+    my $file = $source;
+    $file =~ s{\\}{/}g;
+    $file =~ s{^\./}{};
+    my $wrapper = $file;
+    $wrapper =~ s{/}{_}g;
+    die "Duplicate wrapper: $wrapper\n" if $wrappers{$wrapper}++;
+    open my $out, '>', "mcpp_sources/$wrapper" or die $!;
+    print {$out} qq(#include "../$file"\n);
+    close $out or die $!;
+}
+
+# The default install paths belong to the target, not the generation host.
+# OpenSSL's build normally passes these three macros through the Makefile.
+open my $config, '>>', 'include/openssl/configuration.h' or die $!;
+print {$config} <<'HEADER';
+#if defined(OPENSSL_BUILDING_OPENSSL)
+# if defined(_WIN32)
+#  define OPENSSLDIR "C:/Program Files/Common Files/SSL"
+#  define ENGINESDIR "C:/Program Files/OpenSSL/lib/engines-3"
+#  define MODULESDIR "C:/Program Files/OpenSSL/lib/ossl-modules"
+# else
+#  define OPENSSLDIR "/usr/local/ssl"
+#  define ENGINESDIR "/usr/local/lib/engines-3"
+#  define MODULESDIR "/usr/local/lib/ossl-modules"
+# endif
+#endif
+HEADER
+close $config or die $!;
+
+# Record the portable source configuration using upstream's generator.
+open my $buildinf, '>', 'crypto/buildinf.h' or die $!;
+open my $info, '-|', $^X, 'util/mkbuildinf.pl',
+    'mcpp target toolchain', 'mcpp' or die $!;
+print {$buildinf} $_ while <$info>;
+close $info or die "mkbuildinf failed: $?";
+close $buildinf or die $!;
+]=]
+
+local flags = "no-shared no-dso no-tests no-apps no-engine no-asm"
+
+local function prepare_unix(srcroot, logf)
+    local perl, perlbin = resolve_perl()
     if not perl then
-        log.error("compat.openssl: no usable perl. Configure needs a perl WITH "
-               .. "Locale::Maketext::Simple + core modules. Install Strawberry "
-               .. "Perl (https://strawberryperl.com) and retry.")
+        log.error("compat.openssl: no usable Perl with its core modules")
         return false
     end
-    local perlbinpath = perlbin or win_dirname(perl)
-
-    local ifile   = pkginfo.install_file()
-    local srcroot = ifile and tostring(ifile):replace(".tar.gz", "")
-                            or ("openssl-" .. pkginfo.version())
-    if not os.isdir(srcroot) then
-        srcroot = "openssl-" .. pkginfo.version()
+    local env = perlbin and ("export PATH=" .. sh_quote(perlbin) .. ':"$PATH"; ') or ""
+    -- Neither configuration compiles a native object. A generic 64-bit
+    -- profile avoids making the source package specific to x86_64 or ARM64.
+    local target = os.host() == "macosx" and "darwin64-arm64-cc" or "linux-generic64"
+    local cc = os.isfile("/usr/bin/cc") and "CC=/usr/bin/cc " or ""
+    local base = env .. "cd " .. sh_quote(srcroot) .. " && "
+    local redirect = " >> " .. sh_quote(logf) .. " 2>&1"
+    if not run("Configure", logf, base .. cc .. sh_quote(perl) .. " Configure "
+            .. target .. " " .. flags .. " --libdir=lib" .. redirect) then
+        return false
     end
+    return run("generate sources", logf, base .. sh_quote(perl)
+        .. " mcpp_prepare.pl " .. sh_quote(resolve_make()) .. redirect)
+end
 
-    local prefix = pkginfo.install_dir()
-    os.tryrm(prefix)
-    os.mkdir(prefix)
-    local logf = path.join(prefix, "mcpp_openssl_build.log")
-
-    -- Static-only, no asm (no NASM dependency), no apps/tests/engine. `no-asm`
-    -- is the deliberate Windows default for now: VC-WIN64A's asm path needs
-    -- NASM on %PATH%, which would be a second host dependency to resolve. Pure-C
-    -- crypto is functionally identical, just a bit slower; revisit if a build
-    -- dep for nasm ever lands.
-    local flags = "no-shared no-dso no-tests no-apps no-engine no-asm"
-    local bat = path.join(srcroot, "mcpp_build_win.bat")
+local function prepare_windows(srcroot, prefix, logf)
+    local vcvars = find_vcvars()
+    local perl, perlbin = resolve_perl_windows()
+    if not vcvars or not perl then
+        log.error("compat.openssl: Visual Studio C++ tools and Strawberry Perl are required")
+        return false
+    end
+    local bat = path.join(prefix, "mcpp_prepare.bat")
     io.writefile(bat, string.format([[
 @echo off
-call "%s" >nul 2>&1
+call "%s" > "%s" 2>&1
 if errorlevel 1 exit /b 1
 set "PATH=%s;%%PATH%%"
 cd /d "%s"
-perl Configure VC-WIN64A %s --prefix="%s" --libdir=lib
 if errorlevel 1 exit /b 1
-nmake
+"%s" Configure VC-WIN64A %s --libdir=lib >> "%s" 2>&1
 if errorlevel 1 exit /b 1
-nmake install_sw
+"%s" mcpp_prepare.pl nmake >> "%s" 2>&1
 if errorlevel 1 exit /b 1
-]], vcvars, perlbinpath, srcroot, flags, prefix))
-
-    -- The unix `run()` helper wraps commands in `bash -c`, but this hook's
-    -- Windows environment has no usable bash — os.exec("bash -c …") returns
-    -- true without running anything (probed directly). Drive the build via a
-    -- single `cmd /c` invocation instead; paths here are space-free in the
-    -- standard layout, and cmd itself handles the `>` capture.
-    local exok, exerr = pcall(os.exec, string.format(
-        "cmd /c %s > %s 2>&1", bat, logf))
-    if not exok then
-        log.error("compat.openssl: windows build could not start "
-               .. "(os.exec failed: %s)", tostring(exerr))
+]], vcvars, logf, perlbin or win_dirname(perl), srcroot, perl, flags, logf, perl, logf))
+    local ok, result = pcall(os.exec, string.format('cmd /c "%s"', bat))
+    if not ok or result ~= true then
+        log.error("%s", "compat.openssl: Windows source generation failed\n"
+            .. (tail_lines(logf, 40) or tostring(result)))
         return false
     end
+    return true
+end
 
-    local libdir = path.join(prefix, "lib")
-    local crypto = path.join(libdir, "libcrypto.lib")
-    local ssl    = path.join(libdir, "libssl.lib")
-    if not os.isfile(crypto) or not os.isfile(ssl) then
-        log.error("compat.openssl: windows build produced no libcrypto.lib / "
-               .. "libssl.lib under %s (see %s)", libdir, logf)
+-- OpenSSL 3.5.x tests _GNU_SOURCE to distinguish the two strerror_r
+-- signatures, but musl exposes the POSIX signature even with that macro.
+-- Keep GNU extensions enabled for the other Linux sources and select the
+-- implementation according to the libc headers of the consuming compiler.
+local function patch_strerror(srcroot)
+    local file = path.join(srcroot, "crypto/o_str.c")
+    local content = io.readfile(file)
+    local patched, gnu = content:gsub("#elif defined%(_GNU_SOURCE%)",
+        "#elif defined(_GNU_SOURCE) && defined(__GLIBC__)")
+    local posix
+    patched, posix = patched:gsub("#elif %(defined%(_POSIX_C_SOURCE%)",
+        "#elif defined(_GNU_SOURCE) || (defined(_POSIX_C_SOURCE)")
+    if gnu ~= 1 or posix ~= 1 then
+        log.error("compat.openssl: unexpected strerror_r implementation in %s", file)
         return false
     end
-
-    -- Emit the anchor TU mcpp compiles; its absence is what triggers install().
-    io.writefile(path.join(prefix, "mcpp_openssl_anchor.c"),
-                 "int mcpp_compat_openssl_anchor(void) { return 0; }\n")
+    io.writefile(file, patched)
     return true
 end
 
 function install()
+    local archive = pkginfo.install_file()
+    local extracted = archive and tostring(archive):replace(".tar.gz", "")
+        or ("openssl-" .. pkginfo.version())
+    if not os.isdir(extracted) then
+        extracted = "openssl-" .. pkginfo.version()
+    end
+    if not os.isfile(path.join(extracted, "Configure")) then
+        log.error("compat.openssl: extracted OpenSSL source tree not found")
+        return false
+    end
+    local prefix = pkginfo.install_dir()
+    os.tryrm(prefix)
+    os.mkdir(prefix)
+    local srcroot = path.join(prefix, "openssl")
+    os.mv(extracted, srcroot)
+    if not patch_strerror(srcroot) then return false end
+    io.writefile(path.join(srcroot, "mcpp_prepare.pl"), prepare_sources)
+    local logf = path.join(prefix, "mcpp_openssl_build.log")
+    local ok
     if os.host() == "windows" then
-        local ok, result = pcall(_install_windows)
-        if not ok then
-            log.error("compat.openssl install() (windows) failed: %s", tostring(result))
-            return false
-        end
-        if not result then
-            log.error("compat.openssl install() (windows) returned false")
-            return false
-        end
-        return true
+        ok = prepare_windows(srcroot, prefix, logf)
+    else
+        ok = prepare_unix(srcroot, logf)
     end
-    local ok, result = pcall(_install_impl)
-    if not ok then
-        log.error("compat.openssl install() failed: %s", tostring(result))
+    if not ok or not os.isfile(path.join(srcroot, "include/openssl/configuration.h"))
+            or not os.isfile(path.join(srcroot, "mcpp_sources/ssl_ssl_lib.c")) then
+        log.error("compat.openssl: source preparation failed (see %s)", logf)
         return false
     end
-    if not result then
-        log.error("compat.openssl install() returned false")
-        return false
-    end
+    io.writefile(path.join(prefix, "mcpp_openssl_anchor.c"),
+        "int mcpp_compat_openssl_anchor(void) { return 0; }\n")
     return true
 end
