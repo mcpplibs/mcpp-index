@@ -2292,7 +2292,12 @@ jobs:
       # failed hook surfaces only as `E_INTERNAL: [<pkg>] failed:`. Each writes
       # a log into its install prefix, so on failure surface those — otherwise
       # diagnosing a platform-specific build break costs a full CI round-trip
-      # per guess.
+      # per guess. The prefix is in the xlings data of the home that ran the
+      # install: `.mcpp/.xlings/data/xpkgs/...` in the checkout (a workspace
+      # run), `$HOME/.mcpp` and `$HOME/.xlings`, or `target/` (the mwrap test
+      # home). A search that stops at tests/ and the registry misses all of
+      # them, which is how a Windows install() failure once surfaced with no
+      # log at all.
       - name: Dump install() build logs on failure
         if: failure()
         shell: bash
@@ -2303,7 +2308,7 @@ jobs:
             echo "::group::$log"
             tail -80 "$log"
             echo "::endgroup::"
-          done < <(find tests/examples tests/mwrap "$HOME/.mcpp/registry" -name 'mcpp_*_build.log' 2>/dev/null)
+          done < <(find tests/examples tests/mwrap .mcpp target "$HOME/.mcpp" "$HOME/.xlings" -name 'mcpp_*_build.log' -type f 2>/dev/null)
           [ "$found" = 1 ] || echo "no install() build logs found"
 
   # ── Where the time went ───────────────────────────────────────────────
