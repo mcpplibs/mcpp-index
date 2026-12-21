@@ -26,6 +26,14 @@ package = {
 
     xpm = {
         linux = {
+            ["0.2.8"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.8.tar.gz",
+                sha256 = "910a40520449fbeefcad6655256c6a549df8547bb80d7f498899332667e762c1",
+            },
+            ["0.2.7"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.7.tar.gz",
+                sha256 = "4944197db932571eeb56de9016295956c42ad5c95a63f3380fe8d485b37fce9f",
+            },
             ["0.2.6"] = {
                 url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.6.tar.gz",
                 sha256 = "bf578cf17eeca34e92ee4e4a016c3587add5ec173df6cb2f28f0d3e4fe3dede7",
