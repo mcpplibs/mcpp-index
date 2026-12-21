@@ -1,4 +1,4 @@
--- compat.openssl — OpenSSL 3.5 LTS (3.5.9; 3.5.1 kept) built from source as a portable, static
+-- compat.openssl — OpenSSL 3.5 LTS (3.5.10, 3.5.9, 3.5.1) and 4.1 (4.1.1) as a portable, static
 -- library that provides TLS/crypto for consumers (e.g. chriskohlhoff.asio's
 -- `ssl` feature, which wraps asio::ssl::context / asio::ssl::stream).
 --
@@ -68,6 +68,21 @@
 --
 -- A version that is NOT in LEGACY ships its own mcpp.toml in its archive and
 -- install() returns at once for it; see the marked place in install().
+--
+-- THE NEW VERSIONS (3.5.10, 4.1.1) are a different kind of package. Their
+-- archive is the release asset of github.com/mcpplibs/openssl: the upstream
+-- release tree plus OpenSSL's own generated headers and an mcpp.toml that lists
+-- the library's sources, so the consumer's toolchain compiles OpenSSL inside the
+-- build graph (glibc, musl, macOS and Windows alike, no Perl, no Make, no
+-- install-time build). The generated files come from OpenSSL's Configure on each
+-- platform family (`no-asm`, one source set); the generation is the workflow of
+-- that repository and every archive is tested there before it is released.
+-- `no-asm` is the cost: the bulk ciphers are the portable C code (AES-256-GCM
+-- is about 40 times slower than the assembly of 3.5.9), so a consumer that
+-- moves bulk TLS traffic stays on 3.5.9 for now. The url of a new version is
+-- `v<version>-mcpp<N>` of that repository; a corrected archive is `mcpp<N+1>`
+-- and a new version entry, never new bytes under a published one.
+-- tests/openssl-versions builds and runs each of them on every platform.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -95,6 +110,24 @@ package = {
             deps = {
                 "xim:make@latest", "xim:perl@latest",
                 "xim:glibc@>=2.39", "xim:linux-headers@5.11.1",
+            },
+            -- 3.5.10 and 4.1.1: the source package of mcpplibs/openssl (see the
+            -- note at the top of this file). The archive is the release asset of
+            -- the tag named in the url, byte for byte what `mcppossl.py pack`
+            -- writes from the branch `mcpp/<version>`.
+            ["4.1.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openssl/releases/download/v4.1.1-mcpp1/openssl-4.1.1-mcpp1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/4.1.1/openssl-4.1.1-mcpp1.tar.gz",
+                },
+                sha256 = "5b61bbf3b474361842b87b0cda90fbe14d24a7f99f7721280f80cd36850866cb",
+            },
+            ["3.5.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openssl/releases/download/v3.5.10-mcpp1/openssl-3.5.10-mcpp1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.10/openssl-3.5.10-mcpp1.tar.gz",
+                },
+                sha256 = "851053e0e6dd66f37427a998f36864951a4805c970e5405d1819a088a4d53349",
             },
             ["3.5.9"] = {
                 url = {
