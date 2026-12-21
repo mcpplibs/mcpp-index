@@ -37,7 +37,8 @@ bool handshake(SSL* client, SSL* server) {
 }  // namespace
 
 int main() {
-    check(OpenSSL_version_num() == m::OPENSSL_VERSION_NUMBER && m::OPENSSL_VERSION_PATCH == 9, "OpenSSL 3.5.9");
+    // No version is named: the same test serves every release line the wrapper publishes.
+    check(OpenSSL_version_num() == m::OPENSSL_VERSION_NUMBER && m::OPENSSL_VERSION_MAJOR >= 3, "library matches headers");
 
     unsigned char digest[m::EVP_MAX_MD_SIZE];
     unsigned int size = 0;
@@ -68,9 +69,17 @@ int main() {
     X509_gmtime_adj(X509_getm_notBefore(certificate), 0);
     X509_gmtime_adj(X509_getm_notAfter(certificate), 3600);
     X509_set_pubkey(certificate, pkey);
-    X509_NAME* name = X509_get_subject_name(certificate);
+    // A name of its own, then set: 4.x returns the certificate's names as const.
+    X509_NAME* name = X509_NAME_new();
     X509_NAME_add_entry_by_txt(name, "CN", m::MBSTRING_ASC, reinterpret_cast<const unsigned char*>("localhost"), -1, -1, 0);
+    X509_set_subject_name(certificate, name);
     X509_set_issuer_name(certificate, name);
+    X509_NAME_free(name);
+    X509V3_CTX extension_context;
+    X509V3_set_ctx(&extension_context, certificate, certificate, nullptr, nullptr, 0);
+    X509_EXTENSION* alt_name = X509V3_EXT_conf_nid(nullptr, &extension_context, m::NID_subject_alt_name, const_cast<char*>("DNS:localhost"));
+    X509_add_ext(certificate, alt_name, -1);
+    X509_EXTENSION_free(alt_name);
     check(X509_sign(certificate, pkey, EVP_sha256()) > 0, "certificate signed");
 
     SSL_CTX* server_context = SSL_CTX_new(TLS_server_method());
@@ -89,7 +98,7 @@ int main() {
     SSL_set_accept_state(server);
     SSL_set_connect_state(client);
     m::SSL_set_tlsext_host_name(client, "localhost");
-    SSL_set1_host(client, "localhost");
+    X509_VERIFY_PARAM_set1_host(SSL_get0_param(client), "localhost", 0);  // SSL_set1_host is deprecated in 4.x
     check(handshake(client, server), "TLS handshake");
     check(SSL_version(client) == m::TLS1_3_VERSION && SSL_get_verify_result(client) == m::X509_V_OK, "TLS 1.3, verified");
     char buffer[16] = {};
