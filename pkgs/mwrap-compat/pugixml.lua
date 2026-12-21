@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.pugixml — Light-weight, simple and fast XML parser for C++ with XPath support.
 -- Static C++ source build: compiles src/pugixml.cpp and exposes src/ (`<pugixml.hpp>`,
 -- `<pugiconfig.hpp>`).
@@ -14,13 +17,6 @@ package = {
     licenses    = {"MIT"},
     repo        = "https://github.com/zeux/pugixml",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/zeux/pugixml/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {
