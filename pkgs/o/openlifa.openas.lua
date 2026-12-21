@@ -26,6 +26,26 @@ package = {
 
     xpm = {
         linux = {
+            ["0.2.6"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.6.tar.gz",
+                sha256 = "bf578cf17eeca34e92ee4e4a016c3587add5ec173df6cb2f28f0d3e4fe3dede7",
+            },
+            ["0.2.5"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.5.tar.gz",
+                sha256 = "4776244151575cd127541b88ff97ad973f02c3943a78ba9cd7446de47466a567",
+            },
+            ["0.2.4"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.4.tar.gz",
+                sha256 = "9058bd52277dee2c1430c0be5d85d19f9741633eba05fa9b7c839600546547cd",
+            },
+            ["0.2.3"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.3.tar.gz",
+                sha256 = "5fc9154b78b451aaa1a6625d9b9e08d743986645c90a5c421cf9c4610f38bf9f",
+            },
+            ["0.2.2"] = {
+                url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.2.tar.gz",
+                sha256 = "00d56df847e12aec45b33ce0ea10d99d3c0b7454cd5eb5e88c09885550cd1d22",
+            },
             ["0.2.1"] = {
                 url    = "https://github.com/openlifa/openas/archive/refs/tags/0.2.1.tar.gz",
                 sha256 = "dc32b374123d467b5d7344ef0ed6543bcc6072e06a2194e24317cf0b7291cf20",
