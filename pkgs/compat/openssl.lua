@@ -182,13 +182,14 @@ package = {
         -- this package built, so name resolution has nothing else to find, and
         -- libSystem already carries dl/pthread.
         macosx = { ldflags = { "-Llib", "-lssl", "-lcrypto" } },
-        -- Windows: MSVC-built static libs, named libssl.lib / libcrypto.lib.
-        -- -lssl / -lcrypto resolve those (clang/lld-link looks for lib<name>.lib).
-        -- Static libcrypto's own system deps must be spelled out for consumers,
-        -- the same way the linux leg lists -ldl/-lpthread. The set below is what
-        -- a no-asm Windows build needs (winsock + crypt + registry + windowing).
-        windows = { ldflags = { "-Llib", "-llibssl", "-llibcrypto",
-                                "-lws2_32", "-lcrypt32", "-ladvapi32", "-luser32" } },
+        -- Render link intent in the consumer's linker dialect (MSVC or GNU).
+        windows = {
+            runtime = {
+                link_library_dirs = { "lib" },
+                libraries = { "libssl", "libcrypto", "ws2_32", "crypt32",
+                              "advapi32", "user32" },
+            },
+        },
     },
 }
 
