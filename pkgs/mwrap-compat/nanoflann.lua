@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 package = {
     spec = "1",
     namespace = "compat",
@@ -6,13 +9,6 @@ package = {
     licenses = {"BSD-2-Clause"},
     repo = "https://github.com/jlblancoc/nanoflann",
     type = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "${version}",
-            url = "https://github.com/jlblancoc/nanoflann/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {
