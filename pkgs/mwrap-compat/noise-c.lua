@@ -56,8 +56,8 @@ package = {
             "*/src/backend/sodium/dh-curve25519.c", "*/src/backend/sodium/hash-blake2b.c",
             "*/src/backend/sodium/hash-sha256.c", "*/src/backend/sodium/hash-sha512.c",
             "*/src/backend/sodium/sign-ed25519.c",
-            "*/src/crypto/blake2/blake2s.c", "*/src/crypto/curve448/curve448.c",
-            "*/src/crypto/goldilocks/src/p448/arch_32/p448.c",
+            "*/src/crypto/blake2/blake2s.c", "mcpp_generated/curve448_portable.c",
+            "mcpp_generated/p448_portable.c",
             "*/src/crypto/newhope/batcher.c", "*/src/crypto/newhope/error_correction.c",
             "*/src/crypto/newhope/fips202.c", "*/src/crypto/newhope/newhope.c", "*/src/crypto/newhope/ntt.c",
             "*/src/crypto/newhope/poly.c", "*/src/crypto/newhope/precomp.c", "*/src/crypto/newhope/reduce.c",
@@ -66,8 +66,14 @@ package = {
         -- src/protocol/internal.c calls crypto_aead_aes256gcm_is_available() without including <sodium.h>: an
         -- implicit declaration, which C99 and later refuse (GCC 14, Clang 16 by default). This unit compiles it
         -- with the header first.
+        -- goldilocks' word.h (through field.h) defines malloc_vector with posix_memalign, which the Universal CRT does
+        -- not have: C99 refuses the implicit declaration. These two units are compiled after a definition of it over
+        -- _aligned_malloc on Windows; malloc_vector is never called in them (scalarmul.c, its user, is not built).
         generated_files = {
             ["mcpp_generated/internal_with_sodium.c"] = "#include <sodium.h>\n#include \"internal.c\"\n",
+            ["mcpp_generated/curve448_portable.c"] = "#include \"posix_memalign_windows.h\"\n#include \"crypto/curve448/curve448.c\"\n",
+            ["mcpp_generated/p448_portable.c"] = "#include \"posix_memalign_windows.h\"\n#include \"crypto/goldilocks/src/p448/arch_32/p448.c\"\n",
+            ["mcpp_generated/posix_memalign_windows.h"] = "#if defined(_WIN32)\n#include <malloc.h>\n#include <stddef.h>\nstatic int posix_memalign(void **out, size_t alignment, size_t size) { *out = _aligned_malloc(size, alignment); return *out ? 0 : 12; }\n#endif\n",
         },
         cflags = { "-DUSE_LIBSODIUM=1" },
         -- Upstream tells Windows by WIN32 (its Visual Studio projects define it): <malloc.h> for alloca instead of
