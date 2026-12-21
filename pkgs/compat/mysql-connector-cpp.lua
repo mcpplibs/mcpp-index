@@ -11,7 +11,7 @@ package = {
     xpm = {
         linux = {
             deps = {
-                "compat:openssl@3.5.9",
+                "compat:openssl-host@3.5.9",
                 "xim:cmake@latest",
                 "xim:make@latest",
             },
@@ -21,19 +21,19 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0.tar.gz",
                 },
                 sha256 = "b2299862eefc33fd71c0aac68328305671805fc955e6bd2578ef205c10f98550",
-                revision = 9,
+                revision = 10,
             },
         },
         macosx = {
             ref = "linux",
             deps = {
-                "compat:openssl@3.5.9",
+                "compat:openssl-host@3.5.9",
                 "xim:cmake@latest",
             },
         },
         windows = {
             ref = "linux",
-            deps = { "compat:openssl@3.5.9", "xim:cmake@latest", "xim:ninja@latest" },
+            deps = { "compat:openssl-host@3.5.9", "xim:cmake@latest", "xim:ninja@latest" },
         },
     },
 
@@ -43,7 +43,7 @@ package = {
         sources = { "connector.cppm" },
         include_dirs = { "include", "include/jdbc", "include/jdbc/cppconn" },
         targets = { mysql_connector_cpp = { kind = "lib" } },
-        deps = { ["compat.openssl"] = "3.5.9" },
+        deps = { ["compat.openssl-host"] = "3.5.9" },
         -- <mysqlx/common/api.h> decorates the API with __declspec(dllimport)
         -- unless STATIC_CONCPP is defined, so a consumer that includes the
         -- headers instead of importing the module (Windows) would look for
@@ -201,8 +201,8 @@ end
 function install()
     local src = "mysql-connector-cpp-" .. pkginfo.version()
     local prefix = pkginfo.install_dir()
-    local ssl = pkginfo.install_dir("compat:openssl", "3.5.9")
-        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl", "3.5.9")
+    local ssl = pkginfo.install_dir("compat:openssl-host", "3.5.9")
+        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl-host", "3.5.9")
     local windows = os.host() == "windows"
     local tool = pkginfo.build_dep("xim:cmake")
     local cmake = path.join(tool.bin, windows and "cmake.exe" or "cmake")

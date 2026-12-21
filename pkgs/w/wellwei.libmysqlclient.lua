@@ -10,15 +10,15 @@ package = {
 
     xpm = {
         linux = {
-            deps = { "compat:openssl@3.5.9", "xim:cmake@latest", "xim:make@latest" },
+            deps = { "compat:openssl-host@3.5.9", "xim:cmake@latest", "xim:make@latest" },
             ["8.4.6"] = {
                 url = "https://gitcode.com/wellwei/libmysqlclient/releases/download/8.4.6/libmysqlclient-8.4.6.tar.gz",
                 sha256 = "536300b0a5f5bbc6a28877dda1fa4e54ae646ad88d9a611fef22c0e39549bc84",
-                revision = 6,
+                revision = 7,
             },
         },
-        macosx = { ref = "linux", deps = { "compat:openssl@3.5.9", "xim:cmake@latest" } },
-        windows = { ref = "linux", deps = { "compat:openssl@3.5.9", "xim:cmake@latest", "xim:ninja@latest" } },
+        macosx = { ref = "linux", deps = { "compat:openssl-host@3.5.9", "xim:cmake@latest" } },
+        windows = { ref = "linux", deps = { "compat:openssl-host@3.5.9", "xim:cmake@latest", "xim:ninja@latest" } },
     },
 
     mcpp = {
@@ -27,7 +27,7 @@ package = {
         sources = { "modules/libmysqlclient.cppm" },
         include_dirs = { "include" },
         targets = { mysqlclient = { kind = "lib" } },
-        deps = { ["compat.openssl"] = "3.5.9" },
+        deps = { ["compat.openssl-host"] = "3.5.9" },
         linux = {
             requires = { "mcpp:c++-abi=libstdc++" },
             -- JDBC can put OpenSSL before mysqlclient. GNU ld scans archives left to right.
@@ -53,8 +53,8 @@ end
 function install()
     local src = "libmysqlclient-" .. pkginfo.version()
     local prefix = pkginfo.install_dir()
-    local ssl = pkginfo.install_dir("compat:openssl", "3.5.9")
-        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl", "3.5.9")
+    local ssl = pkginfo.install_dir("compat:openssl-host", "3.5.9")
+        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl-host", "3.5.9")
     local tool = pkginfo.build_dep("xim:cmake")
     local windows = os.host() == "windows"
     local cmake = path.join(tool.bin, windows and "cmake.exe" or "cmake")
