@@ -70,6 +70,9 @@ package = {
             ["mcpp_generated/internal_with_sodium.c"] = "#include <sodium.h>\n#include \"internal.c\"\n",
         },
         cflags = { "-DUSE_LIBSODIUM=1" },
+        -- Upstream tells Windows by WIN32 (its Visual Studio projects define it): <malloc.h> for alloca instead of
+        -- <alloca.h>, and the byte order of ghash and BLAKE2s. Clang and MSVC define only _WIN32.
+        windows = { cflags = { "-DWIN32=1" } },
         targets = { ["noise-c"] = { kind = "lib" } },
         deps = { ["compat.libsodium"] = "1.0.22" },
     },

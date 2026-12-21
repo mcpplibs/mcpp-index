@@ -138,8 +138,9 @@ int         sodium_library_minimal(void);
                 "-DHAVE_SYS_PARAM_H=1", "-DHAVE_SYS_RANDOM_H=1",
             },
         },
+        -- The Universal CRT has no <sys/param.h> (MinGW's does): utils.c includes it only when told to.
         windows = {
-            cflags = { "-DHAVE_RAISE=1", "-DHAVE_SYS_PARAM_H=1" },
+            cflags = { "-DHAVE_RAISE=1" },
             -- randombytes: RtlGenRandom (SystemFunction036) in advapi32.
             ldflags = { "-ladvapi32" },
         },
