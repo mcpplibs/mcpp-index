@@ -713,8 +713,21 @@ if errorlevel 1 exit /b 1
     local crypto = path.join(libdir, "libcrypto.lib")
     local ssl    = path.join(libdir, "libssl.lib")
     if not os.isfile(crypto) or not os.isfile(ssl) then
+        -- The log lives in a directory a failed run's cleanup removes, and the
+        -- hook's own output is what CI shows: put the end of it in the error.
+        local tail = "(no build log was written)"
+        if os.isfile(logf) then
+            local rok, text = pcall(io.readfile, logf)
+            if rok and text then
+                local lines = {}
+                for line in tostring(text):gmatch("[^\r\n]+") do lines[#lines + 1] = line end
+                tail = table.concat(lines, "\n", math.max(1, #lines - 40))
+            end
+        end
         log.error("compat.openssl: windows build produced no libcrypto.lib / "
-               .. "libssl.lib under %s (see %s)", libdir, logf)
+               .. "libssl.lib under %s (see %s)\nsource tree: %s (is a directory: %s)\n"
+               .. "--- end of the build log ---\n%s",
+                  libdir, logf, tostring(srcroot), tostring(os.isdir(srcroot)), tail)
         return false
     end
 
