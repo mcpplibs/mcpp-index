@@ -343,7 +343,7 @@ on `main` — no new mcpp release required. Browse online at: https://mcpplibs.g
 | C++23 module (generated wrapper) | `pkgs/n/nlohmann.json.lua` | `tests/examples/nlohmann.json/` | same as above / #48 |
 | header-only + source-gated feature | `pkgs/compat/eigen.lua` | `tests/examples/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
 | header-only (pure headers) | `pkgs/mwrap-compat/opengl.lua`, `compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
-| External build system (`install()`-driven) | `pkgs/compat/openblas.lua` (Make), `compat.openssl.lua` (Perl Configure + Make) | `tests/examples/openblas/`, `openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
+| External build system (`install()`-driven) | `pkgs/compat/openblas.lua` (Make), `compat.openssl.lua` (Perl Configure + Make for 3.5.9 and 3.5.1; 3.5.10 and later are a source package, see the descriptor's header) | `tests/examples/openblas/`, `openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
 | A feature pulling in a dependency (cross-package) | the `ssl` feature of `pkgs/c/chriskohlhoff.asio.lua` → `compat.openssl` | `tests/examples/asio-ssl/` | same as above |
 | Multi-component upstream flattened into one lib | `pkgs/mwrap-compat/recastnavigation.lua` (five upstream CMake targets → a base build plus `crowd` / `tilecache` / `debug-utils`; `debug-utils` `implies` `tilecache`) | `tests/examples/recastnavigation/`, `recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
 

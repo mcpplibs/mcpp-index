@@ -800,6 +800,54 @@ jobs:
           [ $fail -eq 0 ] && echo "All CN mirror urls reachable and matching."
           exit $fail
 
+  # compat.openssl 3.5.10 and 4.1.1 are source packages: the descriptor reads the
+  # mcpp.toml of the mcpplibs/openssl release archive, and the consumer's toolchain
+  # compiles the library. The workspace pins compat.openssl to 3.5.9 with
+  # `override = true` for every member graph, so a member cannot name another
+  # version; this job is where each version is built and run on its own, as a
+  # standalone project (tests/openssl-versions), on every OS the archive supports.
+  openssl-versions:
+    name: compat.openssl ${{ matrix.version }} (${{ matrix.platform }})
+    needs: select
+    if: >-
+      needs.select.outputs.pkgs == '__ALL__'
+      || contains(format(' {0} ', needs.select.outputs.pkgs), ' pkgs/compat/openssl.lua ')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["3.5.10", "4.1.1"]
+        include:
+          - { platform: linux,   os: ubuntu-24.04, toolchain: "gcc@16.1.0",  install: "gcc 16.1.0" }
+          - { platform: macos,   os: macos-15,     toolchain: "llvm@23.1.3", install: "llvm 23.1.3" }
+          - { platform: windows, os: windows-2025, toolchain: "llvm@23.1.3", install: "llvm 23.1.3" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+          toolchains: ${{ matrix.install }}
+      - name: Build and run the consumer against this checkout's descriptor
+        shell: bash
+        env:
+          MCPP_INDEX_MIRROR: GLOBAL
+        run: |
+          set -euo pipefail
+          V="${{ matrix.version }}"
+          idx="$PWD"
+          if command -v cygpath >/dev/null; then idx=$(cygpath -m "$idx"); fi
+          d="$RUNNER_TEMP/openssl-versions"
+          mkdir -p "$d/src"
+          cp tests/openssl-versions/main.cpp "$d/src/main.cpp"
+          sed -e "s#@VERSION@#$V#" -e "s#@INDEX@#$idx#" tests/openssl-versions/mcpp.toml.in > "$d/mcpp.toml"
+          cd "$d"
+          mcpp --version
+          mcpp run --toolchain "${{ matrix.toolchain }}" -- "$V" | tee out.txt
+          grep -q "^OpenSSL $V " out.txt
+          grep -q '^ok$' out.txt
+
   # ── Every version a changed descriptor lists installs ─────────────────
   # A member depends on one version of a package, so a descriptor whose
   # install() branches on the version runs its other branches nowhere else.
