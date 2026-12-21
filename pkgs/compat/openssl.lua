@@ -305,13 +305,14 @@ end
 -- File::Basename/File::Spec/File::Path), plus POSIX, which the Makefile's
 -- perl helpers use.
 local function perl_usable(perl)
-    return pcall(function()
-        os.exec(string.format("bash -c %s",
+    local ok, success = pcall(function()
+        return os.exec(string.format("bash -c %s",
                 sh_quote(sh_quote(perl)
                          .. " -MConfig -MFindBin -MFile::Path -MFile::Spec"
                          .. " -MFile::Basename -MPOSIX -e exit"
                          .. " >/dev/null 2>&1")))
     end)
+    return ok and success == true
 end
 
 -- Returns the perl to build with and the bindir to put in front of PATH, or
@@ -356,8 +357,9 @@ end
 -- a single pre-formatted argument: log output contains `%` often enough that
 -- handing it to a format string is its own failure mode.
 local function run(step, logf, cmd)
-    local ok, err = pcall(os.exec, string.format("bash -c %s", sh_quote(cmd)))
-    if ok then return true end
+    local ok, result, status, code = pcall(os.exec, string.format("bash -c %s", sh_quote(cmd)))
+    if ok and result == true then return true end
+    local err = ok and (tostring(status) .. " " .. tostring(code)) or result
     local tail = tail_lines(logf, 40) or "<log unreadable at " .. tostring(logf) .. ">"
     log.error("%s", "compat.openssl: " .. step .. " failed (" .. tostring(err)
                  .. ")\n--- last 40 lines of " .. tostring(logf) .. " ---\n" .. tail)
