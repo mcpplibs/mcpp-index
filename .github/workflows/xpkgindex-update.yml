@@ -6,7 +6,7 @@ on:
   pull_request:
     paths:
       - 'pkgs/**/*.lua'
-      - 'tests/autoupdate/**'
+      - 'tools/ci/autoupdate/**'
       - '.github/xpkgindex-update.yml'
       - '.github/workflows/xpkgindex-update.yml'
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
       - name: Use the pinned updater source
         run: echo "PYTHONPATH=$PWD/.updater/src" >> "$GITHUB_ENV"
       # The audit compares a version written differently by the value Lua
-      # evaluates (tests/autoupdate/ci.py, evaluated_versions).
+      # evaluates (tools/ci/autoupdate/ci.py, evaluated_versions).
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
       - name: All GitHub-direct descriptors are declared; published versions are preserved
@@ -64,10 +64,10 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: |
-          python -m unittest discover -s tests/autoupdate -p 'test_*.py'
-          python -m unittest discover -s tests -p 'test_mwrap_tag_selection.py'
-          python tests/autoupdate/ci.py audit --base "$BASE" --output coverage.json
-          python tests/autoupdate/ci.py selection --base "$BASE" --output selected-package.txt
+          python -m unittest discover -s tools/ci/autoupdate -p 'test_*.py'
+          python -m unittest discover -s tools/ci/tests -p 'test_mwrap_tag_selection.py'
+          python tools/ci/autoupdate/ci.py audit --base "$BASE" --output coverage.json
+          python tools/ci/autoupdate/ci.py selection --base "$BASE" --output selected-package.txt
           echo "package=$(cat selected-package.txt)" >> "$GITHUB_OUTPUT"
       # A PR tests the versions in its diff. Discovering future upstream
       # releases here also tested unrelated packages on a packaging-only PR.
@@ -102,7 +102,7 @@ jobs:
           PLAN: ${{ steps.pr-plan.outputs.plan || steps.scan.outputs.plan }}
           BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: |
-          python tests/autoupdate/ci.py matrix --plan "$PLAN" --base "$BASE" --output matrix.json
+          python tools/ci/autoupdate/ci.py matrix --plan "$PLAN" --base "$BASE" --output matrix.json
           echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -167,7 +167,7 @@ jobs:
           PACKAGE: ${{ matrix.id }}
         run: |
           python -m xpkgindex_update apply --plan .candidate-plan/build-plan.json --package "$PACKAGE"
-          python tests/autoupdate/ci.py prepare --plan .candidate-plan/build-plan.json --package "$PACKAGE" --output "$CONSUMER" --home "$CANDIDATE_MCPP_HOME"
+          python tools/ci/autoupdate/ci.py prepare --plan .candidate-plan/build-plan.json --package "$PACKAGE" --output "$CONSUMER" --home "$CANDIDATE_MCPP_HOME"
           git diff -- pkgs
       - uses: actions/cache/restore@v4
         with:
@@ -246,7 +246,7 @@ jobs:
           "$MCPP" index update
           # Refresh replaces the candidate with the published snapshot.
           # Apply the candidate last, to both descriptor reader and installer.
-          python tests/prepare_builtin_index.py --home "$MCPP_HOME"
+          python tools/ci/prepare_builtin_index.py --home "$MCPP_HOME"
           if [[ "$TOOLCHAIN" != default ]]; then
             "$MCPP" toolchain install "$TOOLCHAIN"
             "$MCPP" toolchain default "$TOOLCHAIN"
@@ -257,7 +257,7 @@ jobs:
         shell: bash
         env:
           PACKAGE: ${{ matrix.id }}
-        run: python tests/autoupdate/ci.py verify --plan .candidate-plan/build-plan.json --package "$PACKAGE" --consumer "$CONSUMER"
+        run: python tools/ci/autoupdate/ci.py verify --plan .candidate-plan/build-plan.json --package "$PACKAGE" --consumer "$CONSUMER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -269,7 +269,7 @@ jobs:
       - name: Collect compiler and linker evidence
         if: always()
         shell: bash
-        run: python tests/autoupdate/ci.py diagnostics --consumer "$CONSUMER" --output candidate-diagnostics
+        run: python tools/ci/autoupdate/ci.py diagnostics --consumer "$CONSUMER" --output candidate-diagnostics
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -316,7 +316,7 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/.updater/src"
           git switch -C "$DEFAULT_BRANCH" "$GITHUB_SHA"
-          python tests/autoupdate/automation.py propose \
+          python tools/ci/autoupdate/automation.py propose \
             --plan .update-plan/xpkgindex-update-plan.json --output automation-report.json
       - uses: actions/upload-artifact@v4
         if: always()

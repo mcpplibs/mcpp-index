@@ -294,9 +294,9 @@ Four things to get right:
 - **`main` needs the same `*/` wrap glob as `sources`**; it is expanded the same way.
 - **A generator that reads data files at runtime still needs a path to them.** protoc does not embed the well-known
   types: `import "google/protobuf/timestamp.proto"` is read from disk. Consumers derive that directory from
-  `mcpp::dep_dir("protobuf")` — see `tests/examples/protobuf-protoc/build.mcpp`.
+  `mcpp::dep_dir("protobuf")` — see `tests/members/protobuf-protoc/build.mcpp`.
 
-The matching member is `tests/examples/protobuf-protoc`, and it is the complement of `tests/examples/protobuf`: that
+The matching member is `tests/members/protobuf-protoc`, and it is the complement of `tests/members/protobuf`: that
 one deliberately uses no generated code, this one is generated code end to end.
 
 ## I. Build-plugin package (`mcpp.plugins`)
@@ -311,9 +311,9 @@ units import `mcpp.core` (also spelled `mcpp`) and reach a consumer through a
   `mcpp.<namespace>.*` after its own namespace (`mcpp.acme.protobuf`). The second
   segments `core`, `plugins`, `deps`, `rules`, `dist` and `tools` belong to the
   mcpp project. The engine warns when another package uses them (mcpp SPEC-007
-  §9); a member whose build prints that warning fails `tests/run_members.sh`,
+  §9); a member whose build prints that warning fails `tools/ci/run_members.sh`,
   and the lint refuses a namespace spelled like one of them
-  (`tests/check_reserved_namespace.lua`). Modules the package also offers to
+  (`tests/lint/check_reserved_namespace.lua`). Modules the package also offers to
   programs follow the library rule, `<namespace>.<name>.*` (mcpp SPEC-008 I3).
 - **The manifest.** The official general library is reached through the feature
   `plugins-core`. What a plugin's own modules import is in its
@@ -335,11 +335,11 @@ units import `mcpp.core` (also spelled `mcpp`) and reach a consumer through a
   A plugin that reads the build information (the resolved tools, `mcpp::report`)
   needs 2026.9.28.3.
 
-The matching member is `tests/examples/mcpp-plugins`.
+The matching member is `tests/members/mcpp-plugins`.
 
 ---
 
-## The minimal project (`tests/examples/<short>/`)
+## The minimal project (`tests/members/<short>/`)
 
 `mcpp.toml` (pick either the short or the long dependency form):
 

@@ -1,6 +1,6 @@
 name: openkal-compat
 
-# Measures the members listed in tests/openkal/members.toml in an openkal graph
+# Measures the members listed in tests/standalone/openkal/members.toml in an openkal graph
 # and records the result the site labels packages by. See docs/openkal-compat.md.
 #
 # It does not gate pull requests that touch other descriptors: openkal is still
@@ -28,16 +28,21 @@ on:
   pull_request:
     paths:
       - "pkgs/**/*.lua"
-      - "tests/openkal/**"
-      - "tests/examples/**"
+      - "tests/standalone/openkal/**"
+      - "tests/members/**"
       - ".xpkgindex/openkal-compat.json"
       - ".github/workflows/openkal-compat.yml"
+
+# A pull request's new commit replaces its measurement (see validate.yml).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 env:
-  # Moves together with index.toml's `min_mcpp` and tests/openkal/pins.toml's
+  # Moves together with index.toml's `min_mcpp` and tests/standalone/openkal/pins.toml's
   # `mcpp` -- the "The pins agree with this workflow" step below fails the
   # run if this drifts from pins.toml. See the comment beside `mcpp` in
   # pins.toml for why this pin, not just validate.yml's, is gated by the
@@ -90,15 +95,15 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
             files=$(git diff --name-only "$base" HEAD)
-            members=$(python3 tests/openkal/compat.py select --base "$base" $files)
+            members=$(python3 tests/standalone/openkal/compat.py select --base "$base" $files)
           elif [ -n "$UPDATE_PR" ]; then
-            requested_base=$(python3 tests/autoupdate/automation.py verify --pr "$UPDATE_PR")
+            requested_base=$(python3 tools/ci/autoupdate/automation.py verify --pr "$UPDATE_PR")
             base=$(git merge-base "$requested_base" HEAD)
             files=$(git diff --name-only "$base" HEAD)
-            members=$(python3 tests/openkal/compat.py select --base "$base" $files)
+            members=$(python3 tests/standalone/openkal/compat.py select --base "$base" $files)
           else
             members="${{ github.event.inputs.members }}"
-            [ -n "$members" ] || members=$(python3 tests/openkal/compat.py select tests/openkal/)
+            [ -n "$members" ] || members=$(python3 tests/standalone/openkal/compat.py select tests/standalone/openkal/)
           fi
           echo "members=$members" >> "$GITHUB_OUTPUT"
           echo "measuring: ${members:-nothing}"
@@ -157,7 +162,7 @@ jobs:
       # graph that reached them would build differently with them present, so a
       # result that is the same here and on a runner without them is evidence
       # that the graph is closed. Wine runs the Windows members' tests, and
-      # qemu-aarch64 the aarch64-linux-musl members' (tests/openkal/pins.toml).
+      # qemu-aarch64 the aarch64-linux-musl members' (tests/standalone/openkal/pins.toml).
       - name: Host headers the graph must not reach, and runners for Windows and aarch64
         if: steps.select.outputs.members != ''
         shell: bash
@@ -173,9 +178,9 @@ jobs:
         if: steps.select.outputs.members != ''
         shell: bash
         run: |
-          pinned=$(sed -n 's/^mcpp *= *"\(.*\)"/\1/p' tests/openkal/pins.toml)
+          pinned=$(sed -n 's/^mcpp *= *"\(.*\)"/\1/p' tests/standalone/openkal/pins.toml)
           if [ "$pinned" != "$MCPP_VERSION" ]; then
-            echo "::error::tests/openkal/pins.toml names mcpp $pinned and this workflow installs $MCPP_VERSION"
+            echo "::error::tests/standalone/openkal/pins.toml names mcpp $pinned and this workflow installs $MCPP_VERSION"
             exit 1
           fi
 
@@ -186,7 +191,7 @@ jobs:
           mcpp self config --mirror GLOBAL
           args=()
           for m in ${{ steps.select.outputs.members }}; do args+=(--member "$m"); done
-          python3 tests/openkal/compat.py run "${args[@]}" --out openkal-compat.json
+          python3 tests/standalone/openkal/compat.py run "${args[@]}" --out openkal-compat.json
 
       - uses: actions/upload-artifact@v4
         if: steps.select.outputs.members != ''
@@ -199,7 +204,7 @@ jobs:
         shell: bash
         continue-on-error: ${{ vars.OPENKAL_RATCHET != 'on' }}
         run: |
-          python3 tests/openkal/compat.py check \
+          python3 tests/standalone/openkal/compat.py check \
             --results openkal-compat.json --baseline .xpkgindex/openkal-compat.json
 
       - name: Summary

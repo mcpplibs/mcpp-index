@@ -5,7 +5,7 @@ on:
     # mcpp.toml and index.toml carry the workspace member list, the inherited
     # [indices] redirect and the client version floor — a change to any of them
     # can break every member, so they gate the run like the descriptors do.
-    paths: ["pkgs/**/*.lua", "tests/**", "README.md", "README.zh-CN.md", "mcpp.toml", "index.toml", ".github/workflows/validate.yml"]
+    paths: ["pkgs/**/*.lua", "tests/**", "tools/ci/**", "README.md", "README.zh-CN.md", "mcpp.toml", "index.toml", ".github/workflows/validate.yml"]
   push:
     branches: [main]
   schedule:
@@ -33,10 +33,17 @@ on:
         options: [global, local]
         default: global
 
+# A pull request's new commit replaces its run: the old one tests nothing that will
+# merge and holds runners the new one waits for. A push to main, the weekly sweep
+# and a manual run are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   # 2026.8.5.4 carries two things this workflow depends on:
   #   .5.1  `tools = [...]` — how a consumer asks for a dependency's
-  #         `kind = "bin"` target, which tests/examples/protobuf-protoc is built
+  #         `kind = "bin"` target, which tests/members/protobuf-protoc is built
   #         on. Before it: "tools must be a string, inline dep table, or nested
   #         table".
   #   .5.4  windows links with lld. link.exe caps a response-file LINE at
@@ -150,7 +157,7 @@ env:
   # interpreter 因此可以指向不同版本 —— 这正是 #179 落地后 `asio-module` 和
   # `core` 变红、并导致整份改动被 #180 revert 的原因。用早于 2026.8.8.2 的 mcpp
   # 重新落地这份改动,就是在仍会犯这个错的引擎上复现事故条件;
-  # tests/check_graphics_install_side_effects.sh 也需要它 —— 该测试在更旧的 mcpp
+  # tools/ci/check_graphics_install_side_effects.sh 也需要它 —— 该测试在更旧的 mcpp
   # 上失败是**有意的**。
   #
   # 2026.8.10.1 又加了一层:2026.8.8.2 的 registry 无法解析
@@ -283,7 +290,7 @@ env:
   # the dependency graph supplies it (mcpp-community/mcpp#662): an openkal
   # graph compiled for Windows on a host with mingw headers mixed them with
   # musl's. compat.zlib and compat.mbedtls adapt to that graph by c-abi, and
-  # tests/openkal measures it with the host's mingw headers installed.
+  # tests/standalone/openkal measures it with the host's mingw headers installed.
   #
   # `index.toml` min_mcpp does not move: no descriptor grammar changed.
   # ── 2026-09-18: raised 2026.9.17.3 -> 2026.9.18.1, WITH index.toml's floor ─
@@ -378,7 +385,7 @@ env:
   #
   # 2026.9.28.3 (mcpp-community/mcpp#734): build programs speak protocol 14,
   # so every member's build program re-runs once; mcpp.plugins 0.17.0 states it
-  # as its floor, and tests/examples/mcpp-plugins builds against it. Engine
+  # as its floor, and tests/members/mcpp-plugins builds against it. Engine
   # warnings the members may newly print: W1 to W3 of SPEC-008 (the library
   # interface), warnings only.
   #
@@ -386,7 +393,7 @@ env:
   # configuration: `mcpp test -p <member>` plans that member and what it
   # reaches in the workspace's build directory, `target/<triple>/<key>/` at
   # this repository's root, with the member's products in `bin/<name>/`. The
-  # members' own `tests/examples/*/target/` directories are no longer written.
+  # members' own `tests/members/*/target/` directories are no longer written.
   # The directory name no longer hashes a package's own flags, so a member
   # whose flags differ from another's shares the directory and ninja rebuilds
   # the commands that changed.
@@ -438,7 +445,7 @@ env:
   #
   # 2026.10.27.1 (mcpp-community/mcpp#847): platforms (SPEC-013) -- the
   # ok-image rows take openkal-platform with no declaration, the
-  # tests/examples/openkal-platform member's hosted arrangement -- and
+  # tests/members/openkal-platform member's hosted arrangement -- and
   # packaging along three axes (SPEC-014); mcpp.plugins 0.20.0's floor.
   #
   # 2026.10.31.1 (mcpp-community/mcpp#869): `features` in the machine output,
@@ -493,16 +500,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
-      - name: Build-plugin lints (tests of tests/check_mplugin_layout.lua and check_reserved_namespace.lua)
-        run: python3 tests/test_check_mplugin.py
+      - name: Build-plugin lints (tests of tests/lint/check_mplugin_layout.lua and check_reserved_namespace.lua)
+        run: python3 tools/ci/tests/test_check_mplugin.py
 
       - name: Installed-template check resolves the newest declared wrapper version
-        run: python3 tests/test_check_installed_template.py
+        run: |
+          python3 tools/ci/tests/test_check_installed_template.py
+          python3 tools/ci/tests/test_check_installed_templates.py
+          python3 tools/ci/tests/test_workspace_members.py
+
+      - name: The unit tests of the CI tools
+        run: |
+          python3 tools/ci/tests/test_install_every_version.py
+          python3 tools/ci/tests/test_plan_matrix_shards.py
 
       - name: Capability providers (a declared capability has a provider the package depends on; warnings)
         run: |
-          python3 tests/test_check_capability_providers.py
-          lua5.4 tests/check_capability_providers.lua pkgs/*/*.lua
+          python3 tools/ci/tests/test_check_capability_providers.py
+          lua5.4 tests/lint/check_capability_providers.lua pkgs/*/*.lua
 
       - name: Lint package descriptors
         run: |
@@ -535,7 +550,7 @@ jobs:
             # 4. Mirror table sanity: when a download `url` is written as a
             #    { GLOBAL=..., CN=... } table, both regions must be present and
             #    the CN entry must point at the gitcode mcpp-res mirror.
-            if ! lua5.4 tests/check_mirror_urls.lua "$f"; then
+            if ! lua5.4 tests/lint/check_mirror_urls.lua "$f"; then
               fail=1
             fi
             # 5. `name` must be a SINGLE ATOMIC SEGMENT; hierarchy belongs in
@@ -543,15 +558,15 @@ jobs:
             #    spelling stays accepted. Cheap second gate: it runs before the
             #    pinned mcpp is even downloaded, and mcpp >= 0.0.106 enforces
             #    the same rule inside `mcpp xpkg parse`.
-            if ! lua5.4 tests/check_package_name.lua "$f"; then
+            if ! lua5.4 tests/lint/check_package_name.lua "$f"; then
               fail=1
             fi
             # 5b. The build-plugin naming rule (mcpp#734): a namespace may not be
             #    one of the reserved second segments of `mcpp.` (core, plugins,
             #    deps, rules, dist, tools), which name the mcpp project's own
             #    modules. The module names themselves are checked where members
-            #    build (tests/run_members.sh), by the engine's own warning.
-            if ! lua5.4 tests/check_reserved_namespace.lua "$f"; then
+            #    build (tools/ci/run_members.sh), by the engine's own warning.
+            if ! lua5.4 tests/lint/check_reserved_namespace.lua "$f"; then
               fail=1
             fi
             # 5c. The build-plugin layout (docs/build-plugins.md): a namespace
@@ -559,7 +574,7 @@ jobs:
             #    packages of namespace `mcpp` or build plugins; owner and name are
             #    lower-case identifiers. The module being the package id is checked
             #    in the plugin's own repository: the index cannot read the archive.
-            if ! lua5.4 tests/check_mplugin_layout.lua "$f"; then
+            if ! lua5.4 tests/lint/check_mplugin_layout.lua "$f"; then
               fail=1
             fi
             # 6. c++fly admission policy (mcpp design 2026-07-14 §11-Q2, v1):
@@ -583,7 +598,7 @@ jobs:
       # libxcb showed up as a libX11 link error). Verified across the repo
       # because it needs the full set of declared identities.
       - name: Lint cross-package references
-        run: lua5.4 tests/check_cross_package_refs.lua pkgs/*/*.lua
+        run: lua5.4 tests/lint/check_cross_package_refs.lua pkgs/*/*.lua
       # ── Partial version bumps ────────────────────────────────────────
       # A bump is a one-line-looking edit that has to land in N platform
       # sections. Editing `xpm.linux` and reading the file back gives a file
@@ -599,23 +614,23 @@ jobs:
       # platform's section?". Whole-repo, because a partial bump is only
       # visible by comparing sections against each other.
       - name: Lint platform version parity
-        run: lua5.4 tests/check_platform_version_parity.lua pkgs/*/*.lua
+        run: lua5.4 tests/lint/check_platform_version_parity.lua pkgs/*/*.lua
 
       # A published version names one set of bytes. Nothing upstream checks
       # that a package changing its content also bumps its number, and a
       # repeated key here is accepted by Lua and silently collapsed --- so a
       # release that republished an old tag would leave no other trace.
       - name: Lint duplicate versions
-        run: lua5.4 tests/check_duplicate_versions.lua pkgs/*/*.lua
+        run: lua5.4 tests/lint/check_duplicate_versions.lua pkgs/*/*.lua
 
       # mcpp reads a declarative subset of a descriptor, and the index writes
       # the forms every supported mcpp release reads as the installer does: a
       # version's value is a table written in place, and versions every
       # platform shares are written once and referred to
-      # (`macosx = { ref = "linux" }`). tests/check_xpm_form.lua says what
+      # (`macosx = { ref = "linux" }`). tests/lint/check_xpm_form.lua says what
       # each other form costs and how it was measured.
       - name: Lint the form of xpm
-        run: lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua
+        run: lua5.4 tests/lint/check_xpm_form.lua pkgs/*/*.lua
       # mwrap identities bind the owner prefix to where the wrapper repo is
       # hosted (docs/mwrap.md, "Official and personal mwrap repositories"):
       # `mcpplibs.mwrap.<lib>` names official wrappers under the mcpplibs org,
@@ -639,7 +654,7 @@ jobs:
             base="${{ github.event.pull_request.base.sha }}"
             if ! git fetch --no-tags --quiet origin "$base"; then
               echo "could not fetch base $base — falling back to the full scan"
-              lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
+              lua5.4 tests/lint/check_mwrap_repo_identity.lua pkgs/*/*.lua
               exit 0
             fi
             # Two-dot TREE diff, not three-dot: checkout is depth-1, so the
@@ -651,7 +666,7 @@ jobs:
             # the PR's changes.
             if ! git diff --name-only --diff-filter=d "$base" HEAD -- 'pkgs/*/*.lua' > "$RUNNER_TEMP/mwrap-changed.txt"; then
               echo "descriptor diff failed — falling back to the full scan"
-              lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
+              lua5.4 tests/lint/check_mwrap_repo_identity.lua pkgs/*/*.lua
               exit 0
             fi
             mapfile -t files < "$RUNNER_TEMP/mwrap-changed.txt"
@@ -661,22 +676,22 @@ jobs:
             fi
             echo "scanning changed descriptors:"
             printf '  %s\n' "${files[@]}"
-            lua5.4 tests/check_mwrap_repo_identity.lua "${files[@]}"
+            lua5.4 tests/lint/check_mwrap_repo_identity.lua "${files[@]}"
           else
-            lua5.4 tests/check_mwrap_repo_identity.lua pkgs/*/*.lua
+            lua5.4 tests/lint/check_mwrap_repo_identity.lua pkgs/*/*.lua
           fi
       # A compat package is pkgs/compat/<name>.lua (maintained here) or pkgs/mwrap-compat/<name>.lua (the mwrap
       # collection's, written in mcpplibs/mwrap and copied here: its SYNC.toml records the hash of the directory).
       - name: Compat descriptors are in their directory, the mwrap mirror is not edited by hand
         run: |
-          python3 tests/test_check_compat_layout.py
-          python3 tests/check_compat_layout.py
+          python3 tools/ci/tests/test_check_compat_layout.py
+          python3 tests/lint/check_compat_layout.py
       # A platform entry's `platform_rows` is derived from the manifest of its newest
       # version (mcpp SPEC-013 §14): the list matches it, and a row has one platform.
       - name: Platform rows match their manifests, one platform a row
         run: python3 tools/platform_rows.py check
       - name: Check Quill install hook boundaries
-        run: lua5.4 tests/check_quill_install.lua
+        run: lua5.4 tests/lint/check_quill_install.lua
       # The compatibility measurement's classifier decides a PUBLISHED figure
       # -- which members "run", which "build", and which were correctly
       # "refused" -- and the only thing that exercised it was the four-hour
@@ -686,9 +701,9 @@ jobs:
       # network. It runs in `lint` rather than in that workflow because its
       # cases are about the rule and not about any member.
       - name: The compatibility classifier agrees with its own rules
-        run: python3 tests/openkal/compat.py selftest
+        run: python3 tests/standalone/openkal/compat.py selftest
       - name: The red-member rule agrees with its own cases
-        run: python3 tests/red_members.py selftest
+        run: python3 tools/ci/red_members.py selftest
       # ── Single-source-of-truth grammar check ─────────────────────────
       # `mcpp xpkg parse` uses EXACTLY the resolver's parser, so what
       # passes here is what builds for users of the pinned MCPP_VERSION.
@@ -697,11 +712,7 @@ jobs:
       # the rollout rule "floor first, new grammar after": descriptors
       # needing a newer grammar cannot pass a lint pinned to an older mcpp.
       - name: Download pinned mcpp
-        run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o mcpp.tar.gz \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
-          tar -xzf mcpp.tar.gz
-          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin/mcpp" >> "$GITHUB_ENV"
+        run: bash tools/ci/install_mcpp.sh linux-x86_64
       - name: Parse descriptors with the resolver grammar (mcpp xpkg parse)
         run: |
           fail=0
@@ -731,7 +742,7 @@ jobs:
     # answers `__ALL__` for schedule/dispatch, so the full 105-url sweep
     # still happens — once a week, and on demand — instead of on every push.
     # It also still happens on any PR that touches this workflow file or a
-    # shared test script (including tests/list_cn_urls.lua, the extractor
+    # shared test script (including tools/ci/list_cn_urls.lua, the extractor
     # this job reads the urls with), because those widen `select` to a full
     # run for the same reason they widen the workspace matrix.
     #
@@ -753,7 +764,7 @@ jobs:
       # the old tarball stays up while GLOBAL moves on, and CN users silently
       # get the previous build. Measured twice on mcpplibs/libglvnd v1.7.0.
       #
-      # tests/list_cn_urls.lua already emits `url<TAB>sha256`; this now uses
+      # tools/ci/list_cn_urls.lua already emits `url<TAB>sha256`; this now uses
       # the second column instead of throwing it away.
       - name: Check CN mirror assets are reachable AND match the descriptor
         env:
@@ -770,7 +781,7 @@ jobs:
           # collect unique CN urls across the selected descriptors
           : > /tmp/cn.tsv
           for f in $files; do
-            lua5.4 tests/list_cn_urls.lua "$f" >> /tmp/cn.tsv || true
+            lua5.4 tools/ci/list_cn_urls.lua "$f" >> /tmp/cn.tsv || true
           done
           sort -u /tmp/cn.tsv -o /tmp/cn.tsv
           total=$(grep -c . /tmp/cn.tsv || true)
@@ -800,32 +811,20 @@ jobs:
           [ $fail -eq 0 ] && echo "All CN mirror urls reachable and matching."
           exit $fail
 
-  # compat.openssl 3.5.10 and 4.1.1 are source packages: the descriptor reads the
-  # mcpp.toml of the mcpplibs/openssl release archive, and the consumer's toolchain
-  # compiles the library. The workspace pins compat.openssl to 3.5.9 with
-  # `override = true` for every member graph, so a member cannot name another
-  # version; this job is where each version is built and run on its own, as a
-  # standalone project (tests/openssl-versions), on every OS the archive supports.
-  openssl-versions:
-    name: compat.openssl ${{ matrix.version }} (${{ matrix.platform }})
+  # ── Each version of a package, built and run on its own ───────────────
+  # A member builds one version, and the workspace root pins compat.openssl with
+  # `override = true`, so no member can name another. A package with a project
+  # under tests/standalone/versions/ is built at every version its descriptor
+  # lists, on every platform that lists it (tools/ci/version_matrix.py).
+  package-versions:
+    name: ${{ matrix.package }} ${{ matrix.version }} (${{ matrix.platform }})
     needs: select
-    if: >-
-      needs.select.outputs.pkgs == '__ALL__'
-      || contains(format(' {0} ', needs.select.outputs.pkgs), ' pkgs/compat/openssl.lua ')
+    if: needs.select.outputs.versions != ''
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix:
-        version: ["3.5.10", "4.1.1"]
-        # `platform` is a matrix key of its own so that each include entry adds to
-        # its platform's rows; without it the entries overwrite one another and
-        # only the last platform runs.
-        platform: [linux, macos, windows]
-        include:
-          - { platform: linux,   os: ubuntu-24.04, toolchain: "gcc@16.1.0",  install: "gcc 16.1.0" }
-          - { platform: macos,   os: macos-15,     toolchain: "llvm@23.1.3", install: "llvm 23.1.3" }
-          - { platform: windows, os: windows-2025, toolchain: "llvm@23.1.3", install: "llvm 23.1.3" }
+      matrix: ${{ fromJSON(needs.select.outputs.versions) }}
     steps:
       - uses: actions/checkout@v4
       - name: Install mcpp (setup-mcpp)
@@ -840,16 +839,16 @@ jobs:
         run: |
           set -euo pipefail
           V="${{ matrix.version }}"
+          project="tests/standalone/versions/${{ matrix.package }}"
           idx="$PWD"
           if command -v cygpath >/dev/null; then idx=$(cygpath -m "$idx"); fi
-          d="$RUNNER_TEMP/openssl-versions"
+          d="$RUNNER_TEMP/version-consumer"
           mkdir -p "$d/src"
-          cp tests/openssl-versions/main.cpp "$d/src/main.cpp"
-          sed -e "s#@VERSION@#$V#" -e "s#@INDEX@#$idx#" tests/openssl-versions/mcpp.toml.in > "$d/mcpp.toml"
+          cp "$project/main.cpp" "$d/src/main.cpp"
+          sed -e "s#@VERSION@#$V#" -e "s#@INDEX@#$idx#" "$project/mcpp.toml.in" > "$d/mcpp.toml"
           cd "$d"
           mcpp --version
           mcpp run --toolchain "${{ matrix.toolchain }}" -- "$V" | tee out.txt
-          grep -q "^OpenSSL $V " out.txt
           grep -q '^ok$' out.txt
 
   # ── Every version a changed descriptor lists installs ─────────────────
@@ -858,7 +857,7 @@ jobs:
   # 2026-12-03: the cmdline entry's branch for 0.0.1 looked for the unpacked
   # tree before it was placed, 0.0.1 never installed, the members (on 0.1.0)
   # passed, and every pull request of mcpp, which depends on 0.0.1, failed.
-  # tests/install_every_version.py fetches each listed version once, through
+  # tools/ci/install_every_version.py fetches each listed version once, through
   # the pinned mcpp, against this checkout as the built-in index.
   #
   # The descriptors are the ones this change adds or modifies, taken from the
@@ -875,12 +874,8 @@ jobs:
         with:
           fetch-depth: 0
       - name: Download pinned mcpp
-        run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o mcpp.tar.gz \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
-          tar -xzf mcpp.tar.gz
-          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin/mcpp" >> "$GITHUB_ENV"
-      # What a descriptor reads as, at the base and now (tests/xpm.lua).
+        run: bash tools/ci/install_mcpp.sh linux-x86_64
+      # What a descriptor reads as, at the base and now (tools/ci/xpm.lua).
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
       - name: Every listed version of a changed descriptor installs
@@ -898,12 +893,12 @@ jobs:
             exit 0
           fi
           export MCPP_HOME="$RUNNER_TEMP/mcpp-home"
-          python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
-          python3 tests/install_every_version.py --mcpp "$MCPP" --base "$BASE" $files
+          python3 tools/ci/prepare_builtin_index.py --home "$MCPP_HOME"
+          python3 tools/ci/install_every_version.py --mcpp "$MCPP" --base "$BASE" $files
 
   # ── The whole test surface, as a mcpp workspace ───────────────────────
   # mcpp-index is a mcpp [workspace]; every per-library test project under
-  # tests/examples/ is a member. `mcpp test --workspace` builds + runs each
+  # tests/members/ is a member. `mcpp test --workspace` builds + runs each
   # member's tests/ (behavioral assertions) on each OS — members self-gate by
   # `[target.'cfg(...)']` (e.g. the X11/glfw stack is linux-only, openblas is
   # windows-only), so one command covers the matrix with no shell driver.
@@ -935,6 +930,9 @@ jobs:
       # The descriptors this change actually touches, for `mirror-cn-reachable`.
       # `__ALL__` on a full run, empty when the diff names no descriptor at all.
       pkgs:    ${{ steps.plan.outputs.pkgs }}
+      # The matrix of `package-versions`, empty when no project is selected.
+      versions: ${{ steps.versions.outputs.matrix }}
+      template_script: ${{ steps.plan.outputs.template_script }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -942,7 +940,7 @@ jobs:
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
       # The dependencies stated by the manifests inside packages' archives,
-      # read by tests/select_members.py. An archive is pinned by its sha256,
+      # read by tools/ci/select_members.py. An archive is pinned by its sha256,
       # so an entry never goes stale; a new key per descriptor set keeps the
       # entries of the previous one and adds the archives it adds.
       - name: Restore the archive manifests read before
@@ -956,7 +954,7 @@ jobs:
       # dominates CI wall-clock, while a PR almost always touches one
       # package. Map changed files → affected members and test only those:
       #   pkgs/<x>/<lib>.lua    → members whose mcpp.toml references <lib>
-      #   tests/examples/<m>/** → member <m>
+      #   tests/members/<m>/** → member <m>
       # A push to main is mapped the same way — the merge's own diff — so a
       # merge costs what its PR cost. Run the FULL workspace when the change
       # can affect everything: the weekly cron and manual dispatch (which mean
@@ -978,198 +976,17 @@ jobs:
           UPDATE_PR: ${{ inputs.update_pr }}
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          EVENT_BEFORE: ${{ github.event.before }}
+        run: bash tools/ci/select.sh
+      - name: Versions to build one by one
+        id: versions
+        shell: bash
         run: |
-          # A FULL RUN IS NO LONGER SOMETHING A PR CAN TRIGGER BY ACCIDENT.
-          #
-          # Every reason to distrust the diff used to escalate to the whole
-          # workspace. On a PR that is the wrong trade twice over: it buries
-          # the change under ~22 shards of unrelated work, and it puts the
-          # PR's own legs behind an hour of queue, so the thing being reviewed
-          # is the last thing to report. Touching this file was enough to
-          # trigger it -- which meant a one-line CI edit could not be reviewed
-          # against a fast signal, measured repeatedly on #390, #391 and #392.
-          #
-          # So `full` now answers only where "check everything" is the actual
-          # request: the weekly cron and a manual `workflow_dispatch`. On a PR
-          # or a push, the same reasons instead WIDEN NOTHING and say so --
-          # `widen` records them, the summary prints them, and a human who
-          # wants the sweep runs the workflow by hand.
-          #
-          # What is deliberately NOT weakened: descriptor and member changes
-          # still select their members exactly as before. The only thing that
-          # changed is what happens when the diff cannot be classified.
-          full() {
-            echo "MEMBERS=__ALL__" >> "$GITHUB_ENV"
-            echo "pkgs=__ALL__" >> "$GITHUB_OUTPUT"
-            echo "full run: $1"
-            exit 0
-          }
-
-          UNTRUSTED=""
-          widen() {
-            case "${{ github.event_name }}" in
-              schedule|workflow_dispatch) full "$1" ;;
-            esac
-            UNTRUSTED="${UNTRUSTED}${UNTRUSTED:+; }$1"
-            echo "note: '$1' would once have forced a full workspace run;" \
-                 "selecting only what the diff names. Run this workflow" \
-                 "manually (workflow_dispatch) for the full sweep."
-          }
-
-          # A push to main has a diff too — it was just never asked for.
-          #
-          # This used to be `event != pull_request -> full`, so every merge
-          # re-tested all 67 members on all three platforms: ~11 hours of
-          # runner time to re-confirm what the PR had already gone green on
-          # minutes earlier. The premise was that a push has no base to diff
-          # against, and that is not true: merges here are squashes, so
-          # `github.event.before` is the previous main and
-          # `before..HEAD` reproduces exactly the file list the PR saw
-          # (verified on 698b95ee — same ten paths).
-          #
-          # schedule and workflow_dispatch stay full. They are not "a change
-          # landed", they are "check everything", which is the whole point of
-          # the weekly net above.
-          #
-          # Two-dot for push, three-dot for pull_request, deliberately: a PR
-          # wants its own commits against the merge base, while a push wants
-          # what actually landed on this branch.
-          case "${{ github.event_name }}" in
-            pull_request)
-              base="origin/${{ github.base_ref }}"; range="$base...HEAD" ;;
-            push)
-              base="${{ github.event.before }}"
-              # All-zero on branch creation; absent object after a
-              # force-push that dropped it. Either way there is nothing to
-              # diff against.
-              #
-              # `widen` no longer exits on a push, so this has to leave a
-              # USABLE range behind. `HEAD` alone (the root-to-HEAD diff)
-              # would name every file in the repo and select every member --
-              # a full run by another name, which is what this change exists
-              # to stop. An empty range selects nothing, and `widen` has
-              # already said why; the summary carries it to a human, who can
-              # dispatch the sweep. Rare either way: merges here are squashes,
-              # so `event.before` is present on every normal push.
-              usable=1
-              case "$base" in
-                ""|0000000000000000000000000000000000000000)
-                  widen "push with no predecessor"; usable=0 ;;
-              esac
-              if [ "$usable" = 1 ]; then
-                git cat-file -e "$base^{commit}" 2>/dev/null \
-                  || { widen "push predecessor $base not in history"; usable=0; }
-              fi
-              if [ "$usable" = 1 ]; then range="$base..HEAD"; else range=""; fi ;;
-            workflow_dispatch)
-              if [ -n "$UPDATE_PR" ]; then
-                base=$(python3 tests/autoupdate/automation.py verify --pr "$UPDATE_PR")
-                range="$base...HEAD"
-              else
-                full "event=workflow_dispatch"
-              fi ;;
-            *)
-              full "event=${{ github.event_name }}" ;;
-          esac
-          if [ -n "$range" ]; then
-            changed=$(git diff --name-only $range)
-          else
-            changed=""
-          fi
-          printf 'changed files vs %s:\n%s\n' "${base:-<none>}" "$changed"
-          sel=""; pkgsel=""; descriptors=""
-          add() { case " $sel " in *" $1 "*) ;; *) sel="$sel $1" ;; esac; }
-          while IFS= read -r f; do
-            [ -n "$f" ] || continue
-            case "$f" in
-              .github/workflows/validate.yml|tests/*.sh) widen "$f" ;;
-              mcpp.toml)
-                # Workspace manifest. Every new-package PR appends to the
-                # members list, so that alone must NOT force a full run:
-                # select the added members; anything else in this file
-                # (indices, settings) affects everyone → full.
-                if ! diff -q <(git show "$base:mcpp.toml" | grep -vE 'tests/(examples|mwrap)/') \
-                             <(grep -vE 'tests/(examples|mwrap)/' mcpp.toml) >/dev/null; then
-                  widen "mcpp.toml non-member change"
-                fi
-                for p in $(comm -13 <(git show "$base:mcpp.toml" | grep -oE 'tests/(examples|mwrap)/[A-Za-z0-9._-]+' | sort -u) \
-                                    <(grep -oE 'tests/(examples|mwrap)/[A-Za-z0-9._-]+' mcpp.toml | sort -u)); do
-                  add "${p##*/}"
-                done ;;
-              tests/examples/*|tests/mwrap/*)
-                m=${f#tests/}; m=${m#*/}; m=${m%%/*}
-                # A deleted/renamed member dir implies a mcpp.toml edit,
-                # which already forces a full run above.
-                if [ -d "tests/examples/$m" ] || [ -d "tests/mwrap/$m" ]; then add "$m"; fi ;;
-              pkgs/*.lua|pkgs/*/*.lua)
-                # A DELETED descriptor is in the diff but not on disk, and its
-                # CN urls are gone with it — nothing left to reach. The members
-                # it reaches are selected after the loop, all descriptors at
-                # once (tests/select_members.py).
-                if [ -f "$f" ]; then pkgsel="$pkgsel $f"; fi
-                descriptors="$descriptors $f" ;;
-              # tools/ holds OFFLINE descriptor-generation and publishing
-              # helpers (tools/compat-*/, tools/gtc/, publish_mcpp_index.sh).
-              # Nothing under it is consumed by a package build: when one of
-              # them actually changes a package, the generated pkgs/*.lua
-              # changes with it and the rule above selects the right members.
-              # So a tools/ edit alone selects nothing rather than forcing a
-              # full workspace rebuild.
-              # The timing table decides how work is DISTRIBUTED across
-              # shards, never what gets built — no member's result can change
-              # because a measured number moved. It used to fall through to
-              # the `*)` catch-all below and force a full run, which is the
-              # most expensive way in this workflow to test nothing: the next
-              # full run reads the new numbers anyway.
-              #
-              # Note this makes the file invisible to CI. A malformed row is
-              # then silent, and `plan_shards` prices anything it cannot parse
-              # at the median — the exact failure mode that overflowed a shard
-              # here. Guard it in `lint` if that ever bites.
-              tests/member-timings.tsv) : ;;
-              *.md|docs/*|.agents/*|.github/*|tools/*) : ;;
-              *) widen "unclassified change: $f" ;;
-            esac
-          done <<EOF
-          $changed
-          EOF
-          # The members a changed descriptor reaches: those whose declared
-          # dependency graph holds its identity, directly or through other
-          # packages of this index (tests/select_members.py says how the
-          # graph is read). It replaced a substring search for the short name,
-          # under which pkgs/o/os.lua selected 113 members and two consumed it.
-          python3 tests/test_select_members.py
-          if [ -n "$descriptors" ]; then
-            for m in $(python3 tests/select_members.py ${base:+--base "$base"} \
-                         --cache "$RUNNER_TEMP/select-manifests.json" $descriptors); do
-              add "$m"
-            done
-          fi
-          sel=${sel# }
-          echo "MEMBERS=$sel" >> "$GITHUB_ENV"
-          echo "selected members: ${sel:-<none>}"
-          pkgsel=${pkgsel# }
-          echo "pkgs=$pkgsel" >> "$GITHUB_OUTPUT"
-          echo "changed descriptors: ${pkgsel:-<none>}"
-
-          # Carried to the run summary, not just the log. A widened reason is
-          # the one thing here a reviewer has to see WITHOUT opening a job:
-          # it says this run deliberately tested less than the old behaviour
-          # would have, and what to do about it.
-          if [ -n "$UNTRUSTED" ]; then
-            {
-              echo "### Selective run (full sweep not triggered)"
-              echo
-              echo "These would once have forced a full workspace run:"
-              echo
-              echo "- $UNTRUSTED"
-              echo
-              echo "Selected members: \`${sel:-<none>}\`"
-              echo
-              echo "Run this workflow manually (**Run workflow** /"
-              echo "\`workflow_dispatch\`) for the full sweep."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          python3 tools/ci/tests/test_version_matrix.py
+          python3 tools/ci/version_matrix.py --pkgs "${{ steps.plan.outputs.pkgs }}" \
+            --dirs "${{ steps.plan.outputs.version_dirs }}" | tee -a "$GITHUB_OUTPUT"
       # Sharding is for the FULL run only, and the shard count per platform is
       # that platform's RUNNER CONCURRENCY — not a round number.
       #
@@ -1189,273 +1006,7 @@ jobs:
       - name: Decide the fan-out
         id: fanout
         shell: bash
-        run: |
-          full=0; [ "$MEMBERS" = "__ALL__" ] && full=1
-          emit() {   # platform os suffix ext mcpp xlings toolchain shards
-            for i in $(seq 0 $(( $8 - 1 ))); do
-              printf '{"platform":"%s","os":"%s","suffix":"%s","ext":"%s","mcpp":"%s","xlings":"%s","toolchain":"%s","shard":%d,"shards":%d},' \
-                     "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$i" "$8"
-            done
-          }
-          # Shard count follows the WORK, per platform, measured.
-          #
-          # It used to be binary — full run: linux 3 / macos 1 / windows 2,
-          # anything else: 1 each — which asserts two things that are not
-          # true. "A partial run is small": touching a widely consumed
-          # descriptor selects every member that consumes it, and this PR's
-          # `pkgs/compat/openssl.lua` selected four; one linux shard took
-          # grpc-codegen (3563s) and grpc-module (1701s) back to back and was
-          # cancelled at exactly 1h30m, the job cap. "A full macOS run fits in
-          # one shard": at 6922s measured it does not — it fit only while the
-          # total sat just under the cap, and the run that added grpc-codegen
-          # (1715s on macOS) pushed it to 1h30m20s.
-          #
-          # Sharding is not only a wall-clock lever. Each shard is its own job
-          # with its own `timeout-minutes`, so it is also how the work is made
-          # to FIT. That is the half the "macOS concurrency is 1, so extra
-          # shards run back to back" note above left out: back to back is fine
-          # when the alternative is not finishing.
-          #
-          # tests/member-timings.tsv already holds every member's measured
-          # cost and plan_shards.lua already packs by it (LPT), so the fan-out
-          # comes from the same table: sum this run's members for that
-          # platform and take one shard per ~70 minutes, which leaves ~20
-          # minutes of headroom under the 90-minute cap for a cold cache.
-          #
-          # The caps are where runner concurrency comes back in: linux 4,
-          # macOS 2, windows 2. Past those, more shards buy fit that is
-          # already there and pay another checkout + mcpp download + cache
-          # restore.
-          #
-          # linux was 3 — "the measured concurrency, a 4th shard would queue".
-          # That cap outlived its premise twice over: the workspace grew, and
-          # the second toolchain leg means linux emits 2 x N jobs, so it
-          # queues at any N. It is now 4, which is what the formula asks for.
-          #
-          # Full run, from the table: linux 15891s over 4 -> ~74min slowest
-          # shard, macOS 6922s over 2 -> ~57, windows 8043s over 2 -> ~67.
-          #
-          # linux is still the tight one, and the number to watch is the
-          # SLOWEST shard against the 90-minute job cap, not the average.
-          # Simulated on the current table: 3-way 98min, 4-way 74, 5-way 60.
-          # The levers, in order: raise the linux cap to 5, then the job
-          # timeout.
-          #
-          # Keep tests/member-timings.tsv fresh — that is not housekeeping. An
-          # untimed member is priced at the MEDIAN, so a heavy newcomer packs
-          # like a trivial one. `mysql-connector-cpp` (881s) and
-          # `libmysqlclient` (329s) landed on shard 0 next to grpc-codegen
-          # exactly that way and pushed it past the cap, and the stale table
-          # then hid the overflow by under-counting the total.
-          # `plan_shards.lua <platform> 0 0` reports the platform's total cost.
-          #
-          # This used to sum the timing table's rows inline, which was the same
-          # answer only while the table listed every member. It now lists just
-          # the heavy ones, so summing rows measures a fraction of the work:
-          # 10965s instead of 16095s on linux, i.e. 3 shards where 4 are
-          # needed, i.e. a slowest shard of 107 minutes against a 90-minute
-          # cap. Asking plan_shards keeps ONE definition of both "which members
-          # are there" and "what does an untimed one cost".
-          #
-          # The estimate is tuned on linux (16095s vs 15891s measured, +1.3%).
-          # macOS and windows members are cheaper on average than the default,
-          # so their totals come out high — harmless here because both are
-          # already at their cap, and erring toward more shards is the safe
-          # direction. Revisit if either cap moves.
-          shards_for() {   # platform cap -> shard count
-            local secs sel=""
-            [ "$MEMBERS" = "__ALL__" ] || sel="$MEMBERS"
-            secs=$(lua5.4 tests/plan_shards.lua "$1" 0 0 $sel)
-            local n=$(( secs / 4200 + 1 ))
-            [ "$n" -gt "$2" ] && n="$2"
-            echo "$1 work: ${secs}s (measured) -> $n shard(s)" >&2
-            echo "$n"
-          }
-          # linux 3 -> 4. The cap was the binding constraint, not the ~70min
-          # target: `secs / 4200 + 1` asks for 4 on the refreshed table
-          # (15891s) and has been getting clamped back to 3. Simulated on that
-          # table, slowest shard: 3-way 98min (OVER the 90min job cap — and
-          # `linux default 0/3` was in fact cancelled at 90min on run
-          # 31266814148), 4-way 74min, 5-way 60min. 4 is the formula's own
-          # answer and leaves 16 minutes for a cold cache; 5 is there if that
-          # stops being enough.
-          #
-          # SUPERSEDED 2026-09-06: it stopped being enough. The table is now
-          # 23925s rather than 15891s, so the paragraph above describes a
-          # measurement that no longer holds; see the dated block below the
-          # concurrency note for what replaced it.
-          #
-          # This does cross the concurrency line the old comment drew: with two
-          # toolchain legs linux now emits 8 jobs against a measured runner
-          # concurrency of 3, so shards queue. Queuing is the right trade —
-          # back-to-back shards still finish, a shard over the cap does not.
-          # ── 2026-09-06: linux 4 -> 6, windows 2 -> 5 ────────────────────
-          #
-          # The caps were the binding constraint again, and the table has grown
-          # about 50% since they were set. Measured with `plan_shards.lua` on
-          # this tree: linux 23925s, macos 16676s, windows 18435s, so the
-          # formula asks for 6 / 4 / 5 and was being clamped to 4 / 2 / 2.
-          # Windows at 18435s over two shards is roughly 150 minutes a shard,
-          # over the 90-minute job cap before a cold cache is even considered.
-          #
-          # Observed, not predicted. On the 2026.9.6.3 pin move (#361) three
-          # shards were cancelled at exactly 90 minutes: `linux default 0/4`,
-          # `linux default 3/4` and `windows default 0/2`. The two linux ones
-          # passed on a re-run against the warm registry cache; the Windows one
-          # timed out AGAIN at 1h30m13s with the cache restored, because the
-          # pin change invalidates every MEMBER build and that shard carries
-          # godot-cpp-m twice (9.5 and 10 minutes) plus opencv.
-          #
-          # macos stays at 2. It has never been cancelled, so raising it would
-          # be a prediction rather than a measurement; the formula's 4 is there
-          # the day it is.
-          #
-          # ── 2026-11-20: macos 2 -> 3 ────────────────────────────────────
-          #
-          # Observed: on mcpp-index#845 `workspace (macos default 1/2)` was
-          # cancelled at the 90-minute cap. It carried grpc-cpu (1783s, untimed
-          # for macos and so priced at the default) and grpc-protobuf-stack,
-          # whose graph builds gRPC again (cancelled at unit 1800 of 1989).
-          # Both now have macos rows; three shards put them apart.
-          #
-          # ── 2026-11-23: macos 3 -> 4, windows 5 -> 6 ────────────────────
-          #
-          # Observed on a sweep of nearly every member (mcpp-index#873, run
-          # 45072153807) and on main's scheduled sweep (run 45031389806):
-          # `macos default 0/3` and `2/3` cancelled at the 90-minute cap on
-          # both, `1/3` finished in 83 minutes; `windows default 0/5` cancelled
-          # at 90 minutes, its siblings finished in 77 to 84. One more shard
-          # each puts the slowest under the cap with the margin a cold cache
-          # needs; the formula's estimate (9 each) still prices both high.
-          #
-          # ── 2026-11-23: macos 4 -> 6, with its timing rows measured ─────
-          #
-          # Observed on the re-run of that sweep (run 45082422612): `macos
-          # default 0/4` and `3/4` cancelled at the cap with every member they
-          # reached passing, `2/4` finished in 86 minutes. The macOS rows of
-          # tests/member-timings.tsv were stale (grpc-codegen 1156s against 2103s
-          # measured; godot-cpp, grpc-tools and godot-math untimed at 90s against
-          # 875s, 778s and 541s), so LPT packed blind. With the rows measured
-          # from that run, four shards still put the slowest at about 86 minutes
-          # of members; six put it at about 58.
-          #
-          # ── 2026-12-04: macos 6 -> 8, windows 6 -> 8, linux 6 -> 8 ──────
-          #
-          # Observed on a full cold run (mcpp-index#979, run 47360333124, both
-          # attempts): `macos default 1/6`, `4/6`, `5/6` and `windows default
-          # 0/6` cancelled at the cap during `mcpp test`. Members with no row
-          # were priced at 90s (boost-libs 1054s, boost-module 952s, ffmpeg-cpu
-          # 563s on macOS; godot-cpp 729s, grpc-tools 599s and 34 more on
-          # Windows), and the macOS wrapper rows left out their installed
-          # checks (opencv-webp 281s against 1236s). With the rows measured
-          # from that run, six shards put the slowest at about 112 minutes on
-          # macOS and 108 on Windows; eight put it at about 80 and 79.
-          #
-          # The run of those rows (47434758792) cancelled `linux default 3/6`
-          # at the cap in grpc-cpu, its siblings taking 47 to 88 minutes: the
-          # linux rows had the same gaps (godot-cpp 544s, boost-libs 394s,
-          # huxerui-archive 385s untimed). With them measured from that run,
-          # six shards put the slowest at about 90 minutes, eight at about 72;
-          # the llvm leg follows with three more.
-          #
-          # ── 2026-12-05: linux 8 -> 10 ──────────────────────────────────
-          #
-          # The run of eight (47452136996) cancelled `linux default 1/8` at the
-          # cap in grpc-protobuf-stack, its siblings taking 45 to 71 minutes.
-          # The member and installed-check work of the eight shards is about
-          # 540 minutes, 68 a shard before setup, so eight leave no margin
-          # however the members are split. The 90s default also priced every
-          # member without a row alike, from a few seconds to 388s
-          # (huxerui-map), so the split was uneven as well. With
-          # every member read at 60s or more given a row (the larger reading of
-          # the two runs), ten put the slowest at about 69 minutes of members.
-          ln=$(shards_for linux 10)
-          mn=$(shards_for macos 8)
-          wn=$(shards_for windows 8)
-          # THE TWO LINUX LEGS ARE NOT THE SAME COST, AND THE PLANNER CANNOT
-          # SEE THAT. `plan_shards.lua` takes a PLATFORM and reads one timing
-          # table; it has no toolchain dimension, so `linux default` and
-          # `linux llvm` receive an identical split of an identical estimate.
-          # They are not identical work: the llvm leg resolves a different
-          # compiler with no sysroot, and it is the slower of the two.
-          #
-          # Measured on this PR: with both legs at 6, every `linux default`
-          # shard finished and `linux llvm 5/6` was cancelled at 1h30m16s. The
-          # split was right for the leg the table was measured on and wrong for
-          # the other one.
-          #
-          # Giving llvm its own count is the smallest correct fix. Teaching the
-          # planner about toolchains is the larger one, and it needs a timing
-          # table per leg that CI does not produce yet.
-          lln=$(( ln + 3 ))
-          # A shard holds one member at least: a selective run of one member
-          # gave the llvm leg four shards, three of which set up a runner and
-          # built nothing.
-          if [ "$MEMBERS" != "__ALL__" ]; then
-            count=$(echo $MEMBERS | wc -w)
-            [ "$count" -lt 1 ] && count=1
-            [ "$lln" -gt "$count" ] && lln=$count
-          fi
-          {
-            printf '{"include":['
-            # linux runs TWICE: once on mcpp's default toolchain and once on
-            # llvm. Not redundancy — the two differ in a way that decides
-            # whether a descriptor is correct. mcpp's linux default (gcc)
-            # reaches the compiler through --sysroot into a clean xlings
-            # subos, so the HOST /usr/include is not on the search path;
-            # llvm has no sysroot and the host's headers are. compat.ffmpeg
-            # put its vendored source root on -idirafter (below the system
-            # dirs) and was green here for months while being broken on any
-            # developer box with libavutil-dev installed — the gcc leg
-            # structurally cannot see that class of bug.
-            #
-            # Cost, measured: this doubles linux to 6 jobs (2 x 3 shards) at
-            # ~75min each, against a measured linux runner concurrency of 3 —
-            # so the second leg QUEUES behind the first rather than running
-            # beside it, and a full run's linux wall-clock roughly doubles.
-            # That is the price of the coverage; the levers if it hurts are
-            # in the shards_for comment above.
-            emit linux   ubuntu-latest  linux-x86_64   tar.gz bin/mcpp     registry/bin/xlings     default "$ln"
-            emit linux   ubuntu-latest  linux-x86_64   tar.gz bin/mcpp     registry/bin/xlings     llvm    "$lln"
-            emit macos   macos-15       macosx-arm64   tar.gz bin/mcpp     registry/bin/xlings     default "$mn"
-            # WINDOWS IS PINNED, like macOS above, and for a reason that cost
-            # a day to find. `windows-latest` rolled to the Visual Studio 18
-            # image (MSVC STL 14.51), and mcpp builds windows with clang
-            # targeting x86_64-pc-windows-msvc -- so every package here
-            # compiles against an STL written for a different front end.
-            #
-            # Most survive that. `huxerui.huxerui` did not:
-            #
-            #     xutility:320: error: static assertion failed: unexpected size
-            #     in instantiation of 'std::_Find_vectorized<
-            #         const huxerui::detail::NodeExtensionHandle, ...>'
-            #
-            # MSVC STL's vectorized `std::find` is guarded by a trait that
-            # decides whether the element type can be compared bitwise.
-            # `NodeExtensionHandle` is 24 bytes with no padding, trivially
-            # copyable, `operator==` defaulted -- the guard admits it under
-            # clang, and the helper it dispatches to implements 1/2/4/8-byte
-            # elements and static_asserts on the rest. Guard and implementation
-            # disagree about what "vectorizable" means, and only clang is there
-            # to notice.
-            #
-            # NOT this index's bug, and not the package's: the same source, the
-            # same clang, compiles on the 2022 image's STL. Upstream HuxerUI's
-            # own mcpp CI is green for exactly that reason -- it pins
-            # `windows-2022`. Reported as mcpp-community/mcpp#609 so the pin can
-            # be lifted when the toolchain combination works.
-            #
-            # 13 of the 14 members on the shard that failed were unaffected, so
-            # this is not a blanket breakage -- which is precisely why a rolling
-            # label is the wrong thing to stand on: the next image moves the set
-            # of packages that happen to trip it, and the failure arrives
-            # attributed to whatever descriptor changed that week.
-            emit windows windows-2022   windows-x86_64 zip    bin/mcpp.exe registry/bin/xlings.exe default "$wn"
-            printf ']}'
-          } | sed 's/,]}/]}/' > /tmp/matrix.json
-          echo "matrix=$(cat /tmp/matrix.json)" >> "$GITHUB_OUTPUT"
-          echo "members=$MEMBERS" >> "$GITHUB_OUTPUT"
-          cat /tmp/matrix.json
+        run: bash tools/ci/fanout.sh
 
       # Linux default and LLVM may advertise different shard counts. Plan
       # every distinct platform/count pair, rather than reusing the first
@@ -1466,8 +1017,8 @@ jobs:
         run: |
           plan='${{ steps.fanout.outputs.members }}'
           [ "$plan" = "__ALL__" ] && plan=""
-          python3 tests/test_plan_matrix_shards.py
-          python3 tests/plan_matrix_shards.py /tmp/matrix.json $plan > /tmp/plan.json
+          python3 tools/ci/tests/test_plan_matrix_shards.py
+          python3 tools/ci/plan_matrix_shards.py /tmp/matrix.json $plan > /tmp/plan.json
           echo "plan=$(cat /tmp/plan.json)" >> "$GITHUB_OUTPUT"
           jq . /tmp/plan.json
 
@@ -1488,14 +1039,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download mcpp
         shell: bash
-        env:
-          MCPP_ARCHIVE: mcpp-${{ env.MCPP_VERSION }}-linux-x86_64.tar.gz
-          MCPP_ROOT: mcpp-${{ env.MCPP_VERSION }}-linux-x86_64
+        run: bash tools/ci/install_mcpp.sh linux-x86_64
+      - name: Point mcpp at the home the check watches
+        shell: bash
         run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$MCPP_ARCHIVE" \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/${MCPP_ARCHIVE}"
-          tar -xzf "$MCPP_ARCHIVE"
-          root="$PWD/$MCPP_ROOT"
           # MCPP_HOME is the tarball root, not ~/.mcpp.
           #
           # A released mcpp is self-contained: it resolves its registry from
@@ -1504,19 +1051,25 @@ jobs:
           # build uses another -- which this check detects and refuses to call
           # green (it did, on the first run). Aligning them is the fix; the
           # check was right.
-          echo "MCPP=$root/bin/mcpp" >> "$GITHUB_ENV"
-          echo "MCPP_HOME=$root" >> "$GITHUB_ENV"
-          echo "MCPP_VENDORED_XLINGS=$root/registry/bin/xlings" >> "$GITHUB_ENV"
+          echo "MCPP_HOME=$MCPP_ROOT" >> "$GITHUB_ENV"
+          echo "MCPP_VENDORED_XLINGS=$MCPP_ROOT/registry/bin/xlings" >> "$GITHUB_ENV"
       - name: Side-effect check
         shell: bash
         run: |
           "$MCPP" self config --mirror GLOBAL 2>/dev/null || true
-          bash tests/check_graphics_install_side_effects.sh
+          bash tools/ci/check_graphics_install_side_effects.sh
 
   grpc-installed-template:
     name: installed gRPC template (${{ matrix.platform }})
     needs: select
-    if: needs.select.outputs.members == '__ALL__' || contains(format(' {0} ', needs.select.outputs.members), ' grpc-cpu ')
+    # What the installed template is made of: the gRPC and protobuf descriptors and
+    # the check itself. A change below them (abseil, OpenSSL, …) reaches it on the
+    # weekly full run; the `grpc-cpu` member builds gRPC on every change that does.
+    if: >-
+      needs.select.outputs.pkgs == '__ALL__'
+      || contains(needs.select.outputs.pkgs, 'grpc')
+      || contains(needs.select.outputs.pkgs, 'protobuf')
+      || needs.select.outputs.template_script == 'true'
     runs-on: ${{ matrix.os }}
     # A fresh SDK + protoc/plugin + gRPC build is independent of the timed
     # workspace shards. It must not consume their shared 90-minute allowance.
@@ -1537,13 +1090,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pinned mcpp
         shell: bash
-        run: |
-          archive="mcpp-${MCPP_VERSION}-${{ matrix.suffix }}.tar.gz"
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$archive" "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/$archive"
-          tar -xzf "$archive"
-          echo "MCPP=$PWD/mcpp-${MCPP_VERSION}-${{ matrix.suffix }}/bin/mcpp" >> "$GITHUB_ENV"
+        run: bash tools/ci/install_mcpp.sh ${{ matrix.suffix }}
       - name: Immutable archive, default scaffold, strict build and loopback RPC
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
+        run: python3 tools/ci/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
 
   # The consumers of the LLVM kits (`llvm-dev`, `llvm-libclang`,
   # `llvm-libclang-cmake`) on macOS run here, with the mcpp release that can
@@ -1598,7 +1147,7 @@ jobs:
           MCPP_INDEX_MIRROR: GLOBAL
         run: |
           "$MCPP" --version
-          bash tests/run_members.sh llvm-dev llvm-libclang llvm-libclang-cmake
+          bash tools/ci/run_members.sh llvm-dev llvm-libclang llvm-libclang-cmake
 
   workspace:
     # The shard suffix appears only when the platform is actually split, and
@@ -1631,7 +1180,7 @@ jobs:
       # step. `hashFiles()` globs the WORKING TREE, and actions/cache
       # re-evaluates its `key` in the post (save) step — i.e. AFTER the build,
       # when `tests/**` no longer matches 80-odd tracked sources but tens of
-      # thousands of build-output files under tests/examples/*/target and
+      # thousands of build-output files under tests/members/*/target and
       # .mcpp (multi-GB; .gitignore does not apply to hashFiles). Hashing that
       # tree blew past the runner's 120s template-evaluation cap on windows
       # and failed an otherwise all-green job:
@@ -1717,17 +1266,11 @@ jobs:
             mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
       - name: Download mcpp
         shell: bash
-        env:
-          MCPP_ARCHIVE: mcpp-${{ env.MCPP_VERSION }}-${{ matrix.suffix }}.${{ matrix.ext }}
-          MCPP_ROOT: mcpp-${{ env.MCPP_VERSION }}-${{ matrix.suffix }}
+        run: bash tools/ci/install_mcpp.sh ${{ matrix.suffix }} ${{ matrix.ext }}
+      - name: Point mcpp at the cached home
+        shell: bash
         run: |
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$MCPP_ARCHIVE" \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/${MCPP_ARCHIVE}"
-          case "$MCPP_ARCHIVE" in
-            *.zip) powershell -NoProfile -Command "Expand-Archive -Force -Path '${MCPP_ARCHIVE}' -DestinationPath '.'" ;;
-            *)     tar -xzf "$MCPP_ARCHIVE" ;;
-          esac
-          root="$PWD/$MCPP_ROOT"
+          root="$MCPP_ROOT"
           mkdir -p "$HOME/.mcpp/registry"
           cp -a "$root/registry/." "$HOME/.mcpp/registry/"
           # Point mcpp AT the home the caches above cover.
@@ -1745,15 +1288,8 @@ jobs:
           # payloads stop being re-downloaded per job, and the tool store cache
           # below lands where the build looks for it.
           echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            echo "MCPP=$(cygpath -m "$root/${{ matrix.mcpp }}")" >> "$GITHUB_ENV"
-            echo "MCPP_VENDORED_XLINGS=$(cygpath -m "$root/${{ matrix.xlings }}")" >> "$GITHUB_ENV"
-            echo "$(cygpath -m "$root/bin")" >> "$GITHUB_PATH"
-          else
-            echo "MCPP=$root/${{ matrix.mcpp }}" >> "$GITHUB_ENV"
-            echo "MCPP_VENDORED_XLINGS=$root/${{ matrix.xlings }}" >> "$GITHUB_ENV"
-            echo "$root/bin" >> "$GITHUB_PATH"
-          fi
+          echo "MCPP_VENDORED_XLINGS=$root/${{ matrix.xlings }}" >> "$GITHUB_ENV"
+          echo "$root/bin" >> "$GITHUB_PATH"
       # compat.ffmpeg / compat.opencv5 carry NASM .asm sources. No host
       # install and no index-refresh pre-step needed: mcpp >= 0.0.97
       # resolves nasm itself through the same synchronous gate as the
@@ -1842,68 +1378,14 @@ jobs:
       # builds all three spends 45+ minutes on opencv alone.
       # ── This shard's slice ────────────────────────────────────────────
       # Already decided by `select` (measured-time bin packing, see
-      # tests/plan_shards.lua). Arrives as data, so a runner needs no lua.
+      # tools/ci/plan_shards.lua). Arrives as data, so a runner needs no lua.
       - name: Take this shard's members
         shell: bash
         env:
           SHARD_PLAN: ${{ needs.select.outputs.plan }}
         run: |
-          mine=$(python3 tests/plan_matrix_shards.py --select \
+          mine=$(python3 tools/ci/plan_matrix_shards.py --select \
             '${{ matrix.platform }}' '${{ matrix.shards }}' '${{ matrix.shard }}' <<< "$SHARD_PLAN")
-
-          # ── A member its toolchain cannot build, and why that lives HERE ──
-          #
-          # Members self-gate with `[target.'cfg(...)']` (see the workspace
-          # comment above), and that has a platform axis and no STANDARD
-          # LIBRARY axis -- a cfg selector is not a platform. So a member that
-          # cannot be built under libc++ has nowhere of its own to say so, and
-          # the leg is the only layer that knows which standard library is in
-          # play. That is the whole reason this list is in CI and not in a
-          # descriptor; it is not a convenience.
-          #
-          # `wellwei.libmysqlclient` and `compat.mysql-connector-cpp` build
-          # static libraries with CMake and the system compiler, so
-          # `std::__cxx11::` crosses the boundary and a libc++ consumer fails
-          # at link:
-          #
-          #     ld.lld: error: undefined symbol:
-          #         std::__cxx11::basic_string<...>::_M_create(...)
-          #
-          # Their install hooks cannot adapt: mcpp resolves the toolchain after the
-          # dependency graph, so the consumer's standard library does not exist
-          # yet when the hook runs, and MCPP_CXX_STDLIB is nil (older mcpp) or
-          # empty (2026.9.12.2 and later) there (#392; mcpp-community/mcpp#613,
-          # measured by its tests/e2e/648). The descriptor states the
-          # requirement instead, `requires = { "mcpp:c++-abi=libstdc++" }` in its
-          # `linux` table, and a libc++ consumer is refused at resolution naming
-          # both implementations. (On macOS the libraries are built with Apple
-          # clang, and the `macosx` table requires libc++, which the default
-          # toolchain there resolves.)
-          # That refusal follows the hook's source build, so the member stays off
-          # this leg: the leg would spend the build to reach a known refusal.
-          #
-          # The members are the client (`libmysqlclient`), the connector
-          # (`mysql-connector-cpp`) and the connector with its `jdbc` feature,
-          # which also consumes the client (`mysql-connector-cpp-jdbc`). The
-          # list is by hand: a member that consumes either package has to be
-          # added to it. The updater makes the same call for its candidates from
-          # the descriptor itself (tests/autoupdate/ci.py, candidate_toolchains).
-          #
-          # SKIPPED, NOT MARKED GREEN: the incompatibility is real for users on
-          # a libc++ toolchain. This stops CI from re-measuring a known answer
-          # every run; it does not claim the combination works.
-          if [ "${{ matrix.toolchain }}" = "llvm" ]; then
-            kept=""
-            for m in $mine; do
-              case "$m" in
-                libmysqlclient|mysql-connector-cpp|mysql-connector-cpp-jdbc)
-                  echo "skipping '$m' on the llvm leg: static libs are built" \
-                       "against the system stdlib; see the comment above" ;;
-                *) kept="$kept $m" ;;
-              esac
-            done
-            mine="${kept# }"
-          fi
 
           # `llvm-dev`, `llvm-libclang`, `llvm-libclang-cmake` on macOS: the
           # `llvm-native` job builds them with the mcpp release that can read
@@ -1967,7 +1449,7 @@ jobs:
       #
       # mcpp does refresh on a miss for a DIRECT dependency, which is why this
       # went unnoticed — the gap is a Form-A package's TRANSITIVE dependency.
-      # tests/examples/godot-cpp-module hit it head-on: the module package's
+      # tests/members/godot-cpp-module hit it head-on: the module package's
       # own compat.godot-cpp dep resolved against a snapshot predating the
       # commit that added it, and failed with `index: local index <sha> (never
       # refreshed)` even though the artifact had already been republished.
@@ -2020,253 +1502,16 @@ jobs:
       - name: Namespace view preparation regression
         shell: bash
         run: |
-          python3 tests/test_prepare_mwrap_indices.py
+          python3 tools/ci/tests/test_prepare_mwrap_indices.py
 
       - name: Complete candidate built-in index for workspace consumers
         shell: bash
-        run: python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
+        run: python3 tools/ci/prepare_builtin_index.py --home "$MCPP_HOME"
 
-      - name: Installed OpenCV WebP archive and relocated consumer
-        if: contains(format(' {0} ', env.MEMBERS), ' opencv-webp ') && matrix.toolchain == 'default'
+      - name: Installed archives, their default project templates and relocated programs
+        if: matrix.toolchain == 'default'
         shell: bash
-        run: python3 tests/mwrap/check_webp_deployment.py --mcpp "$MCPP"
-
-      - name: Installed OpenCV archive, image template and relocated deployment
-        if: contains(format(' {0} ', env.MEMBERS), ' opencv-cpu ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.opencv --deploy
-
-      - name: Installed mwrap archive, project template and relocated deployment
-        if: contains(format(' {0} ', env.MEMBERS), ' onnxruntime-cpu ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --deploy
-
-      - name: Installed llama.cpp-m archive and actual CPU project template
-        if: contains(format(' {0} ', env.MEMBERS), ' llamacpp-cpu ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.llamacpp@b10069.2 --legacy-exact-key
-
-      - name: Installed FFmpeg wrapper archive and actual default project template
-        if: contains(format(' {0} ', env.MEMBERS), ' ffmpeg-cpu ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.ffmpeg
-
-      - name: Installed ImGui wrapper archive and actual headless default template
-        if: contains(format(' {0} ', env.MEMBERS), ' imgui-headless ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.imgui
-
-      - name: Installed md4c wrapper archive and actual default render template
-        if: contains(format(' {0} ', env.MEMBERS), ' md4c-render ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.md4c
-
-      - name: Installed accesskit wrapper archive and actual default tree template
-        if: contains(format(' {0} ', env.MEMBERS), ' accesskit-tree ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.accesskit
-
-      - name: Installed Lua wrapper archive and actual default script template
-        if: contains(format(' {0} ', env.MEMBERS), ' lua-embed ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.lua
-
-      - name: Installed QuickJS-ng wrapper archive and actual default script template
-        if: contains(format(' {0} ', env.MEMBERS), ' quickjs-embed ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.quickjs_ng
-
-      - name: Installed libpng wrapper archive and actual default image template
-        if: contains(format(' {0} ', env.MEMBERS), ' libpng-image ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.libpng
-
-      - name: Installed concurrentqueue wrapper archive and actual default pipeline template
-        if: contains(format(' {0} ', env.MEMBERS), ' concurrentqueue-mpmc ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.concurrentqueue
-
-      - name: Installed FriBidi wrapper archive, actual default bidi template and its relocated LGPL notices
-        if: contains(format(' {0} ', env.MEMBERS), ' fribidi-bidi ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.fribidi --deploy
-
-      - name: Installed SheenBidi wrapper archive, actual default bidi template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' sheenbidi-bidi ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.sheenbidi --deploy
-
-      - name: Installed Slint wrapper archive, actual default hello template (headless) and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' slint-ui ') && matrix.toolchain == 'default'
-        shell: bash
-        env:
-          SLINT_HEADLESS: "1"
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.slint --deploy
-
-      - name: Installed Wuffs wrapper archive, actual default decode template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' wuffs-decode ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.wuffs --deploy
-
-      - name: Installed dr_libs wrapper archive, actual default tone template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' dr_libs-audio ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.dr_libs --deploy
-
-      - name: Installed Opus wrapper archive, actual default tone template and its relocated BSD notices
-        if: contains(format(' {0} ', env.MEMBERS), ' opus-ogg ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.opus --deploy
-
-      - name: Installed Box2D wrapper archive, actual default physics template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' box2d-physics ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.box2d --deploy
-
-      - name: Installed mimalloc wrapper archive, actual default allocation template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' mimalloc-heap ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.mimalloc --deploy
-
-      - name: Installed zlib wrapper archive, actual default compression template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' zlib-compress ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.zlib --deploy
-
-      - name: Installed Boost wrapper archive, actual default optional template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' boost-libs ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.boost --deploy
-
-      - name: Installed zstd wrapper archive, actual default compression template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' zstd-squeeze ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.zstd --deploy
-
-      - name: Installed xz wrapper archive, actual default compression template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' xz-pack ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.xz --deploy
-
-      - name: Installed xxhash wrapper archive, actual default hashing template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' xxhash-digest ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.xxhash --deploy
-
-      - name: Installed meshoptimizer wrapper archive, actual default simplification template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' meshoptimizer-simplify ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.meshoptimizer --deploy
-
-      - name: Installed cgltf wrapper archive, actual default inspection template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' cgltf-inspect ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.cgltf --deploy
-
-      - name: Installed manifold wrapper archive, actual default boolean template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' manifold-boolean ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.manifold --deploy
-
-      - name: Installed jolt wrapper archive, actual default world template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' jolt-world ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.jolt --deploy
-
-      - name: Installed recastnavigation wrapper archive, actual default path template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' recastnavigation-path ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.recastnavigation --deploy
-
-      - name: Installed abseil wrapper archive, actual default basics template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' abseil-basics ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.abseil --deploy
-
-      - name: Installed protobuf wrapper archive, actual default message template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' protobuf-message ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.protobuf --deploy
-
-      - name: Installed protobuf wrapper archive, codegen template (protoc through the protogen rule)
-        if: contains(format(' {0} ', env.MEMBERS), ' protobuf-codegen ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.protobuf --template codegen
-
-      - name: Installed OpenSSL wrapper archive, actual default digest template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' openssl-tls ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.openssl --deploy
-
-      - name: Installed OpenSSL wrapper archive, tls-loopback template (TLS 1.3 over memory BIOs)
-        if: contains(format(' {0} ', env.MEMBERS), ' openssl-tls ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.openssl --template tls-loopback
-
-      - name: Installed ACL wrapper archive, actual default clip template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' acl-clip ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.acl --deploy
-
-      - name: Installed libjpeg-turbo wrapper archive, actual default decoding template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' libjpeg-turbo-decode ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.libjpeg_turbo --deploy
-
-      - name: Installed Basis Universal wrapper archive, actual default KTX2 template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' basis-universal-transcode ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.basis_universal --deploy
-
-      - name: Installed libarchive wrapper archive, actual default archive template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' libarchive-bundle ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.libarchive --deploy
-
-      - name: Installed libc wrapper archive, actual default C stdio template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' libc-stdio ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.libc --deploy
-
-      - name: Installed libwebp wrapper archive, actual default image template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' libwebp-image ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.libwebp --deploy
-
-      - name: Installed libvpx wrapper archive, actual default webm template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' libvpx-webm ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.libvpx --deploy
-
-      - name: Installed PocketPy wrapper archive, actual default script template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' pocketpy-embed ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.pocketpy --deploy
-
-      - name: Installed miniaudio wrapper archive, actual default tone template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' miniaudio-engine ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.miniaudio --deploy
-
-      - name: Installed FreeType wrapper archive, actual default banner template and its relocated FTL notices
-        if: contains(format(' {0} ', env.MEMBERS), ' freetype-render ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.freetype --deploy
-
-      - name: Installed HarfBuzz wrapper archive, actual default shape template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' harfbuzz-shape ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.harfbuzz --deploy
-
-      - name: Installed SDL3 wrapper archive, actual default info template and its relocated notices
-        if: contains(format(' {0} ', env.MEMBERS), ' sdl3-headless ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.sdl3 --deploy
-
-      - name: Installed Godot wrapper archive and actual standalone math template
-        if: contains(format(' {0} ', env.MEMBERS), ' godot-math ') && matrix.toolchain == 'default'
-        shell: bash
-        run: python3 tests/mwrap/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.godot_cpp
+        run: python3 tools/ci/check_installed_templates.py --mcpp "$MCPP" --members "$MEMBERS"
 
       - name: Install nanodbc macOS development headers
         if: runner.os == 'macOS' && contains(format(' {0} ', env.MEMBERS), ' nanodbc ')
@@ -2314,7 +1559,7 @@ jobs:
           # — which would ignore the sharding and rebuild everything here — is
           # gone.
           #
-          # tests/run_members.sh is the SAME script you run locally. A timing
+          # tools/ci/run_members.sh is the SAME script you run locally. A timing
           # table that only exists in CI cannot be used while deciding what to
           # optimise, and a local harness that differs from CI measures
           # something else.
@@ -2323,7 +1568,7 @@ jobs:
                  "change, or every member of this shard was skipped on this" \
                  "leg (the shard step above says which, and why)."
           else
-            MCPP_TIMINGS="$PWD/timings.tsv" bash tests/run_members.sh $MEMBERS
+            MCPP_TIMINGS="$PWD/timings.tsv" bash tools/ci/run_members.sh $MEMBERS
           fi
 
       # Per-shard timings, merged by the `timings` job below. `always()`: a
@@ -2360,7 +1605,7 @@ jobs:
             echo "::group::$log"
             tail -80 "$log"
             echo "::endgroup::"
-          done < <(find tests/examples tests/mwrap .mcpp target "$HOME/.mcpp" "$HOME/.xlings" -name 'mcpp_*_build.log' -type f 2>/dev/null)
+          done < <(find tests/members tests/members/mwrap .mcpp target "$HOME/.mcpp" "$HOME/.xlings" -name 'mcpp_*_build.log' -type f 2>/dev/null)
           [ "$found" = 1 ] || echo "no install() build logs found"
 
   # ── Where the time went ───────────────────────────────────────────────
@@ -2424,7 +1669,7 @@ jobs:
           # artifact rather than committed automatically: a number that
           # rewrites itself on every run would make every diff noisy and would
           # silently absorb a one-off slow runner. Refresh it deliberately —
-          # download this artifact and replace tests/member-timings.tsv when
+          # download this artifact and replace tests/data/member-timings.tsv when
           # the numbers have actually moved.
           # Top 10 per platform, not every member.
           #
@@ -2469,7 +1714,7 @@ jobs:
   # ── Every red member names its issue ────────────────────────────────────
   # The full sweeps of 2026-09-26 failed on a member and on the CN-mirror job,
   # and no issue recorded either. A failing member is either listed in
-  # tests/known-red.tsv with the open issue that owns it, or it fails this job;
+  # tests/data/known-red.tsv with the open issue that owns it, or it fails this job;
   # the run summary lists every failing member with its issue (task N2 of the
   # 2026-09-28 ecosystem design). `always()`: it reads the rows the members'
   # shards uploaded, whatever the members' job concluded.
@@ -2489,7 +1734,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p timings
-          python3 tests/red_members.py report timings tests/known-red.tsv \
+          python3 tools/ci/red_members.py report timings tests/data/known-red.tsv \
             --members-result "${{ needs.workspace.result }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # ─────────────────────────────────────────────────────────────────────────
@@ -2547,7 +1792,7 @@ jobs:
             "Failed jobs: $FAILED_JOBS." \
             "" \
             "The \`red members name their issues\` job lists each failing member with" \
-            "the issue that owns it (tests/known-red.tsv).")
+            "the issue that owns it (tests/data/known-red.tsv).")
           if [ -n "$NUM" ]; then
             gh issue reopen "$NUM" 2>/dev/null || true
             gh issue comment "$NUM" --body "$BODY"

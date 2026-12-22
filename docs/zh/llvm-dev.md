@@ -132,10 +132,10 @@ clangd/clang-tidy/clang-format；`xim:libllvm@23.1.3` 是 `libLLVM` 运行时；
 
 ## 验证
 
-- `tests/examples/llvm-dev/`：原生 LLVM IR 解析/校验工具。
-- `tests/examples/llvm-libclang/`：原生 Clang tooling AST 测试，以及用 kit 自己的
+- `tests/members/llvm-dev/`：原生 LLVM IR 解析/校验工具。
+- `tests/members/llvm-libclang/`：原生 Clang tooling AST 测试，以及用 kit 自己的
   clang 加载 mcpp 构建的 Clang 插件（Linux 为 `.so`，macOS 为 `.dylib`）。
-- `tests/examples/llvm-libclang-cmake/`：通过 `deps-cmake` 插件的 CMake 例外通道。
+- `tests/members/llvm-libclang-cmake/`：通过 `deps-cmake` 插件的 CMake 例外通道。
 - CMake 子项目断言 `LLVM_PACKAGE_VERSION`、导出 targets 和内置 targets；原生成员断言
   kit 版本与运行加载。Linux CI 覆盖 x86_64，macOS leg 覆盖 arm64；Linux aarch64 依赖 xim kit 契约测试与可用的原生
   主机（mcpp-index CI 没有 Linux aarch64 leg）。

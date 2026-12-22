@@ -6,7 +6,7 @@
     "that uses them covers several packages at once so the file cannot be",
     "attributed automatically either.",
     "",
-    "Every line below was taken from this repository's own tests/examples,",
+    "Every line below was taken from this repository's own tests/members,",
     "i.e. from code CI compiles — not written from memory. Keys are package",
     "ids; a value may be one line or a list of lines. Curated entries win over",
     "every derivation, so keep them correct.",

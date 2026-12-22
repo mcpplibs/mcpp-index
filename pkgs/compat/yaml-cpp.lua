@@ -33,12 +33,12 @@
 -- `defines` reach only this package's own TUs; a feature's `defines` reach
 -- every TU that receives its include directories, so the macro is a
 -- `staticlib` feature that `default` implies (as CURL_STATICLIB in
--- compat.curl), and tests/examples/yaml-cpp asserts it arrived.
+-- compat.curl), and tests/members/yaml-cpp asserts it arrived.
 --
 -- openkal: nothing here is conditional on it. yaml-cpp needs only the C++
 -- standard library, and its one compiler-specific branch (dragonbox.h's
 -- <intrin.h> under _MSC_VER) is taken only where _MSC_VER is defined.
--- tests/openkal/members.toml measures tests/examples/yaml-cpp.
+-- tests/standalone/openkal/members.toml measures tests/members/yaml-cpp.
 package = {
     spec        = "1",
     namespace   = "compat",

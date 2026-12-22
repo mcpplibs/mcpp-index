@@ -57,9 +57,9 @@ int main() {
   mcpp 自己加载的包；身份以描述符声明的为准（`namespace = "<owner>.mplugin"`、`name = "<name>"`），与 `pkgs/mwrap/` 相同。目录不说明包是什么：
   `mcpp.platforms` 是平台数据，不是插件。
 - namespace 为 `<owner>.mplugin` 的描述符在 `pkgs/mcpp/`；`pkgs/mcpp/` 里文件的 namespace 是 `mcpp` 或 `<owner>.mplugin`（lint：
-  `tests/check_mplugin_layout.lua`）。
+  `tests/lint/check_mplugin_layout.lua`）。
 - **构建插件与它的库分开测试。** 插件的成员只测 `build.mcpp` 能用它做什么（规则对一个小输入产出什么，生成的模块能否编译，改动的输入是否重新生成）；库本身的行为
-  由封装包的成员与已安装模板检查来测。与库绑定的插件起初通过封装包的成员测（`tests/mwrap/…`）；独立的插件用 `tests/mcpp/<owner>-<name>/`。
+  由封装包的成员与已安装模板检查来测。与库绑定的插件起初通过封装包的成员测（`tests/members/mwrap/…`）；独立的插件用 `tests/mcpp/<owner>-<name>/`。
 
 ## 版本
 
@@ -90,9 +90,9 @@ sha256、GLOBAL 与 CN），规则自己的 `rules/mcpp.toml` 版本等于这一
 
 | 检查 | 位置 |
 |---|---|
-| namespace 不是 `mcpp.` 的保留第二段；owner 不是 `mcpp`、保留名或种类段 | `tests/check_reserved_namespace.lua` |
-| 布局：`<owner>.mplugin` ↔ `pkgs/mcpp/`；owner 与 name 是标识符 | `tests/check_mplugin_layout.lua` |
-| 成员构建不打印引擎对保留模块名的警告 | `tests/run_members.sh` |
+| namespace 不是 `mcpp.` 的保留第二段；owner 不是 `mcpp`、保留名或种类段 | `tests/lint/check_reserved_namespace.lua` |
+| 布局：`<owner>.mplugin` ↔ `pkgs/mcpp/`；owner 与 name 是标识符 | `tests/lint/check_mplugin_layout.lua` |
+| 成员构建不打印引擎对保留模块名的警告 | `tools/ci/run_members.sh` |
 | 模块就是包 id | 规则自己仓库的 CI（索引读不到归档里的源码） |
 
 构建插件在构建机器上运行代码：按“会执行代码的包”评审。`mplugin` 不表示已审计；owner 是谁、模仿 `mcpplibs` 的名字，由评审判断。

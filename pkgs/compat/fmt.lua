@@ -45,7 +45,7 @@
 -- library itself is unaffected by the source charset, and `cxxflags` could not
 -- fix the consumer's copy anyway (it applies to this package's TUs only). A
 -- consumer on MSVC that formats Unicode through fmt/chrono.h must pass
--- `/utf-8` itself, the same way tests/examples/openssl and openblas pass their
+-- `/utf-8` itself, the same way tests/members/openssl and openblas pass their
 -- own consumer-side flags. A chrono test here would be asserting the member's
 -- toolchain, not the package, so this member does not include that header.
 --
@@ -111,7 +111,7 @@ package = {
         -- same lib target.
         --
         -- The gate is real, measured, not assumed. With the feature off,
-        -- tests/examples/fmt-c stops at LINK (Windows/LLVM wording):
+        -- tests/members/fmt-c stops at LINK (Windows/LLVM wording):
         --     lld-link: error: undefined symbol: fmt_vformat
         --     lld-link: error: undefined symbol: fmt_vprint
         -- The fmt_arg constructors are `static inline` in the header, so the

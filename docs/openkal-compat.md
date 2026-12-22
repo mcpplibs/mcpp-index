@@ -25,8 +25,8 @@ declaration. A descriptor has no field for it.
 
 ## 2. The label
 
-`tests/openkal/compat.py run` copies each member listed in
-`tests/openkal/members.toml`, adds the runtime pinned in `tests/openkal/pins.toml`,
+`tests/standalone/openkal/compat.py run` copies each member listed in
+`tests/standalone/openkal/members.toml`, adds the runtime pinned in `tests/standalone/openkal/pins.toml`,
 and builds it with the pinned toolchain for every pinned target. The result is
 recorded per target:
 
@@ -82,7 +82,7 @@ anywhere in this pipeline.
 Selecting a platform dependency is permitted: a package on openkal may use a
 platform's system interfaces, provided they come from the dependency graph.
 The distinction is shown and does not lower the `status` label — it only
-decides `kind`. See `tests/openkal/compat.py`'s module docstring for the exact
+decides `kind`. See `tests/standalone/openkal/compat.py`'s module docstring for the exact
 derivation, stated next to the code that computes it.
 
 The results are written to `.xpkgindex/openkal-compat.json` together with the
@@ -116,7 +116,7 @@ least one target. The package's detail page's per-target `openkal` table (the
 particular target actually needed; read that, not the badge, when the
 question is about a target rather than the package as a whole.
 
-`tests/openkal/members.toml` lists what is measured. `[excluded]` lists members
+`tests/standalone/openkal/members.toml` lists what is measured. `[excluded]` lists members
 that cannot be built in any openkal graph, each with its reason; a member that
 fails is measured and published, not excluded.
 
@@ -167,10 +167,10 @@ change can affect:
 
 | The pull request changes | Members measured |
 | --- | --- |
-| an openkal family descriptor whose change is more than added versions, `pins.toml`, `compat.py`, or anything else under `tests/openkal/` except `members.toml` | every listed member: the graph or the harness changed |
+| an openkal family descriptor whose change is more than added versions, `pins.toml`, `compat.py`, or anything else under `tests/standalone/openkal/` except `members.toml` | every listed member: the graph or the harness changed |
 | an openkal family descriptor that only gains versions (and comments) | nothing: `pins.toml` names the graph's versions exactly, and a new version is not one of them until the pins move |
 | `members.toml` | the members whose entry was added or changed, compared with the base branch; a `[not-portable]` declaration counts for the member it names, and `[excluded]` selects nothing |
-| `tests/examples/<member>/` | that member, if it is listed |
+| `tests/members/<member>/` | that member, if it is listed |
 | a descriptor under `pkgs/` | the listed members whose test projects depend on it |
 
 Adding a member therefore measures that member, not the whole list. The
@@ -293,7 +293,7 @@ below decide where the adaptation goes.
 4. **A changed configuration is checked across the boundary.** A member of a
    package whose configuration differs in an openkal graph asserts a layout the
    compiled package reports about itself against the one its consumer computes.
-   `tests/examples/zlib` compares `zlibCompileFlags()` with `sizeof(z_off_t)`.
+   `tests/members/zlib` compares `zlibCompileFlags()` with `sizeof(z_off_t)`.
 
 5. **One C runtime and one C++ runtime per image.** A package that depends on a
    platform may call the platform's system interfaces across which only handles
@@ -306,8 +306,8 @@ below decide where the adaptation goes.
 ## 5. Reproducing a measurement
 
 ```bash
-python3 tests/openkal/compat.py run --member cjson --target x86_64-linux-gnu --out /tmp/r.json
-python3 tests/openkal/compat.py check --results /tmp/r.json --baseline .xpkgindex/openkal-compat.json
+python3 tests/standalone/openkal/compat.py run --member cjson --target x86_64-linux-gnu --out /tmp/r.json
+python3 tests/standalone/openkal/compat.py check --results /tmp/r.json --baseline .xpkgindex/openkal-compat.json
 ```
 
 The members are copied into `tests/openkal-work/`, which is not tracked, and the

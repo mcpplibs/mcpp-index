@@ -28,7 +28,7 @@
 --
 -- Platform scope and runtime: Linux x86_64/aarch64 and macOS arm64
 -- development; no Windows kit yet. macOS shares the Linux version and anchor
--- (`macosx = { ref = "linux" }`, `tests/check_xpm_form.lua` rule 2). The
+-- (`macosx = { ref = "linux" }`, `tests/lint/check_xpm_form.lua` rule 2). The
 -- package is build-time support; `xim:llvm-dev` is not a shipped runtime
 -- dependency. Shipping a tool that links `libclang-cpp` has no separate xim
 -- runtime package in this round (only `xim:libllvm@23.1.3` exists, for the
