@@ -507,6 +507,7 @@ jobs:
         run: |
           python3 tools/ci/tests/test_check_installed_template.py
           python3 tools/ci/tests/test_check_installed_templates.py
+          python3 tools/ci/tests/test_workspace_members.py
 
       - name: The unit tests of the CI tools
         run: |

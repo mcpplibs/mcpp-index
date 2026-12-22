@@ -200,7 +200,7 @@ members = [
     "tests/members/mtest-manifest",
     "tests/members/muduo",
     "tests/members/libmysqlclient",
-    "tests/members/mwrap",
+    "tests/members/mwrap-collection",
     "tests/members/mysql-connector-cpp",
     "tests/members/mysql-connector-cpp-jdbc",
     "tests/members/nlohmann.json",
