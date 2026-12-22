@@ -14,7 +14,8 @@ package = {
             ["8.4.6"] = {
                 url = "https://gitcode.com/wellwei/libmysqlclient/releases/download/8.4.6/libmysqlclient-8.4.6.tar.gz",
                 sha256 = "536300b0a5f5bbc6a28877dda1fa4e54ae646ad88d9a611fef22c0e39549bc84",
-                revision = 6,
+                -- 7: the OpenSSL root handed to CMake is now <compat.openssl install dir>/openssl-3.5.9 (compat.openssl's layout); only the read path changed, payload and sha256 unchanged.
+                revision = 7,
             },
         },
         macosx = { ref = "linux", deps = { "compat:openssl@3.5.9", "xim:cmake@latest" } },
@@ -53,8 +54,11 @@ end
 function install()
     local src = "libmysqlclient-" .. pkginfo.version()
     local prefix = pkginfo.install_dir()
-    local ssl = pkginfo.install_dir("compat:openssl", "3.5.9")
-        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl", "3.5.9")
+    -- compat.openssl's install dir holds one wrap layer, openssl-<version>/,
+    -- which is the OpenSSL root (include/, lib/) this build passes to CMake.
+    local ssl = path.join(pkginfo.install_dir("compat:openssl", "3.5.9")
+        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl", "3.5.9"),
+        "openssl-3.5.9")
     local tool = pkginfo.build_dep("xim:cmake")
     local windows = os.host() == "windows"
     local cmake = path.join(tool.bin, windows and "cmake.exe" or "cmake")

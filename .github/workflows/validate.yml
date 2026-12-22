@@ -800,6 +800,58 @@ jobs:
           [ $fail -eq 0 ] && echo "All CN mirror urls reachable and matching."
           exit $fail
 
+  # compat.openssl 3.5.10 and 4.1.1 are source packages: the descriptor reads the
+  # mcpp.toml of the mcpplibs/openssl release archive, and the consumer's toolchain
+  # compiles the library. The workspace pins compat.openssl to 3.5.9 with
+  # `override = true` for every member graph, so a member cannot name another
+  # version; this job is where each version is built and run on its own, as a
+  # standalone project (tests/openssl-versions), on every OS the archive supports.
+  openssl-versions:
+    name: compat.openssl ${{ matrix.version }} (${{ matrix.platform }})
+    needs: select
+    if: >-
+      needs.select.outputs.pkgs == '__ALL__'
+      || contains(format(' {0} ', needs.select.outputs.pkgs), ' pkgs/compat/openssl.lua ')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["3.5.10", "4.1.1"]
+        # `platform` is a matrix key of its own so that each include entry adds to
+        # its platform's rows; without it the entries overwrite one another and
+        # only the last platform runs.
+        platform: [linux, macos, windows]
+        include:
+          - { platform: linux,   os: ubuntu-24.04, toolchain: "gcc@16.1.0",  install: "gcc 16.1.0" }
+          - { platform: macos,   os: macos-15,     toolchain: "llvm@23.1.3", install: "llvm 23.1.3" }
+          - { platform: windows, os: windows-2025, toolchain: "llvm@23.1.3", install: "llvm 23.1.3" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcpp (setup-mcpp)
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+          toolchains: ${{ matrix.install }}
+      - name: Build and run the consumer against this checkout's descriptor
+        shell: bash
+        env:
+          MCPP_INDEX_MIRROR: GLOBAL
+        run: |
+          set -euo pipefail
+          V="${{ matrix.version }}"
+          idx="$PWD"
+          if command -v cygpath >/dev/null; then idx=$(cygpath -m "$idx"); fi
+          d="$RUNNER_TEMP/openssl-versions"
+          mkdir -p "$d/src"
+          cp tests/openssl-versions/main.cpp "$d/src/main.cpp"
+          sed -e "s#@VERSION@#$V#" -e "s#@INDEX@#$idx#" tests/openssl-versions/mcpp.toml.in > "$d/mcpp.toml"
+          cd "$d"
+          mcpp --version
+          mcpp run --toolchain "${{ matrix.toolchain }}" -- "$V" | tee out.txt
+          grep -q "^OpenSSL $V " out.txt
+          grep -q '^ok$' out.txt
+
   # ── Every version a changed descriptor lists installs ─────────────────
   # A member depends on one version of a package, so a descriptor whose
   # install() branches on the version runs its other branches nowhere else.
@@ -2292,7 +2344,12 @@ jobs:
       # failed hook surfaces only as `E_INTERNAL: [<pkg>] failed:`. Each writes
       # a log into its install prefix, so on failure surface those — otherwise
       # diagnosing a platform-specific build break costs a full CI round-trip
-      # per guess.
+      # per guess. The prefix is in the xlings data of the home that ran the
+      # install: `.mcpp/.xlings/data/xpkgs/...` in the checkout (a workspace
+      # run), `$HOME/.mcpp` and `$HOME/.xlings`, or `target/` (the mwrap test
+      # home). A search that stops at tests/ and the registry misses all of
+      # them, which is how a Windows install() failure once surfaced with no
+      # log at all.
       - name: Dump install() build logs on failure
         if: failure()
         shell: bash
@@ -2303,7 +2360,7 @@ jobs:
             echo "::group::$log"
             tail -80 "$log"
             echo "::endgroup::"
-          done < <(find tests/examples tests/mwrap "$HOME/.mcpp/registry" -name 'mcpp_*_build.log' 2>/dev/null)
+          done < <(find tests/examples tests/mwrap .mcpp target "$HOME/.mcpp" "$HOME/.xlings" -name 'mcpp_*_build.log' -type f 2>/dev/null)
           [ "$found" = 1 ] || echo "no install() build logs found"
 
   # ── Where the time went ───────────────────────────────────────────────

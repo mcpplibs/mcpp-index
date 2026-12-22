@@ -79,7 +79,12 @@ def main():
         args.package += "@" + newest_declared_version(root, args.package)
         print("newest declared version:", args.package, flush=True)
     identity, version = args.package.rsplit("@", 1)
-    with tempfile.TemporaryDirectory(prefix="mwrap-installed-template-") as directory:
+    # Short on purpose: a Windows perl cannot see a file whose path passes 260
+    # characters, and the longest file of an OpenSSL tarball unpacked under this
+    # home (`...\downloads\<sha256>\compat-openssl-3.5.9\openssl-3.5.9\providers\
+    # implementations\ciphers\cipher_aes_cbc_hmac_sha256_hw.c`) was 262 with the
+    # longer prefix this directory used to have: Configure reported it missing.
+    with tempfile.TemporaryDirectory(prefix="mwt-") as directory:
         temporary = Path(directory)
         home = args.home.resolve() if args.home else temporary / "home"
         if not args.published_index:

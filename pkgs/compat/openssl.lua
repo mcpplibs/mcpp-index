@@ -1,4 +1,4 @@
--- compat.openssl — OpenSSL 3.5 LTS (3.5.9; 3.5.1 kept) built from source as a portable, static
+-- compat.openssl — OpenSSL 3.5 LTS (3.5.10, 3.5.9, 3.5.1) and 4.1 (4.1.1) as a portable, static
 -- library that provides TLS/crypto for consumers (e.g. chriskohlhoff.asio's
 -- `ssl` feature, which wraps asio::ssl::context / asio::ssl::stream).
 --
@@ -48,6 +48,41 @@
 --     a VS C++ toolset for nmake, since VC-WIN64A's build_scheme is an NMAKE
 --     makefile), and why a manual run on a windows machine should come before
 --     the next code attempt.
+--
+-- FORM A, WITH install() WRITING THE MANIFEST. The descriptor points at
+-- `*/mcpp.toml` (the same idiom as mcpplibs.cmdline for the versions that
+-- predate its manifest, and marzer.tomlplusplus), and install() builds the
+-- library and writes that manifest for the versions listed in LEGACY below
+-- (3.5.9 and 3.5.1, whose archive is the upstream tarball and carries none).
+-- The manifest states exactly what the inline table stated before: the anchor
+-- TU, the include dir, the per-OS link line and `platform-sdk`. Nothing a
+-- consumer writes changes, and the URL and sha256 of both versions are the
+-- ones already published.
+--
+-- Layout: the build is installed into <install_dir>/openssl-<version>/, one
+-- wrap layer, because that is the shape `*/mcpp.toml` matches. include/, lib/,
+-- mcpp_openssl_anchor.c and mcpp.toml sit together there, so the manifest's
+-- relative `-Llib` and `include` mean what they always meant. A hook that reads
+-- this package's install dir (the two MySQL packages pass it to CMake as the
+-- OpenSSL root) appends `openssl-<version>`.
+--
+-- A version that is NOT in LEGACY ships its own mcpp.toml in its archive and
+-- install() returns at once for it; see the marked place in install().
+--
+-- THE NEW VERSIONS (3.5.10, 4.1.1) are a different kind of package. Their
+-- archive is the release asset of github.com/mcpplibs/openssl: the upstream
+-- release tree plus OpenSSL's own generated headers and an mcpp.toml that lists
+-- the library's sources, so the consumer's toolchain compiles OpenSSL inside the
+-- build graph (glibc, musl, macOS and Windows alike, no Perl, no Make, no
+-- install-time build). The generated files come from OpenSSL's Configure on each
+-- platform family (`no-asm`, one source set); the generation is the workflow of
+-- that repository and every archive is tested there before it is released.
+-- `no-asm` is the cost: the bulk ciphers are the portable C code (AES-256-GCM
+-- is about 40 times slower than the assembly of 3.5.9), so a consumer that
+-- moves bulk TLS traffic stays on 3.5.9 for now. The url of a new version is
+-- `v<version>-mcpp<N>` of that repository; a corrected archive is `mcpp<N+1>`
+-- and a new version entry, never new bytes under a published one.
+-- tests/openssl-versions builds and runs each of them on every platform.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -76,12 +111,32 @@ package = {
                 "xim:make@latest", "xim:perl@latest",
                 "xim:glibc@>=2.39", "xim:linux-headers@5.11.1",
             },
+            -- 3.5.10 and 4.1.1: the source package of mcpplibs/openssl (see the
+            -- note at the top of this file). The archive is the release asset of
+            -- the tag named in the url, byte for byte what `mcppossl.py pack`
+            -- writes from the branch `mcpp/<version>`.
+            ["4.1.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openssl/releases/download/v4.1.1-mcpp1/openssl-4.1.1-mcpp1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/4.1.1/openssl-4.1.1-mcpp1.tar.gz",
+                },
+                sha256 = "5b61bbf3b474361842b87b0cda90fbe14d24a7f99f7721280f80cd36850866cb",
+            },
+            ["3.5.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openssl/releases/download/v3.5.10-mcpp1/openssl-3.5.10-mcpp1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.10/openssl-3.5.10-mcpp1.tar.gz",
+                },
+                sha256 = "851053e0e6dd66f37427a998f36864951a4805c970e5405d1819a088a4d53349",
+            },
             ["3.5.9"] = {
                 url = {
                     GLOBAL = "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.9/openssl-3.5.9.tar.gz",
                 },
                 sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+                -- 1: Form B -> Form A (install() writes mcpp.toml and installs into openssl-<version>/); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.5.1"] = {
                 url = {
@@ -89,6 +144,8 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.1/openssl-3.5.1.tar.gz",
                 },
                 sha256 = "529043b15cffa5f36077a4d0af83f3de399807181d607441d734196d889b641f",
+                -- 1: Form B -> Form A (install() writes mcpp.toml and installs into openssl-<version>/); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         -- NO xim:make here: that package is linux-only
@@ -109,91 +166,113 @@ package = {
         windows = { ref = "linux", deps = {} },
     },
 
-    mcpp = {
-        language     = "c++23",
-        import_std   = false,
-        c_standard   = "c11",
-        -- Anchor TU is NOT a generated_files entry on linux/macosx: it is emitted
-        -- by install() so mcpp must run install() (which also builds the lib)
-        -- before it can compile this source. include/ + lib/ are produced by
-        -- `make install_sw`.
-        sources      = { "mcpp_openssl_anchor.c" },
-        targets      = { ["openssl"] = { kind = "lib" } },
-        include_dirs = { "include" },
-        deps         = { },
-
-        -- THIS ARCHIVE IS BOUND TO THE C LIBRARY IT WAS BUILT AGAINST, AND
-        -- SAYING SO IS THE ONLY THING THAT MAKES THAT VISIBLE.
-        --
-        -- `install()` runs OpenSSL's own Configure and make, outside mcpp's
-        -- compile rules, once per installed package. `cc_override()` hands
-        -- that build `gcc --sysroot=<xim:glibc payload>` on linux and
-        -- `/usr/bin/cc` on macOS, so the archive it produces is a glibc (or
-        -- libSystem) artefact -- and the hook cannot be otherwise, because it
-        -- runs at install time and knows nothing about the graph any later
-        -- consumer will resolve.
-        --
-        -- Linked into a graph with a different C library, it fails at symbols
-        -- that library does not have. Measured on x86_64-linux-gnu over
-        -- openkal, whose c-abi is musl:
-        --
-        --     ld.lld: error: undefined symbol: setcontext
-        --     >>> referenced by async.c
-        --     >>>    libcrypto-lib-async.o in archive .../libcrypto.a
-        --
-        -- (musl omits the `*context` family deliberately), and
-        -- `__isoc23_strtol`, which is glibc's header redirection for
-        -- `strtol`.
-        --
-        -- `platform-sdk` is the engine's existing word for "this package
-        -- brings the platform's own side into the graph" (docs/06, "Making it
-        -- visible to the closure"). Declaring it does not make the link
-        -- succeed, and is not meant to: it puts the package on every build's
-        -- `Target` report and lets `[build] platform-dependencies = "refuse"`
-        -- fail the build with the cause rather than with a missing symbol
-        -- three layers down. Building OpenSSL inside the graph is what would
-        -- make the link succeed, and that is a different change: its source
-        -- list comes from Configure, so it needs the snapshot treatment
-        -- compat.c-ares and compat.ffmpeg have.
-        provides     = { "platform-sdk" },
-
-        linux = {
-            ldflags = {
-                "-Llib",
-                -- `-l:<archive>` names the file and goes straight to ld, so the
-                -- static archive is what gets linked no matter what else is on
-                -- the search path. Plain `-lssl` asks the driver to *resolve* a
-                -- name, and a resolver prefers a shared object — one stray -L
-                -- ahead of ours (a toolchain sysroot, a distro multiarch dir)
-                -- and the link silently picks up the host libssl.so.3, giving
-                -- the consumer a runtime dependency this package exists to
-                -- avoid. ssl precedes crypto: libssl depends on libcrypto.
-                "-l:libssl.a",
-                "-l:libcrypto.a",
-                -- Static libcrypto's own system deps. Configured `no-dso
-                -- no-engine` (so no dlopen) and glibc >= 2.34 folds both into
-                -- libc, which is why CI links without them — but musl and
-                -- older glibc still need them spelled out.
-                "-ldl",
-                "-lpthread",
-            },
-        },
-        -- macOS: ld64 has no `-l:` spelling. lib/ holds only the .a archives
-        -- this package built, so name resolution has nothing else to find, and
-        -- libSystem already carries dl/pthread.
-        macosx = { ldflags = { "-Llib", "-lssl", "-lcrypto" } },
-        -- Windows: MSVC-built static libs, named libssl.lib / libcrypto.lib.
-        -- -lssl / -lcrypto resolve those (clang/lld-link looks for lib<name>.lib).
-        -- Static libcrypto's own system deps must be spelled out for consumers,
-        -- the same way the linux leg lists -ldl/-lpthread. The set below is what
-        -- a no-asm Windows build needs (winsock + crypt + registry + windowing).
-        windows = { ldflags = { "-Llib", "-llibssl", "-llibcrypto",
-                                "-lws2_32", "-lcrypt32", "-ladvapi32", "-luser32" } },
-    },
+    -- `*` absorbs the openssl-<version>/ layer install() creates.
+    mcpp = "*/mcpp.toml",
 }
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
+
+-- The versions whose archive is the upstream tarball: no mcpp.toml in it, so
+-- install() builds and writes one. A new version is NOT added here; its
+-- archive (mcpplibs/openssl release) carries the manifest.
+local LEGACY = { ["3.5.9"] = true, ["3.5.1"] = true }
+
+-- THIS ARCHIVE IS BOUND TO THE C LIBRARY IT WAS BUILT AGAINST, AND SAYING SO
+-- IS THE ONLY THING THAT MAKES THAT VISIBLE (`provides = ["platform-sdk"]`).
+--
+-- `install()` runs OpenSSL's own Configure and make, outside mcpp's compile
+-- rules, once per installed package. `cc_override()` hands that build
+-- `gcc --sysroot=<xim:glibc payload>` on linux and `/usr/bin/cc` on macOS, so
+-- the archive it produces is a glibc (or libSystem) artefact -- and the hook
+-- cannot be otherwise, because it runs at install time and knows nothing about
+-- the graph any later consumer will resolve.
+--
+-- Linked into a graph with a different C library, it fails at symbols that
+-- library does not have. Measured on x86_64-linux-gnu over openkal, whose
+-- c-abi is musl:
+--
+--     ld.lld: error: undefined symbol: setcontext
+--     >>> referenced by async.c
+--     >>>    libcrypto-lib-async.o in archive .../libcrypto.a
+--
+-- (musl omits the `*context` family deliberately), and `__isoc23_strtol`,
+-- which is glibc's header redirection for `strtol`.
+--
+-- `platform-sdk` is the engine's existing word for "this package brings the
+-- platform's own side into the graph" (docs/06, "Making it visible to the
+-- closure"). Declaring it does not make the link succeed, and is not meant to:
+-- it puts the package on every build's `Target` report and lets `[build]
+-- platform-dependencies = "refuse"` fail the build with the cause rather than
+-- with a missing symbol three layers down.
+--
+-- The link lines, as they were in the inline table:
+--   linux   `-l:<archive>` names the file and goes straight to ld, so the
+--           static archive is what gets linked no matter what else is on the
+--           search path. Plain `-lssl` asks the driver to *resolve* a name, and
+--           a resolver prefers a shared object -- one stray -L ahead of ours (a
+--           toolchain sysroot, a distro multiarch dir) and the link silently
+--           picks up the host libssl.so.3, giving the consumer a runtime
+--           dependency this package exists to avoid. ssl precedes crypto:
+--           libssl depends on libcrypto. Static libcrypto's own system deps
+--           (configured `no-dso no-engine`, and glibc >= 2.34 folds both into
+--           libc, which is why CI links without them) are still spelled out
+--           for musl and older glibc.
+--   macosx  ld64 has no `-l:` spelling. lib/ holds only the .a archives this
+--           package built, so name resolution has nothing else to find, and
+--           libSystem already carries dl/pthread.
+--   windows MSVC-built static libs, named libssl.lib / libcrypto.lib (-lssl /
+--           -lcrypto resolve those; clang/lld-link looks for lib<name>.lib).
+--           Static libcrypto's own system deps are spelled out for consumers:
+--           what a no-asm Windows build needs (winsock + crypt + registry +
+--           windowing).
+local LEGACY_TOML = [==[
+[package]
+namespace = "compat"
+name      = "openssl"
+version   = "%s"
+provides  = ["platform-sdk"]
+
+[language]
+import_std = false
+
+[targets.openssl]
+kind = "lib"
+
+# The anchor TU is emitted by install(): its absence after extraction is what
+# makes mcpp run install() before the build. include/ + lib/ are what
+# `make install_sw` produced, in this same directory.
+[build]
+c_standard   = "c11"
+sources      = ["mcpp_openssl_anchor.c"]
+include_dirs = ["include"]
+
+[target.'cfg(linux)'.build]
+ldflags = ["-Llib", "-l:libssl.a", "-l:libcrypto.a", "-ldl", "-lpthread"]
+
+[target.'cfg(macos)'.build]
+ldflags = ["-Llib", "-lssl", "-lcrypto"]
+
+[target.'cfg(windows)'.build]
+ldflags = ["-Llib", "-llibssl", "-llibcrypto", "-lws2_32", "-lcrypt32", "-ladvapi32", "-luser32"]
+]==]
+
+-- <install_dir>/openssl-<version>/, emptied: the one wrap layer `*/mcpp.toml`
+-- matches. The prefix is emptied HERE, before the build, so the build log can
+-- live inside it (see _install_impl).
+local function legacy_prefix()
+    local idir = pkginfo.install_dir()
+    os.tryrm(idir)
+    os.mkdir(idir)
+    local prefix = path.join(idir, "openssl-" .. pkginfo.version())
+    os.mkdir(prefix)
+    return prefix
+end
+
+local function write_manifest(prefix)
+    io.writefile(path.join(prefix, "mcpp.toml"),
+                 string.format(LEGACY_TOML, pkginfo.version()))
+end
 
 local function sh_quote(value)
     return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
@@ -405,9 +484,7 @@ local function _install_impl()
     -- transient srcroot, is gone exactly when a failed build needs reading.
     -- xim's interface mode swallows subprocess stdout, so this file is the
     -- only record of what the compiler said.
-    local prefix = pkginfo.install_dir()
-    os.tryrm(prefix)
-    os.mkdir(prefix)
+    local prefix = legacy_prefix()
     local logf = path.join(prefix, "mcpp_openssl_build.log")
 
     -- Static-only build: no shared libs, no DSO, no tests, no apps, no engine.
@@ -484,6 +561,7 @@ local function _install_impl()
     -- compat.openblas / compat.xcb).
     io.writefile(path.join(prefix, "mcpp_openssl_anchor.c"),
                  "int mcpp_compat_openssl_anchor(void) { return 0; }\n")
+    write_manifest(prefix)
     return true
 end
 
@@ -627,9 +705,7 @@ local function _install_windows()
         srcroot = "openssl-" .. pkginfo.version()
     end
 
-    local prefix = pkginfo.install_dir()
-    os.tryrm(prefix)
-    os.mkdir(prefix)
+    local prefix = legacy_prefix()
     local logf = path.join(prefix, "mcpp_openssl_build.log")
 
     -- Static-only, no asm (no NASM dependency), no apps/tests/engine. `no-asm`
@@ -670,18 +746,37 @@ if errorlevel 1 exit /b 1
     local crypto = path.join(libdir, "libcrypto.lib")
     local ssl    = path.join(libdir, "libssl.lib")
     if not os.isfile(crypto) or not os.isfile(ssl) then
+        -- The log lives in a directory a failed run's cleanup removes, and the
+        -- hook's own output is what CI shows: put the end of it in the error.
+        local tail = "(no build log was written)"
+        if os.isfile(logf) then
+            local rok, text = pcall(io.readfile, logf)
+            if rok and text then
+                local lines = {}
+                for line in tostring(text):gmatch("[^\r\n]+") do lines[#lines + 1] = line end
+                tail = table.concat(lines, "\n", math.max(1, #lines - 40))
+            end
+        end
         log.error("compat.openssl: windows build produced no libcrypto.lib / "
-               .. "libssl.lib under %s (see %s)", libdir, logf)
+               .. "libssl.lib under %s (see %s)\nsource tree: %s (is a directory: %s)\n"
+               .. "--- end of the build log ---\n%s",
+                  libdir, logf, tostring(srcroot), tostring(os.isdir(srcroot)), tail)
         return false
     end
 
     -- Emit the anchor TU mcpp compiles; its absence is what triggers install().
     io.writefile(path.join(prefix, "mcpp_openssl_anchor.c"),
                  "int mcpp_compat_openssl_anchor(void) { return 0; }\n")
+    write_manifest(prefix)
     return true
 end
 
 function install()
+    -- >>> NEW VERSIONS: a version that is not in LEGACY ships its own mcpp.toml
+    -- (and the sources) in its archive, which the installer stages itself;
+    -- there is nothing to build here.
+    if not LEGACY[pkginfo.version()] then return true end
+    -- <<<
     if os.host() == "windows" then
         local ok, result = pcall(_install_windows)
         if not ok then

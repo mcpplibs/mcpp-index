@@ -286,7 +286,7 @@ bash tests/run_members.sh --all --cache local               # 绕过包构建缓
 | C++23 module(generated wrapper) | `pkgs/n/nlohmann.json.lua` | `tests/examples/nlohmann.json/` | 同上 / #48 |
 | header-only + source-gated feature | `pkgs/compat/eigen.lua` | `tests/examples/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
 | header-only(纯头) | `pkgs/mwrap-compat/opengl.lua`、`compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
-| 外部构建系统(`install()` 驱动) | `pkgs/compat/openblas.lua`(Make)、`compat.openssl.lua`(Perl Configure + Make) | `tests/examples/openblas/`、`openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
+| 外部构建系统(`install()` 驱动) | `pkgs/compat/openblas.lua`(Make)、`compat.openssl.lua`(3.5.9 与 3.5.1 为 Perl Configure + Make;3.5.10 及之后为源码包,见描述符头部注释) | `tests/examples/openblas/`、`openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
 | feature 拉起依赖(跨包) | `pkgs/c/chriskohlhoff.asio.lua` 的 `ssl` feature → `compat.openssl` | `tests/examples/asio-ssl/` | 同上 |
 | 多组件上游拍平进单个库 | `pkgs/mwrap-compat/recastnavigation.lua`(上游五个 CMake target → 核心构建 + `crowd`/`tilecache`/`debug-utils`;`debug-utils` `implies` `tilecache`) | `tests/examples/recastnavigation/`、`recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
 

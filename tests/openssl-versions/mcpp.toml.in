@@ -1,0 +1,16 @@
+# One consumer of compat.openssl, written out per version by the openssl-versions
+# job of validate.yml (and by hand: replace @VERSION@ and @INDEX@).
+#
+# These are standalone projects, not workspace members: the workspace root pins
+# compat.openssl to 3.5.9 with `override = true` for every member graph, which would
+# turn a 3.5.10 or 4.1.1 member back into 3.5.9. Here the descriptor of THIS checkout
+# is the `compat` index, as in the members.
+[package]
+name    = "openssl-versions-consumer"
+version = "0.1.0"
+
+[dependencies.compat]
+openssl = "@VERSION@"
+
+[indices]
+compat = { path = "@INDEX@" }

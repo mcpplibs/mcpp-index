@@ -21,7 +21,8 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0.tar.gz",
                 },
                 sha256 = "b2299862eefc33fd71c0aac68328305671805fc955e6bd2578ef205c10f98550",
-                revision = 9,
+                -- 10: the OpenSSL root handed to CMake is now <compat.openssl install dir>/openssl-3.5.9 (compat.openssl's layout); only the read path changed, payload and sha256 unchanged.
+                revision = 10,
             },
         },
         macosx = {
@@ -201,8 +202,11 @@ end
 function install()
     local src = "mysql-connector-cpp-" .. pkginfo.version()
     local prefix = pkginfo.install_dir()
-    local ssl = pkginfo.install_dir("compat:openssl", "3.5.9")
-        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl", "3.5.9")
+    -- compat.openssl's install dir holds one wrap layer, openssl-<version>/,
+    -- which is the OpenSSL root (include/, lib/) this build passes to CMake.
+    local ssl = path.join(pkginfo.install_dir("compat:openssl", "3.5.9")
+        or path.join(path.directory(path.directory(prefix)), "compat-x-openssl", "3.5.9"),
+        "openssl-3.5.9")
     local windows = os.host() == "windows"
     local tool = pkginfo.build_dep("xim:cmake")
     local cmake = path.join(tool.bin, windows and "cmake.exe" or "cmake")

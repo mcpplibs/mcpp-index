@@ -17,8 +17,11 @@
 #include <cstring>
 
 int main() {
-    // Built from the 3.5.1 tarball this descriptor pins.
-    if (OPENSSL_VERSION_MAJOR != 3 || OPENSSL_VERSION_MINOR != 5) return 1;
+    // Any version of the package (3.5.x, 4.x): OpenSSL 3 or later, and the library
+    // that was linked is the one the headers describe (a host libssl.so or a stale
+    // archive would answer with another number).
+    if (OPENSSL_VERSION_MAJOR < 3) return 1;
+    if (OpenSSL_version_num() != OPENSSL_VERSION_NUMBER) return 1;
 
     // libssl: a usable client context.
     SSL_CTX* ctx = SSL_CTX_new(TLS_client_method());
