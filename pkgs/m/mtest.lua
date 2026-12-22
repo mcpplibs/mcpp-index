@@ -76,6 +76,7 @@
 --
 -- 0.11.6: mtest gate --group judges a group's runs as one gate; a ledger states the hosts and the
 -- tags its evidence is on (`hosts`, `tags`), and a group without them does not judge it.
+-- 0.11.7: a failed run in a page (Emscripten with Asyncify) ends with its status, not 0.
 package = {
     spec        = "1",
     namespace   = "mcpplibs",
@@ -94,6 +95,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.11.7"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.7/mtest-v0.11.7.tar.gz",
+                },
+                sha256 = "a2098a81ab5c76f1f1a2e92737aee616484cf9156496ad863def1ace296996c6",
+            },
             ["0.11.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.6.tar.gz",
