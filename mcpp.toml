@@ -36,6 +36,7 @@ members = [
     "tests/members/mwrap/box2d-physics",
     "tests/members/mwrap/mimalloc-heap",
     "tests/members/mwrap/mysql-client",
+    "tests/members/mwrap/mysql-session",
     "tests/members/mwrap/zlib-compress",
     "tests/members/mwrap/zstd-squeeze",
     "tests/members/mwrap/xz-pack",

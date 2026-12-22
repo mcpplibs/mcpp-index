@@ -208,7 +208,12 @@ linux	vulkan-hpp-module	100
 linux	websocket-tls	167
 linux	wuffs-decode	93
 linux	xxhash-digest	158
-# mysql-client has not been measured: the client library alone, twice.
+# mysql-client and mysql-session have not been measured. mysql-client: the
+# client library alone, twice. mysql-session: compat mysql-connector-cpp's 881s, twice
+# (the member, then its installed template check).
 linux	mysql-client	300
+linux	mysql-session	1700
 macos	mysql-client	300
+macos	mysql-session	1700
 windows	mysql-client	300
+windows	mysql-session	1700

@@ -15,6 +15,7 @@
 
 ### Added
 
+- **mcpplibs.mwrap.mysql_connector_cpp 26.7.0：MySQL Connector/C++ 的 C++23 模块封装。** `import mcpplibs.mwrap.mysql_connector_cpp;` 给出 X DevAPI、其 C API 与宏常量，`jdbc` 特性加 JDBC；链接的是 `compat.mysql-connector-cpp` 26.7.0。Linux 上需要 glibc。
 - **mcpplibs.mwrap.libmysqlclient 8.4.6：MySQL C API 的 C++23 模块封装。** `import mcpplibs.mwrap.libmysqlclient;` 给出客户端库头文件的全部声明与宏常量；链接的是 `wellwei.libmysqlclient` 8.4.6，与 `compat.mysql-connector-cpp` 的 JDBC 共用一份客户端。Linux 上需要 glibc。
 - **openkal-platform 0.33.9：openkal-windows 0.24.5 与 openkal-llvm-runtime 0.22.3。** 镜像在 Windows 上建立的符号链接不受 259 个字符的限制，向控制台的一次写入不论多长都完整显示；卷下名字的根是该卷及其根目录。平台自身的源码与其余成员同 0.33.8。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 e0501e66…，已读回）。openkal-org/openkal-platform#11。
 - **openkal-windows 0.24.5：向控制台的一次写入不论多长都完整显示。** 文本此前以 4096 字节一段转换进 2048 个字符，更长的一段被整体拒绝，带颜色的帮助页因此没有任何输出（openxlings/xlings#794）。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 2032ce98…，已读回）。

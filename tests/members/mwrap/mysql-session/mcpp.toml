@@ -1,0 +1,7 @@
+[package]
+name = "mysql-session"
+version = "26.7.0"
+description = "Consume the MySQL Connector/C++ wrapper: X DevAPI values and documents, the C API, the macro constants and the JDBC driver, through the modules alone"
+
+[dependencies]
+mcpplibs.mwrap.mysql_connector_cpp = { version = "26.7.0", features = ["jdbc"] }
