@@ -20,27 +20,27 @@ version = "0.1.0"
 
 # The specification is chosen for the whole graph: a patch release (openkal
 # clause 8) is consumed by implementations written against an earlier patch of
-# its minor version, which is what a candidate for it measures here. 0.27.1: the
-# converged surface (openkal docs/migration/0.27.md), which the family's
-# implementations from openkal-linux 0.28.1, openkal-macos 0.25.1 and
-# openkal-windows 0.24.1 name as ^0.27.1. A candidate of one of them is measured
-# over it; one of the 0.26 family names ^0.26 and cannot be built with it, so the
+# its minor version, which is what a candidate for it measures here. 0.27.2: the
+# processor time of a unit and its limit, which the family's implementations from
+# openkal-linux 0.28.6, openkal-macos 0.25.2 and openkal-windows 0.24.3 name as
+# ^0.27.2 and do not compile without. A candidate of one of them is measured over
+# it; one that names an earlier minor version cannot be built with it, so the
 # family moves here as a whole. A candidate of the specification replaces this
 # version with its own.
 [dependencies]
-mcpplibs.openkal = { version = "0.27.1", override = true }
+mcpplibs.openkal = { version = "0.27.2", override = true }
 
 [target.'cfg(os = "linux")'.dependencies.mcpplibs]
-openkal-linux = "0.28.1"
+openkal-linux = "0.28.6"
 
 [target.'cfg(os = "macos")'.dependencies.mcpplibs]
-openkal-macos = "0.25.1"
+openkal-macos = "0.25.2"
 
 [target.'cfg(windows)'.dependencies.mcpplibs]
-openkal-windows = "0.24.1"
+openkal-windows = "0.24.5"
 
 [target.'cfg(all(os = "linux", env = "musl"))'.dependencies.mcpplibs]
-openkal-llvm-runtime = "0.22.2"
+openkal-llvm-runtime = "0.22.3"
 
 [target.'cfg(arch = "wasm32")'.dependencies.mcpplibs]
 openkal-emscripten = "0.16.0"
