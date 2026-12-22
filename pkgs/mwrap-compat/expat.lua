@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.expat — Expat, built from source.
 --
 -- The stream-oriented XML parser. It is in this index because
@@ -59,6 +62,8 @@ package = {
                 sha256 = "354552544b8f99012e5062f7d570ec77f14b412a3ff5c7d8d0dae62c0d217c30",
             },
         },
+        macosx  = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {
@@ -75,10 +80,14 @@ package = {
         -- `#include "expat_config.h"`, and generating it into `lib/` (rather
         -- than the top level, where upstream puts it behind a `-I..`) means the
         -- quote-form lookup finds it in its own directory.
-        cflags = {
-            "-D_GNU_SOURCE",
-            "-fPIC",
+        cflags = { "-DXML_STATIC" },
+        features = {
+            ["default"] = { implies = { "static" } },
+            ["static"]  = { defines = { "XML_STATIC" } },
         },
+        linux   = { cflags = { "-D_GNU_SOURCE", "-fPIC" } },
+        macosx  = { cflags = { "-fPIC" } },
+        windows = { cflags = { "-D_CRT_SECURE_NO_WARNINGS" } },
 
         sources = {
             "lib/xmlparse.c",
@@ -130,6 +139,34 @@ package = {
 /* 1234 = LILENDIAN, 4321 = BIGENDIAN */
 #define BYTEORDER 1234
 
+#if defined(__APPLE__)
+#define HAVE_ARC4RANDOM 1
+#define HAVE_ARC4RANDOM_BUF 1
+#define HAVE_DLFCN_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_GETPAGESIZE 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_MMAP 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRINGS_H 1
+#define HAVE_STRING_H 1
+#define HAVE_SYS_PARAM_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_UNISTD_H 1
+#define XML_DEV_URANDOM 1
+#elif defined(_WIN32)
+#define HAVE_FCNTL_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#else
 /* Define to 1 if you have the `arc4random' function. */
 /* #undef HAVE_ARC4RANDOM */
 
@@ -200,6 +237,10 @@ package = {
 /* Define to 1 if you have the <unistd.h> header file. */
 #define HAVE_UNISTD_H 1
 
+/* Define to include code reading entropy from `/dev/urandom'. */
+#define XML_DEV_URANDOM 1
+#endif
+
 /* Define to the sub-directory where libtool stores uninstalled libraries. */
 
 /* Name of package */
@@ -243,9 +284,6 @@ package = {
 /* Define to specify how much context to retain around the current parse
    point, 0 to disable. */
 #define XML_CONTEXT_BYTES 1024
-
-/* Define to include code reading entropy from `/dev/urandom'. */
-#define XML_DEV_URANDOM 1
 
 /* Define to make parameter entity parsing functionality available. */
 #define XML_DTD 1

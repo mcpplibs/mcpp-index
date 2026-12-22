@@ -1,8 +1,13 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.libgit2 — libgit2 1.9.7 static C library (GPL-2.0-only WITH GCC-exception-2.0 / linking exception).
 --
--- Form B source-built package compiling libgit2 core + util + bundled
--- llhttp / xdiff / pcre2 against `compat.zlib` (all platforms) and:
---   * linux   — `compat.mbedtls` (`GIT_MBEDTLS=1`, default cert bundle `/etc/ssl/certs/ca-certificates.crt`)
+-- Form B source-built package compiling libgit2 core + util + its xdiff against `compat.zlib`, `compat.llhttp` and
+-- `compat.pcre2` (all platforms). The copies of llhttp and PCRE2 that libgit2 carries are not built: a program that
+-- also uses `compat.pcre2` (glib) or `compat.llhttp` stopped at `duplicate symbol: pcre2_maketables_free_8`.
+--   * linux, openkal — `compat.mbedtls` (`GIT_MBEDTLS=1`, default cert bundle `/etc/ssl/certs/ca-certificates.crt`;
+--     a program states another one with `git_libgit2_opts(GIT_OPT_SET_SSL_CERT_LOCATIONS, file, dir)`)
 --   * macosx  — Apple `SecureTransport` (`Security.framework`, `CoreFoundation.framework`, `-liconv`)
 --   * windows — Windows `WinHTTP` (`winhttp`, `urlmon`, `rpcrt4`, `crypt32`, `ole32`, `ws2_32`, `advapi32`, `secur32`)
 --
@@ -19,13 +24,6 @@ package = {
     repo        = "https://github.com/libgit2/libgit2",
     type        = "package",
 
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/libgit2/libgit2/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
-
     xpm = {
         linux = {
             ["1.9.7"] = {
@@ -35,7 +33,9 @@ package = {
                 },
                 sha256 = "1a4fbe7589e814777ae76b64734ad80f4ecad22cd33a22682a2aaea4ae5375e7",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: openkal; compat.llhttp and compat.pcre2 in place of the carried copies.
+                -- 3: compat.pcre2 on macOS and Windows too; Windows system libraries by name, for cl.exe.
+                revision = 3,
             },
         },
         macosx = { ref = "linux" },
@@ -102,39 +102,11 @@ package = {
 #define GIT_MBEDTLS 1
 #endif
 
-#define GIT_REGEX_BUILTIN 1
-#define GIT_HTTPPARSER_BUILTIN 1
+#define GIT_REGEX_PCRE2 1
+#define GIT_HTTPPARSER_LLHTTP 1
 #define GIT_SHA1_COLLISIONDETECT 1
 #define GIT_SHA256_BUILTIN 1
 #define GIT_COMPRESSION_ZLIB 1
-
-#endif
-]==],
-            ["mcpp_generated/pcre2/config.h"] = [==[
-#ifndef PCRE2_CONFIG_H_MCPP_GUARD
-#define PCRE2_CONFIG_H_MCPP_GUARD
-
-#define HAVE_ASSERT_H 1
-#define HAVE_DIRENT_H 1
-#define HAVE_SYS_STAT_H 1
-#define HAVE_SYS_TYPES_H 1
-#if !defined(_WIN32)
-#define HAVE_UNISTD_H 1
-#else
-#define HAVE_WINDOWS_H 1
-#endif
-
-#define SUPPORT_PCRE2_8 1
-#define SUPPORT_UNICODE 1
-#define LINK_SIZE 2
-#define HEAP_LIMIT 20000000
-#define MATCH_LIMIT 10000000
-#define MATCH_LIMIT_DEPTH MATCH_LIMIT
-#define MAX_VARLOOKBEHIND 255
-#define NEWLINE_DEFAULT 2
-#define PARENS_NEST_LIMIT 250
-#define MAX_NAME_SIZE 128
-#define MAX_NAME_COUNT 10000
 
 #endif
 ]==],
@@ -151,59 +123,65 @@ package = {
             "*/src/util/hash/sha1dc/*.c",
             "*/src/util/hash/builtin.c",
             "*/src/util/hash/rfc6234/*.c",
-            "*/deps/llhttp/*.c",
             "*/deps/xdiff/*.c",
-            "*/deps/pcre2/*.c",
-            "!*/deps/pcre2/pcre2_fuzzsupport.c",
         },
 
         linux = {
             sources = { "*/src/util/unix/*.c" },
             include_dirs = {
                 "mcpp_generated/gen_headers",
-                "mcpp_generated/pcre2",
                 "*/src/libgit2",
                 "*/src/util",
-                "*/deps/llhttp",
                 "*/deps/xdiff",
-                "*/deps/pcre2",
             },
             private_include_dirs = {
                 "mcpp_generated/gen_headers",
-                "mcpp_generated/pcre2",
                 "*/src/libgit2",
                 "*/src/util",
-                "*/deps/llhttp",
                 "*/deps/xdiff",
-                "*/deps/pcre2",
             },
             cflags  = { "-D_GNU_SOURCE", "-DGIT_DEFAULT_CERT_LOCATION=\\\"/etc/ssl/certs/ca-certificates.crt\\\"" },
-            deps    = { ["compat.zlib"] = "1.3.2", ["compat.mbedtls"] = "3.6.8" },
+            deps    = { ["compat.zlib"] = "^1.3.2", ["compat.mbedtls"] = "^3.6.8", ["compat.llhttp"] = "^9.5.0", ["compat.pcre2"] = "^10.44" },
             ldflags = { "-lpthread" },
+        },
+
+        -- An ok image (openkal SPEC 12) reads its own block, and the `linux` one when a package has none.
+        -- openkal-musl supplies the same POSIX surface with its threads in the C library, and ships no
+        -- libpthread archive: `-lpthread` stopped the link with `unable to find library -lpthread`.
+        openkal = {
+            sources = { "*/src/util/unix/*.c" },
+            include_dirs = {
+                "mcpp_generated/gen_headers",
+                "*/src/libgit2",
+                "*/src/util",
+                "*/deps/xdiff",
+            },
+            private_include_dirs = {
+                "mcpp_generated/gen_headers",
+                "*/src/libgit2",
+                "*/src/util",
+                "*/deps/xdiff",
+            },
+            cflags  = { "-D_GNU_SOURCE", "-DGIT_DEFAULT_CERT_LOCATION=\\\"/etc/ssl/certs/ca-certificates.crt\\\"" },
+            deps    = { ["compat.zlib"] = "^1.3.2", ["compat.mbedtls"] = "^3.6.8", ["compat.llhttp"] = "^9.5.0", ["compat.pcre2"] = "^10.44" },
         },
 
         macosx = {
             sources = { "*/src/util/unix/*.c" },
             include_dirs = {
                 "mcpp_generated/gen_headers",
-                "mcpp_generated/pcre2",
                 "*/src/libgit2",
                 "*/src/util",
-                "*/deps/llhttp",
                 "*/deps/xdiff",
-                "*/deps/pcre2",
             },
             private_include_dirs = {
                 "mcpp_generated/gen_headers",
-                "mcpp_generated/pcre2",
                 "*/src/libgit2",
                 "*/src/util",
-                "*/deps/llhttp",
                 "*/deps/xdiff",
-                "*/deps/pcre2",
             },
             cflags  = { "-D_DARWIN_C_SOURCE", "-Wno-deprecated-declarations" },
-            deps    = { ["compat.zlib"] = "1.3.2" },
+            deps    = { ["compat.zlib"] = "^1.3.2", ["compat.llhttp"] = "^9.5.0", ["compat.pcre2"] = "^10.44" },
             ldflags = { "-lpthread", "-liconv", "-framework", "CoreFoundation", "-framework", "Security" },
         },
 
@@ -214,25 +192,19 @@ package = {
             },
             include_dirs = {
                 "mcpp_generated/gen_headers",
-                "mcpp_generated/pcre2",
                 "*/src/libgit2",
                 "*/src/util",
-                "*/deps/llhttp",
                 "*/deps/xdiff",
-                "*/deps/pcre2",
             },
             private_include_dirs = {
                 "mcpp_generated/gen_headers",
-                "mcpp_generated/pcre2",
                 "*/src/libgit2",
                 "*/src/util",
-                "*/deps/llhttp",
                 "*/deps/xdiff",
-                "*/deps/pcre2",
             },
             cflags  = { "-DWIN32_LEAN_AND_MEAN", "-DNOMINMAX", "-D_CRT_SECURE_NO_WARNINGS", "-D_CRT_NONSTDC_NO_DEPRECATE" },
-            deps    = { ["compat.zlib"] = "1.3.2" },
-            ldflags = { "-lwinhttp", "-lurlmon", "-lrpcrt4", "-lcrypt32", "-lole32", "-lws2_32", "-ladvapi32", "-lsecur32" },
+            deps    = { ["compat.zlib"] = "^1.3.2", ["compat.llhttp"] = "^9.5.0", ["compat.pcre2"] = "^10.44" },
+            runtime = { libraries = { "winhttp", "urlmon", "rpcrt4", "crypt32", "ole32", "ws2_32", "advapi32", "secur32" } },
         },
 
         targets = { git2 = { kind = "lib" } },

@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.re2 — RE2, Google's linear-time regular expression engine.
 --
 -- Shape A (C++ source compat): no configure step, no code generation, no
@@ -68,7 +71,7 @@ package = {
         targets = { ["re2"] = { kind = "lib" } },
         deps    = { },
 
-        linux   = { ldflags = { "-lpthread" } },
+        target_cfg = { ["cfg(all(linux, not(env = \"android\")))"] = { ldflags = { "-lpthread" } } },
         -- macOS: libSystem carries pthread.
         windows = {
             -- RE2's util/mutex.h includes <windows.h>, whose min/max

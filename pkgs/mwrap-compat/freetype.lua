@@ -122,7 +122,7 @@ package = {
             "*/src/winfonts/winfnt.c",
         },
         targets = { ["freetype"] = { kind = "lib" } },
-        deps    = { ["compat.libpng"] = "1.6.43" },
+        deps    = { ["compat.libpng"] = "^1.6.43" },
         -- Only the FT_* configuration defines are portable. `cl` accepts -D, so
         -- these reach MSVC unchanged; a -W switch does not -- see below.
         cflags  = { "-DFT2_BUILD_LIBRARY", "-DFT_DISABLE_ZLIB", "-DFT_DISABLE_BZIP2", "-DFT_DISABLE_HARFBUZZ", "-DFT_DISABLE_BROTLI" },

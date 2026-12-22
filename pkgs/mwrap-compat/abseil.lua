@@ -159,7 +159,7 @@ package = {
             cxxflags = { "-DNOMINMAX", "-DWIN32_LEAN_AND_MEAN", "-D_CRT_SECURE_NO_WARNINGS" },
             -- absl/base/CMakeLists.txt links -ladvapi32 for the Windows
             -- entropy/thread-identity paths.
-            ldflags  = { "-ladvapi32" },
+            runtime  = { libraries = { "advapi32" } },
         },
     },
 }

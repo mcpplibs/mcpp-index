@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.libudev — libudev-zero 1.0.5, a libudev without systemd.
 --
 -- `libinput` needs libudev to enumerate input devices and to hear about
@@ -61,6 +64,7 @@ package = {
     },
 
     mcpp = {
+        license_files = { "*/LICENSE" },
         language   = "c++23",
         import_std = false,
         c_standard = "c11",

@@ -25,8 +25,13 @@ package = {
     xpm = {
         linux = {
             ["2.0.1"] = {
-                url    = "https://github.com/AngusJohnson/Clipper2/archive/refs/tags/Clipper2_2.0.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/AngusJohnson/Clipper2/archive/refs/tags/Clipper2_2.0.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/clipper2/releases/download/2.0.1/clipper2-2.0.1.tar.gz",
+                },
                 sha256 = "2a3693aceab4aed3e39b743e038d87701acc53cf05ed7b2013aab3e0aec5287e",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -1,6 +1,5 @@
 # Written by tools/compat_index.py sync (mcpplibs/mwrap). Do not edit.
 source      = "mcpplibs/mwrap"
-version     = "2026.12.21.2"
-files       = 75
-tree_sha256 = "749b221775d8d01277e2ec53e43a9932ddc9b0c3ad326aa235bd6a91dfe25d90"
-hotfix      = "glx-runtime takes the libraries from the payloads of its stack where the SubOS view has none (mcpp#1115); the same change is in mcpplibs/mwrap"
+version     = "2026.12.22.1"
+files       = 117
+tree_sha256 = "722c829d47d87aef866fec86189a944297e53d923b3f0510b41e314d55f664e9"

@@ -67,7 +67,7 @@ package = {
         -- __unix__ is simply present there to begin with; the `target_cfg` is
         -- withdrawn rather than reproduced.
         windows = {
-            ldflags = { "-lbcrypt" },
+            runtime = { libraries = { "bcrypt" } },
         },
     },
 }

@@ -24,8 +24,13 @@ package = {
     xpm = {
         linux = {
             ["9.5.0"] = {
-                url    = "https://github.com/nodejs/llhttp/archive/refs/tags/release/v9.5.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/nodejs/llhttp/archive/refs/tags/release/v9.5.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/llhttp/releases/download/9.5.0/llhttp-9.5.0.tar.gz",
+                },
                 sha256 = "956d68fbe263eecd774aadc4e8880fdb380526f712745ab4ee1402d251a3b362",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

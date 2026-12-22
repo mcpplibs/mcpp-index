@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.simdjson — Parsing gigabytes of JSON per second.
 -- Uses upstream's official singleheader amalgamation (`singleheader/simdjson.h`
 -- and `singleheader/simdjson.cpp`) so `include_dirs` exposes only `<simdjson.h>`
@@ -21,13 +24,6 @@ package = {
     licenses    = {"Apache-2.0", "MIT"},
     repo        = "https://github.com/simdjson/simdjson",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/simdjson/simdjson/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {

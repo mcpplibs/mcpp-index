@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.oniguruma — Oniguruma 6.9.10 regular expression C library (BSD-2-Clause).
 --
 -- Form B source-built package compiling the core engine and built-in character encodings.
@@ -14,13 +17,6 @@ package = {
     licenses    = { "BSD-2-Clause" },
     repo        = "https://github.com/kkos/oniguruma",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/kkos/oniguruma/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {

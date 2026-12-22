@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.libuv — libuv 1.48.0, multi-platform async I/O library.
 --
 -- Shape A (C-source compat): the exact per-OS source sets from upstream's own
@@ -25,13 +28,6 @@ package = {
     licenses    = {"MIT"},
     repo        = "https://github.com/libuv/libuv",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/libuv/libuv/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {
@@ -68,6 +64,8 @@ package = {
 
         -- Linux: 18 unix TUs + proctitle.c + the linux block. Defines and link
         -- libs mirror upstream CMakeLists' Linux block.
+        -- Android has no libpthread or librt: its bionic libc carries them.
+        target_cfg = { ["cfg(all(linux, not(env = \"android\")))"] = { ldflags = { "-lpthread", "-lrt" } } },
         linux = {
             sources = {
                 "*/src/unix/async.c", "*/src/unix/core.c", "*/src/unix/dl.c",
@@ -81,7 +79,7 @@ package = {
                 "*/src/unix/random-getrandom.c", "*/src/unix/random-sysctl-linux.c",
             },
             cflags  = { "-D_FILE_OFFSET_BITS=64", "-D_LARGEFILE_SOURCE", "-D_GNU_SOURCE", "-D_POSIX_C_SOURCE=200112" },
-            ldflags = { "-lpthread", "-ldl", "-lrt" },
+            ldflags = { "-ldl" },
         },
 
         -- macOS: 18 unix TUs + proctitle + the APPLE-or-BSD extras + darwin set.
@@ -117,7 +115,7 @@ package = {
             cflags  = { "-DWIN32_LEAN_AND_MEAN", "-D_WIN32_WINNT=0x0602", "-D_CRT_DECLARE_NONSTDC_NAMES=0", "-DNDEBUG" },
             -- libuv 1.53 uses WaitOnAddress/WakeByAddressSingle; match its
             -- upstream synchronization.lib dependency. Also safe for 1.48.
-            ldflags = { "-lpsapi", "-luser32", "-ladvapi32", "-liphlpapi", "-luserenv", "-lws2_32", "-ldbghelp", "-lole32", "-lshell32", "-lsynchronization" },
+            runtime = { libraries = { "psapi", "user32", "advapi32", "iphlpapi", "userenv", "ws2_32", "dbghelp", "ole32", "shell32", "synchronization" } },
         },
     },
 }

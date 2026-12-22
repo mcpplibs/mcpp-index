@@ -1,6 +1,9 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- Form B pure-C in-graph source build for libssh2 (SSH2 client library).
 --
--- Uses `compat.mbedtls@3.6.8` (`LIBSSH2_MBEDTLS`) and `compat.zlib@1.3.2`
+-- Uses `compat.mbedtls@3.6.8` (`LIBSSH2_MBEDTLS`) and `compat.zlib` (1.3.2 or a later 1.x)
 -- (`LIBSSH2_HAVE_ZLIB`, gated behind the `zlib` default feature) so the entire
 -- dependency closure builds natively inside mcpp's build graph with zero
 -- `install()` hooks or host-coupled `platform-sdk` — supporting Linux glibc,
@@ -22,17 +25,13 @@ package = {
     repo        = "https://github.com/libssh2/libssh2",
     type        = "package",
 
-    extensions = {
-        autoupdate = {
-            tag = "libssh2-${version}",
-            url = "https://github.com/libssh2/libssh2/releases/download/${tag}/libssh2-${version}.tar.gz",
-        },
-    },
-
     xpm = {
         linux = {
             ["1.11.1"] = {
-                url    = "https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/libssh2-1.11.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/libssh2-1.11.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/libssh2/releases/download/1.11.1/libssh2-1.11.1.tar.gz",
+                },
                 sha256 = "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
             },
         },
@@ -116,12 +115,12 @@ package = {
             ["default"] = { implies = { "zlib" } },
             ["zlib"]    = {
                 defines = { "LIBSSH2_HAVE_ZLIB" },
-                deps    = { ["compat.zlib"] = "1.3.2" },
+                deps    = { ["compat.zlib"] = "^1.3.2" },
             },
         },
         targets       = { ["libssh2"] = { kind = "lib" } },
         deps          = {
-            ["compat.mbedtls"] = "3.6.8",
+            ["compat.mbedtls"] = "^3.6.8",
         },
 
         linux = {
@@ -132,7 +131,7 @@ package = {
         },
         windows = {
             cflags  = { "-DWIN32_LEAN_AND_MEAN", "-D_CRT_SECURE_NO_WARNINGS" },
-            ldflags = { "-lws2_32", "-lbcrypt", "-luser32" },
+            runtime = { libraries = { "ws2_32", "bcrypt", "user32" } },
         },
     },
 }
