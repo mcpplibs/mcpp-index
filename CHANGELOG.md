@@ -15,6 +15,7 @@
 
 ### Added
 
+- **openkal-platform 0.33.10：openkal-image 0.8.6。** 以 ok 镜像运行的程序收到 Ctrl-C 时，运行器不再向终端写出各任务所在的调用。其余成员同 0.33.9。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 1700a158…，已读回）。openkal-org/openkal-platform#12。
 - **mcpplibs.mwrap.mysql-connector-cpp 26.7.0.1：MySQL Connector/C++ 的 C++23 模块封装。** `import mcpplibs.mwrap.mysql_connector_cpp;` 给出 X DevAPI、其 C API 与宏常量，`jdbc` 特性加 JDBC；链接的是 `compat.mysql-connector-cpp` 26.7.0。Linux 上需要 glibc。
 - **mcpplibs.mwrap.libmysqlclient 8.4.6：MySQL C API 的 C++23 模块封装。** `import mcpplibs.mwrap.libmysqlclient;` 给出客户端库头文件的全部声明与宏常量；链接的是 `wellwei.libmysqlclient` 8.4.6，与 `compat.mysql-connector-cpp` 的 JDBC 共用一份客户端。Linux 上需要 glibc。
 - **openkal-image 0.8.6：openkal-ld、openkal-run、openkal-tools、openkal-bind。** 以镜像发布的程序收到 Ctrl-C 时，运行器不再向终端写出各任务所在的调用：接管了结束请求的镜像先收到请求，一秒后仍在运行才写出记录；错误流是终端时不写。此前每个任务一行，留在程序已无法收回的进度显示之下（openkal-org/openkal-image#10）。CN 是 mcpp-res/openkal-image 的同一字节（sha256 49fb1a8d…，已读回）。
