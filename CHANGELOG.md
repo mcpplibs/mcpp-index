@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-windows 0.24.5：向控制台的一次写入不论多长都完整显示。** 文本此前以 4096 字节一段转换进 2048 个字符，更长的一段被整体拒绝，带颜色的帮助页因此没有任何输出（openxlings/xlings#794）。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 2032ce98…，已读回）。
 - **mcpplibs.tinyhttps 0.3.8：找到 openSUSE 与 SLE 的信任根。** 它们位于 `/etc/ssl/ca-bundle.pem`，此前没有尝试，这些系统上未设 `SSL_CERT_FILE` 时全部 HTTPS 请求失败；新增 `ca_bundle_paths(prefix)` 按顺序列出尝试的文件。CN 是 mcpp-res/tinyhttps 的同一字节（sha256 c4e66b4c…，已读回）。
 - **openkal-windows 0.24.4：符号链接的路径不受 259 个字符的限制。** `CreateSymbolicLinkW` 此前收到由系统解析的名字，达到 260 个字符时以「No such file or directory」拒绝；现在以 `\\?\` 前缀给出。含这类链接的归档（`compat.openmp` 的 llvm-project）因此能在较长的目录下解开。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 00112918…，已读回）。
 - **mtest 0.11.7（mtest、mcpplibs.mtest.capi / doctest / gtest / manifest）。** 以 Emscripten 的 Asyncify 链接、用例里有等待的程序，失败后以自己的状态结束（此前 `main` 的返回值无人接收，失败也以 0 退出）；`mtest/main` 与各适配器的程序改用 `exit` 结束，自带 `main` 的程序写 `std::exit(mcpplibs::mtest::run(argc, argv));`。CN 镜像是 mcpp-res/mtest 的 v0.11.7 release 资产（与 GitHub 归档同一字节，sha256 a2098a81…）。
