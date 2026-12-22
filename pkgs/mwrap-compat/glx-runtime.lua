@@ -47,7 +47,10 @@ package = {
             -- which does not use it. That costs a consumer still pinned there
             -- a download it will not read, and the alternative -- deleting the
             -- published version -- would break them outright.
-            deps = { runtime = { "xim:graphics" } },
+            --
+            -- `xim:graphics` is the stack. The four beside it are its members whose files this package links: a
+            -- dependency's directory can be asked for only where the dependency is declared (candidate_dirs).
+            deps = { runtime = { "xim:graphics", "xim:libglvnd", "xim:mesa", "xim:nvidia-gl-host-link", "xim:wsl-gl-host-link" } },
             -- 2026.09.10: the farm answers for what its own members need.
             -- Nothing new is taken from the host: a soname a member needs is
             -- filled from an installed payload, and otherwise recorded as a
@@ -142,11 +145,16 @@ end
 
 -- Where to take the GL libraries from.
 --
--- The SUBOS VIEW (`<subos>/lib`), not a payload directory. A payload path pins
+-- The SUBOS VIEW (`<subos>/lib`) where it has them. A payload path pins
 -- a version, so a consumer's recorded RUNPATH would name mesa 25.0.7.1 forever
 -- and stop resolving the day it is upgraded; the view is the stable
 -- indirection -- the role /run/opengl-driver plays on NixOS. xlings repoints
 -- it as the active version changes and this package needs no new release.
+--
+-- The stack's own PAYLOADS where it does not. mcpp installs into the store of
+-- an xlings home its user has and leaves that home's SubOS as it is: the stack
+-- is installed, and nothing of it is in the view (mcpp#1115). Before this, the
+-- package could not be installed there.
 --
 -- The view also carries libc.so.6, crt1.o and the rest of the C runtime, and
 -- those must NEVER reach a consumer's RUNPATH: the consumer runs under mcpp's
@@ -176,7 +184,13 @@ local function candidate_dirs()
         add(dir)
     end
 
-    add(path.join(system.subos_sysrootdir(), "lib"))
+    -- In the order of `link_runtime_libs`, where a later directory's file takes the place of an earlier one's.
+    for _, name in ipairs({ "xim:libglvnd", "xim:mesa", "xim:nvidia-gl-host-link", "xim:wsl-gl-host-link" }) do
+        local payload = pkginfo.dep_install_dir(name)
+        if payload then add(path.join(payload, "lib")) end
+    end
+    local view = system.subos_sysrootdir()
+    if view then add(path.join(view, "lib")) end
     return out
 end
 
@@ -464,9 +478,8 @@ local function link_runtime_libs(outdir)
 
     for name, _ in pairs(required) do
         if not os.isfile(path.join(outdir, name)) then
-            log.error("%s is not in this subos. The GL runtime comes from "
-                      .. "`xim:graphics`; if it is declared and this still "
-                      .. "fires, the stack did not finish installing", name)
+            log.error("%s is neither in the payloads of `xim:graphics` nor in "
+                      .. "this subos: the stack did not finish installing", name)
             return false
         end
     end

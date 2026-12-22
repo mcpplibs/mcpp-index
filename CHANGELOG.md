@@ -275,6 +275,7 @@
 
 ### Fixed
 
+- **compat.glx-runtime 与 compat.libgbm：在与 xlings 共用的 home 中可以安装。** 安装钩子此前只从 SubOS 的视图取用 GL、GBM 的库；mcpp 使用机器上已有的 xlings 时只向其存储安装，不改动该 home 的 SubOS，视图中没有这些库，钩子以「libGL.so.1 is not in this subos」失败（mcpp-community/mcpp#1115）。现在取用已声明依赖的载荷目录；视图中有同名文件时仍以视图为准（glx-runtime），载荷目录不可得时退回视图（libgbm）。版本不变：此前安装成功的机器上内容相同。glx-runtime 的描述符归 mcpplibs/mwrap，本处为其修正的镜像（`tools/mwrap-compat/SYNC.toml` 的 `hotfix`）。
 - **compat.curand 在 LLVM 构建的程序上可加载。** `libcurand.so.10` 需要 `libgcc_s.so.1`；以 LLVM 构建的产物链接 compiler-rt 与
   libunwind，不加载它，mcpp 的运行时闭包检查拒绝该程序（`libgcc_s.so.1 not found on the search path`，linux llvm 行的
   cuda-curand 成员）。compat.curand 依赖 `xim:gcc-runtime`，并把其中的 `libgcc_s.so.1` 与 glibc 的兼容桩一同链接进库目录，

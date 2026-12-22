@@ -2,4 +2,5 @@
 source      = "mcpplibs/mwrap"
 version     = "2026.12.21.2"
 files       = 75
-tree_sha256 = "8141291d748f1a4c51e0422fcb367255061b8b2149fae1b244ca4ce9edf2f61b"
+tree_sha256 = "749b221775d8d01277e2ec53e43a9932ddc9b0c3ad326aa235bd6a91dfe25d90"
+hotfix      = "glx-runtime takes the libraries from the payloads of its stack where the SubOS view has none (mcpp#1115); the same change is in mcpplibs/mwrap"
