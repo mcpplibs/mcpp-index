@@ -285,6 +285,8 @@
 
 ### Fixed
 
+- **compat.zlib 共享形态带 SONAME `libz.so.1`（#270）。** 工程用 `linkage = "shared"` 取 `compat.zlib` 时，产出的库原先叫 `libcompat_zlib.so` 且没有 SONAME，而预构建库（libgio、libpng 等）要的是 `libz.so.1`：进程里于是有两份 zlib，带版本的引用还会绑到无版本的定义（实测：`libpng16` 经 `dlopen` 载入后，进程映射了 `libcompat_zlib.so` 与 `xim-x-zlib/1.3.1/lib/libz.so.1.3.1` 两个文件）。现在 `targets = { zlib = { kind = "lib", soname = "libz.so.1" } }`：共享形态的库带 SONAME `libz.so.1`，同名别名放在可执行文件旁，同一情形下进程只映射工程自己的那一份。issue 里担心的 `$ORIGIN` 与依赖包 `runtime_search_dirs` 的次序已实测：RPATH 里 `$ORIGIN` 在 `subos/default/lib` 之前，工程的赢。前置条件早已满足：索引的 `min_mcpp` 是 2026.9.18.3，高于该键被静态目标接受的 2026.8.28.2。新增 `tests/members/zlib-shared`（Linux）：`dlopen("libz.so.1", RTLD_NOLOAD)` 必须已载入且就是本程序调用的 zlib；在没有 SONAME 的描述符上该测试失败。静态（默认）形态不变。
+
 - **compat.glx-runtime 与 compat.libgbm：在与 xlings 共用的 home 中可以安装。** 安装钩子此前只从 SubOS 的视图取用 GL、GBM 的库；mcpp 使用机器上已有的 xlings 时只向其存储安装，不改动该 home 的 SubOS，视图中没有这些库，钩子以「libGL.so.1 is not in this subos」失败（mcpp-community/mcpp#1115）。现在取用已声明依赖的载荷目录；视图中有同名文件时仍以视图为准（glx-runtime），载荷目录不可得时退回视图（libgbm）。版本不变：此前安装成功的机器上内容相同。glx-runtime 的描述符归 mcpplibs/mwrap，本处为其修正的镜像（`tools/mwrap-compat/SYNC.toml` 的 `hotfix`）。
 - **compat.curand 在 LLVM 构建的程序上可加载。** `libcurand.so.10` 需要 `libgcc_s.so.1`；以 LLVM 构建的产物链接 compiler-rt 与
   libunwind，不加载它，mcpp 的运行时闭包检查拒绝该程序（`libgcc_s.so.1 not found on the search path`，linux llvm 行的

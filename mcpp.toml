@@ -337,6 +337,7 @@ members = [
     "tests/members/yaml-cpp-v080",
     "tests/members/yyjson",
     "tests/members/zlib",
+    "tests/members/zlib-shared",
     "tests/members/zlib-ng",
     "tests/members/magic_enum",
     "tests/members/mimalloc",
