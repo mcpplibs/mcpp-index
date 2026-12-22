@@ -1,0 +1,39 @@
+# compat.openssl test project — the dedicated member that validates the
+# from-source OpenSSL build (static libssl.a + libcrypto.a + headers on
+# linux/macOS; libssl.lib + libcrypto.lib on Windows).
+#
+# It inherits the workspace-root `compat` redirect, so the descriptor in THIS
+# checkout is what gets built and linked. tests/members/asio-ssl covers the
+# other direction — the same package pulled in as asio's `ssl` feature dep —
+# and this member is what isolates a failure to openssl itself rather than to
+# the feature wiring around it.
+#
+# All three platforms: the package is source that mcpp compiles in this build
+# (see the descriptor's header). The member
+# declares the dependency and HAVE_OPENSSL on every platform, so the test is a
+# real test everywhere — not a no-op main() on windows.
+[package]
+name    = "openssl-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+openssl = "3.5.9"
+
+[target.'cfg(linux)'.build]
+cxxflags = ["-DHAVE_OPENSSL=1"]
+
+[target.'cfg(macos)'.dependencies.compat]
+openssl = "3.5.9"
+
+[target.'cfg(macos)'.build]
+cxxflags = ["-DHAVE_OPENSSL=1"]
+
+[target.'cfg(windows)'.dependencies.compat]
+openssl = "3.5.9"
+
+[target.'cfg(windows)'.build]
+cxxflags = ["-DHAVE_OPENSSL=1"]
+
+# The candidate index: this checkout (compat.*), not the published one.
+[indices]
+compat = { path = "../../.." }

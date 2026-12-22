@@ -52,7 +52,7 @@ SURFACES = [
 #
 #   openkal-ecosystem  a package that makes up openkal (OPENKAL_FAMILY below)
 #   openkal-compat     a package whose test project was measured to RUN in an
-#                      openkal graph, by tests/openkal/compat.py, recorded in
+#                      openkal graph, by tests/standalone/openkal/compat.py, recorded in
 #                      .xpkgindex/openkal-compat.json
 #
 # `openkal-compat` is a measurement, never a declaration: a descriptor carries
@@ -71,7 +71,7 @@ _OPENKAL_RANK = {"fails": 0, "builds": 1, "runs": 2}
 # OPENKAL_LEVELS above: whether the graph worked is one axis, what it needed
 # to work is another. Measured by the same tool and recorded beside `status`
 # in the same file -- see the `posix`/`platform` table in
-# tests/openkal/compat.py's module docstring, which is the derivation this
+# tests/standalone/openkal/compat.py's module docstring, which is the derivation this
 # reads. `native` (the reduced ISO C form, no POSIX package in the graph) is
 # deliberately deferred there and has no entry here to match: a form that
 # cannot be measured gets no facet value to claim it.
@@ -375,7 +375,7 @@ class McppPlugin(Plugin):
         and runs — the detail page can show real usage instead of a snippet
         written for the website.
         """
-        for toml_path in sorted(glob.glob(os.path.join(self.root, "tests", "examples",
+        for toml_path in sorted(glob.glob(os.path.join(self.root, "tests", "members",
                                                        "*", "mcpp.toml"))):
             data = _read_toml(toml_path)
             # Dependencies are often platform-gated —
@@ -794,9 +794,9 @@ class McppPlugin(Plugin):
                             "来自本仓库自己的测试项目 —— CI 真的编译并运行过,不是为了网站写的。",
                             "來自本倉庫自己的測試專案 —— CI 真的編譯並執行過,不是為了網站寫的。"),
                         "source": _t(
-                            f"{example['path']} · project tests/examples/{example['project']}",
-                            f"{example['path']} · 项目 tests/examples/{example['project']}",
-                            f"{example['path']} · 專案 tests/examples/{example['project']}"),
+                            f"{example['path']} · project tests/members/{example['project']}",
+                            f"{example['path']} · 项目 tests/members/{example['project']}",
+                            f"{example['path']} · 專案 tests/members/{example['project']}"),
                     }))
 
         blocks.extend(self._openkal_blocks(pkg, ext))
@@ -904,20 +904,20 @@ class McppPlugin(Plugin):
                      " 上方徽章是所有已測目標裡最嚴格那個的結果 —— 上表列出每個目標各自的環境。") \
             if info.get("kind") else ("", "", "")
         caption = _t(
-            f"Measured {self.openkal.get('measured', '')} by tests/openkal/compat.py with "
+            f"Measured {self.openkal.get('measured', '')} by tests/standalone/openkal/compat.py with "
             f"openkal-llvm-runtime {pins.get('runtime', '')}, {pins.get('toolchain', '')}, "
             f"mcpp {pins.get('mcpp', '')}. "
             + ("The test project selects no platform dependency of its own."
                if info.get("portable", True) else
                "The test project selects platform dependencies of its own.")
             + kind_note[0],
-            f"{self.openkal.get('measured', '')} 由 tests/openkal/compat.py 测得,使用 "
+            f"{self.openkal.get('measured', '')} 由 tests/standalone/openkal/compat.py 测得,使用 "
             f"openkal-llvm-runtime {pins.get('runtime', '')}、{pins.get('toolchain', '')}、"
             f"mcpp {pins.get('mcpp', '')}。"
             + ("测试项目没有自行选择平台依赖。" if info.get("portable", True)
                else "测试项目自行选择了平台依赖。")
             + kind_note[1],
-            f"{self.openkal.get('measured', '')} 由 tests/openkal/compat.py 測得,使用 "
+            f"{self.openkal.get('measured', '')} 由 tests/standalone/openkal/compat.py 測得,使用 "
             f"openkal-llvm-runtime {pins.get('runtime', '')}、{pins.get('toolchain', '')}、"
             f"mcpp {pins.get('mcpp', '')}。"
             + ("測試專案沒有自行選擇平台相依。" if info.get("portable", True)
@@ -1072,7 +1072,7 @@ class McppPlugin(Plugin):
                               allow_fallback: bool = True) -> str:
         """Pick the line that belongs to *this* package.
 
-        One example project often covers several packages — tests/examples/
+        One example project often covers several packages — tests/members/
         archive exercises zlib, bzip2, lz4, xz and zstd together — so taking
         the first include would put `#include <bzlib.h>` on the zlib page.
         Prefer a line whose identifier matches the package name, and only

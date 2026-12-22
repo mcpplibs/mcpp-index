@@ -32,7 +32,7 @@
 --     而模块消费者不 include Asio 头文件，那个宏在它的 TU 里永远为假。
 --     就本包的配置而言判据是确定的 —— 未开启 io_uring，所以
 --     `ASIO_HAS_FILE` ⇔ Windows。跨平台消费者按 `_WIN32` 分支即可
---     (tests/examples/asio-module/tests/file.cpp 就是这么写的)。
+--     (tests/members/asio-module/tests/file.cpp 就是这么写的)。
 --
 -- 未导出的组件
 --   * SSL/TLS (`asio/ssl/*.hpp`)：需要 OpenSSL/wolfSSL 等外部依赖。

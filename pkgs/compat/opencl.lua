@@ -150,7 +150,7 @@ package = {
             -- loader enumerates `/etc/OpenCL/vendors` and `OCL_ICD_FILENAMES`
             -- through dlopen there exactly as on Linux. A macOS runner has no
             -- vendors directory and reports zero platforms, which is the
-            -- loader's own answer and what tests/examples/opencl asserts.
+            -- loader's own answer and what tests/members/opencl asserts.
             -- Apple's OpenCL framework is not involved: a program that links
             -- this package dispatches through this loader, not the framework.
             -- A STATIC library here, as compat.vulkan is on macOS: a shared

@@ -48,7 +48,7 @@
 --
 -- and runs on its built-in defaults. That is a real degradation and it is
 -- graceful: enumeration, events and gestures all work — what is lost is
--- per-model tuning. Verified in tests/examples/libinput, which passes with the
+-- per-model tuning. Verified in tests/members/libinput, which passes with the
 -- message present.
 package = {
     spec        = "1",
@@ -157,7 +157,7 @@ package = {
             -- descriptor and NOTHING CAUGHT IT: the package validated, entered
             -- the index and shipped, because no test member consumed it and a
             -- package nobody compiles cannot fail to compile. The
-            -- `tests/examples/libinput` member exists so that stays true only
+            -- `tests/members/libinput` member exists so that stays true only
             -- until someone builds it — which is what found this.
             --
             -- The three numbers are the version in `xpm` above, split. They are

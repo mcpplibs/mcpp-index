@@ -659,11 +659,11 @@ inline bool sendX11MoveResizeForWindow(W* window, int direction) {
             -- that defines main() — including every `mcpp test` TU, which means
             -- an app-main project cannot carry its own tests/. Verified: adding
             -- one yields `multiple definition of 'main'` from
-            -- glfw_app_main.cpp:398. tests/examples/eui-neo-app-main is
+            -- glfw_app_main.cpp:398. tests/members/eui-neo-app-main is
             -- structured around that constraint (no main() at all, and its
             -- opt-in window run is gated in a namespace-scope constructor
             -- because there is no main() of ours to gate it in);
-            -- tests/examples/eui-neo-window is the same UI with the feature OFF
+            -- tests/members/eui-neo-window is the same UI with the feature OFF
             -- and a hand-written loop.
             ["app-main"] = { sources = { "*/core/app/glfw_app_main.cpp" } },
             -- Same gate for the SDL2 window backend. Upstream picks between the
@@ -730,7 +730,7 @@ inline bool sendX11MoveResizeForWindow(W* window, int direction) {
             -- re-deriving which is which.
             --
             -- `_WIN32_WINNT` is for the `app-main` feature's TU, which nothing
-            -- compiled until tests/examples/eui-neo-app-main existed:
+            -- compiled until tests/members/eui-neo-app-main existed:
             -- core/app/frame_pacing.h calls CreateWaitableTimerExW, and both
             -- mingw-w64's winbase.h and the Windows SDK guard that declaration
             -- behind `#if _WIN32_WINNT >= 0x0600`. The header sets no floor of

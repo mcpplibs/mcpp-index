@@ -64,7 +64,7 @@
 -- the other unit, from a `sources` list that is just a list. mcpp orders them
 -- from the module scan: measured, one `mcpp test` produces both `vulkan.gcm`
 -- and `vulkan_video.gcm` (and, on the llvm leg, both `.pcm`), with no ordering
--- expressed here. `tests/examples/vulkan-hpp-module/tests/video.cpp` is the
+-- expressed here. `tests/members/vulkan-hpp-module/tests/video.cpp` is the
 -- regression for that — it is the only thing that fails if the second unit
 -- stops being built.
 --
@@ -110,7 +110,7 @@
 --   linux · llvm 22.1.8    both units built, both PCMs, binary runs
 --
 -- macOS and Windows take the same clang path as the llvm leg above, and their
--- RUNTIME half is already proven green by `tests/examples/vulkan`, which
+-- RUNTIME half is already proven green by `tests/members/vulkan`, which
 -- reaches the very same loader entry points this module's tests call, on all
 -- three legs.
 --

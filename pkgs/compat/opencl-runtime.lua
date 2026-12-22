@@ -26,7 +26,7 @@
 --
 -- NOTHING IS REQUIRED. A machine with no OpenCL driver is a legitimate
 -- configuration -- every CI runner in this repository is one -- and the farm
--- is then empty; the loader reports zero platforms, which `tests/examples/opencl`
+-- is then empty; the loader reports zero platforms, which `tests/members/opencl`
 -- asserts is not an error.
 package = {
     spec        = "1",

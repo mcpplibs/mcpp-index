@@ -30,7 +30,7 @@
 -- kit yet. The package is build-time development support; `xim:llvm-dev` must
 -- not enter a shipped artifact's runtime closure. `xim:libllvm@23.1.3` is the
 -- libLLVM runtime companion. macOS shares the Linux version and anchor
--- (`macosx = { ref = "linux" }`), as `tests/check_xpm_form.lua` rule 2 asks.
+-- (`macosx = { ref = "linux" }`), as `tests/lint/check_xpm_form.lua` rule 2 asks.
 --
 -- HOOK. install() uses libxpkg `fs`/`path` only (no POSIX shell: no `ln`,
 -- `find`, `io.popen`), and asserts the contract files of its platform.

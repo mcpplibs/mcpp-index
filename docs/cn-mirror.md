@@ -149,6 +149,6 @@ curl -fsSL -o cn.tar.gz -w 'CN http=%{http_code}\n' "$CN"
 
 `.github/workflows/validate.yml` sets up two checks:
 
-- `tests/check_mirror_urls.lua` inside `lint`: when a url is written as a table, both GLOBAL and CN must be present,
+- `tests/lint/check_mirror_urls.lua` inside `lint`: when a url is written as a table, both GLOBAL and CN must be present,
   and CN must point at the gitcode `mcpp-res` mirror.
 - `mirror-cn-reachable`: extracts every CN url and `curl`s them one by one; anything other than 200 fails.

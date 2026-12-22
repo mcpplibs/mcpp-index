@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **`compat.openssl`、`wellwei.libmysqlclient`、`compat.mysql-connector-cpp` 改为源码包，三个安装钩子删掉。** 归档由 mcpplibs/openssl、mcpplibs/libmysqlclient、mcpplibs/mysql-connector-cpp 发布，随使用者的工具链一起编译；使用者的 `mcpp.toml` 与代码不变。OpenSSL 四个版本都带汇编（x86_64 / aarch64 的 Linux 与 macOS），默认特性 `optimized`。已发布版本换了归档，`revision` 加一，已装过的机器重装一次。MySQL 两个包在 Linux 上需要 glibc：aarch64 的默认 gcc 是 musl 目标，用 llvm。
+- **`tests/` 按类别整理，CI 脚本移到 `tools/ci/`。** `tests/examples/` 改为 `tests/members/`，`tests/mwrap/` 改为 `tests/members/mwrap/`；逐版本工程在 `tests/standalone/versions/`，openkal 测量在 `tests/standalone/openkal/`，静态检查在 `tests/lint/`，数据表在 `tests/data/`。约定见 `tests/README.md`。在途分支需要 rebase。
+- **CI。** PR 的新提交取消旧运行；`every-listed-version` 只安装改动可能改变的版本（注释改动不安装）；gRPC 安装模板只在 gRPC / protobuf 描述符或检查脚本改动时运行；48 个安装归档检查步骤合为 `tests/data/installed-templates.tsv` 的数据行；`openssl-versions` 改为按描述符读版本的通用 `package-versions`。
+
 ### Added
 
 - **openkal-platform 0.33.9：openkal-windows 0.24.5 与 openkal-llvm-runtime 0.22.3。** 镜像在 Windows 上建立的符号链接不受 259 个字符的限制，向控制台的一次写入不论多长都完整显示；卷下名字的根是该卷及其根目录。平台自身的源码与其余成员同 0.33.8。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 e0501e66…，已读回）。openkal-org/openkal-platform#11。

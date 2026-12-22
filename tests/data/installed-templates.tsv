@@ -1,0 +1,51 @@
+# Checks of an installed archive, its default project template and, with --deploy, the relocated program.
+# tools/ci/check_installed_templates.py runs every row whose member is in this shard's selection.
+# <member>	<script of tools/ci>	<arguments after --mcpp, - for none>	<environment NAME=value, - for none>	<what it checks>
+opencv-webp	check_webp_deployment.py	-	-	Installed OpenCV WebP archive and relocated consumer
+opencv-cpu	check_installed_template.py	--package mcpplibs.mwrap.opencv --deploy	-	Installed OpenCV archive, image template and relocated deployment
+onnxruntime-cpu	check_installed_template.py	--deploy	-	Installed mwrap archive, project template and relocated deployment
+llamacpp-cpu	check_installed_template.py	--package mcpplibs.mwrap.llamacpp@b10069.2 --legacy-exact-key	-	Installed llama.cpp-m archive and actual CPU project template
+ffmpeg-cpu	check_installed_template.py	--package mcpplibs.mwrap.ffmpeg	-	Installed FFmpeg wrapper archive and actual default project template
+imgui-headless	check_installed_template.py	--package mcpplibs.mwrap.imgui	-	Installed ImGui wrapper archive and actual headless default template
+md4c-render	check_installed_template.py	--package mcpplibs.mwrap.md4c	-	Installed md4c wrapper archive and actual default render template
+accesskit-tree	check_installed_template.py	--package mcpplibs.mwrap.accesskit	-	Installed accesskit wrapper archive and actual default tree template
+lua-embed	check_installed_template.py	--package mcpplibs.mwrap.lua	-	Installed Lua wrapper archive and actual default script template
+quickjs-embed	check_installed_template.py	--package mcpplibs.mwrap.quickjs_ng	-	Installed QuickJS-ng wrapper archive and actual default script template
+libpng-image	check_installed_template.py	--package mcpplibs.mwrap.libpng	-	Installed libpng wrapper archive and actual default image template
+concurrentqueue-mpmc	check_installed_template.py	--package mcpplibs.mwrap.concurrentqueue	-	Installed concurrentqueue wrapper archive and actual default pipeline template
+fribidi-bidi	check_installed_template.py	--package mcpplibs.mwrap.fribidi --deploy	-	Installed FriBidi wrapper archive, actual default bidi template and its relocated LGPL notices
+sheenbidi-bidi	check_installed_template.py	--package mcpplibs.mwrap.sheenbidi --deploy	-	Installed SheenBidi wrapper archive, actual default bidi template and its relocated notices
+slint-ui	check_installed_template.py	--package mcpplibs.mwrap.slint --deploy	SLINT_HEADLESS=1	Installed Slint wrapper archive, actual default hello template (headless) and its relocated notices
+wuffs-decode	check_installed_template.py	--package mcpplibs.mwrap.wuffs --deploy	-	Installed Wuffs wrapper archive, actual default decode template and its relocated notices
+dr_libs-audio	check_installed_template.py	--package mcpplibs.mwrap.dr_libs --deploy	-	Installed dr_libs wrapper archive, actual default tone template and its relocated notices
+opus-ogg	check_installed_template.py	--package mcpplibs.mwrap.opus --deploy	-	Installed Opus wrapper archive, actual default tone template and its relocated BSD notices
+box2d-physics	check_installed_template.py	--package mcpplibs.mwrap.box2d --deploy	-	Installed Box2D wrapper archive, actual default physics template and its relocated notices
+mimalloc-heap	check_installed_template.py	--package mcpplibs.mwrap.mimalloc --deploy	-	Installed mimalloc wrapper archive, actual default allocation template and its relocated notices
+zlib-compress	check_installed_template.py	--package mcpplibs.mwrap.zlib --deploy	-	Installed zlib wrapper archive, actual default compression template and its relocated notices
+boost-libs	check_installed_template.py	--package mcpplibs.mwrap.boost --deploy	-	Installed Boost wrapper archive, actual default optional template and its relocated notices
+zstd-squeeze	check_installed_template.py	--package mcpplibs.mwrap.zstd --deploy	-	Installed zstd wrapper archive, actual default compression template and its relocated notices
+xz-pack	check_installed_template.py	--package mcpplibs.mwrap.xz --deploy	-	Installed xz wrapper archive, actual default compression template and its relocated notices
+xxhash-digest	check_installed_template.py	--package mcpplibs.mwrap.xxhash --deploy	-	Installed xxhash wrapper archive, actual default hashing template and its relocated notices
+meshoptimizer-simplify	check_installed_template.py	--package mcpplibs.mwrap.meshoptimizer --deploy	-	Installed meshoptimizer wrapper archive, actual default simplification template and its relocated notices
+cgltf-inspect	check_installed_template.py	--package mcpplibs.mwrap.cgltf --deploy	-	Installed cgltf wrapper archive, actual default inspection template and its relocated notices
+manifold-boolean	check_installed_template.py	--package mcpplibs.mwrap.manifold --deploy	-	Installed manifold wrapper archive, actual default boolean template and its relocated notices
+jolt-world	check_installed_template.py	--package mcpplibs.mwrap.jolt --deploy	-	Installed jolt wrapper archive, actual default world template and its relocated notices
+recastnavigation-path	check_installed_template.py	--package mcpplibs.mwrap.recastnavigation --deploy	-	Installed recastnavigation wrapper archive, actual default path template and its relocated notices
+abseil-basics	check_installed_template.py	--package mcpplibs.mwrap.abseil --deploy	-	Installed abseil wrapper archive, actual default basics template and its relocated notices
+protobuf-message	check_installed_template.py	--package mcpplibs.mwrap.protobuf --deploy	-	Installed protobuf wrapper archive, actual default message template and its relocated notices
+protobuf-codegen	check_installed_template.py	--package mcpplibs.mwrap.protobuf --template codegen	-	Installed protobuf wrapper archive, codegen template (protoc through the protogen rule)
+openssl-tls	check_installed_template.py	--package mcpplibs.mwrap.openssl --deploy	-	Installed OpenSSL wrapper archive, actual default digest template and its relocated notices
+openssl-tls	check_installed_template.py	--package mcpplibs.mwrap.openssl --template tls-loopback	-	Installed OpenSSL wrapper archive, tls-loopback template (TLS 1.3 over memory BIOs)
+acl-clip	check_installed_template.py	--package mcpplibs.mwrap.acl --deploy	-	Installed ACL wrapper archive, actual default clip template and its relocated notices
+libjpeg-turbo-decode	check_installed_template.py	--package mcpplibs.mwrap.libjpeg_turbo --deploy	-	Installed libjpeg-turbo wrapper archive, actual default decoding template and its relocated notices
+basis-universal-transcode	check_installed_template.py	--package mcpplibs.mwrap.basis_universal --deploy	-	Installed Basis Universal wrapper archive, actual default KTX2 template and its relocated notices
+libarchive-bundle	check_installed_template.py	--package mcpplibs.mwrap.libarchive --deploy	-	Installed libarchive wrapper archive, actual default archive template and its relocated notices
+libc-stdio	check_installed_template.py	--package mcpplibs.mwrap.libc --deploy	-	Installed libc wrapper archive, actual default C stdio template and its relocated notices
+libwebp-image	check_webp_deployment.py	--package mcpplibs.mwrap.libwebp --deploy	-	Installed libwebp wrapper archive, actual default image template and its relocated notices
+libvpx-webm	check_installed_template.py	--package mcpplibs.mwrap.libvpx --deploy	-	Installed libvpx wrapper archive, actual default webm template and its relocated notices
+pocketpy-embed	check_installed_template.py	--package mcpplibs.mwrap.pocketpy --deploy	-	Installed PocketPy wrapper archive, actual default script template and its relocated notices
+miniaudio-engine	check_installed_template.py	--package mcpplibs.mwrap.miniaudio --deploy	-	Installed miniaudio wrapper archive, actual default tone template and its relocated notices
+freetype-render	check_installed_template.py	--package mcpplibs.mwrap.freetype --deploy	-	Installed FreeType wrapper archive, actual default banner template and its relocated FTL notices
+harfbuzz-shape	check_installed_template.py	--package mcpplibs.mwrap.harfbuzz --deploy	-	Installed HarfBuzz wrapper archive, actual default shape template and its relocated notices
+sdl3-headless	check_installed_template.py	--package mcpplibs.mwrap.sdl3 --deploy	-	Installed SDL3 wrapper archive, actual default info template and its relocated notices
+godot-math	check_installed_template.py	--package mcpplibs.mwrap.godot_cpp	-	Installed Godot wrapper archive and actual standalone math template

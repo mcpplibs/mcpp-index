@@ -147,10 +147,10 @@ clangd/clang-tidy/clang-format, `xim:libllvm@23.1.3` for the `libLLVM` runtime,
 
 ## Verification
 
-- `tests/examples/llvm-dev/`: native LLVM IR parse/verify tool.
-- `tests/examples/llvm-libclang/`: native Clang tooling AST test and a Clang
+- `tests/members/llvm-dev/`: native LLVM IR parse/verify tool.
+- `tests/members/llvm-libclang/`: native Clang tooling AST test and a Clang
   plugin (`.so` on Linux, `.dylib` on macOS) loaded by the kit's own clang.
-- `tests/examples/llvm-libclang-cmake/`: CMake exception lane through the
+- `tests/members/llvm-libclang-cmake/`: CMake exception lane through the
   `deps-cmake` plugin.
 - The CMake subproject asserts `LLVM_PACKAGE_VERSION`, exported targets and
   targets built; the native members assert the kit versions and runtime

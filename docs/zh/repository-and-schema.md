@@ -2,7 +2,7 @@
 
 [English](../repository-and-schema.md) | **简体中文**
 
-模块封装描述符使用 `pkgs/mwrap/<lib>.lua`，消费者使用 `tests/mwrap/<member>/`，见 [mwrap 规范](mwrap.md)。构建插件（`<owner>.mplugin.<name>`）与 mcpp 项目自己的包使用 `pkgs/mcpp/<完整 id>.lua`，见[构建插件](build-plugins.md)。分类目录平铺并原样发布。workspace 测试源码使用当前固定的 mcpp；`index.toml` 单独声明描述符兼容下限。
+模块封装描述符使用 `pkgs/mwrap/<lib>.lua`，消费者使用 `tests/members/mwrap/<member>/`，见 [mwrap 规范](mwrap.md)。构建插件（`<owner>.mplugin.<name>`）与 mcpp 项目自己的包使用 `pkgs/mcpp/<完整 id>.lua`，见[构建插件](build-plugins.md)。分类目录平铺并原样发布。workspace 测试源码使用当前固定的 mcpp；`index.toml` 单独声明描述符兼容下限。
 
 ## 仓库布局
 
@@ -12,26 +12,27 @@ pkgs/compat/<name>.lua       本索引维护的 compat.* 包
 pkgs/mwrap-compat/<name>.lua mwrap 集合需要的 compat.* 包:在 mcpplibs/mwrap(mcpp/index)里编写,提交 mwrap 新版本时由
                              `tools/compat_index.py sync` 复制过来,不在这里编辑;tools/mwrap-compat/SYNC.toml 记录它的哈希
 mcpp.toml                    workspace 清单(members 列表);不写 [indices]
-tests/examples/<member>/     每库测试工程(workspace 成员;<member> 为包名去前缀,模块包为
+tests/members/<member>/     每库测试工程(workspace 成员;<member> 为包名去前缀,模块包为
   mcpp.toml                  <name>-module)。消费 compat 的成员写 [indices] compat =
                              { path = "<到仓根>" };消费其他命名空间的成员改写那一个(模块包用
                              default)—— 每个成员一个项目级索引 repo,详见下文「索引重定向」。
                              依赖按平台自门控
                              ([target.'cfg(...)'])
   tests/*.cpp                行为断言(独立 main,退出码非 0 即失败)
-tests/check_mirror_urls.lua  lint:GLOBAL+CN 表完整性,以及 CN 指向 mcpp-res
-tests/check_package_name.lua lint:身份形态(name 为单一原子段,层级归 namespace)
-tests/check_reserved_namespace.lua lint:命名空间不得是 `mcpp.` 的保留第二段(core、plugins、deps、rules、dist、tools);`<owner>.mplugin` 的 owner 不得是 mcpp、保留名或种类段
-tests/check_mplugin_layout.lua lint:`<owner>.mplugin` 描述符在 pkgs/mcpp/,其中的文件是 namespace `mcpp` 或构建插件;owner 与 name 是标识符
-tests/check_mwrap_repo_identity.lua lint:mwrap 归属(官方 `mcpplibs.mwrap.<lib>` ↔ `mcpplibs/<...>-m`;个人 `<owner>.mwrap.<lib>` ↔ `<owner>/<...>-m`,owner 全小写;repo、GLOBAL url、描述符文件名对齐)
-tests/list_cn_urls.lua       抽取 CN url,供 mirror-cn-reachable 使用
-tests/run_members.sh         逐个运行 workspace 成员并计时。CI 与本地共用的入口,见下文「本地运行 workspace 成员」
-tests/plan_shards.lua        依实测耗时将成员分配到各分片。由 `select` job 调用一次,`run_members.sh --shard`
+tests/lint/check_mirror_urls.lua  lint:GLOBAL+CN 表完整性,以及 CN 指向 mcpp-res
+tests/lint/check_package_name.lua lint:身份形态(name 为单一原子段,层级归 namespace)
+tests/lint/check_reserved_namespace.lua lint:命名空间不得是 `mcpp.` 的保留第二段(core、plugins、deps、rules、dist、tools);`<owner>.mplugin` 的 owner 不得是 mcpp、保留名或种类段
+tests/lint/check_mplugin_layout.lua lint:`<owner>.mplugin` 描述符在 pkgs/mcpp/,其中的文件是 namespace `mcpp` 或构建插件;owner 与 name 是标识符
+tests/lint/check_mwrap_repo_identity.lua lint:mwrap 归属(官方 `mcpplibs.mwrap.<lib>` ↔ `mcpplibs/<...>-m`;个人 `<owner>.mwrap.<lib>` ↔ `<owner>/<...>-m`,owner 全小写;repo、GLOBAL url、描述符文件名对齐)
+tools/ci/list_cn_urls.lua       抽取 CN url,供 mirror-cn-reachable 使用
+tools/ci/run_members.sh         逐个运行 workspace 成员并计时。CI 与本地共用的入口,见下文「本地运行 workspace 成员」
+tools/ci/plan_shards.lua        依实测耗时将成员分配到各分片。由 `select` job 调用一次,`run_members.sh --shard`
                              亦调用同一脚本,故两处得到同一划分
-tests/member-timings.tsv     plan_shards.lua 读取的逐成员实测墙钟。由 member-timings artifact 择时手工刷新,
+tests/data/member-timings.tsv     plan_shards.lua 读取的逐成员实测墙钟。由 member-timings artifact 择时手工刷新,
                              而非每次运行自动回写
 README.md                    索引说明与贡献入口(英文;中文版为 README.zh-CN.md)
-.github/workflows/validate.yml   CI:lint / mirror-cn-reachable / select / workspace(全量时按平台分片)/ timings
+tests/README.md              tests/ 与 tools/ci/ 的布局约定
+.github/workflows/validate.yml   CI:lint / mirror-cn-reachable / package-versions / select / workspace(全量时按平台分片)/ timings
 .agents/docs/<date>-*.md     设计文档惯例
 docs/                        贡献者参考文档(英文);docs/zh/ 为中文版(本目录)
 tools/gtc                    gitcode CLI,见 cn-mirror.md
@@ -41,9 +42,9 @@ tools/compat-ffmpeg/ 等      compat 大包的描述符再生成流水线
 
 ## compat 包在哪里,谁维护
 
-命名空间为 `compat` 的包都是下面两个目录之一里的 `<name>.lua`,由 lint(`tests/check_compat_layout.py`)检查:
+命名空间为 `compat` 的包都是下面两个目录之一里的 `<name>.lua`,由 lint(`tests/lint/check_compat_layout.py`)检查:
 
-- `pkgs/compat/`:本索引维护,消费者测试在 `tests/examples/`,能跟踪发布系列的包带更新机器人(`extensions.autoupdate`)。
+- `pkgs/compat/`:本索引维护,消费者测试在 `tests/members/`,能跟踪发布系列的包带更新机器人(`extensions.autoupdate`)。
 - `pkgs/mwrap-compat/`:[mwrap](https://github.com/mcpplibs/mwrap) 集合需要的包(它的 feature 的 `compat.<lib>` 依赖、测试工程以及这些包依赖的包)。
   它们写在 mwrap(`mcpp/index/pkgs/compat/`),在那里与封装一起测试;把 mwrap 新版本提交到本索引时,用
   `python3 tools/compat_index.py sync` 复制过来,和 `pkgs/mwrap/mwrap.lua` 在同一个 PR 里。**不要在这里编辑,也不要加
@@ -51,7 +52,7 @@ tools/compat-ffmpeg/ 等      compat 大包的描述符再生成流水线
   SHA-256)。它们的问题和 PR 提到 mcpplibs/mwrap。仓库管理员在特殊情况下可以在这里改一个:PR 同时更新 `tools/mwrap-compat/SYNC.toml`(哈希,以及
   `hotfix = "<原因>"`),并在 mwrap 里做同样的改动,mwrap 的下一次同步会确认它。
 - 一个包在两者之间用 `git mv` 移动(身份取决于它声明的内容,不会丢版本);移进 `pkgs/mwrap-compat/` 会结束它的更新机器人,逐个包决定,
-  并且描述符先放进 mwrap 的 `mcpp/index`。镜像包在 `tests/examples/` 的消费者测试留在这里,测的是镜像。
+  并且描述符先放进 mwrap 的 `mcpp/index`。镜像包在 `tests/members/` 的消费者测试留在这里,测的是镜像。
 
 ## 外部仓库与文档
 
@@ -143,7 +144,7 @@ xpm = {
 
 
 
-**跨命名空间的取舍**:一个成员无法同时从本 checkout 解析两个命名空间。`tests/examples/asio-ssl` 有意利用了这一点:它只写 `compat`,于是 asio 本身走已发布的远程索引,而它的 `ssl` feature 依赖 `compat.openssl` 从本 checkout 解析 —— 这样**未合并的 compat 描述符可以通过一个已发布的消费者去验证**。反过来,本地 asio 描述符由 `tests/examples/asio-module` 覆盖。
+**跨命名空间的取舍**:一个成员无法同时从本 checkout 解析两个命名空间。`tests/members/asio-ssl` 有意利用了这一点:它只写 `compat`,于是 asio 本身走已发布的远程索引,而它的 `ssl` feature 依赖 `compat.openssl` 从本 checkout 解析 —— 这样**未合并的 compat 描述符可以通过一个已发布的消费者去验证**。反过来,本地 asio 描述符由 `tests/members/asio-module` 覆盖。
 
 **裸名依赖不适用**:重定向按**请求侧**的命名空间取键,而裸写的 `eigen = "5.0.1"` 是以默认命名空间发出的请求,即使最终落到 `compat` 描述符上,也会从远程索引解析。因此各成员一律使用限定写法;裸名解析本身由 mcpp 上游的 e2e 165 覆盖。
 
@@ -161,8 +162,9 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
 
 ## CI 行为(validate.yml)
 
-- 触发条件:PR(改动 `pkgs/**/*.lua`、`tests/**`、两份 README 之一、`mcpp.toml`、`index.toml` 或本 workflow)、
-  push 至 main、nightly cron、手动触发。手动触发接受 `cache` 输入 —— `global`(默认)或 `local`。`local` 下
+- `tests/` 与 `tools/ci/` 下各放什么:见 [tests/README.md](../../tests/README.md)。
+- 触发条件:PR(改动 `pkgs/**/*.lua`、`tests/**`、`tools/ci/**`、两份 README 之一、`mcpp.toml`、`index.toml` 或本 workflow)、
+  push 至 main、每周 cron、手动触发。PR 的新提交会取消它正在运行的验证(`concurrency`);push、cron 与手动运行不取消。手动触发接受 `cache` 输入 —— `global`(默认)或 `local`。`local` 下
   每个成员均从零重建其全部依赖,从而把成员自身的开销与它从先前成员处继承到的部分隔离开;逐成员耗时应在此
   条件下比较,代价是显著更慢。
 - `env.MCPP_VERSION` 为全部 job 使用的 mcpp 版本,本地验证应与之对齐。
@@ -175,25 +177,29 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
   共有的版本只写一次并被引用;引用指向 `xpm` 中有表的平台,引用链不成环。
 - `every-listed-version`:被改动的描述符为 linux 所列的每个版本各取得一次(在各自的工程里运行 `mcpp fetch`,
   以检出的树为内置索引):归档下载、`install()` 运行、mcpp 读到清单。成员只测试一个包的一个版本;这一步执行
-  `install()` 为其余版本所走的分支(`tests/install_every_version.py`)。读法与改动基线相同的描述符 —— `xpm`
-  之外的文本相同,且解析引用之后每个平台的版本与 deps 相同(`tests/xpm.lua`)—— 不安装任何东西。已发布的
-  版本不被移除,因此无法安装的所列版本以一行记入 `tests/versions-not-installing.tsv` 并注明原因:作业预期其
+  `install()` 为其余版本所走的分支(`tools/ci/install_every_version.py`)。只安装这次改动可能改变的部分:`xpm` 之外的
+  代码(注释不算代码)或本平台的 `deps` 变了,安装所列全部版本;否则只安装解析引用后(`tools/ci/xpm.lua`)新增或读法
+  不同的版本——版本升级只安装新版本,只改注释不安装任何东西。已发布的版本不被移除,因此无法安装的所列版本以一行记入 `tests/data/versions-not-installing.tsv` 并注明原因:作业预期其
   失败,其能安装时作业失败,以便删去该行。
+- `package-versions`:在 `tests/standalone/versions/<namespace.name>/` 下有工程的包,按描述符所列的每个版本、在列出
+  该版本的每个平台上构建并运行(`tools/ci/version_matrix.py`);描述符或工程改动时运行,全量时运行。
+- `installed gRPC template` 在全量运行、gRPC 或 protobuf 描述符改动、或检查脚本本身改动时运行。其余的安装归档检查
+  在构建对应成员的 workspace 分片里运行,每项是 `tests/data/installed-templates.tsv` 的一行。
 - `mirror-cn-reachable`(始终运行):逐个 `curl` CN url,均须返回 200。
 - `select`:一次性决定整个计划,并以数据形式下发给各 runner。三个问题在此处而非各 runner 上回答 ——
   哪些成员要跑、每个平台分几片、哪些成员落在哪一片。
   - 选择性成员测试:由 `git diff` 将改动文件映射到受影响成员——PR 取其相对基线的 diff,push 取其所携带的
-    合并(`pkgs/<x>/<lib>.lua` → mcpp.toml 引用 `<lib>` 的成员;`tests/examples/<m>/**` → 成员 `<m>`)。
+    合并(`pkgs/<x>/<lib>.lua` → mcpp.toml 引用 `<lib>` 的成员;`tests/members/<m>/**` → 成员 `<m>`)。
     每周定时运行与手动触发运行整个 workspace。diff 无法界定影响范围的改动(本 workflow 文件、workspace
     清单的非成员部分、共享测试脚本)仍只选中 diff 所指的成员,并在 run summary 中注明。仅文档与仅
     `tools/` 的改动不选中任何成员。
   - 分片仅用于全量运行,选择性运行为每平台一个 job。每平台的分片数按该平台的实测工作量
-    (`lua5.4 tests/plan_shards.lua <平台> 0 0`)以每片约 70 分钟计算,并按平台设上限:linux 10(其 llvm
+    (`lua5.4 tools/ci/plan_shards.lua <平台> 0 0`)以每片约 70 分钟计算,并按平台设上限:linux 10(其 llvm
     腿再多 3)、macOS 8、Windows 8。上限由 job 的 90 分钟超时决定,而非 runner 并发度:墙钟为
     `ceil(分片数 / 并发度) × 最慢分片`,超出并发度的分片排队后仍能完成,超时的分片则被取消。每个分片
     各自付出 checkout、mcpp 下载与缓存恢复的固定开销。重新测量并发度:
     `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --paginate --jq '[.jobs[]|select(.status=="in_progress")]|length'`
-  - 分配本身由 `tests/plan_shards.lua` 给出:读取 `tests/member-timings.tsv`,按耗时降序依次放入当前负载
+  - 分配本身由 `tools/ci/plan_shards.lua` 给出:读取 `tests/data/member-timings.tsv`,按耗时降序依次放入当前负载
     最小的分片;负载接近时优先选择已含有共同依赖成员的分片 —— 分片之间不共享构建缓存,同一依赖落在两片
     上就要构建两次。无实测记录的成员按中位数计价,故新增成员既不被假定为零成本,也不被假定为极重。
     在真实 workspace 上与轮转法相比,linux 最慢分片由 4158s 降至 3706s,离散度由 47% 降至 15%。有一条
@@ -204,7 +210,7 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
   没有任何 shell 驱动的例外(公开模块包 imgui/ffmpeg/opencv/tinyhttps 也是普通成员,经成员级
   `[indices] default = { path = "../../.." }` 从 checkout 解析,mcpp ≥ 0.0.97;消费 `compat` 的
   成员写 `[indices] compat = { path = "../../.." }`,见上文「索引重定向」)。分片后缀仅在该平台确实被拆分时出现。
-  - 成员经 `tests/run_members.sh` 运行,该脚本亦即本地入口。只存在于 CI 的耗时表无法在决定优化对象时被
+  - 成员经 `tools/ci/run_members.sh` 运行,该脚本亦即本地入口。只存在于 CI 的耗时表无法在决定优化对象时被
     参考,而与 CI 不同的本地测量装置度量的是另一回事。
   - 包构建缓存取全局,即 mcpp 的默认值。该步骤此前设 `MCPP_BUILD_CACHE: local` 以规避 mcpp#344 —— 同一
     缓存条目可能持有两种对象布局;mcpp 2026.8.3.4 起缓存按包计键并纳入随消费方而变的布局,该理由已不成立。
@@ -212,7 +218,7 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
     这些依赖,linux 全量运行达到 2h30m —— 超出超时上限,因而根本得不到结果。
   - `~/.mcpp/registry` 缓存携带工具链与已构建的 compat 包,重复运行增量很快。其 key 由独立步骤经
     `git ls-files -s` 就已跟踪的输入算出一次,而**不用** `hashFiles()`:后者按工作树 glob,而
-    actions/cache 会在 post(save)步骤重新求值 key,届时 `tests/examples/*/target` 下的数 GB 构建产物
+    actions/cache 会在 post(save)步骤重新求值 key,届时 `tests/members/*/target` 下的数 GB 构建产物
     也会被一并哈希 —— windows 上曾因此撞破 runner 的 120 秒模板求值上限。
   - 测试前刷新已发布索引。多数成员的全部依赖都从本 checkout 解析,但重定向了 `compat` 之外命名空间的成员
     会从已发布索引取其余部分,而该快照是所 pin 的 mcpp 发行版随附的那一份 —— 按构造即早于 main,且运行中
@@ -220,7 +226,7 @@ mcpp 跑 `xpkg parse`(strict:未知键即失败),所以需要更新文法/键的
 - `timings`:将各分片的耗时 artifact 合并为每平台一份排名写入 run summary,并以 `member-timings` artifact
   发布合并后的表。否则分片会掩盖时间的去向 —— 每个 runner 只报告自己那一片。该表不自动提交:每次运行都
   改写自身的数字会让每份 diff 都充满噪声,并会悄悄吸收一次偶发的慢 runner。数字确实发生变化时,再据该
-  artifact 刷新 `tests/member-timings.tsv`。
+  artifact 刷新 `tests/data/member-timings.tsv`。
 
 ## 本地 lint 复现(等价于 CI lint job)
 
@@ -230,12 +236,12 @@ for f in pkgs/*/*.lua; do
   lua5.4 -e "assert(loadfile('$f','t'))" >/dev/null 2>&1 || { echo "SYNTAX $f"; fail=1; }
   for n in 'spec *=' 'name *=' 'xpm *='; do grep -q "$n" "$f" || { echo "MISS $n $f"; fail=1; }; done
   grep -nqE '\["v[0-9]+|\["[^"]+"\][[:space:]]*=[[:space:]]*"v[0-9]+' "$f" && { echo "LEADING-V $f"; fail=1; }
-  lua5.4 tests/check_mirror_urls.lua "$f" >/dev/null 2>&1 || { echo "MIRROR $f"; fail=1; }
-  lua5.4 tests/check_package_name.lua "$f" || fail=1
-  lua5.4 tests/check_reserved_namespace.lua "$f" || fail=1
-  lua5.4 tests/check_mwrap_repo_identity.lua "$f" || fail=1
+  lua5.4 tests/lint/check_mirror_urls.lua "$f" >/dev/null 2>&1 || { echo "MIRROR $f"; fail=1; }
+  lua5.4 tests/lint/check_package_name.lua "$f" || fail=1
+  lua5.4 tests/lint/check_reserved_namespace.lua "$f" || fail=1
+  lua5.4 tests/lint/check_mwrap_repo_identity.lua "$f" || fail=1
 done
-lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua || fail=1
+lua5.4 tests/lint/check_xpm_form.lua pkgs/*/*.lua || fail=1
 [ $fail -eq 0 ] && echo "ALL LINT PASS"
 ```
 
@@ -243,32 +249,32 @@ lua5.4 tests/check_xpm_form.lua pkgs/*/*.lua || fail=1
 
 ```bash
 export MCPP_HOME="$(mktemp -d)"
-python3 tests/prepare_builtin_index.py --home "$MCPP_HOME"
-python3 tests/install_every_version.py --mcpp "$MCPP" --base origin/main $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
+python3 tools/ci/prepare_builtin_index.py --home "$MCPP_HOME"
+python3 tools/ci/install_every_version.py --mcpp "$MCPP" --base origin/main $(git diff --name-only origin/main -- 'pkgs/*/*.lua')
 ```
 
 ## 本地运行 workspace 成员
 
-`tests/run_members.sh` 即 CI 使用的入口,故本地运行度量的是同一对象、同一划分:
+`tools/ci/run_members.sh` 即 CI 使用的入口,故本地运行度量的是同一对象、同一划分:
 
 ```bash
-bash tests/run_members.sh --all                             # 全部成员
-bash tests/run_members.sh opencv-module protobuf            # 指定成员
-bash tests/run_members.sh --all --shard 1/3                 # 与 CI 的 linux 分片 1 完全一致
-bash tests/run_members.sh --all --shard 0/2 --platform windows
-bash tests/run_members.sh --all --cache local               # 绕过包构建缓存
+bash tools/ci/run_members.sh --all                             # 全部成员
+bash tools/ci/run_members.sh opencv-module protobuf            # 指定成员
+bash tools/ci/run_members.sh --all --shard 1/3                 # 与 CI 的 linux 分片 1 完全一致
+bash tools/ci/run_members.sh --all --shard 0/2 --platform windows
+bash tools/ci/run_members.sh --all --cache local               # 绕过包构建缓存
 ```
 
-分片下标自 0 起。`--shard` 委托给 `tests/plan_shards.lua`,即 `select` job 所调用的同一脚本,因此本地的第 N
+分片下标自 0 起。`--shard` 委托给 `tools/ci/plan_shards.lua`,即 `select` job 所调用的同一脚本,因此本地的第 N
 片与 CI 的第 N 片持有相同成员;`PATH` 上没有 lua 时退回轮转法,并在输出中说明。`--platform` 选择读取
-`tests/member-timings.tsv` 的哪一列,缺省为宿主平台。
+`tests/data/member-timings.tsv` 的哪一列,缺省为宿主平台。
 
 `MCPP` 指定所用二进制(缺省为 `PATH` 上的 `mcpp`);`MCPP_TIMINGS` 指定追加 `<秒>\t<成员>\t<ok|FAIL>` 行的
 文件。任一成员失败则退出码非零,而耗时表两种情况下均会打印 —— 值得诊断的运行恰恰就是耗时重要的那一次。
 
 ## openkal 兼容性(openkal-compat.yml)
 
-`tests/openkal/compat.py` 在 openkal 依赖图中测量 `tests/openkal/members.toml` 列出的成员,结果写入
+`tests/standalone/openkal/compat.py` 在 openkal 依赖图中测量 `tests/standalone/openkal/members.toml` 列出的成员,结果写入
 `.xpkgindex/openkal-compat.json`,站点据此给包打标签;描述符中没有对应字段。`.github/workflows/openkal-compat.yml`
 每周运行、可手动触发,并在 PR 修改了被列出成员所依赖的描述符时运行;它不阻塞其他 PR。包在 openkal 上失败时的适配规则
 (按 `c-abi` 选择、不取消定义平台宏、公共头只有一种读法、跨边界断言变化了的配置)见 [openkal 兼容性](openkal-compat.md)。
@@ -282,13 +288,14 @@ bash tests/run_members.sh --all --cache local               # 绕过包构建缓
 
 | 形态 | 描述符 | example | 设计文档 / PR |
 |---|---|---|---|
-| C 源码 + feature | `pkgs/mwrap-compat/cjson.lua`、`compat.gtest.lua` | `tests/examples/cjson/` | `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md` / #48 |
-| C++23 module(generated wrapper) | `pkgs/n/nlohmann.json.lua` | `tests/examples/nlohmann.json/` | 同上 / #48 |
-| header-only + source-gated feature | `pkgs/compat/eigen.lua` | `tests/examples/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
+| C 源码 + feature | `pkgs/mwrap-compat/cjson.lua`、`compat.gtest.lua` | `tests/members/cjson/` | `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md` / #48 |
+| C++23 module(generated wrapper) | `pkgs/n/nlohmann.json.lua` | `tests/members/nlohmann.json/` | 同上 / #48 |
+| header-only + source-gated feature | `pkgs/compat/eigen.lua` | `tests/members/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
 | header-only(纯头) | `pkgs/mwrap-compat/opengl.lua`、`compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
-| 外部构建系统(`install()` 驱动) | `pkgs/compat/openblas.lua`(Make)、`compat.openssl.lua`(3.5.9 与 3.5.1 为 Perl Configure + Make;3.5.10 及之后为源码包,见描述符头部注释) | `tests/examples/openblas/`、`openssl/` | `docs/superpowers/specs/2026-07-26-openssl-asio-tls-design.md` / #124 |
-| feature 拉起依赖(跨包) | `pkgs/c/chriskohlhoff.asio.lua` 的 `ssl` feature → `compat.openssl` | `tests/examples/asio-ssl/` | 同上 |
-| 多组件上游拍平进单个库 | `pkgs/mwrap-compat/recastnavigation.lua`(上游五个 CMake target → 核心构建 + `crowd`/`tilecache`/`debug-utils`;`debug-utils` `implies` `tilecache`) | `tests/examples/recastnavigation/`、`recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
+| 外部构建系统(`install()` 驱动) | `pkgs/compat/openblas.lua`(Make) | `tests/members/openblas/` | — |
+| 由外部构建系统生成的源码包 | `pkgs/compat/openssl.lua`([`mcpplibs/openssl`](https://github.com/mcpplibs/openssl) 发布包内含 OpenSSL Configure 的生成物与 `mcpp.toml`;`mcpp = "*/mcpp.toml"`) | `tests/members/openssl/`、`tests/standalone/versions/compat.openssl/` | `.agents/docs/2026-12-22-openssl-hook-removal-design.md` |
+| feature 拉起依赖(跨包) | `pkgs/c/chriskohlhoff.asio.lua` 的 `ssl` feature → `compat.openssl` | `tests/members/asio-ssl/` | 同上 |
+| 多组件上游拍平进单个库 | `pkgs/mwrap-compat/recastnavigation.lua`(上游五个 CMake target → 核心构建 + `crowd`/`tilecache`/`debug-utils`;`debug-utils` `implies` `tilecache`) | `tests/members/recastnavigation/`、`recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
 
 ## 自动版本更新
 

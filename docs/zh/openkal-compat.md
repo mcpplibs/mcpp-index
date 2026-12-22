@@ -21,7 +21,7 @@
 
 ## 2. 标签
 
-`tests/openkal/compat.py run` 复制 `tests/openkal/members.toml` 列出的每个成员,加入 `tests/openkal/pins.toml` 固定的运行时,用固定的工具链为每个固定的目标构建。结果按目标记录:
+`tests/standalone/openkal/compat.py run` 复制 `tests/standalone/openkal/members.toml` 列出的每个成员,加入 `tests/standalone/openkal/pins.toml` 固定的运行时,用固定的工具链为每个固定的目标构建。结果按目标记录:
 
 | 结果 | 含义 |
 | --- | --- |
@@ -40,7 +40,7 @@
 
 成员是否自行选择平台依赖也会记录。自行选择平台依赖是允许的:openkal 上的包可以使用平台的系统接口,只要这些依赖来自依赖图。这一区分会显示出来,但不降低标签。
 
-`tests/openkal/members.toml` 列出测量对象。`[excluded]` 列出在任何 openkal 依赖图中都无法构建的成员,并逐条写明原因;失败的成员照常测量并公布,不列入排除。
+`tests/standalone/openkal/members.toml` 列出测量对象。`[excluded]` 列出在任何 openkal 依赖图中都无法构建的成员,并逐条写明原因;失败的成员照常测量并公布,不列入排除。
 
 `[not-portable.<成员>]` 声明某个成员的**某一个目标**按构造无法构建,并写明理由。它存在是因为 `[excluded]` 是整成员级的,而有些成员两头都不是:`cmp-module` 在 `x86_64-windows-musl` 上 runs,在 `x86_64-linux-gnu` 上建不起来——asio 的 `detail/config.hpp` 只要 `__linux__` 有定义就 include `<linux/version.h>`,而那行在所有 `ASIO_DISABLE_*` 守卫之外。整个排除掉这个成员,等于为了藏起一个真的结果而丢掉另一个同样真的结果。
 
@@ -65,9 +65,9 @@
 
 | PR 改动了 | 测量的成员 |
 | --- | --- |
-| openkal 家族描述符、`pins.toml`、`compat.py`,或 `tests/openkal/` 下除 `members.toml` 以外的文件 | 全部列出的成员:依赖图或测量工具变了 |
+| openkal 家族描述符、`pins.toml`、`compat.py`,或 `tests/standalone/openkal/` 下除 `members.toml` 以外的文件 | 全部列出的成员:依赖图或测量工具变了 |
 | `members.toml` | 与基准分支相比,条目新增或改动的成员;`[not-portable]` 声明计入它所指的成员,`[excluded]` 不选中任何成员 |
-| `tests/examples/<成员>/` | 该成员(若已列出) |
+| `tests/members/<成员>/` | 该成员(若已列出) |
 | `pkgs/` 下的描述符 | 测试项目依赖该描述符的已列出成员 |
 
 因此新增一个成员只测量该成员,而不是整张列表。除非启用下文的比较,它不阻止合并。
@@ -96,15 +96,15 @@
 
 3. **公共头只有一种读法。** 改变公共头声明内容的宏必须同时作用于包与其消费者;做不到时,由测试成员断言两侧一致(规则 4)。
 
-4. **跨越边界检查变化了的配置。** 在 openkal 依赖图中配置不同的包,其测试成员要用已编译的包自己报告的布局,对照消费者计算出的布局。`tests/examples/zlib` 以 `zlibCompileFlags()` 对照 `sizeof(z_off_t)`。
+4. **跨越边界检查变化了的配置。** 在 openkal 依赖图中配置不同的包,其测试成员要用已编译的包自己报告的布局,对照消费者计算出的布局。`tests/members/zlib` 以 `zlibCompileFlags()` 对照 `sizeof(z_off_t)`。
 
 5. **每个镜像只有一个 C 运行时和一个 C++ 运行时。** 依赖平台的包可以调用只传递句柄与值的平台系统接口。按平台 C 运行时编译的静态库,以及由该运行时拥有的对象跨越边界(`FILE*`、由另一运行时释放的内存、`errno`),均不受支持,此类包不在 openkal 上测量。平台库在其自行创建的线程上发起的回调没有 C 库状态,不得依赖它。
 
 ## 5. 复现一次测量
 
 ```bash
-python3 tests/openkal/compat.py run --member cjson --target x86_64-linux-gnu --out /tmp/r.json
-python3 tests/openkal/compat.py check --results /tmp/r.json --baseline .xpkgindex/openkal-compat.json
+python3 tests/standalone/openkal/compat.py run --member cjson --target x86_64-linux-gnu --out /tmp/r.json
+python3 tests/standalone/openkal/compat.py check --results /tmp/r.json --baseline .xpkgindex/openkal-compat.json
 ```
 
 成员被复制到未纳入版本管理的 `tests/openkal-work/`,运行结束后删除该目录。

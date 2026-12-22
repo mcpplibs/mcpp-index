@@ -6,8 +6,8 @@ description: Use when adding a new third-party library/package to the mcpp-index
 # Add a library to mcpp-index (standard procedure)
 
 This file is the standard procedure for adding an upstream library to [`mcpp-index`](https://github.com/mcpplibs/mcpp-index). The
-result is: a descriptor under `pkgs/`, a GitCode CN mirror where possible, a minimal consumer project under `tests/examples/` (or
-`tests/mwrap/`), an automatic-update declaration where it applies, and a design note. The flow is: verify locally, open a PR,
+result is: a descriptor under `pkgs/`, a GitCode CN mirror where possible, a minimal consumer project under `tests/members/` (or
+`tests/members/mwrap/`), an automatic-update declaration where it applies, and a design note. The flow is: verify locally, open a PR,
 get every CI check green, and a maintainer merges. After the merge, `publish-artifact.yml` republishes the index artifact.
 
 Worked examples:
@@ -64,7 +64,7 @@ Do them in order; each step's details are in the reference document it names. Tr
 4. **Write the descriptor.** Where it lives is decided by who maintains it:
    - a `compat.*` package this index maintains: `pkgs/compat/<name>.lua` (the file name is the package name);
    - the `compat.*` packages the mwrap collection needs are in `pkgs/mwrap-compat/`, a **mirror** of mcpplibs/mwrap (`mcpp/index`):
-     never edit it here; send the change to mwrap (`tools/mwrap-compat/SYNC.toml` holds the hash, `tests/check_compat_layout.py`
+     never edit it here; send the change to mwrap (`tools/mwrap-compat/SYNC.toml` holds the hash, `tests/lint/check_compat_layout.py`
      checks it);
    - a `mcpplibs.mwrap` package: `pkgs/mwrap/<lib>.lua` (the collection's own package is `pkgs/mwrap/mwrap.lua`); a personal wrapper
      `pkgs/mwrap/<owner>.<lib>.lua`;
@@ -75,23 +75,26 @@ Do them in order; each step's details are in the reference document it names. Tr
    - Versions are **bare** (`"1.2.3"`, no leading `v`); the download URL may keep the upstream's `…/v1.2.3.tar.gz`.
 5. **Find the gateable components and implement features** (below). Check the pinned mcpp's sources, defines, flags, implies,
    dependency forwarding and feature-deps; do not carry over the 0.0.68 sources-only limit.
-6. **Write the test project (a workspace member).** mwrap members are in `tests/mwrap/<member>/`; traditional packages in
-   `tests/examples/<short>/` (`short` is the package name without `compat.`/`mcpplibs.`; a public module package uses
+6. **Write the test project (a workspace member).** mwrap members are in `tests/members/mwrap/<member>/`; traditional packages in
+   `tests/members/<short>/` (`short` is the package name without `compat.`/`mcpplibs.`; a public module package uses
    `<name>-module`). Add it to `[workspace].members` of the root `mcpp.toml`.
    - It has an `mcpp.toml` and `tests/*.cpp` with **assertions that can fail** (`return ok ? 0 : 1`).
    - An ordinary member redirects the namespace it consumes to the checkout with one line, `[indices] <ns> = { path = "../../.." }`
      (a member that consumes compat writes `compat`); the root has no `[indices]`. Never register one full index path under two
      namespaces: mcpp refuses it (`index-location-named-twice`). mwrap workspace members have no `[indices]`:
-     `tests/run_members.sh` puts the complete, byte-identical checkout index into the test home as its single built-in index
+     `tools/ci/run_members.sh` puts the complete, byte-identical checkout index into the test home as its single built-in index
      (`target/mwrap-test-home` when `MCPP_HOME` is unset). Namespace views are only for isolated single-project consumers; a
      passing stand-alone project does not prove a mixed workspace order. The normal published layout is checked separately by
-     `tests/mwrap/check_installed_template.py` in its own `MCPP_HOME` with one full index. For runtime, plugin and host-module
-     couplings across namespaces, prefer `tests/prepare_builtin_index.py --home <separate test home>` to install the one full
+     `tools/ci/check_installed_template.py` in its own `MCPP_HOME` with one full index. For runtime, plugin and host-module
+     couplings across namespaces, prefer `tools/ci/prepare_builtin_index.py --home <separate test home>` to install the one full
      built-in index, with no `[indices]` in the member. The automatic-update candidate CI does the same, so that project-alias
      caches do not pollute each other; this is test preparation, not release staging or a layout conversion.
    - A package that is not on every platform gates its dependencies with `[target.'cfg(...)'.dependencies]`, and the test source
      compiles to a no-op `main` on the gated platforms (`#ifdef __linux__ … #else int main(){return 0;} #endif`).
    - To test a feature, declare the dependency in the long form `name = { version = "…", features = ["…"] }`.
+   - The layout and what each change runs are in `tests/README.md`. A member builds one version; a package whose other
+     versions must keep building gets a project under `tests/standalone/versions/<namespace.name>/`. An installed-archive
+     check is a row of `tests/data/installed-templates.tsv`, not a workflow step.
 7. **Verify locally**, with the same mcpp version as CI (see "Local verification"). You must really run `mcpp test -p <member>` and it must pass.
 8. **Wire in automatic updates**: check the conditions below; a package that qualifies must add `extensions.autoupdate` and verify it.
    An ordinary package PR changes neither root README, nor the site configuration for a new package: the site finds descriptors itself.
@@ -137,7 +140,7 @@ Godot is `godot_cpp`. mwrap repositories are official or personal, and the ident
 official wrappers live under the mcpplibs organization as `<lib>-m` (identity `mcpplibs.mwrap.<lib>`, descriptor `<lib>.lua`);
 personal or third-party wrappers are hosted by the author's own account or organization, with the identity `<owner>.mwrap.<lib>`
 (owner in lower case) and a descriptor file name that carries the owner prefix, `pkgs/mwrap/<owner>.<lib>.lua`.
-`tests/check_mwrap_repo_identity.lua` enforces the repo and GLOBAL url ownership of official packages and the file names of both
+`tests/lint/check_mwrap_repo_identity.lua` enforces the repo and GLOBAL url ownership of official packages and the file names of both
 kinds; for personal packages the repo/URL ownership is a recommendation (a warning). The two identities cannot be migrated into each
 other; see "Official and personal mwrap repositories" in docs/mwrap.md. A new identity's first version equals the upstream version;
 an independent tag is `mwrap-${version}`, and only a later wrapper revision adds a single numeric suffix. Never move an old tag or
@@ -203,13 +206,13 @@ mkdir -p "$MCPP_HOME/registry" && cp -a "$root/registry/." "$MCPP_HOME/registry/
 export MCPP="$root/bin/mcpp"
 export MCPP_VENDORED_XLINGS="$root/registry/bin/xlings"
 export MCPP_INDEX_MIRROR=GLOBAL          # CI uses GLOBAL; mirror-cn-reachable checks CN separately
-bash tests/run_members.sh <member>
+bash tools/ci/run_members.sh <member>
 ```
 
 - The output should end with `test result ok` (a non-zero exit of the test binary is a failure).
 - Verify cold in a separate worktree with a fresh test home; keep existing logs and do not delete build directories of unknown
   ownership.
-- To read headers or sources, the unpacked tree is at `tests/examples/<member>/.mcpp/.xlings/data/xpkgs/<idx>-x-<name>/<ver>/<wrap>/`.
+- To read headers or sources, the unpacked tree is at `tests/members/<member>/.mcpp/.xlings/data/xpkgs/<idx>-x-<name>/<ver>/<wrap>/`.
 
 ## Common mistakes
 

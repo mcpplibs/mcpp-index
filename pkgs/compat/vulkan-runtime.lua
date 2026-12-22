@@ -42,7 +42,7 @@
 -- missing, a machine with no Vulkan driver at all is a legitimate configuration
 -- — every CI runner in this repo is one. The farm is then simply empty and the
 -- loader reports its own four extensions, which is what
--- `tests/examples/vulkan` asserts.
+-- `tests/members/vulkan` asserts.
 package = {
     spec        = "1",
     namespace   = "compat",
