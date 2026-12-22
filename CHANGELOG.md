@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-platform 0.33.8：openkal-musl 0.31.1 与 openkal-image 0.8.5。** 平台自身的源码不变；其余成员同 0.33.7。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 b462227e…，已读回）。openkal-org/openkal-platform#10。
 - **openkal-image 0.8.5：openkal-ld、openkal-run、openkal-tools、openkal-bind。** 按名字启动的程序收到全部参数：运行器的参数表此前是定长的 516 个字，更长的启动被拒绝（GSL 的 libtool 把库的每个目标文件交给 `ar`，在 `ar` 是指向 okrun 的链接的 home 里以状态 127 结束）；现在按实际个数分配（openkal-org/openkal-image#9）。并含 0.8.4：启动记录指名的系统程序，以自己的路径为第一个参数（openkal-org/openkal-image#8）。CN 是 mcpp-res/openkal-image 的同一字节（sha256 a09f42a1…，已读回）。
 - **openkal-musl 0.31.1：`statfs` 按名字所在的卷作答。** `statfs`、`statvfs` 与 `std::filesystem::space` 此前以解析该名字的根（通常是 `/`）所在的卷作答：独立卷上的目录（Android 的 `/data`、单独挂载的 `/home`）得到根卷的容量，mcpp 在 Android 应用沙箱里读到 48 MB 可用（实际 13 GB）而拒绝下载工具链。不存在的名字为 `ENOENT`。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 9cb80dc7…，已读回）。openkal-org/openkal-musl#3。
 - **mcpplibs.mwrap.sdl3 3.4.18.2：SDL 的构建开关成为包的 feature。** `no-render`、`no-hidapi`、`no-render-accelerated` 各自转发给 `compat.sdl3` 的同名 feature，默认关闭；使用者经封装打开 SDL 的开关，不再在旁边直接写 `compat.sdl3`（一个库一个封装）。模块不变。sdl3-m 的 CI 四行与模板全部通过。CN 镜像是 mcpp-res/mwrap-sdl3 的 3.4.18.2 release 资产（与 GitHub 归档同一字节，sha256 6c070420…，已读回）。mcpplibs/sdl3-m#4。
