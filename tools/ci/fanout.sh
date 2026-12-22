@@ -2,10 +2,10 @@
 # The workspace job's matrix: how many shards each platform gets (the `select` job of validate.yml).
 # Reads MEMBERS (`__ALL__` or names); writes `matrix` and `members` to $GITHUB_OUTPUT and the matrix to /tmp/matrix.json.
 set -eo pipefail
-emit() {   # platform os suffix ext mcpp xlings toolchain shards
-  for i in $(seq 0 $(( $8 - 1 ))); do
-    printf '{"platform":"%s","os":"%s","suffix":"%s","ext":"%s","mcpp":"%s","xlings":"%s","toolchain":"%s","shard":%d,"shards":%d},' \
-           "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$i" "$8"
+emit() {   # platform os toolchain shards
+  for i in $(seq 0 $(( $4 - 1 ))); do
+    printf '{"platform":"%s","os":"%s","toolchain":"%s","shard":%d,"shards":%d},' \
+           "$1" "$2" "$3" "$i" "$4"
   done
 }
 # Shard count follows the WORK, per platform, measured.
@@ -226,9 +226,9 @@ fi
   # beside it, and a full run's linux wall-clock roughly doubles.
   # That is the price of the coverage; the levers if it hurts are
   # in the shards_for comment above.
-  emit linux   ubuntu-latest  linux-x86_64   tar.gz bin/mcpp     registry/bin/xlings     default "$ln"
-  emit linux   ubuntu-latest  linux-x86_64   tar.gz bin/mcpp     registry/bin/xlings     llvm    "$lln"
-  emit macos   macos-15       macosx-arm64   tar.gz bin/mcpp     registry/bin/xlings     default "$mn"
+  emit linux   ubuntu-latest  default "$ln"
+  emit linux   ubuntu-latest  llvm    "$lln"
+  emit macos   macos-15       default "$mn"
   # WINDOWS IS PINNED, like macOS above, and for a reason that cost
   # a day to find. `windows-latest` rolled to the Visual Studio 18
   # image (MSVC STL 14.51), and mcpp builds windows with clang
@@ -261,7 +261,7 @@ fi
   # label is the wrong thing to stand on: the next image moves the set
   # of packages that happen to trip it, and the failure arrives
   # attributed to whatever descriptor changed that week.
-  emit windows windows-2022   windows-x86_64 zip    bin/mcpp.exe registry/bin/xlings.exe default "$wn"
+  emit windows windows-2022   default "$wn"
   printf ']}'
 } | sed 's/,]}/]}/' > /tmp/matrix.json
 echo "matrix=$(cat /tmp/matrix.json)" >> "$GITHUB_OUTPUT"

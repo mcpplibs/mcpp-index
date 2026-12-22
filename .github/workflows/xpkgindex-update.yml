@@ -25,7 +25,7 @@ concurrency:
 
 env:
   PYTHONUTF8: '1'
-  MCPP_VERSION: '2026.12.13.2'
+  MCPP_VERSION: '2026.12.22.3'
   # CROSS-VALIDATION BEFORE A RELEASE: a candidate that needs an mcpp newer
   # than the pin (its package states the floor) is built with mcpp built from
   # this branch of mcpp-community/mcpp, as openkal-compat.yml measures with it.
@@ -180,27 +180,7 @@ jobs:
             mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
       - name: Install the same mcpp release as index validation
         shell: bash
-        env:
-          SUFFIX: ${{ matrix.suffix }}
-          EXT: ${{ matrix.ext }}
-        run: |
-          root="mcpp-${MCPP_VERSION}-${SUFFIX}"
-          archive="$RUNNER_TEMP/$root.$EXT"
-          curl -fsSL --retry 2 -o "$archive" "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/$root.$EXT"
-          if [[ "$EXT" == zip ]]; then
-            powershell -NoProfile -Command "Expand-Archive -Force -Path '$archive' -DestinationPath '$RUNNER_TEMP'"
-          else
-            tar -xzf "$archive" -C "$RUNNER_TEMP"
-          fi
-          root="$RUNNER_TEMP/$root"
-          mkdir -p "$HOME/.mcpp/registry"
-          cp -a "$root/registry/." "$HOME/.mcpp/registry/"
-          echo "MCPP_HOME=$CANDIDATE_MCPP_HOME" >> "$GITHUB_ENV"
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            echo "MCPP=$(cygpath -m "$root/bin/mcpp.exe")" >> "$GITHUB_ENV"
-          else
-            echo "MCPP=$root/bin/mcpp" >> "$GITHUB_ENV"
-          fi
+        run: bash tools/ci/install_mcpp.sh "" "$CANDIDATE_MCPP_HOME"
       - name: The mcpp under review, built from MCPP_SOURCE_REF when it is set
         if: env.MCPP_SOURCE_REF != ''
         shell: bash
@@ -229,20 +209,6 @@ jobs:
           TOOLCHAIN: ${{ matrix.toolchain }}
           PACKAGE: ${{ matrix.id }}
         run: |
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            # mcpp 2026.12.13.2 bundles xlings 2026.12.5.3, which cannot read
-            # the current xim-pkgindex snapshot, and curl.se/windows rotated
-            # dl-8.21.0_7 while xim:wix@5.0.2-1 (pulled by mcpp.plugins
-            # dist-wix on Windows) still pins xim:curl@8.21.0. Upgrade xlings
-            # and let it install the pinned curl from the current index, whose
-            # curl entry carries the Wayback mirror fallback.
-            xlings_home="$(cygpath -u "$MCPP_HOME")/registry"
-            export XLINGS_HOME="$(cygpath -m "$xlings_home")"
-            export PATH="$xlings_home/bin:$PATH"
-            xlings self update
-            xlings update
-            xlings install xim:curl@8.21.0 -g -y --no-declare
-          fi
           "$MCPP" index update
           # Refresh replaces the candidate with the published snapshot.
           # Apply the candidate last, to both descriptor reader and installer.

@@ -9,6 +9,8 @@
 
 ### Changed
 
+- **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.22.3**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle；`tools/ci/install_mcpp.sh` 为每个作业安装它，并写明 `MCPP`、`MCPP_HOME` 与 builtin 提供者。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
+- **`compat.gsl` 只在声明了 `xim:make` 的 linux 行查找它。** 从 mcpp 2026.12.20.1 起，询问没有声明的依赖是错误，此前回答 nil。
 - **`compat.openssl`、`wellwei.libmysqlclient`、`compat.mysql-connector-cpp` 改为源码包，三个安装钩子删掉。** 归档由 mcpplibs/openssl、mcpplibs/libmysqlclient、mcpplibs/mysql-connector-cpp 发布，随使用者的工具链一起编译；使用者的 `mcpp.toml` 与代码不变。OpenSSL 四个版本都带汇编（x86_64 / aarch64 的 Linux 与 macOS），默认特性 `optimized`。已发布版本换了归档，`revision` 加一，已装过的机器重装一次。MySQL 两个包在 Linux 上需要 glibc：aarch64 的默认 gcc 是 musl 目标，用 llvm。
 - **`tests/` 按类别整理，CI 脚本移到 `tools/ci/`。** `tests/examples/` 改为 `tests/members/`，`tests/mwrap/` 改为 `tests/members/mwrap/`；逐版本工程在 `tests/standalone/versions/`，openkal 测量在 `tests/standalone/openkal/`，静态检查在 `tests/lint/`，数据表在 `tests/data/`。约定见 `tests/README.md`。在途分支需要 rebase。
 - **CI。** PR 的新提交取消旧运行；`every-listed-version` 只安装改动可能改变的版本（注释改动不安装）；gRPC 安装模板只在 gRPC / protobuf 描述符或检查脚本改动时运行；48 个安装归档检查步骤合为 `tests/data/installed-templates.tsv` 的数据行；`openssl-versions` 改为按描述符读版本的通用 `package-versions`。

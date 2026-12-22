@@ -402,16 +402,11 @@ def matrix(plan: Path, output: Path, base: str):
         for platform in [asset["platform"] for asset in record["assets"]]:
             if applicable is not None and platform not in applicable:
                 continue
-            rows = {
-                "linux": ("ubuntu-latest", "linux-x86_64", "tar.gz"),
-                "macosx": ("macos-15", "macosx-arm64", "tar.gz"),
-                "windows": ("windows-2022", "windows-x86_64", "zip"),
-            }
-            runner, suffix, ext = rows[platform]
+            runner = {"linux": "ubuntu-latest", "macosx": "macos-15", "windows": "windows-2022"}[platform]
             for toolchain in candidate_toolchains(record, platform):
                 jobs.append({"id": record["id"], "candidate": record["candidate"],
                              "member": member or "probe", "platform": platform,
-                             "os": runner, "suffix": suffix, "ext": ext, "toolchain": toolchain})
+                             "os": runner, "toolchain": toolchain})
     output.write_text(json.dumps({"include": jobs}))
     output.with_name("build-plan.json").write_text(json.dumps(build_plan, indent=2))
     print(f"Candidate matrix: {len(jobs)} real build/run jobs.")
