@@ -1,5 +1,8 @@
 -- Immutable upstream-aligned mwrap source release; GLOBAL and CN bytes are identical.
 --
+-- 1.83.0.3 (wrapper revision): compat.c-ares is ^1.34.5, so a program may use it with the
+-- c_ares library of mcpplibs.mwrap (1.34.9) and links one c-ares.
+--
 -- 1.83.0.2 (wrapper revision): compat.openssl is ~3.5.9 (the 3.5 LTS line, so a program
 -- with mcpplibs.mwrap.openssl 3.5.10 links one OpenSSL) and compat.zlib is ^1.3.2; the
 -- gRPC source, modules and API are those of 1.83.0.
@@ -25,6 +28,13 @@ package = {
     },
     xpm = {
         linux = {
+            ["1.83.0.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/grpc-m/releases/download/mwrap-1.83.0.3/grpc-m-1.83.0.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-grpc/releases/download/1.83.0.3/grpc-m-1.83.0.3.tar.gz",
+                },
+                sha256 = "34e5b9e350dfbe9d35f4fd635133ef5c732d7e6e31f7627e5896c514d49cfba6",
+            },
             ["1.83.0.2"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/grpc-m/releases/download/mwrap-1.83.0.2/grpc-m-1.83.0.2.tar.gz",
