@@ -138,6 +138,13 @@ package = {
                 },
                 sha256 = "b8585bc7e94f85acff0f55e30b22680f152489f622b3db270aba71fd468c9f0f",
             },
+            ["0.3.8"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/tinyhttps/archive/refs/tags/0.3.8.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/tinyhttps/releases/download/0.3.8/tinyhttps-0.3.8.tar.gz",
+                },
+                sha256 = "c4e66b4c06f6dafc62ad01ebc0048de7cda89cb08d41a88fe000fa648d0e18c6",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

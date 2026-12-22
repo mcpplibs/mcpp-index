@@ -96,6 +96,7 @@ int main() {
                  && refused.statusCode == 0         // 0.3.7
                  && refused.statusText == "A request has a body or a body source, not both"
                  && noFile
-                 && !idle.idle_timeout_hit();
+                 && !idle.idle_timeout_hit()
+                 && std::ranges::contains(ca_bundle_paths(""), "/etc/ssl/ca-bundle.pem");   // 0.3.8: openSUSE
     return ok ? 0 : 1;
 }
