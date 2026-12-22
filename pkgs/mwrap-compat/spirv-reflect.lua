@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- Form B inline descriptor for SPIRV-Reflect — Khronos' official reflection
 -- library for SPIR-V modules. Given a compiled shader blob it enumerates
 -- descriptor bindings, sets, push-constant blocks, and interface variables, which

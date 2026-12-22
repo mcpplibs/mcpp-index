@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.yyjson — High-performance C JSON parser with SIMD optimizations.
 -- Single-source ANSI C library, no mandatory dependencies.
 -- EUI-NEO uses yyjson internally via core/platform/json.cpp for JSON parsing.
@@ -13,18 +16,16 @@ package = {
     repo        = "https://github.com/ibireme/yyjson",
     type        = "package",
 
-    extensions = {
-        autoupdate = {
-            tag = "${version}",
-            url = "https://github.com/ibireme/yyjson/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
-
     xpm = {
         linux = {
             ["0.12.0"] = {
-                url    = "https://github.com/ibireme/yyjson/archive/refs/tags/0.12.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/ibireme/yyjson/archive/refs/tags/0.12.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/yyjson/releases/download/0.12.0/yyjson-0.12.0.tar.gz",
+                },
                 sha256 = "b16246f617b2a136c78d73e5e2647c6f1de1313e46678062985bdcf1f40bb75d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.13.0"] = {
                 url = {

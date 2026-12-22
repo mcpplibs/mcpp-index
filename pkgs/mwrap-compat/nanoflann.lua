@@ -13,8 +13,13 @@ package = {
     xpm = {
         linux = {
             ["2.1.1"] = {
-                url = "https://github.com/jlblancoc/nanoflann/archive/refs/tags/2.1.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/jlblancoc/nanoflann/archive/refs/tags/2.1.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/nanoflann/releases/download/2.1.1/nanoflann-2.1.1.tar.gz",
+                },
                 sha256 = "f4e2a6a7ec7d5deb216523247261f996dbd2257950ae518fc52ff65604a9d77d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

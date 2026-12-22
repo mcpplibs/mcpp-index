@@ -21,8 +21,13 @@ package = {
     xpm = {
         linux = {
             ["5.2.2"] = {
-                url    = "https://downloads.sourceforge.net/giflib/giflib-5.2.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://downloads.sourceforge.net/giflib/giflib-5.2.2.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/giflib/releases/download/5.2.2/giflib-5.2.2.tar.gz",
+                },
                 sha256 = "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -22,8 +22,13 @@ package = {
     xpm = {
         linux = {
             ["2023.12.06"] = {
-                url = "https://github.com/rweather/noise-c/archive/cfe25410979a87391bb9ac8d4d4bef64e9f268c6.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/rweather/noise-c/archive/cfe25410979a87391bb9ac8d4d4bef64e9f268c6.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/noise-c/releases/download/2023.12.06/noise-c-2023.12.06.tar.gz",
+                },
                 sha256 = "d95cdd666124e9d1175c0c24024d7cabcd71149a9dbfe0de3aca43c562f7ac12",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },
@@ -80,6 +85,6 @@ package = {
         -- <alloca.h>, and the byte order of ghash and BLAKE2s. Clang and MSVC define only _WIN32.
         windows = { cflags = { "-DWIN32=1" } },
         targets = { ["noise-c"] = { kind = "lib" } },
-        deps = { ["compat.libsodium"] = "1.0.22" },
+        deps = { ["compat.libsodium"] = "^1.0.22" },
     },
 }

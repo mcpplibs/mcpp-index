@@ -147,9 +147,16 @@ package = {
             ["no-aat-vertical"] = {},
         },
         targets      = { ["harfbuzz"] = { kind = "lib" } },
-        deps         = { ["compat.freetype"] = "2.13.3" },
+        deps         = { ["compat.freetype"] = "^2.13.3" },
         linux = {
-            ldflags = { "-lm", "-lpthread" },
+            ldflags = { "-lm" },
+        },
+        -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
+        -- linux block: an Android row reads that block and bionic ships none (mcpp-index#750:
+        -- `ld.lld: unable to find library -lpthread`). `-pthread` would not do: Emscripten reads
+        -- the linux block too, and there it turns threads on.
+        target_cfg = {
+            ["cfg(all(linux, not(env = \"android\")))"] = { ldflags = { "-lpthread" } },
         },
         macosx = {
             ldflags = { "-lm" },

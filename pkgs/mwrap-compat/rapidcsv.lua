@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- Form B inline descriptor for rapidcsv, a CSV parser delivered as a single
 -- header. Upstream's CMake target is INTERFACE-only and exposes `src/`, so a
 -- small C anchor gives mcpp a buildable library target while consumers use
@@ -29,13 +32,6 @@ package = {
     licenses    = {"BSD-3-Clause"},
     repo        = "https://github.com/d99kris/rapidcsv",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/d99kris/rapidcsv/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {

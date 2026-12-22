@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.yaml-cpp — yaml-cpp, a YAML 1.2 parser and emitter for C++.
 --
 -- Shape A (C++ source compat): no configure step, no generated config header,
@@ -33,12 +36,12 @@
 -- `defines` reach only this package's own TUs; a feature's `defines` reach
 -- every TU that receives its include directories, so the macro is a
 -- `staticlib` feature that `default` implies (as CURL_STATICLIB in
--- compat.curl), and tests/members/yaml-cpp asserts it arrived.
+-- compat.curl), and tests/examples/yaml-cpp asserts it arrived.
 --
 -- openkal: nothing here is conditional on it. yaml-cpp needs only the C++
 -- standard library, and its one compiler-specific branch (dragonbox.h's
 -- <intrin.h> under _MSC_VER) is taken only where _MSC_VER is defined.
--- tests/standalone/openkal/members.toml measures tests/members/yaml-cpp.
+-- tests/openkal/members.toml measures tests/examples/yaml-cpp.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -97,6 +100,10 @@ package = {
         -- was not declared in this scope", c++20/c++23 compile. The package
         -- builds as c++23, so it holds today, but on a transitive include; this
         -- makes it hold on purpose. Harmless for 0.9.0.
-        cxxflags = { "-include", "cstdint" },
+        -- cl.exe ignores -include and reads its argument as a source file: it takes /FI.
+        target_cfg = {
+            ["cfg(not(compiler = \"msvc\"))"] = { cxxflags = { "-include", "cstdint" } },
+            ["cfg(compiler = \"msvc\")"]      = { cxxflags = { "/FIcstdint" } },
+        },
     },
 }

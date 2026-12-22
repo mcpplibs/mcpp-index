@@ -62,11 +62,11 @@ package = {
         features = {
             ["tls"] = {
                 defines = { "CPPHTTPLIB_OPENSSL_SUPPORT" },
-                deps    = { ["compat.openssl"] = "3.5.9" },
+                deps    = { ["compat.openssl"] = "~3.5.9" },
             },
             ["zlib"] = {
                 defines = { "CPPHTTPLIB_ZLIB_SUPPORT" },
-                deps    = { ["compat.zlib"] = "1.3.2" },
+                deps    = { ["compat.zlib"] = "^1.3.2" },
             },
             ["brotli"] = {
                 defines = { "CPPHTTPLIB_BROTLI_SUPPORT" },

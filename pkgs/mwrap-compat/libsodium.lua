@@ -27,8 +27,13 @@ package = {
     xpm = {
         linux = {
             ["1.0.22"] = {
-                url = "https://github.com/jedisct1/libsodium/releases/download/1.0.22-RELEASE/libsodium-1.0.22.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/jedisct1/libsodium/releases/download/1.0.22-RELEASE/libsodium-1.0.22.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/libsodium/releases/download/1.0.22/libsodium-1.0.22.tar.gz",
+                },
                 sha256 = "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },
@@ -90,7 +95,7 @@ int         sodium_library_minimal(void);
         cflags = {
             "-fno-strict-aliasing", "-fno-strict-overflow", "-fwrapv", "-fvisibility=hidden",
             "-DCONFIGURED=1", "-DNATIVE_LITTLE_ENDIAN=1", "-DHAVE_INTTYPES_H=1", "-DHAVE_STDINT_H=1",
-            "-DHAVE_TI_MODE=1", "-DSODIUM_STATIC=1",
+            "-DSODIUM_STATIC=1",
         },
         -- A static library: <sodium/export.h> must not ask for dllimport on Windows.
         features = {
@@ -98,6 +103,8 @@ int         sodium_library_minimal(void);
             ["static"] = { defines = { "SODIUM_STATIC=1" } },
         },
         target_cfg = {
+            -- The 128-bit integer of GCC and Clang: cl.exe has none.
+            ["cfg(not(compiler = \"msvc\"))"] = { cflags = { "-DHAVE_TI_MODE=1" } },
             ["cfg(arch = \"x86_64\")"] = {
                 cflags = {
                     "-DHAVE_CPUID=1", "-DHAVE_MMINTRIN_H=1", "-DHAVE_EMMINTRIN_H=1", "-DHAVE_PMMINTRIN_H=1",
@@ -142,7 +149,7 @@ int         sodium_library_minimal(void);
         windows = {
             cflags = { "-DHAVE_RAISE=1" },
             -- randombytes: RtlGenRandom (SystemFunction036) in advapi32.
-            ldflags = { "-ladvapi32" },
+            runtime = { libraries = { "advapi32" } },
         },
         targets = { libsodium = { kind = "lib" } },
         deps = {},

@@ -18,8 +18,13 @@ package = {
     xpm = {
         linux = {
             ["2026.12.01"] = {
-                url = "https://github.com/mreineck/pocketfft/archive/2b80f5e8f323e5c5f5aa8f4f579265d9c364728d.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/mreineck/pocketfft/archive/2b80f5e8f323e5c5f5aa8f4f579265d9c364728d.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/pocketfft/releases/download/2026.12.01/pocketfft-2026.12.01.tar.gz",
+                },
                 sha256 = "32c7add122bd69bfa6d748e324a6fd4c011742c2b79cc07cb7ac27c3d8ae2e16",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

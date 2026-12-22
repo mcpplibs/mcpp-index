@@ -456,7 +456,7 @@ int main(int argc, char** argv) {
             -- gzip_stream.cc, never by consumer code.)
             ["gzip"] = {
                 defines = { "HAVE_ZLIB=1" },
-                deps    = { ["compat.zlib"] = "1.3.2" },
+                deps    = { ["compat.zlib"] = "^1.3.2" },
             },
 
             -- upb — protobuf's small C runtime, vendored in the SAME tarball

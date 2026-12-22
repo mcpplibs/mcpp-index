@@ -523,7 +523,7 @@ inline bool sendX11MoveResizeForWindow(W* window, int direction) {
         deps = {
             ["compat.freetype"] = "2.13.3",
             ["compat.libpng"]   = "1.6.43",
-            ["compat.zlib"]     = "1.3.2",
+            ["compat.zlib"]     = "^1.3.2",
             ["compat.yyjson"]   = "0.12.0",
             -- The DEFAULT backends' packages live in the base dep set, not in
             -- the `default` feature: mcpp applies a default feature's `defines`

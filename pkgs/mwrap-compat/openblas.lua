@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.openblas — OpenBLAS built from source as a portable, BLAS-only static
 -- library that satisfies the `blas` capability for consumers (e.g. Eigen's
 -- `use_blas` feature, which defines EIGEN_USE_BLAS and links the Fortran-ABI
@@ -96,14 +99,12 @@ package = {
         linux  = { ldflags = { "-Llib", "-lopenblas" } },
         macosx = { ldflags = { "-Llib", "-lopenblas" } },
         windows = {
-            -- Link the MSVC import lib lib/libopenblas.lib (clang MSVC driver maps
-            -- `-llibopenblas` → libopenblas.lib). `-Llib` is rewritten to
-            -- <verdir>/lib by mcpp.
-            ldflags = { "-Llib", "-llibopenblas" },
+            -- Link the MSVC import lib lib/libopenblas.lib, by its bare name: mcpp writes it for the clang driver
+            -- and for link.exe.
             -- bin/libopenblas.dll is staged beside the consumer .exe by mcpp's
             -- runtime-DLL deployment (mcpp >= 0.0.73). On non-Windows the *.dll
             -- filter makes this declaration inert.
-            runtime = { library_dirs = { "bin" } },
+            runtime = { link_library_dirs = { "lib" }, libraries = { "libopenblas" }, library_dirs = { "bin" } },
             -- No Make build on Windows: provide the anchor TU directly so mcpp is
             -- self-sufficient and never triggers install() here. (linux/macosx get
             -- their anchor from install(), which is what triggers the Make build.)

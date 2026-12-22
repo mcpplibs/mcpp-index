@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.utfcpp — UTF-8 with C++ in a Portable Way (header-only).
 -- Exposes `*/source` on the include path so consumers `#include <utf8.h>` and
 -- `#include <utf8/cpp17.h>` / `<utf8/cpp20.h>`. A trivial C anchor translation
@@ -15,13 +18,6 @@ package = {
     licenses    = {"BSL-1.0"},
     repo        = "https://github.com/nemtrif/utfcpp",
     type        = "package",
-
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/nemtrif/utfcpp/archive/refs/tags/${tag}.tar.gz",
-        },
-    },
 
     xpm = {
         linux = {

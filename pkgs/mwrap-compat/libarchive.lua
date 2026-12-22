@@ -229,11 +229,11 @@ package = {
         },
         targets = { ["libarchive"] = { kind = "lib" } },
         deps = {
-            ["compat.zlib"]  = "1.3.2",
+            ["compat.zlib"]  = "^1.3.2",
             ["compat.bzip2"] = "1.0.8",
-            ["compat.lz4"]   = "1.10.0",
-            ["compat.zstd"]  = "1.5.7",
-            ["compat.xz"]    = "5.8.3",
+            ["compat.lz4"]   = "^1.10.0",
+            ["compat.zstd"]  = "^1.5.7",
+            ["compat.xz"]    = "^5.8.3",
         },
     },
 }

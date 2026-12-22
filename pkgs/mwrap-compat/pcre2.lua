@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 -- compat.pcre2 — Perl-compatible regular expressions, second edition.
 --
 -- THE GATE ON glib. `glib/gregex.c` is written against pcre2's 8-bit API and
@@ -82,6 +85,8 @@ package = {
                 sha256 = "86b9cb0aa3bcb7994faa88018292bc704cdbb708e785f7c74352ff6ea7d3175b",
             },
         },
+        macosx  = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {
@@ -115,6 +120,9 @@ package = {
  * the only substitutions in pcre2.h.in are the three version numbers, and the
  * .generic copy already has them. Including it rather than copying it means a
  * version bump cannot leave a stale duplicate behind. */
+#if defined(_WIN32) && !defined(PCRE2_STATIC)
+#define PCRE2_STATIC
+#endif
 #include "pcre2.h.generic"
 #endif
 ]],
@@ -170,24 +178,32 @@ package = {
 /* glibc and any musl this index would target have had all of these for
  * decades. They are `#ifdef`-tested, so defining them to 1 and defining them
  * at all are the same statement. */
+#if defined(__clang__) || defined(__GNUC__)
 #define HAVE_ATTRIBUTE_UNINITIALIZED 1
 #define HAVE_BUILTIN_MUL_OVERFLOW 1
+#endif
+#if !defined(_WIN32)
 #define HAVE_DIRENT_H 1
+#define HAVE_STRINGS_H 1
+#define HAVE_SYS_WAIT_H 1
+#define HAVE_UNISTD_H 1
+#else
+#define HAVE_WINDOWS_H 1
+#endif
 #define HAVE_INTTYPES_H 1
 #define HAVE_LIMITS_H 1
+#if defined(__linux__)
 #define HAVE_MEMFD_CREATE 1
-#define HAVE_MEMMOVE 1
 #define HAVE_MKOSTEMP 1
 #define HAVE_SECURE_GETENV 1
+#endif
+#define HAVE_MEMMOVE 1
 #define HAVE_STDINT_H 1
 #define HAVE_STDLIB_H 1
 #define HAVE_STRERROR 1
 #define HAVE_STRING_H 1
-#define HAVE_STRINGS_H 1
 #define HAVE_SYS_STAT_H 1
 #define HAVE_SYS_TYPES_H 1
-#define HAVE_SYS_WAIT_H 1
-#define HAVE_UNISTD_H 1
 
 /* Identification, used by pcre2_config(PCRE2_CONFIG_VERSION) and in error
  * text. Kept exactly in step with the tarball this descriptor names. */
@@ -292,8 +308,16 @@ package = {
         cflags = {
             "-DHAVE_CONFIG_H",
             "-DPCRE2_CODE_UNIT_WIDTH=8",
-            "-D_GNU_SOURCE",
-            "-fPIC",
+            "-DPCRE2_STATIC",
+        },
+        linux = {
+            cflags = { "-D_GNU_SOURCE", "-fPIC" },
+        },
+        macosx = {
+            cflags = { "-D_DARWIN_C_SOURCE" },
+        },
+        windows = {
+            cflags = { "-DWIN32_LEAN_AND_MEAN", "-D_CRT_SECURE_NO_WARNINGS" },
         },
 
         targets = { ["pcre2-8"] = { kind = "lib" } },

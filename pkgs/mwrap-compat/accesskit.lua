@@ -70,8 +70,10 @@ package = {
                         "-framework", "AppKit", "-framework", "Foundation", "-framework", "CoreFoundation", "-lobjc", "-lc++" },
         },
         windows = {
-            ldflags = { "-Laccesskit-c-0.23.1/lib/windows/x86_64/msvc/static", "-laccesskit",
-                        "-lbcrypt", "-lntdll", "-lpropsys", "-lruntimeobject", "-luiautomationcore", "-luserenv", "-lws2_32" },
+            runtime = {
+                link_library_dirs = { "accesskit-c-0.23.1/lib/windows/x86_64/msvc/static" },
+                libraries = { "accesskit", "bcrypt", "ntdll", "propsys", "runtimeobject", "uiautomationcore", "userenv", "ws2_32" },
+            },
         },
     },
 }

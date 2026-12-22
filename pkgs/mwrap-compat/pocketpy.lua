@@ -116,6 +116,10 @@ package = {
         language     = "c++23",
         import_std   = false,
         c_standard   = "gnu11",
+        -- mcpp does not pass c_standard to cl.exe (mcpp#695): _Static_assert is C11.
+        target_cfg   = {
+            ["cfg(compiler = \"msvc\")"] = { cflags = { "/std:c11" } },
+        },
         include_dirs = { "*/include" },
         sources      = { "*/mcpp/pocketpy_unity.c" },
         generated_files = {
@@ -224,7 +228,7 @@ package = {
         },
         windows = {
             cflags  = { "-D_CRT_SECURE_NO_WARNINGS" },
-            ldflags = { "-lws2_32" },
+            runtime = { libraries = { "ws2_32" } },
         },
         targets = { ["pocketpy"] = { kind = "lib" } },
         deps    = { },

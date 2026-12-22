@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 package = {
     spec = "1",
     namespace = "compat",
@@ -6,16 +9,13 @@ package = {
     licenses = { "MIT" },
     repo = "https://github.com/nghttp2/nghttp2",
     type = "package",
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/nghttp2/nghttp2/releases/download/${tag}/nghttp2-${version}.tar.xz",
-        },
-    },
     xpm = {
         linux = {
             ["1.71.0"] = {
-                url = "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.xz",
+                url = {
+                    GLOBAL = "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.xz",
+                    CN     = "https://gitcode.com/mcpp-res/nghttp2/releases/download/1.71.0/nghttp2-1.71.0.tar.xz",
+                },
                 sha256 = "c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116",
             },
         },
@@ -30,6 +30,15 @@ package = {
         generated_files = {
             ["mcpp_generated/include/nghttp2/nghttp2.h"] = [==[
 #pragma once
+#if defined(__cplusplus)
+// nghttp2.h includes C standard headers inside extern "C"; pre-include them
+// here so GCC 16 libstdc++ declarations keep C++ language linkage with import std.
+#  include <stdlib.h>
+#  include <inttypes.h>
+#  include <sys/types.h>
+#  include <stdarg.h>
+#  include <stddef.h>
+#endif
 #if defined(_MSC_VER)
 // Match the pointer-sized ssize_t used by Windows consumers such as curl.
 #  include <BaseTsd.h>
