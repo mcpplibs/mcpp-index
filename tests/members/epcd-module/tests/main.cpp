@@ -6,7 +6,7 @@ import skl.epcd;
 
 #define TEST_ERROR_LIST(X) X(timeout, 1, "Operation timed out", ::skl::epcd::GenericCondition::timed_out)
 
-EPCD_DEFINE_STATIC_DOMAIN(TestError, ::skl::epcd::domain::usr_party_begin, "TEST", TEST_ERROR_LIST);
+EPCD_DEFINE_STATIC_DOMAIN(TestError, ::skl::epcd::make_user_domain(3, 0, 0), "TEST", TEST_ERROR_LIST);
 
 using namespace skl::epcd;
 
@@ -16,7 +16,10 @@ int main() {
 
     constexpr Error error = make_error(TestError::timeout);
     static_assert(error.is_valid());
-    static_assert(error.domain == domain::usr_party_begin);
+    static_assert(error.domain == make_user_domain(3, 0, 0));
+    static_assert(is_user_domain(error.domain));
+    static_assert(is_allocatable_domain(error.domain));
+    static_assert(make_user_domain(1, 0, 0) == invalid_domain);
 
     const Status status{error};
     if (status.ok() || status.error() != error) return 2;
