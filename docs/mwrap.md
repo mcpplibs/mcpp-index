@@ -14,8 +14,8 @@ public names, namespaces, type identities, overloads and behavior.
 | Repository | `<upstream-name>-m` | `mcpplibs/opencv-m` |
 | Package namespace (official) | `mcpplibs.mwrap` | official wrappers, hosted under the mcpplibs org |
 | Package namespace (personal) | `<owner>.mwrap` | personal/third-party-style wrappers, hosted under the owner's own account or org |
-| Package short name | upstream library name, one atomic segment | `opencv` |
-| Root module | complete package identity | `mcpplibs.mwrap.opencv` |
+| Package short name | upstream library name, one atomic segment, hyphenated | `opencv`, `mysql-connector-cpp` |
+| Root module | complete package identity, hyphens written as underscores | `mcpplibs.mwrap.opencv`, `mcpplibs.mwrap.mysql_connector_cpp` |
 | Submodule | upstream module grouping | `mcpplibs.mwrap.opencv.core` |
 | Public API | original upstream spelling | `cv::Mat`, `Ort::Session` |
 | Macro mapping module | `<root>.macros` | `mcpplibs.mwrap.opencv.macros` |
@@ -45,6 +45,11 @@ lint. CN mirrors point at gitcode `mcpp-res` and are exempt:
 | GLOBAL download URLs | `github.com/mcpplibs/<...>-m/…` (enforced) | `github.com/<owner>/<...>-m/…` (recommended) |
 | Root module / C++ namespace | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
 
+- Package names and the files named after them (the descriptor, the module
+  interface source, `include/mwrap/<lib>/`, the licence directory) keep the
+  hyphens of the upstream name. A module name and a C++ namespace are
+  identifiers, so there a hyphen is an underscore. Packages already published
+  with underscores keep their names.
 - The short name and the repo slug may keep legacy variants (`llamacpp` ↔
   `llama.cpp-m`, `basis_universal` ↔ `basis-universal-m`); the check binds
   ownership, not the slug spelling.

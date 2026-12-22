@@ -12,8 +12,8 @@
 | 仓库 | `<上游库名>-m` | mcpplibs/opencv-m |
 | 包命名空间（官方） | mcpplibs.mwrap | 官方封装：仓库托管在 mcpplibs 组织 |
 | 包命名空间（个人） | `<owner>.mwrap` | 个人/第三方风格封装：仓库托管在 owner 自己的账号或组织 |
-| 包短名 | 上游库名，单个原子段 | opencv |
-| 根模块 | 完整包身份 | mcpplibs.mwrap.opencv |
+| 包短名 | 上游库名，单个原子段，用连字符 | opencv、mysql-connector-cpp |
+| 根模块 | 完整包身份，连字符写作下划线 | mcpplibs.mwrap.opencv、mcpplibs.mwrap.mysql_connector_cpp |
 | 子模块 | 沿用上游功能分组 | mcpplibs.mwrap.opencv.core |
 | API | 保留上游 | cv::Mat、Ort::Session |
 | 宏映射模块 | `<根模块>.macros` | mcpplibs.mwrap.opencv.macros |
@@ -38,6 +38,9 @@ CN 镜像指向 gitcode `mcpp-res`，不受此约束：
 | GLOBAL 下载 URL | `github.com/mcpplibs/<...>-m/…`（强制） | `github.com/<owner>/<...>-m/…`（推荐） |
 | 根模块 / C++ 命名空间 | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
 
+- 包名以及以包名命名的文件（描述符、模块接口源文件、`include/mwrap/<lib>/`、许可证目录）
+  沿用上游名称的连字符。模块名与 C++ 命名空间是标识符，连字符在那里写作下划线。
+  已用下划线发布的包保持原名。
 - 包短名与仓库 slug 允许既有变体（`llamacpp` ↔ `llama.cpp-m`、`basis_universal` ↔
   `basis-universal-m`），检查按归属而非 slug 逐字匹配。
 - 官方封装发布的 CN 镜像是 `gitcode.com/mcpp-res/mwrap-<slug>`，`<slug>` 为去掉

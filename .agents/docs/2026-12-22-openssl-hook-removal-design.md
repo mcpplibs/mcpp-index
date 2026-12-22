@@ -259,3 +259,13 @@ T0、T1–T3、M1–M2 可以并行起步。T5 起是对外且不易撤回的步
 ### 8.3 同批
 
 维护者要求与本批一起做：CI 优化与 `tests/` 目录整理，见 `2026-12-22-index-ci-and-tests-layout-design.md`。
+
+### 8.4 实施中追加
+
+| 项 | 内容 |
+|---|---|
+| MySQL 模块封装 | `mcpplibs/mysql-connector-cpp-m`（`mcpplibs.mwrap.mysql-connector-cpp` 26.7.0.1）与 `mcpplibs/libmysqlclient-m`（`mcpplibs.mwrap.libmysqlclient` 8.4.6），按 `docs/mwrap.md`。库本体仍是 `compat.mysql-connector-cpp` 与 `wellwei.libmysqlclient`，一个程序里只有一份客户端 |
+| 包名写法 | 包名与以包名命名的文件用连字符，模块名与 C++ 命名空间用下划线；已发布的下划线包名不改 |
+| Windows 链接 | 上游 `connection_openssl.cc` 以 `#pragma comment(lib, ...)` 要求 `libssl.lib` / `libcrypto.lib`，源码版 OpenSSL 没有这两个文件。打包时删掉，发 `26.7.0-mcpp2` |
+| `xapi.h` 与 GCC | 头文件在 `extern "C"` 内包含 C 标准头，与 `import` 同一文件时 GCC 报链接语言冲突。封装用 mcpp `patches` 处理，不改上游与 compat 包 |
+| macOS | 两个封装的 macOS workflow 因没有 runner 未运行，未验证；按维护者决定不阻塞合入 |

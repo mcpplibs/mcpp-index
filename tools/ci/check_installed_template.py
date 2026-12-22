@@ -37,7 +37,7 @@ STATIC_NOTICES = {
     "mcpplibs.mwrap.protobuf": ("protobuf.cppm", "upstream/protobuf/LICENSE", b"Redistribution and use in source and binary forms", b"Google"),
     "mcpplibs.mwrap.nanobind": ("nanobind.cppm", "upstream/nanobind/LICENSE", b"Wenzel Jakob", b"Wenzel Jakob"),
     "mcpplibs.mwrap.libmysqlclient": ("libmysqlclient.cppm", "upstream/LICENSE", b"Universal FOSS Exception", b"Oracle and/or its affiliates"),
-    "mcpplibs.mwrap.mysql_connector_cpp": ("mysql_connector_cpp.cppm", "upstream/LICENSE.txt", b"Universal FOSS Exception", b"Oracle and/or its affiliates"),
+    "mcpplibs.mwrap.mysql-connector-cpp": ("mysql-connector-cpp.cppm", "upstream/LICENSE.txt", b"Universal FOSS Exception", b"Oracle and/or its affiliates"),
 }
 # licenses/<name> is the package's short name, except where the library the
 # wrapper links already deploys there: wellwei.libmysqlclient takes
