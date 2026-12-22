@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-windows 0.24.4：符号链接的路径不受 259 个字符的限制。** `CreateSymbolicLinkW` 此前收到由系统解析的名字，达到 260 个字符时以「No such file or directory」拒绝；现在以 `\\?\` 前缀给出。含这类链接的归档（`compat.openmp` 的 llvm-project）因此能在较长的目录下解开。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 00112918…，已读回）。
 - **mtest 0.11.7（mtest、mcpplibs.mtest.capi / doctest / gtest / manifest）。** 以 Emscripten 的 Asyncify 链接、用例里有等待的程序，失败后以自己的状态结束（此前 `main` 的返回值无人接收，失败也以 0 退出）；`mtest/main` 与各适配器的程序改用 `exit` 结束，自带 `main` 的程序写 `std::exit(mcpplibs::mtest::run(argc, argv));`。CN 镜像是 mcpp-res/mtest 的 v0.11.7 release 资产（与 GitHub 归档同一字节，sha256 a2098a81…）。
 - **openkal-platform 0.33.8：openkal-musl 0.31.1 与 openkal-image 0.8.5。** 平台自身的源码不变；其余成员同 0.33.7。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 b462227e…，已读回）。openkal-org/openkal-platform#10。
 - **openkal-image 0.8.5：openkal-ld、openkal-run、openkal-tools、openkal-bind。** 按名字启动的程序收到全部参数：运行器的参数表此前是定长的 516 个字，更长的启动被拒绝（GSL 的 libtool 把库的每个目标文件交给 `ar`，在 `ar` 是指向 okrun 的链接的 home 里以状态 127 结束）；现在按实际个数分配（openkal-org/openkal-image#9）。并含 0.8.4：启动记录指名的系统程序，以自己的路径为第一个参数（openkal-org/openkal-image#8）。CN 是 mcpp-res/openkal-image 的同一字节（sha256 a09f42a1…，已读回）。
