@@ -18,6 +18,18 @@ mcpp build
 Use `mcpp self config --mirror CN` to select the CN mirror.
 The minimum supported mcpp version is recorded in [index.toml](index.toml).
 
+With an agent: paste this, and it learns the repository and asks what you need.
+
+```text
+Read https://github.com/mcpplibs/mcpp-index (README.md, docs/README.md and
+.agents/skills/add-mcpp-index-package/SKILL.md) to learn what this repository is: the package
+index of mcpp, with C++ modules and third-party C/C++ libraries. Then ask me what I want to do:
+  1. use a library or package in my project (find it, add it, build it);
+  2. add a new library or package to the index, or fix or update an existing one;
+  3. understand the project, its documents and how it works.
+For 2, follow the skill and verify before you claim anything works. Ask before you change files.
+```
+
 ## Contributing
 
 Follow the [package contribution guide](docs/README.md) or the

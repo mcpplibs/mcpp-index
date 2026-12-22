@@ -76,11 +76,25 @@ package = {
     name        = "openkal-musl",
     description = "musl 1.2.5 redirected onto openkal: one C library, ported once, above every implementation of the specification rather than above one kernel",
     licenses    = {"Apache-2.0", "MIT"},
-    repo        = "https://github.com/mcpplibs/openkal-musl",
+    repo        = "https://github.com/openkal-org/openkal-musl",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.31.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.1/openkal-musl-0.31.1.tar.gz",
+                },
+                sha256 = "9cb80dc7dd09db33409f409962636b41c243fd6f27b5941c4d4e4416bcd0f1aa",
+            },
+            ["0.31.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.0/openkal-musl-0.31.0.tar.gz",
+                },
+                sha256 = "f4960bb4e2c5db98c2166c9ffda81bb8d9de2587c22e753946e81c6af867a0ba",
+            },
             ["0.30.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-musl/archive/refs/tags/0.30.6.tar.gz",

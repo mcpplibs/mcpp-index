@@ -79,13 +79,13 @@ fields (`options::sources` of `mcpplibs.mplugin.slint`).
   plugin.
 - A descriptor whose namespace is `<owner>.mplugin` is in `pkgs/mcpp/`; a file
   in `pkgs/mcpp/` has namespace `mcpp` or `<owner>.mplugin` (lint
-  `tests/check_mplugin_layout.lua`).
+  `tests/lint/check_mplugin_layout.lua`).
 - **A build plugin and its library are tested apart.** A plugin's member
   checks what `build.mcpp` can do with it (what the rule produces from a small
   input, that a generated module compiles, that an edited input regenerates);
   how the library behaves is the wrapper's member and installed-template
   check. A plugin tied to a library is tested at first through the wrapper's
-  member (`tests/mwrap/…`); a plugin of its own gets `tests/mcpp/<owner>-<name>/`.
+  member (`tests/members/mwrap/…`); a plugin of its own gets `tests/mcpp/<owner>-<name>/`.
 
 ## Versions
 
@@ -130,9 +130,9 @@ it is.
 
 | Check | Where |
 |---|---|
-| namespace is not a reserved second segment of `mcpp.`; an owner is not `mcpp`, a reserved name or a kind segment | `tests/check_reserved_namespace.lua` |
-| layout: `<owner>.mplugin` ↔ `pkgs/mcpp/`; owner and name are identifiers | `tests/check_mplugin_layout.lua` |
-| a member's build prints no engine warning about a reserved module name | `tests/run_members.sh` |
+| namespace is not a reserved second segment of `mcpp.`; an owner is not `mcpp`, a reserved name or a kind segment | `tests/lint/check_reserved_namespace.lua` |
+| layout: `<owner>.mplugin` ↔ `pkgs/mcpp/`; owner and name are identifiers | `tests/lint/check_mplugin_layout.lua` |
+| a member's build prints no engine warning about a reserved module name | `tools/ci/run_members.sh` |
 | the module is the package id | the rule's own repository CI (the index cannot read the archive's sources) |
 
 A build plugin runs code on the machine that builds: it is reviewed as a

@@ -1,0 +1,10 @@
+[package]
+name = "halo-tests"
+version = "0.1.0"
+standard = "c++23"
+
+[dependencies]
+skl.halo = "0.1.0"
+
+[indices]
+skl = { path = "../../.." }

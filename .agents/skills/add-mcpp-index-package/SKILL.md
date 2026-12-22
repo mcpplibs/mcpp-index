@@ -3,166 +3,198 @@ name: add-mcpp-index-package
 description: Use when adding a new third-party library/package to the mcpp-index repo — writing a descriptor, registering and running consumers, and opening a green PR. Includes traditional compat packages and mcpplibs.mwrap module adapters, source/runtime feature dependencies, runnable project templates, mirrors, and local plus CI verification.
 ---
 
-# 向 mcpp-index 新增一个库(标准作业流程)
+# Add a library to mcpp-index (standard procedure)
 
-本文件定义将上游库收录进 [`mcpp-index`](https://github.com/mcpplibs/mcpp-index) 的标准流程。其产出包括:一个
-`pkgs/<x>/<name>.lua` 描述符、可用时的 GitCode CN 镜像、一个位于 `tests/examples/` 的最小工程、适用时的自动更新声明,
-以及一份设计文档。完整流程为:本地验证通过,提交 PR,CI 全部通过,由维护者合并。合并后,`publish-artifact.yml`
-将自动重新发布 index artifact。
+This file is the standard procedure for adding an upstream library to [`mcpp-index`](https://github.com/mcpplibs/mcpp-index). The
+result is: a descriptor under `pkgs/`, a GitCode CN mirror where possible, a minimal consumer project under `tests/members/` (or
+`tests/members/mwrap/`), an automatic-update declaration where it applies, and a design note. The flow is: verify locally, open a PR,
+get every CI check green, and a maintainer merges. After the merge, `publish-artifact.yml` republishes the index artifact.
 
-可直接参考的既有案例如下:
+Worked examples:
 
-- `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md`(C 源码 compat 与模块库)。
-- `.agents/docs/2026-06-28-add-eigen-plan.md`(header-only 库及 source-gated `blas` feature)。
-- 既有 PR:#48(cjson 与 nlohmann.json)、#50(eigen)。
+- `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md` (a C-source compat package and a module library).
+- `.agents/docs/2026-06-28-add-eigen-plan.md` (a header-only library with a source-gated `blas` feature).
+- Earlier PRs: #48 (cjson and nlohmann.json), #50 (eigen).
 
-配套参考文档位于仓库 `docs/` 目录(英文为默认版本,中文版在 `docs/zh/`,内容对等),供人工与 agent 共同使用,
-可按需查阅(下列链接指向中文版):
+Reference documents live in `docs/` (English by default; the Chinese versions in `docs/zh/` say the same), for people and agents:
 
-- [mwrap 规范](../../../docs/zh/mwrap.md) —— 为传统头文件库增加模块入口时读取；涵盖命名、上游版本尾号、目录、宏、feature 与必须运行的快捷模板。
-- [docs/zh/package-types.md](../../../docs/zh/package-types.md) —— 四种库形态的描述符模板与样例路径。
-- [docs/zh/cn-mirror.md](../../../docs/zh/cn-mirror.md) —— CN 镜像闭环,含无 `mcpp-res` 权限时的回退方案。
-- [docs/zh/automatic-updates.md](../../../docs/zh/automatic-updates.md) —— 自动更新适用条件、声明、每日 bot PR 和候选 CI。
-- [docs/zh/repository-and-schema.md](../../../docs/zh/repository-and-schema.md) —— 仓库结构、schema、CI 行为、关键文件与注意事项。
+- [mwrap specification](../../../docs/mwrap.md): read it when giving a traditional header library a module entry (naming, the upstream
+  version suffix, layout, macros, features, the sheet, the runnable quick template). A developer's own `<owner>.mwrap.<lib>`
+  repository can be created with the skill `mwrap-new-wrapper` of mcpplibs/mwrap.
+- [docs/package-types.md](../../../docs/package-types.md): descriptor templates and example paths for the four package shapes.
+- [docs/cn-mirror.md](../../../docs/cn-mirror.md): the CN mirror loop, with the fallback for when you have no `mcpp-res` access.
+- [docs/automatic-updates.md](../../../docs/automatic-updates.md): when automatic updates apply, how to declare them, the daily bot
+  PRs and the candidate CI.
+- [docs/repository-and-schema.md](../../../docs/repository-and-schema.md): repository layout, schema, CI behaviour, key files, cautions.
 
-## 适用范围
+## Scope
 
-本流程适用于将一个新库(或库的新版本)加入 mcpp-index。被收录的库有两种来源,均适用本流程:
+Use this procedure to add a new library, or a new version of one, to mcpp-index. A package comes from one of two sources:
 
-- **(a) 第三方上游库**:其上游自身不提供 mcpp 支持(如 cJSON、Eigen、nlohmann),由本仓以 `compat` 形态适配。
-- **(b) 基于 mcpp 开发的库**:其上游已是 mcpp 工程(自带 `mcpp.toml`,可由 `mcpp emit xpkg` 产出描述符,且具备自有
-  release),仅需登记进索引(如 `mcpplibs.*`、`tensorvia-cpu`)。此类库通常采用 **Form A**,描述符只声明元数据与
-  下载地址,无需内联构建信息。
+- **(a) A third-party upstream library** with no mcpp support of its own (cJSON, Eigen, nlohmann): adapted here as a `compat` package.
+- **(b) A library developed with mcpp**: the upstream is already an mcpp project (its own `mcpp.toml`, a descriptor from
+  `mcpp emit xpkg`, its own releases) and only needs to be registered (`mcpplibs.*`, `tensorvia-cpu`). These usually use
+  **Form A**: the descriptor declares metadata and download addresses only, with no inline build information.
 
-本流程不适用于修改 mcpp 本体、修改 xlings 引擎或纯文档变更,上述内容不在本仓范围内。
+It does not cover changes to mcpp itself, to the xlings engine, or documentation-only changes; those are outside this repository.
 
-## 总流程(十二步)
+## The twelve steps
 
-各步骤应按顺序执行,每一步的细节见对应参考文档。建议以 todo 跟踪进度。
+Do them in order; each step's details are in the reference document it names. Track them with a todo list.
 
-1. **调研来源与形态**(决定模板,为最关键步骤)。
-   - 首先判定来源:属于 (a) 第三方上游库,还是 (b) 基于 mcpp 开发的库。
-     - 对 (b),形态已确定(Form A 模块库),版本与 release 由上游提供,因此本步骤较为简单:可直接采用上游
-       `mcpp emit xpkg` 的描述符,或参照 `pkgs/t/tensorvia-cpu.lua` 编写;工作重心在镜像、登记与验证。
-     - 对 (a),需按下文判定形态。
-   - 确定上游仓库与**最新 tag/版本**(`git ls-remote --tags <repo>` 配合 `sort -V | tail`;须注意大版本跳跃,
-     如 Eigen 由 3.4 跃迁至 5.x)。
-   - 确认 License 与源码布局:下载 tarball,以 `tar -tzf` 查看顶层 wrap 目录与子目录,据此判定其属于
-     **纯头文件 / C 源码 / 自带 `.cppm` 模块 / 含可选组件(可实现 feature)** 中的何种形态。
-   - 计算 `sha256sum`,并**重复计算两次以确认稳定**。GitLab 等部分归档源会重新打包,导致 sha 漂移,进而使 CI
-     经 GLOBAL 拉取时校验失败。
-2. **确定形态并选择模板**:详见 [docs/zh/package-types.md](../../../docs/zh/package-types.md)。四类形态为:C 源码 compat、
-   header-only、C++23 module(generated wrapper)、外部 Form-A 模块仓。
-3. **建立 CN 镜像**:使用 `gtc` 在 gitcode `mcpp-res` 组织下建仓并发布 release,上传**与 GLOBAL 相同的 tarball**,
-   以保证字节一致(sha 相同)。**在不具备 `mcpp-res` 写权限时**,不应构造镜像表,而应使用纯字符串形式
-   `url = "<GLOBAL 上游 release>"`(lint 允许此形式,CN 用户将回退至上游源),镜像由维护者后续补充。详见
-   [docs/zh/cn-mirror.md](../../../docs/zh/cn-mirror.md)。
-4. **编写描述符**：传统包使用 `pkgs/<x>/<name>.lua`，`mcpplibs.mwrap` 包使用 `pkgs/mwrap/<lib>.lua`。
-   - 目录 `<x>` **取完整包名首字母**(`compat.eigen` 对应 `pkgs/c/`,`nlohmann.json` 对应 `pkgs/n/`),
-     而非短名。mwrap 是明确的分类例外，文件平铺于 pkgs/mwrap；当前客户端 fallback 按声明身份扫描一级分类目录，不要求目录名为单字母。不增加 pkgs/mwrap/o 等额外层级，也不转换发布路径。
-   - `xpm` 须覆盖三平台(linux/macosx/windows),每个版本包含 `url = { GLOBAL=…, CN=… }` 与 `sha256`。
-   - 版本号采用**裸版本**(如 `"1.2.3"`),不含前导 `v`;下载 URL 中可保留上游的 `…/v1.2.3.tar.gz` 形式。
-5. **识别可门控组件并实现 feature**（见下文）。核对 pinned mcpp 的 sources、defines、flags、implies、依赖转发和 feature-deps；不要沿用 0.0.68 的 sources-only 限制。
-6. **编写测试工程(workspace 成员)**：mwrap 使用 `tests/mwrap/<member>/`，传统包使用 `tests/examples/<short>/`(`short` 为包名去除 `compat.`/`mcpplibs.`
-   前缀后的结果;公开模块包用 `<name>-module`),并把它加进仓根 `mcpp.toml` 的 `[workspace].members`。
-   - 包含 `mcpp.toml` 与 `tests/*.cpp`,后者须包含**可失败的有效断言**(`return ok ? 0 : 1`)。
-   - 普通成员用一条 `[indices] <ns> = { path = "../../.." }` 将所消费命名空间重定向到 checkout（消费 compat 的成员写
-     `compat`）；仓根不写 `[indices]`。不把同一个完整索引路径注册成多个 namespace：mcpp 以 `index-location-named-twice` 拒绝。
-     mwrap workspace 成员不写 `[indices]`，由 `tests/run_members.sh` 将完整且字节不变的
-     checkout 索引放入测试 home 的唯一内置索引。未设置 MCPP_HOME 时使用 target/mwrap-test-home。
-     namespace 视图仅供隔离的单项目消费者；不能以独立项目通过证明混合 workspace 顺序可用。
-     正常发布布局另由 `tests/mwrap/check_installed_template.py` 在独立 MCPP_HOME 中使用单一完整索引验收。
-     运行库/插件/host-module 多 namespace 耦合时，优先用 `tests/prepare_builtin_index.py --home <独立测试 home>`
-     安装唯一完整内置索引，成员不写 `[indices]`。自动更新候选 CI 同样采用此方式，
-     避免项目别名缓存相互污染；这是测试准备，不是发布 staging 或目录转换。
-   - 非全平台包按 `[target.'cfg(...)'.dependencies]` 门控依赖,测试源码在被门控掉的平台上
-     编译为 no-op `main`(`#ifdef __linux__ … #else int main(){return 0;} #endif` 模式)。
-   - 如需测试 feature,依赖采用长式声明 `name = { version = "…", features = ["…"] }`。
-7. **本地验证**(使用与 CI 相同版本的 mcpp,详见下文“本地验证”)。必须实际执行 `mcpp test -p <member>` 并通过。
-8. **接入自动更新**：按下节检查适用条件；符合条件的包必须添加 `extensions.autoupdate` 并验证。普通包 PR 不修改两份根 README，也不为新包修改站点配置；站点会自动发现描述符。
-9. **撰写设计文档** `.agents/docs/<YYYY-MM-DD>-add-<lib>-plan.md`,记录形态判定、镜像、feature 评估、验证结论
-   与注意事项。
-10. **本地 lint**:在本地复现 `validate.yml` 的 lint 检查(语法、必填字段、无前导 v、镜像表校验)。详见
-    [docs/zh/repository-and-schema.md](../../../docs/zh/repository-and-schema.md)。
-11. **提交变更**:由 `main` 切出新分支,依次 commit、push、开 PR(不应直接推送 `main`)。PR 描述应载明形态、镜像、
-    feature 与验证结论。
-12. **确认 CI 通过**:`workspace (linux|macos|windows)` 的选择性成员测试应仅选中本库对应成员并通过
-    (日志中 `selected members: <member>`),`lint`(含 `mcpp xpkg parse`)与 `mirror-cn-reachable`
-    覆盖新增描述符与 CN url。合并由维护者执行。
+1. **Research the source and the shape** (the most important step: it decides the template).
+   - Decide the source first: (a) a third-party upstream, or (b) a library developed with mcpp.
+     - For (b) the shape is settled (a Form A module library) and the version and release come from the upstream, so this step is
+       short: use the descriptor of the upstream's `mcpp emit xpkg`, or follow `pkgs/t/tensorvia-cpu.lua`; the work is in the mirror,
+       the registration and the verification.
+     - For (a), decide the shape as below.
+   - Find the upstream repository and its **latest tag or version** (`git ls-remote --tags <repo>` with `sort -V | tail`; watch for
+     major jumps, such as Eigen from 3.4 to 5.x).
+   - Check the licence and the source layout: download the tarball and read it with `tar -tzf` (top-level wrapper directory and
+     subdirectories), and decide whether it is **header-only, C source, ships its own `.cppm` module, or has optional components
+     (which can become features)**.
+   - Compute `sha256sum` **twice, to confirm it is stable**. Some archive hosts (GitLab, for one) repack, so the hash drifts and CI
+     fails the check when it downloads through GLOBAL.
+2. **Decide the shape and pick the template**: see [docs/package-types.md](../../../docs/package-types.md). The four shapes: C-source
+   compat, header-only, C++23 module (generated wrapper), and an external Form-A module repository.
+3. **Make the CN mirror**: with `gtc`, create the repository under the gitcode `mcpp-res` organization and publish a release that
+   carries **the same tarball as GLOBAL**, so the bytes (and the sha256) are identical. **Without write access to `mcpp-res`, do
+   not build a mirror table**: write the plain string `url = "<the upstream release>"` (lint allows it, CN users fall back to the
+   upstream), and a maintainer adds the mirror later. See [docs/cn-mirror.md](../../../docs/cn-mirror.md).
+4. **Write the descriptor.** Where it lives is decided by who maintains it:
+   - a `compat.*` package this index maintains: `pkgs/compat/<name>.lua` (the file name is the package name);
+   - the `compat.*` packages the mwrap collection needs are in `pkgs/mwrap-compat/`, a **mirror** of mcpplibs/mwrap (`mcpp/index`):
+     never edit it here; send the change to mwrap (`tools/mwrap-compat/SYNC.toml` holds the hash, `tests/lint/check_compat_layout.py`
+     checks it);
+   - a `mcpplibs.mwrap` package: `pkgs/mwrap/<lib>.lua` (the collection's own package is `pkgs/mwrap/mwrap.lua`); a personal wrapper
+     `pkgs/mwrap/<owner>.<lib>.lua`;
+   - any other namespace: `pkgs/<x>/<name>.lua`, where `<x>` is **the first letter of the full package name** (`nlohmann.json` in
+     `pkgs/n/`), not of the short name.
+   - `xpm` covers the three platforms (linux, macosx, windows); each version has `url = { GLOBAL=…, CN=… }` (or the plain string)
+     and `sha256`.
+   - Versions are **bare** (`"1.2.3"`, no leading `v`); the download URL may keep the upstream's `…/v1.2.3.tar.gz`.
+5. **Find the gateable components and implement features** (below). Check the pinned mcpp's sources, defines, flags, implies,
+   dependency forwarding and feature-deps; do not carry over the 0.0.68 sources-only limit.
+6. **Write the test project (a workspace member).** mwrap members are in `tests/members/mwrap/<member>/`; traditional packages in
+   `tests/members/<short>/` (`short` is the package name without `compat.`/`mcpplibs.`; a public module package uses
+   `<name>-module`). Add it to `[workspace].members` of the root `mcpp.toml`.
+   - It has an `mcpp.toml` and `tests/*.cpp` with **assertions that can fail** (`return ok ? 0 : 1`).
+   - An ordinary member redirects the namespace it consumes to the checkout with one line, `[indices] <ns> = { path = "../../.." }`
+     (a member that consumes compat writes `compat`); the root has no `[indices]`. Never register one full index path under two
+     namespaces: mcpp refuses it (`index-location-named-twice`). mwrap workspace members have no `[indices]`:
+     `tools/ci/run_members.sh` puts the complete, byte-identical checkout index into the test home as its single built-in index
+     (`target/mwrap-test-home` when `MCPP_HOME` is unset). Namespace views are only for isolated single-project consumers; a
+     passing stand-alone project does not prove a mixed workspace order. The normal published layout is checked separately by
+     `tools/ci/check_installed_template.py` in its own `MCPP_HOME` with one full index. For runtime, plugin and host-module
+     couplings across namespaces, prefer `tools/ci/prepare_builtin_index.py --home <separate test home>` to install the one full
+     built-in index, with no `[indices]` in the member. The automatic-update candidate CI does the same, so that project-alias
+     caches do not pollute each other; this is test preparation, not release staging or a layout conversion.
+   - A package that is not on every platform gates its dependencies with `[target.'cfg(...)'.dependencies]`, and the test source
+     compiles to a no-op `main` on the gated platforms (`#ifdef __linux__ … #else int main(){return 0;} #endif`).
+   - To test a feature, declare the dependency in the long form `name = { version = "…", features = ["…"] }`.
+   - The layout and what each change runs are in `tests/README.md`. A member builds one version; a package whose other
+     versions must keep building gets a project under `tests/standalone/versions/<namespace.name>/`. An installed-archive
+     check is a row of `tests/data/installed-templates.tsv`, not a workflow step.
+7. **Verify locally**, with the same mcpp version as CI (see "Local verification"). You must really run `mcpp test -p <member>` and it must pass.
+8. **Wire in automatic updates**: check the conditions below; a package that qualifies must add `extensions.autoupdate` and verify it.
+   An ordinary package PR changes neither root README, nor the site configuration for a new package: the site finds descriptors itself.
+9. **Write the design note** `.agents/docs/<YYYY-MM-DD>-add-<lib>-plan.md`: the shape decision, the mirror, the feature assessment, the
+   verification, and the cautions.
+10. **Lint locally**: reproduce the lint checks of `validate.yml` (syntax, required fields, no leading `v`, the mirror table check).
+    See [docs/repository-and-schema.md](../../../docs/repository-and-schema.md).
+11. **Commit**: branch from `main`, then commit, push and open a PR (never push `main`). The PR description states the shape, the
+    mirror, the features and the verification.
+12. **Confirm CI is green.** The selective `workspace (linux|macos|windows)` jobs should select only this library's member and pass
+    (`selected members: <member>` in the log); `lint` (including `mcpp xpkg parse`) and `mirror-cn-reachable` cover the new
+    descriptor and its CN url. A maintainer merges.
 
-加载 C++ SDK 的 Linux 消费者应验证运行时与 typed catch 契约，即使接口是 C API。
-已验证的 SDK 场景在模板中声明 `cxx_runtime = "toolchain-coupled"`，不能只用成功推理掩盖异常 ABI 冲突。
-模块适配生成器只写入实际变化的文件；复核公共头、manifest 和 facade 的时间戳幂等与增量构建。
+A Linux consumer that loads a C++ SDK must verify the runtime and the typed-catch contract, even when the interface is a C API.
+A verified SDK scenario declares `cxx_runtime = "toolchain-coupled"` in its template; a successful inference alone must not hide an
+exception-ABI clash. A module-adapter generator writes only the files that actually changed: check the public headers, the manifest
+and the facade for timestamp idempotence and incremental builds.
 
-## 自动更新与 PR 范围
+## Automatic updates and PR scope
 
-- 对公共 GitHub release/数字 tag、稳定下载模板、无需改变构建配方的包，主动添加
-  `package.extensions.autoupdate = { tag = "v${version}", url = "https://github.com/acme/foo/archive/refs/tags/${tag}.tar.gz" }`。
-  实际 tag 不带 `v` 时使用 `${version}`；按真实上游规则填写，不照抄示例。
-- 共享 URL 或按平台映射均可。新版本可以直接使用 GitHub，不要求自动 mirror；不要声明尚不存在的 CN 模板。
-- commit 快照、独立源码/包版本映射、非 GitHub 来源、需要改配方的升级不强行接入；在 PR 中说明原因。
-- 使用 workflow 固定的工具提交运行 `inspect --package <namespace:name>` 和
-  `check --package <namespace:name> --output plan.json`；确实存在候选时，在干净 worktree 中 `apply` 并检查补丁。
-  新增版本必须有真实构建、运行、锁文件验证；不能只用仍依赖旧版本的测试证明升级成功。
-- 现有版本、URL、镜像、SHA256 和注释均保留；不迁移旧内联条目。相同新资源可以前置定义一次并由平台引用。
-- 每日默认分支 Action 由 `github-actions[bot]` 开 PR，并显式 dispatch 候选、消费者、站点和 openkal CI。
-  它不审批、不自动合并；普通 PR 和更新分支不会创建更多 PR。
-- **一般包 PR 不改 README**：不要追加 “Additional example / 新增示例”、包列表、更新记录或 agent 提示词。
-  用户明确要求整理文档或说明确有变化时才改入口文档。新增包通常也不改 `.xpkgindex.json`。
-- 详细字段、例外和认证机制见 [自动更新文档](../../../docs/zh/automatic-updates.md)。
+- For a public GitHub release or numeric tag, a stable download template, and a package whose build recipe does not change per
+  version, add `package.extensions.autoupdate = { tag = "v${version}", url = "https://github.com/acme/foo/archive/refs/tags/${tag}.tar.gz" }`.
+  When the real tag has no `v`, use `${version}`; follow the upstream's real rule, do not copy the example.
+- A shared URL or a per-platform map both work. A new version may use GitHub directly; a mirror is not required for it. Do not
+  declare a CN template that does not exist yet.
+- Do not force it for a commit snapshot, a separate source/package version map, a non-GitHub source, or an upgrade that needs a
+  recipe change; say why in the PR.
+- With the tools pinned by the workflow, run `inspect --package <namespace:name>` and `check --package <namespace:name> --output plan.json`;
+  when a candidate really exists, `apply` it in a clean worktree and review the patch. A new version needs a real build, run and
+  lock-file verification: a test that still depends on the old version does not prove the upgrade.
+- Existing versions, URLs, mirrors, SHA256 values and comments stay as they are; old inline entries are not migrated. The same new
+  resource may be defined once above and referenced by the platforms.
+- The daily default-branch Action opens PRs as `github-actions[bot]` and dispatches candidate, consumer, site and openkal CI
+  explicitly. It neither approves nor merges; an ordinary PR or an update branch creates no further PRs.
+- **A package PR does not change a README**: no "Additional example", package list, update log or agent prompt. Change the entry
+  documents only when asked to tidy the documents, or when what they say really changed. A new package usually leaves
+  `.xpkgindex.json` alone too.
+- Fields, exceptions and the authentication mechanism: [automatic updates](../../../docs/automatic-updates.md).
 
-新 wrapper 使用完整 `mcpplibs.mwrap.<lib>` 身份；描述符短名为 `pkgs/mwrap/<lib>.lua`，文件内声明完整 namespace。
-所有依赖、模板和 import 显示完整前缀，不推广 `mwrap.<lib>` 简写。Godot 使用 `godot_cpp`。
-mwrap 仓库分官方与个人两类，身份前缀必须对应托管位置：官方为 mcpplibs 组织下的
-`<lib>-m`（身份 `mcpplibs.mwrap.<lib>`，描述符 `<lib>.lua`）；个人/第三方风格封装托管在
-作者自己的账号或组织，身份 `<owner>.mwrap.<lib>`（owner 全小写），描述符文件名必须带
-owner 前缀 `pkgs/mwrap/<owner>.<lib>.lua`。`tests/check_mwrap_repo_identity.lua` 强制
-官方包的 repo/GLOBAL url 归属与两类包的文件名；个人 repo/URL 归属为推荐（warning）。
-两种身份不可互迁，详见 docs/zh/mwrap.md「官方仓库与个人 mwrap 仓库」。
-新身份首发版本等于上游版本；独立 tag 使用 `mwrap-${version}`，后续封装修订才加单个数字尾号。
-不要移动旧 tag 或将新发布回填旧身份；updater 必须隔离两套 tag 序列。
+A new wrapper uses the full `mcpplibs.mwrap.<lib>` identity; the descriptor's short name is `pkgs/mwrap/<lib>.lua`, and the file
+declares the full namespace. Every dependency, template and import shows the full prefix; do not promote a `mwrap.<lib>` shorthand.
+Godot is `godot_cpp`. mwrap repositories are official or personal, and the identity prefix must match where it is hosted:
+official wrappers live under the mcpplibs organization as `<lib>-m` (identity `mcpplibs.mwrap.<lib>`, descriptor `<lib>.lua`);
+personal or third-party wrappers are hosted by the author's own account or organization, with the identity `<owner>.mwrap.<lib>`
+(owner in lower case) and a descriptor file name that carries the owner prefix, `pkgs/mwrap/<owner>.<lib>.lua`.
+`tests/lint/check_mwrap_repo_identity.lua` enforces the repo and GLOBAL url ownership of official packages and the file names of both
+kinds; for personal packages the repo/URL ownership is a recommendation (a warning). The two identities cannot be migrated into each
+other; see "Official and personal mwrap repositories" in docs/mwrap.md. A new identity's first version equals the upstream version;
+an independent tag is `mwrap-${version}`, and only a later wrapper revision adds a single numeric suffix. Never move an old tag or
+backfill a new release onto an old identity; the updater must keep the two tag series apart.
 
-## -m 仓库 README
+## The README of an -m repository
 
-使用 [mwrap / xxx-m README 布局规范](../../../docs/zh/mwrap-readme.md)：默认英文 README.md，
-必须有中文 README.zh.md，顶部语言/上游/Releases/mcpp/Index 单行导航；一句简介后放 badges，较长介绍位于 badges 下、Modules 前，不增加 Characteristics 标题。保留其他有用原布局。表格只说明实际 mcpp manifest feature 开关，没有开关不强造 Features。
-省略重复的固定工具版本/索引发布提示段；每语言通常约 100–150 行以内，更短也可以。
-检查双语命令、版本、平台限制与链接一致，长示例和完整矩阵链接 docs，不隐藏必要前提。
+Use the [mwrap / xxx-m README layout](../../../docs/mwrap-readme.md): English `README.md` by default, and a Chinese `README.zh.md`
+is required, with the one-line navigation at the top (languages, Upstream, Releases, mcpp, Index). A one-sentence introduction is
+followed by badges; a longer introduction goes below the badges and before Modules, with no "Characteristics" heading. Keep other
+useful parts of the existing layout. A table explains only real mcpp manifest feature switches; do not invent a Features section when
+there is no switch. Leave out repeated fixed tool-version and index-publication notes; each language is usually within about 100–150
+lines, or shorter. Check that the commands, versions, platform limits and links agree in both languages; link long examples and full
+matrices to docs, and do not hide a necessary precondition.
 
-## 本地测试资源
+## Local test resources
 
-所有本地测试及子进程合计不得超过本机有效 CPU/内存的 80%，默认预留更多余量。
-先检查负载，限制构建并发和重型任务数量；使用 MCPP_JOBS，必要时用共享 cgroup/slice 约束整个进程树。
-不能为各并发任务分别分配 80%；接近上限时减少本任务并发，不停止用户其他进程，不跳过验证。
+All local tests and their child processes together must stay within 80% of the machine's effective CPU and memory; leave more
+headroom by default. Check the load first, limit build concurrency and the number of heavy tasks (`MCPP_JOBS`; a shared cgroup or
+slice when needed to bound the whole process tree). Do not give each concurrent task its own 80%. Near the limit, reduce this
+task's concurrency; do not stop the user's other processes, and do not skip the verification.
 
-## feature 与模板
+## Features and templates
 
-当前 manifest feature 支持 sources、defines、flags、implies、forward、requires/provides；可选依赖写在
-`[feature-deps.<feature>]`，不将 deps 当成 manifest feature table 的有效成员。索引内联描述符的同类依赖
-仍使用其 Lua schema 的 deps 字段。以 CI 固定 mcpp 的 parser 为准，先运行 `mcpp xpkg parse`。
+The manifest features support sources, defines, flags, implies, forward and requires/provides. Optional dependencies go in
+`[feature-deps.<feature>]`; deps is not a valid member of the manifest feature table. The same kind of dependency in an inline index
+descriptor still uses the deps field of its Lua schema. The parser of the mcpp pinned by CI decides: run `mcpp xpkg parse` first.
 
-feature 只增加能力，依赖图请求取并集。依赖声明支持 `default-features = false`；显式 features 仍激活，
-其他边的默认请求不会被取消。根项目没有 `--no-default-features` CLI。可选大依赖使用命名 feature 门控。
-后端命名沿用上游模块和正式供应者名，如 highgui-gtk3、videoio-ffmpeg、dnn-onnxruntime。
-capability 选择不会自动移除别的 provider 对象，不能用它掩盖两份同符号运行库。
+A feature only adds capability, and a dependency graph's requests are unioned. A dependency may say `default-features = false`; an
+explicit feature still activates, and another edge's default request is not cancelled. The root project has no `--no-default-features`
+CLI. Gate an optional large dependency with a named feature. Name backends after the upstream module and the official provider, as in
+`highgui-gtk3`, `videoio-ffmpeg`, `dnn-onnxruntime`. A capability choice does not remove another provider's objects, so it cannot
+hide two copies of one runtime library with the same symbols.
 
-须验证启用后的真实行为，以及不启用时不编译/获取可选依赖。只看到符号常量或配置名称不证明后端可用。
-Linux 本地执行；Windows/macOS 用原生 CI，缺少真实设备时明确报告 build-only/未执行项。
+Verify the real behaviour when a feature is on, and that the optional dependency is neither compiled nor fetched when it is off. A
+symbol constant or a configuration name proves nothing about a backend. Run Linux locally; use native CI for Windows and macOS, and
+report build-only or not-run items plainly when there is no real device.
 
-共享 SDK 还须验收 `mcpp pack` 后的搬迁运行与运行库闭包；显式通过 `runtime.deploy` 部署
-LICENSE 和 ThirdPartyNotices 等通知，并与解析到的 SDK 原文件逐字节比较。
-不能把安装目录中的运行成功当作可分发包已验收，也不能靠修改 mcpp 引擎绕过库的部署声明。
+A shared SDK must also pass relocation after `mcpp pack` and the runtime-library closure; deploy the notices (LICENSE,
+ThirdPartyNotices and so on) explicitly with `runtime.deploy`, and compare them byte for byte with the files of the resolved SDK. A
+run inside the install directory does not prove a distributable package, and the engine of mcpp must not be modified to get around a
+library's deployment declaration.
 
-每个新建或重构的 -m 库至少提供一个默认 mcpp 快捷模板。实际执行 `mcpp new --template <完整包身份>@<版本>`，
-再 build/run 生成工程。当前 `{{self.name}}` 是完整包选择器，应写 `"{{self.name}}"` 为单个依赖 key，
-不能再放到另一层 namespace 表中；版本用 self.version，所需 feature 显式声明。
-未发布候选可用隔离的已安装包 fixture，但必须先检查渲染身份和版本，再施加本地依赖覆盖。
-参见 [mwrap 规范](../../../docs/zh/mwrap.md)。
+Every new or restructured -m library provides at least one default mcpp quick template. Actually run
+`mcpp new --template <full package identity>@<version>`, then build and run the generated project. `{{self.name}}` is the full
+package selector today: write `"{{self.name}}"` as a single dependency key, not inside another namespace table; the version is
+`self.version`, and the features you need are declared explicitly. An unpublished candidate may use an isolated installed-package
+fixture, but check the rendered identity and version first, and only then apply a local dependency override. See the
+[mwrap specification](../../../docs/mwrap.md).
 
-## 本地验证(与 CI 同版本)
+## Local verification (same version as CI)
 
-CI 所用 mcpp 版本由 `.github/workflows/validate.yml` 的 `env.MCPP_VERSION` 指定。本地验证应使用同一版本,而非本地
-恰好安装的其它版本。
+The mcpp version CI uses is `env.MCPP_VERSION` of `.github/workflows/validate.yml`. Verify locally with that version, not whichever one
+happens to be installed.
 
 ```bash
 MV=$(grep -oP 'MCPP_VERSION:\s*"\K[0-9.]+' .github/workflows/validate.yml)
@@ -173,43 +205,51 @@ export MCPP_HOME="$PWD/target/package-validation-home"
 mkdir -p "$MCPP_HOME/registry" && cp -a "$root/registry/." "$MCPP_HOME/registry/"
 export MCPP="$root/bin/mcpp"
 export MCPP_VENDORED_XLINGS="$root/registry/bin/xlings"
-export MCPP_INDEX_MIRROR=GLOBAL          # CI 使用 GLOBAL;CN 由 mirror-cn-reachable 单独校验
-bash tests/run_members.sh <member>
+export MCPP_INDEX_MIRROR=GLOBAL          # CI uses GLOBAL; mirror-cn-reachable checks CN separately
+bash tools/ci/run_members.sh <member>
 ```
 
-- 输出末尾应为 `test result ok`(测试二进制退出码非 0 即失败)。
-- 冷验证使用独立 worktree 和新测试 home；保留已有日志，不删除归属不明的构建目录。
-- 如需查看头文件或源码,解包结果位于 `tests/examples/<member>/.mcpp/.xlings/data/xpkgs/<idx>-x-<name>/<ver>/<wrap>/`。
+- The output should end with `test result ok` (a non-zero exit of the test binary is a failure).
+- Verify cold in a separate worktree with a fresh test home; keep existing logs and do not delete build directories of unknown
+  ownership.
+- To read headers or sources, the unpacked tree is at `tests/members/<member>/.mcpp/.xlings/data/xpkgs/<idx>-x-<name>/<ver>/<wrap>/`.
 
-## 常见错误与规避
+## Common mistakes
 
-| 错误做法 | 正确做法 |
-|----------|----------|
-| 将 mwrap 也强制放到首字母桶，或增加 pkgs/mwrap/o 层级 | mwrap 平铺于 pkgs/mwrap；传统包仍按完整包名首字母分桶 |
-| 版本写作 `"v1.2.3"` | 采用裸版本 `"1.2.3"`,lint 会拦截前导 v |
-| CN 镜像上传经改动的包(与 GLOBAL 不一致) | 上传与 GLOBAL 相同的 tarball,sha 一致,以维持 GLOBAL/CN 一致性 |
-| 仅执行 `mcpp build` 而不 `run`,或示例缺少有效断言 | 实际运行,并以 `return ok ? 0 : 1` 断言 |
-| 声称实现了 feature 却未做负向验证 | 验证默认构建确实不含该组件 |
-| 未对齐 CI 的 mcpp 版本,本地通过而 CI 失败 | 读取 `MCPP_VERSION` 并使用同一版本 |
-| 直接推送 `main` | 切出分支并提交 PR |
-| 构建插件把模块命名为 `mcpp.rules.*`、`mcpp.plugins.*` 等保留名,或把命名空间取作 `rules`、`tools` 等 | 模块命名为 `mcpp.<自身命名空间>.*`;保留第二段属于 mcpp 项目(docs/zh/package-types.md §I),成员构建出现引擎的保留名警告即失败 |
+| Mistake | Do this instead |
+|---------|-----------------|
+| Putting mwrap in first-letter buckets, or adding `pkgs/mwrap/o` levels | mwrap is flat in `pkgs/mwrap`; a `compat.*` package is `pkgs/compat/<name>.lua`; other namespaces use the first letter of the full name |
+| Editing `pkgs/mwrap-compat/` here | It is a mirror of mcpplibs/mwrap (`mcpp/index`): change it there |
+| A version written `"v1.2.3"` | A bare `"1.2.3"`; lint rejects a leading v |
+| Uploading a modified package to the CN mirror (not the same as GLOBAL) | Upload the same tarball as GLOBAL, same sha, so that GLOBAL and CN agree |
+| A CN table (or url) that does not exist or that you cannot maintain | A plain-string upstream url; a maintainer adds the mirror |
+| Running `mcpp build` without `run`, or an example with no real assertion | Really run it, and assert with `return ok ? 0 : 1` |
+| Claiming a feature without a negative check | Verify that the default build really lacks the component |
+| A local mcpp version that differs from CI's | Read `MCPP_VERSION` and use that one |
+| Pushing `main` directly | Branch and open a PR |
+| A build plugin names its modules `mcpp.rules.*`, `mcpp.plugins.*` or another reserved name, or takes a namespace like `rules` or `tools` | Name modules `mcpp.<own namespace>.*`; the reserved second segment belongs to the mcpp project (docs/package-types.md §I), and a member that builds with an engine reserved name fails on the warning |
 
-完成前应遵循 `verification-before-completion`:在声明“通过/完成”之前,须给出真实命令输出作为证据。
+Before declaring "passed" or "done", follow `verification-before-completion`: give real command output as the evidence.
 
-README 导航统一使用 `[Upstream](上游地址)`；Modules 位于 Getting started 前，以完整 import 逐项列出核心模块，下方加 `> More Modules API` 文档链接。
+README navigation uses `[Upstream](upstream address)` throughout. Modules come before Getting started, each core module listed as a
+full import, with a `> More Modules API` link to the documentation below.
 
-### mwrap / xxx-m 许可
+### mwrap / xxx-m licence
 
-遵守 [mwrap 许可规范](../../../docs/zh/mwrap-licensing.md)：封装默认 Apache-2.0，
-归属标签 mcpp-community；顶层 LICENSE/NOTICE、README badge、manifest 和新 wrapper 描述符保持一致。
-上游 README/许可证保留在 upstream/<lib>/，保留原字节和版权；不改写 compat provider 的原许可证。
-发布和部署必须携带适用通知；已发布更正追加修订尾号，不覆盖旧 tag、资源或 hash。
+Follow the [mwrap licensing specification](../../../docs/mwrap-licensing.md): the wrapper is Apache-2.0 by default, with the
+attribution label mcpp-community; the top-level LICENSE/NOTICE, the README badge, the manifest and a new wrapper's descriptor agree.
+The upstream README and licence are kept under `upstream/<lib>/` with their original bytes and copyright; a compat provider's
+original licence is not rewritten. Release and deployment carry the notices that apply; a published correction adds a revision
+suffix and never overwrites an old tag, asset or hash.
 
-首次发布收敛时，已有用户明确授权覆盖问题候选的，按上游原始版本替换候选发布，
-同步 tag、资产、镜像与 hash 并重验，不能再次以默认不可变策略要求加尾号或重复请求授权。
-这不隐含对其他已发布历史资源的覆盖权限。
+At the first-release convergence, when the user has explicitly authorised replacing a problem candidate, replace the candidate release
+with the upstream's original version, keeping the tag, assets, mirror and hash in step and re-verifying; do not ask again for a suffix
+or for the authorisation under the default immutable policy. This does not imply permission to overwrite any other published
+historical resource.
 
-同版本覆盖还需处理实际旧缓存：使用索引打包 revision/必要的 floor，并实测旧 home
-自动换入新载荷和运行；不要用增加 package version 尾号替代用户明确要求的版本对齐。
+An overwrite of the same version must also deal with real old caches: use the index packaging revision (and a floor where needed), and
+test that an old home swaps in the new payload and runs; do not replace a user's explicit request for version alignment with a higher
+package version suffix.
 
-仓库归属检查也包括 GitHub Topics 的 `mcpp-community`，更新时保留其他 topic；与 README 及 manifest 作者归属一致。
+The repository ownership check includes the GitHub topic `mcpp-community`: keep the other topics when updating it, in line with the
+README and the manifest's authorship.

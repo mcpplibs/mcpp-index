@@ -31,6 +31,76 @@ package = {
 
     xpm = {
         linux = {
+            ["0.4.21"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.21.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.21/os-0.4.21.tar.gz",
+                },
+                sha256 = "3c0edbe8ff48aa5bfba844c064a566805ff9f509f06151cd54b98325bba7dc67",
+            },
+            ["0.4.20"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.20.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.20/os-0.4.20.tar.gz",
+                },
+                sha256 = "0b5da73ef7414cced7016bbde1efbd85f3c07a47edbcdb2977863e1b3c5968fe",
+            },
+            ["0.4.19"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.19.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.19/os-0.4.19.tar.gz",
+                },
+                sha256 = "8982df69cc51205788981aacbbf406ff74bc9f2235f6b7eaa276fe524b30850b",
+            },
+            ["0.4.17"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.17.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.17/os-0.4.17.tar.gz",
+                },
+                sha256 = "c489d4843d331d7f85c3f4df5b385b9250bc455d0a1a5ef2022ae4dce7bceb20",
+            },
+            ["0.4.16"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.16.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.16/os-0.4.16.tar.gz",
+                },
+                sha256 = "efef63d67040aead6a3742720737b81c2d2f344b1b53dcb676415c5f1ab9ec14",
+            },
+            ["0.4.15"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.15.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.15/os-0.4.15.tar.gz",
+                },
+                sha256 = "31fafab3e214bbadbf6e27b6d4d19a8938a12eed91671f82e2174ccdb469c57e",
+            },
+            ["0.4.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.14.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.14/os-0.4.14.tar.gz",
+                },
+                sha256 = "c100be99c92af8296ddad6d5e47e53322c129812cded3fbb6b12a456fe15a2ee",
+            },
+            ["0.4.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.13.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.13/os-0.4.13.tar.gz",
+                },
+                sha256 = "e762aadc341c6753af32b33756d4f5060bcd8d4b2ff2a3be607942e501c4050d",
+            },
+            ["0.4.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.12/os-0.4.12.tar.gz",
+                },
+                sha256 = "93eca642107f2bf7c7391e842dca4eedc4e5724c38d66478bfd1452d2a166cd5",
+            },
+            ["0.4.11"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.11.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.11/os-0.4.11.tar.gz",
+                },
+                sha256 = "a7a84707715767f3153326f0ddb3b55070fdea39efe9009987905dacfd04c56d",
+            },
             ["0.4.10"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.10.tar.gz",

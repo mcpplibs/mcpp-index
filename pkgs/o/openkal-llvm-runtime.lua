@@ -73,11 +73,39 @@ package = {
     name        = "openkal-llvm-runtime",
     description = "LLVM's C++ runtime libraries -- libc++, libc++abi and libunwind -- configured for openkal-musl rather than for a host C library",
     licenses    = {"Apache-2.0 WITH LLVM-exception"},
-    repo        = "https://github.com/mcpplibs/openkal-llvm-runtime",
+    repo        = "https://github.com/openkal-org/openkal-llvm-runtime",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.22.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.22.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-llvm-runtime/releases/download/0.22.3/openkal-llvm-runtime-0.22.3.tar.gz",
+                },
+                sha256 = "d9864314edca17a0a44e6dd4dcf84fa678784df7240ea79200a00dde46ecca54",
+            },
+            ["0.22.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.22.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-llvm-runtime/releases/download/0.22.2/openkal-llvm-runtime-0.22.2.tar.gz",
+                },
+                sha256 = "991161905b78548d3342736e191a5d040c3bb7248c9e05e92031713eda4a3f2d",
+            },
+            ["0.22.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.22.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-llvm-runtime/releases/download/0.22.1/openkal-llvm-runtime-0.22.1.tar.gz",
+                },
+                sha256 = "6f8d4edeaa3ef7d62e8424a7d12a93c9281b107c8502453a046f6f313eb8b017",
+            },
+            ["0.22.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.22.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-llvm-runtime/releases/download/0.22.0/openkal-llvm-runtime-0.22.0.tar.gz",
+                },
+                sha256 = "177c08db6fdb8f002fd1e1868df622f1228d31f3a5d5564c58dc687e6827a6ed",
+            },
             ["0.21.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-llvm-runtime/archive/refs/tags/0.21.0.tar.gz",

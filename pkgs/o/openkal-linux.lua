@@ -14,11 +14,67 @@ package = {
     name        = "openkal-linux",
     description = "The reference implementation of openkal for Linux, maintained as a worked example",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-linux",
+    repo        = "https://github.com/openkal-org/openkal-linux",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.28.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.6/openkal-linux-0.28.6.tar.gz",
+                },
+                sha256 = "1c86289d450c8a8b248428180ae80964180d37fb4213ec5ed12cc8fdea0f1778",
+            },
+            ["0.28.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.5/openkal-linux-0.28.5.tar.gz",
+                },
+                sha256 = "fdae94910f2931d4c4bbf8663c7975c586ce550152c09c6c93f8707912667be0",
+            },
+            ["0.28.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.4/openkal-linux-0.28.4.tar.gz",
+                },
+                sha256 = "92761a5bf34f9c894abf6349d93acc94ef3c2d792e25eb4954f63556ec087b01",
+            },
+            ["0.28.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.3/openkal-linux-0.28.3.tar.gz",
+                },
+                sha256 = "adbc59d9c6975ec0aa4bb6c68b44970f4b47fd03b4435215a8dc6d5bd9951891",
+            },
+            ["0.28.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.2/openkal-linux-0.28.2.tar.gz",
+                },
+                sha256 = "1a3931693e38c35b2606ba8c16e194663c8eb1d811a589479a444f5f74884713",
+            },
+            ["0.28.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.1/openkal-linux-0.28.1.tar.gz",
+                },
+                sha256 = "5a7c573cf5fc2ffc76279fe051943eefa079e639687f8302928a1f872cf003ee",
+            },
+            ["0.27.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openkal-linux/archive/refs/tags/0.27.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.27.6/openkal-linux-0.27.6.tar.gz",
+                },
+                sha256 = "c373ee5acddd55e90bcc895ddcd2942096bc42d8419b5abfd55b22d435d47d53",
+            },
+            ["0.27.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openkal-linux/archive/refs/tags/0.27.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.27.5/openkal-linux-0.27.5.tar.gz",
+                },
+                sha256 = "901d6ec48e6ee82e366f9b4ef14fd9041977483e62495d73591d7df1bc11f076",
+            },
             ["0.27.4"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-linux/archive/refs/tags/0.27.4.tar.gz",

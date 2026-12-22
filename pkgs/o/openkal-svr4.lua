@@ -13,11 +13,18 @@ package = {
     name        = "openkal-svr4",
     description = "An implementation of openkal for UNIX System V Release 4 and its descendants on i386, on the kernel's system-call interface",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-svr4",
+    repo        = "https://github.com/openkal-org/openkal-svr4",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.4.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-svr4/archive/refs/tags/0.4.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-svr4/releases/download/0.4.0/openkal-svr4-0.4.0.tar.gz",
+                },
+                sha256 = "4d6e178b65190be99be07399a32987a9ad7feadc34a718aa6715bdd019e2a4df",
+            },
             ["0.3.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-svr4/archive/refs/tags/0.3.0.tar.gz",

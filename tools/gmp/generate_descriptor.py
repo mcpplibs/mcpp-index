@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate pkgs/c/compat.gmp.lua from the upstream GMP tarball.
+"""Regenerate pkgs/compat/gmp.lua from the upstream GMP tarball.
 
 compat.gmp has no install() hook: mcpp compiles GMP's portable C kernels
 straight from the tarball.  Two things GMP's own build does cannot be
@@ -39,7 +39,7 @@ SHA256 = "e56fd59d76810932a0555aa15a14b61c16bed66110d3c75cc2ac49ddaa9ab24c"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-DESCRIPTOR = os.path.join(REPO, "pkgs", "c", "compat.gmp.lua")
+DESCRIPTOR = os.path.join(REPO, "pkgs", "compat", "gmp.lua")
 
 # Filled in by prepare(): the unpacked tree, and where the generators wrote.
 SRC = None

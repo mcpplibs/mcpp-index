@@ -42,13 +42,21 @@ English · 简体中文 · [Upstream](upstream-url) · Releases · mcpp · Index
    每项用完整 import 代码、冒号与用途说明；模块必须真实声明，必要时注明 feature 条件。
    下方统一使用引用链接 `> More Modules API -> [模块与 API](docs/usage.md)`。
 3. 使用实际默认 `mcpp new` 模板快速开始；必要时补已有项目的依赖与 import 示例。
-   mcpp feature 开关可在后续栏目用简洁表格说明。
+   mcpp feature 开关可在后续栏目用简洁表格说明。只有部分读者需要的内容用 `<details>` 折叠（agent 提示词、模板、
+   包尚未发布时的说明），依赖写法和 import 保持可见。
 4. 在原栏目保留示例、重要平台/运行前提、详细文档和许可证入口。
 
 不添加重复的 `Use mcpp <版本>. The new mwrap identity becomes installable after index publication.`
 统一提示段。精确工具版本放在 `.xlings.json`、CI 与详细使用/构建说明中；
 只有执行命令确实需要时，才在对应栏目简述必要的工具、SDK、桌面或设备前提。
 候选状态放在 release/PR 文档中；具体示例尚不可用时，仍要在会误导用户的位置明确说明。
+
+## Agent 提示词
+
+快速开始下用 `<details open>` 的 "Learn or use with an Agent" 放一条提示词，放在 `text` 代码块里：运行
+`mcpp info <package> --agent-skill-doc`，查看当前目录下的项目，告诉用户这个库能为它做什么，并在改动之前先问用户想了解或做什么。
+重点是先了解，而不是写一个 demo。贡献栏目放一条提示词，指向仓库的 skill（`.agents/skills/<name>/SKILL.md`）。提示词和技术术语（feature、import、
+template、skill、sheet）在 README.zh.md 里同样保持英文。提示词只写真实存在的命令和文件。
 
 ## mcpp feature 与示例
 
@@ -71,7 +79,7 @@ English · 简体中文 · [Upstream](upstream-url) · Releases · mcpp · Index
 ## 长度与双语核对
 
 每种语言通常控制在约 **100–150 行以内**，更短也可以，不为凑 100 行填充内容。
-不删除前提、不压成超长行、不用大段折叠隐藏内容；发布检查可以对超过 150 行的页面提示修订。
+不删除前提、不压成超长行、不用大段折叠隐藏内容；集合的 README 把库表格按分类折叠，`<details>` 之外的行数不超过 150；发布检查可以对超过 150 行的页面提示修订。
 
 中英文版本、命令、feature、平台限制和相关链接保持一致，无需行数机械相等。
 单独验证翻译后的标题锚点与双向链接。

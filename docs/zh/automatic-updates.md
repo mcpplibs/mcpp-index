@@ -79,9 +79,6 @@ python -m xpkgindex_update apply --plan plan.json --package compat:foo
 只有四类均成功才标绿；失败、取消、超时或 head 不一致均不能通过。PR 中的状态链接指向含各 CI 运行链接的提案报告。
 GitHub 自动产生的原生 PR 审批请求无需批准；验证使用显式 dispatch 和该汇总状态。
 
-暂时保留 `wellwei/libmysqlclient` 源故障豁免：扫描错误仍记录，受影响消费者标为
-**NOT TESTED**，不计为成功构建。
-
 ## 普通包 PR 的范围
 
 一般只改描述符、消费测试和必要的 workspace 登记，符合条件就补上自动更新声明；

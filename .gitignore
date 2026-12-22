@@ -8,14 +8,14 @@
 /compile_commands.json
 /mcpp.lock
 # example project build/fetch artifacts
-tests/examples/*/target/
-tests/examples/*/.mcpp/
-tests/examples/*/compile_commands.json
-tests/examples/*/mcpp.lock
+tests/members/*/target/
+tests/members/*/.mcpp/
+tests/members/*/compile_commands.json
+tests/members/*/mcpp.lock
 # build.mcpp-generated source (regenerated each build by the build program)
-tests/examples/build-mcpp/src/generated.cpp
+tests/members/build-mcpp/src/generated.cpp
 imgui.ini
-tests/examples/*/imgui.ini
+tests/members/*/imgui.ini
 
 # 本地 git worktree(逐包验证时开的),不属于索引内容
 .worktrees/
@@ -27,8 +27,8 @@ __pycache__/
 tests/openkal-work/
 
 # mwrap consumer build/fetch artifacts
-tests/mwrap/*/target/
-tests/mwrap/*/.mcpp/
-tests/mwrap/*/compile_commands.json
-tests/mwrap/*/mcpp.lock
-tests/mwrap/.indices/
+tests/members/mwrap/*/target/
+tests/members/mwrap/*/.mcpp/
+tests/members/mwrap/*/compile_commands.json
+tests/members/mwrap/*/mcpp.lock
+tests/members/mwrap/.indices/

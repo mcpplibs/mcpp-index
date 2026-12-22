@@ -15,11 +15,18 @@ package = {
     name        = "openkal-opensbi",
     description = "An implementation of openkal on the RISC-V Supervisor Binary Interface, portable across every machine whose firmware provides one",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-opensbi",
+    repo        = "https://github.com/openkal-org/openkal-opensbi",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.11.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-opensbi/archive/refs/tags/0.11.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-opensbi/releases/download/0.11.0/openkal-opensbi-0.11.0.tar.gz",
+                },
+                sha256 = "71a92e62142fe4b8884e8542a461644982c26e18879e60ff5f6b3b278bdabd4e",
+            },
             ["0.10.1"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-opensbi/archive/refs/tags/0.10.1.tar.gz",

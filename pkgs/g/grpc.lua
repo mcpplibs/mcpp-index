@@ -3,7 +3,7 @@
 -- (`kDefaultNamespace`),不是这个问题的答案。规则见 mcpp-index#163。
 --
 -- 与其余四个包不同,这条是**就地迁移**而非"旧的冻结 + 新增":它 2026-08-05 才进
--- 索引(#151),满打满算一天,唯一的消费者是本仓的 tests/examples/grpc-module。
+-- 索引(#151),满打满算一天,唯一的消费者是本仓的 tests/members/grpc-module。
 -- 为一天的历史留一份永久重复条目不划算。
 --
 -- 归档现为 v1.83.0-4。历次重打包中 `src/` / `include/` / `third_party/` 与

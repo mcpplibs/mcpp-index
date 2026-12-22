@@ -17,9 +17,19 @@
 -- nothing here is Apple-specific.
 --
 -- THE NAMESPACE AND THE VERSION ARE UPSTREAM'S, as `llvm.compiler-rt-builtins`
--- established: every file under llvm/ is byte-identical to `llvmorg-22.1.8`,
--- and the fourth segment is the packaging revision. A consumer writes the
--- version out in full, because a bare requirement in mcpp is an exact pin.
+-- established: every file under llvm/ is byte-identical to the upstream release
+-- its tag names (`llvmorg-22.1.8` for the 22.1.8.x entries, `llvmorg-23.1.3`
+-- for 23.1.3), and the fourth segment is the packaging revision. A consumer
+-- writes the version out in full, because a bare requirement in mcpp is an
+-- exact pin. libc++ 23 builds its own sources at C++26 (`standard = "c++26"`),
+-- while consumers may still compile at c++20/c++23.
+--
+-- #2116 (llvm/llvm-project#219926, on main since 2026-08-31, absent from
+-- release/23.x): the 23.1.3 source keeps upstream's duplicate `using
+-- std::remove` in llvm/libcxx/modules/std/cstdio.inc. This descriptor does not
+-- patch it; a project that hits the std-module hang adds a dependency-edge
+-- `patches` entry on llvm.libcxx (see tests/members/llvm-libcxx-patch and
+-- .agents/docs/2026-12-16-add-llvm-2313-source-packages.md).
 package = {
     spec        = "1",
     namespace   = "llvm",
@@ -31,6 +41,13 @@ package = {
 
     xpm = {
         linux = {
+            ["23.1.3"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/23.1.3.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/libcxx/releases/download/23.1.3/libcxx-23.1.3.tar.gz",
+                },
+                sha256 = "e65917ecf63e9496312093d39f6bfbfeda923977c0c17c58772b534e79127f83",
+            },
             ["22.1.8.3"] = {
                 url    = {
                     GLOBAL = "https://github.com/mcpplibs/libcxx/archive/refs/tags/22.1.8.3.tar.gz",

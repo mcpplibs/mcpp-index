@@ -17,11 +17,18 @@ package = {
     name        = "openkal-posix",
     description = "An implementation of openkal written above a POSIX C library, for the systems that have no implementation of their own",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal-posix",
+    repo        = "https://github.com/openkal-org/openkal-posix",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.3.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-posix/archive/refs/tags/0.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-posix/releases/download/0.3.0/openkal-posix-0.3.0.tar.gz",
+                },
+                sha256 = "f5cba0117b30ff0243b7458b2f87dee0a44b242d5a45dc25903274c90b3778f7",
+            },
             ["0.2.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-posix/archive/refs/tags/0.2.0.tar.gz",

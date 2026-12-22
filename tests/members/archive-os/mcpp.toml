@@ -1,0 +1,18 @@
+# libarchive in a graph with an openkal implementation beneath it (mcpplibs.os): on Linux and
+# macOS the kernel-abi layer is then openkal's while the C library is still the system's (glibc,
+# the Apple SDK). libarchive's own units must build against that SDK -- its macOS rule removes
+# __APPLE__ only where the graph supplies the C library. The test is libarchive's; mcpplibs.os is in
+# the graph for the layer it brings.
+[package]
+name    = "archive-os-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+libarchive = "3.8.7"
+
+[dependencies.mcpplibs]
+os = "0.4.10"
+
+# The candidate index: this checkout, not the published one.
+[indices]
+compat = { path = "../../.." }

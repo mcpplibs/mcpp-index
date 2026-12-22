@@ -18,6 +18,18 @@ mcpp build
 使用 `mcpp self config --mirror CN` 切换国内镜像。
 最低 mcpp 版本见 [index.toml](index.toml)。
 
+用 agent：把下面这段提示词（提示词统一用英文）交给它，它会先了解本仓库，再问你要做什么。
+
+```text
+Read https://github.com/mcpplibs/mcpp-index (README.md, docs/README.md and
+.agents/skills/add-mcpp-index-package/SKILL.md) to learn what this repository is: the package
+index of mcpp, with C++ modules and third-party C/C++ libraries. Then ask me what I want to do:
+  1. use a library or package in my project (find it, add it, build it);
+  2. add a new library or package to the index, or fix or update an existing one;
+  3. understand the project, its documents and how it works.
+For 2, follow the skill and verify before you claim anything works. Ask before you change files.
+```
+
 ## 贡献
 
 参考[包贡献指南](docs/zh/README.md)或

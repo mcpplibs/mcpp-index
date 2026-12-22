@@ -1,0 +1,10 @@
+[package]
+name = "epcd-capi-tests"
+version = "0.1.0"
+standard = "c++23"
+
+[dependencies]
+skl.epcd.capi = "0.3.0"
+
+[indices]
+skl = { path = "../../.." }

@@ -33,6 +33,9 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.1/cmdline-0.0.1.tar.gz",
                 },
                 sha256 = "3fb2f5495c1a144485b3cbb2e43e27059151633460f702af0f3851cbff387ef0",
+                -- 1: install() writes the manifest into the tree (#979); a payload
+                -- installed before it has none, so it is installed again.
+                revision = 1,
             },
             ["0.0.2"] = {
                 url    = {
@@ -40,6 +43,9 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.0.2/cmdline-0.0.2.tar.gz",
                 },
                 sha256 = "4f3e2b8dc4d9f11bdd9a784a9914e889234ac305e1020282ffa03f506b75d52a",
+                -- 1: install() writes the manifest into the tree (#979); a payload
+                -- installed before it has none, so it is installed again.
+                revision = 1,
             },
             ["0.0.3"] = {
                 url    = {
@@ -108,6 +114,29 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.4.1/cmdline-0.4.1.tar.gz",
                 },
                 sha256 = "5d3ed1446c96126219c03c143ab6c8a5f3af53fe0a7ad6b4ababf9c14eac8353",
+            },
+            ["0.5.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.5.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.5.0/cmdline-0.5.0.tar.gz",
+                },
+                sha256 = "2e99b2daa23d0acad885da134a0fb8fb5c9fe8262f3826db2adfac25a9e5cd01",
+            },
+            ["0.6.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.6.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.6.0/cmdline-0.6.0.tar.gz",
+                },
+                sha256 = "73363187d954a24565141cff0e516bc31a97c4476071b033fc83f18137b74841",
+            },
+            ["0.7.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/cmdline/archive/refs/tags/v0.7.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/cmdline/releases/download/0.7.0/cmdline-0.7.0.tar.gz",
+                },
+                sha256 = "9276b5f7723b0f20c1bc361ac8987fe1904bd3bc028fdfbe585e0c99fd927f5c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

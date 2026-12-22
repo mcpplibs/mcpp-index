@@ -66,6 +66,17 @@
 --
 -- 0.11.3: a ledger is judged by a set that runs every case; another set's gate notes that it
 -- did not judge them.
+--
+-- 0.11.4: a callable message (`<< [&] { ... }`) is called only when the expectation failed;
+-- current_case_failed(); the doctest adapter reports xfail/xpass and timeouts; the protocol's
+-- variables stay out of what a case starts.
+--
+-- 0.11.5: ci coverage judges the programs the request selects (--program, --exclude-program,
+-- a program's own tags against --exclude-tag).
+--
+-- 0.11.6: mtest gate --group judges a group's runs as one gate; a ledger states the hosts and the
+-- tags its evidence is on (`hosts`, `tags`), and a group without them does not judge it.
+-- 0.11.7: a failed run in a page (Emscripten with Asyncify) ends with its status, not 0.
 package = {
     spec        = "1",
     namespace   = "mcpplibs",
@@ -84,6 +95,34 @@ package = {
 
     xpm = {
         linux = {
+            ["0.11.7"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.7/mtest-v0.11.7.tar.gz",
+                },
+                sha256 = "a2098a81ab5c76f1f1a2e92737aee616484cf9156496ad863def1ace296996c6",
+            },
+            ["0.11.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.6/mtest-v0.11.6.tar.gz",
+                },
+                sha256 = "1993ef81f89c98f8d243325e02bca379d77d6d5dddcf0e5aa848a648cf7bf0f1",
+            },
+            ["0.11.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.5/mtest-v0.11.5.tar.gz",
+                },
+                sha256 = "93c94ab3535141566bea346f3037113b2ae7050c85d28dc016a26f202ccdd985",
+            },
+            ["0.11.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.4/mtest-v0.11.4.tar.gz",
+                },
+                sha256 = "65db3477be2530457915cfaaceaa1cd8ac611d37fd40f08608021f1244b4ee06",
+            },
             ["0.11.3"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.3.tar.gz",

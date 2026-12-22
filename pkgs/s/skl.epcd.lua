@@ -1,0 +1,39 @@
+-- skl.epcd — EPCD stable error identity, static domains and provider ABI.
+--
+-- Form A: the manifest lives in Sukanle/EPCD, a C++23 module workspace.
+-- One archive backs every EPCD package entry; this descriptor points at the
+-- workspace member at packages/epcd/mcpp.toml.
+--
+-- 0.2.0 pinned the commit snapshot 963762976c2cbf0afb9c434f48ee2b9c4a67b5f3
+-- before a release tag existed. 0.2.1 is the first tagged release and declared
+-- inter-package dependencies by version. 0.3.0 opens owners 2..15 to user
+-- namespaces and restores relative path dependencies between workspace members;
+-- consuming this archive needs mcpp 2026.12.20.1 or newer for its #1098 path fix.
+package = {
+    spec = "1",
+    namespace = "skl",
+    name = "epcd",
+    description = "EPCD stable error identity, static domains and provider ABI",
+    licenses = {"Apache-2.0"},
+    repo = "https://github.com/Sukanle/EPCD",
+    type = "package",
+
+    extensions = {
+        autoupdate = {
+            tag = "v${version}",
+            url = "https://github.com/Sukanle/EPCD/archive/refs/tags/${tag}.tar.gz",
+        },
+    },
+
+    xpm = {
+        linux   = {
+            ["0.2.0"] = { url = "https://github.com/Sukanle/EPCD/archive/963762976c2cbf0afb9c434f48ee2b9c4a67b5f3.tar.gz", sha256 = "b434ad6cfc841d48e6623ded7a326cd9595cb99a147300f805f06e55098692be" },
+            ["0.2.1"] = { url = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.2.1.tar.gz", sha256 = "bd4000afffa1b8218b983aa006f79148e3f66c6bfa99be2b514d5ffa69b921a1" },
+            ["0.3.0"] = { url = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.3.0.tar.gz", sha256 = "4c9003d4e2c9de0009e8c4e6fb8e895855d108212cd688a8cb6a03a336f9a5f7" },
+        },
+        macosx  = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/packages/epcd/mcpp.toml",
+}

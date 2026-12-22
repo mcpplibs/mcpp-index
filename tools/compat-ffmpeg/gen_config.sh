@@ -9,7 +9,7 @@
 #
 # Usage: tools/compat-ffmpeg/gen_config.sh [target] [out.lua]
 #   target  default: autodetected <os>-<arch>   (only linux-x86_64 supported yet)
-#   out.lua default: <this repo>/pkgs/c/compat.ffmpeg.lua
+#   out.lua default: <this repo>/pkgs/compat/ffmpeg.lua
 set -eu
 
 target="${1:-$(uname -s | tr 'A-Z' 'a-z' | sed s/darwin/macos/)-$(uname -m | sed s/arm64/aarch64/)}"
@@ -17,7 +17,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 index_root="$(cd "$here/../.." && pwd)"
 version="${FFMPEG_VERSION:-8.1.2}"
 sha256="${FFMPEG_SHA256:-32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22}"
-default_out="$index_root/pkgs/c/compat.ffmpeg.lua"
+default_out="$index_root/pkgs/compat/ffmpeg.lua"
 out="${2:-$default_out}"
 
 src="$(sh "$here/fetch_upstream.sh")"

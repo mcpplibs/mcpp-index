@@ -21,8 +21,11 @@
 -- lives and whose code it describes are different questions.
 -- THE VERSION IS UPSTREAM'S, AND THE FOURTH SEGMENT IS THE PACKAGING REVISION.
 --
--- `22.1.8` is the LLVM release every one of the 347 vendored files was compared
--- against, byte for byte, at the tag `llvmorg-22.1.8`. The number carries
+-- `22.1.8` in the 22.1.8.x entries is the LLVM release every vendored file was
+-- compared against, byte for byte, at the tag `llvmorg-22.1.8`; `23.1.3` is the
+-- same against `llvmorg-23.1.3` (394 files: the upstream top-level set and the
+-- aarch64/arm/i386/riscv/x86_64 directories, without the CMake-only files).
+-- The number carries
 -- information no independent one could: these routines are an ABI contract with
 -- a COMPILER, and "the builtins that ship with the clang in this toolchain" is
 -- the question a consumer is asking. A change to the PACKAGING moves the fourth
@@ -49,6 +52,13 @@ package = {
 
     xpm = {
         linux = {
+            ["23.1.3"] = {
+                url    = {
+                    GLOBAL = "https://github.com/mcpplibs/compiler-rt-builtins/archive/refs/tags/23.1.3.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/compiler-rt-builtins/releases/download/23.1.3/compiler-rt-builtins-23.1.3.tar.gz",
+                },
+                sha256 = "88f499ef69f3bf14ac438ff4e49c3a42c4832fa3b92e3c9e9a1e225aa35db020",
+            },
             ["22.1.8.6"] = {
                 url    = {
                     GLOBAL = "https://github.com/mcpplibs/compiler-rt-builtins/archive/refs/tags/22.1.8.6.tar.gz",

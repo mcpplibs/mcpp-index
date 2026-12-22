@@ -17,11 +17,39 @@ package = {
     name        = "openkal",
     description = "openkal: a portable kernel ABI specification, and the C++ modules that declare it",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openkal",
+    repo        = "https://github.com/openkal-org/openkal",
     type        = "package",
 
     xpm = {
         linux = {
+            ["0.27.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.2/openkal-0.27.2.tar.gz",
+                },
+                sha256 = "b444ca4be10a49a6f09322f0b72d54cdc3fc55dafcba0274bfa8070c171108e2",
+            },
+            ["0.27.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.1/openkal-0.27.1.tar.gz",
+                },
+                sha256 = "a7da120081625e3449b5e62e9eba6ae0ae632b534c90445f064c2287c3ef8509",
+            },
+            ["0.26.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openkal/archive/refs/tags/0.26.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.26.4/openkal-0.26.4.tar.gz",
+                },
+                sha256 = "3955dc89b66a7bf25894c60f81b64d9dc1b9feaac4de49d7624f8dec6bc1a9fc",
+            },
+            ["0.26.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/openkal/archive/refs/tags/0.26.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.26.3/openkal-0.26.3.tar.gz",
+                },
+                sha256 = "7752ff9bb086839788783af64e33e2541cbfbf1331ad396a0f429b1ad5a318ac",
+            },
             ["0.26.2"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal/archive/refs/tags/0.26.2.tar.gz",

@@ -18,6 +18,69 @@ package = {
 
     xpm = {
         linux = {
+            ["0.0.79"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.79.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.79/xpkg-0.0.79.tar.gz",
+                },
+                sha256 = "af8c5ab6eb64c3ded4bd4514f3b2a0c24c06bd0f67ef33cba1b9cc320fe326c1",
+            },
+            ["0.0.78"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.78.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.78/xpkg-0.0.78.tar.gz",
+                },
+                sha256 = "dfd114d87de076d2f693f8df17303c28ce0c2954ff3777f80322071d583f3fa9",
+            },
+            ["0.0.77"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.77.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.77/xpkg-0.0.77.tar.gz",
+                },
+                sha256 = "4013e4823e99f0c2190ba2e4e06a33073569245fa725a568f08a94d271d8b21d",
+            },
+            ["0.0.76"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.76.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.76/xpkg-0.0.76.tar.gz",
+                },
+                sha256 = "e363e20a0b93c19f2133e9da8f0239fe9981f11f4f2ee686716bd85384bc29fb",
+            },
+            ["0.0.75"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.75.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.75/xpkg-0.0.75.tar.gz",
+                },
+                sha256 = "8abb1a7625d01106c678318b15665d60a243d11a0b28112b6edea1b2f5776ad8",
+            },
+            ["0.0.73"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.73.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.73/xpkg-0.0.73.tar.gz",
+                },
+                sha256 = "941516038e0d40848ddaf644731a9ca0c33a3b46213c8a203d1c571f603e1d47",
+            },
+            ["0.0.72"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.72.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.72/xpkg-0.0.72.tar.gz",
+                },
+                sha256 = "ada8d7640fa3b341dd61cfe4e4d7b0812253731a9a0893e60f519f8280d44c22",
+            },
+            ["0.0.71"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.71.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.71/xpkg-0.0.71.tar.gz",
+                },
+                sha256 = "271cf9093be8c4962bf180af267f55c51ffaaaa04a13ab591b56f66e6e48bef3",
+            },
+            ["0.0.70"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.70.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/xpkg/releases/download/0.0.70/xpkg-0.0.70.tar.gz",
+                },
+                sha256 = "d662491946f395c16422f9f9a8d6bffb25241fec540ffb37d274d0102cd4d39c",
+            },
             ["0.0.69"] = {
                 url    = {
                     GLOBAL = "https://github.com/openxlings/libxpkg/archive/refs/tags/0.0.69.tar.gz",
