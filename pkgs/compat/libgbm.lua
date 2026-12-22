@@ -46,7 +46,8 @@
 -- ─────────────────────────────────────────────────────────────────────────
 -- ZERO HOST. NOT "HOST, CONVERGED" — ZERO.
 --
--- This package looks at `system.subos_sysrootdir()` and nowhere else. No
+-- This package looks at the payload of the `xim:mesa` it declares, or at the
+-- SubOS view of it, and nowhere else. No
 -- `/usr/lib*` candidate directory and, deliberately, NO escape-hatch
 -- environment variable — a stricter rule than either neighbour, since
 -- `compat.glx-runtime` keeps `MCPP_HOST_GL_LIBRARY_PATH` and
@@ -125,9 +126,9 @@ package = {
                 -- NOTHING DOWNLOADED HERE IS EVER READ, and the file is chosen
                 -- so that cannot be misread.
                 --
-                -- Both halves of this package's payload come from the SUBOS:
-                -- install() symlinks `gbm.h` out of `<subos>/usr/include` and
-                -- `libgbm.so*` out of `<subos>/lib`. The xpm schema still wants
+                -- Both halves of this package's payload come from `xim:mesa`:
+                -- install() symlinks its `gbm.h` and its `libgbm.so*`. The xpm
+                -- schema still wants
                 -- a url + sha256 per version, so this is a stable, inert
                 -- anchor and nothing more — exactly what compat.glx-runtime
                 -- does with an OpenGL-Registry README and compat.vulkan-runtime
@@ -156,8 +157,8 @@ package = {
         import_std   = false,
         c_standard   = "c11",
 
-        -- Built by install(): `gbm.h` symlinked out of the subos view, so the
-        -- header and the library can never come from different Mesa builds.
+        -- Built by install(): `gbm.h` symlinked from where the library is, so
+        -- the two can never come from different Mesa builds.
         include_dirs = { "mcpp_generated/libgbm/include" },
 
         -- An anchor so the lib target has something to compile, the
@@ -254,11 +255,15 @@ function install()
     log_path = path.join(prefix, "mcpp_libgbm_build.log")
     io.writefile(log_path, "compat.libgbm install()\n")
 
+    -- The payload of the Mesa this package pins. The SubOS view holds the same
+    -- files on a machine whose SubOS has the stack, and none of them where mcpp
+    -- installs into the store of an xlings home its user has and leaves that
+    -- home's SubOS as it is (mcpp#1115). It answers a provider that records no
+    -- dependency directories.
+    local mesa = pkginfo.dep_install_dir("xim:mesa")
     local view = system.subos_sysrootdir()
-    say("subos view: " .. tostring(view))
-
-    local view_lib = path.join(view, "lib")
-    local view_inc = path.join(view, "usr", "include")
+    local from_lib = mesa and path.join(mesa, "lib") or path.join(view, "lib")
+    local from_inc = mesa and path.join(mesa, "include") or path.join(view, "usr", "include")
 
     local root    = path.join(prefix, "mcpp_generated", "libgbm")
     local out_lib = path.join(root, "lib")
@@ -267,14 +272,14 @@ function install()
     os.mkdir(out_lib)
     os.mkdir(out_inc)
 
-    -- 1. The library. From the subos view and from nowhere else — see the
-    --    header comment: this package has no host path and no override.
-    say("linking libgbm.so* from " .. view_lib)
-    link_matching(view_lib, "libgbm.so*", out_lib)
+    -- 1. The library. From there and from nowhere else — see the header
+    --    comment: this package has no host path and no override.
+    say("linking libgbm.so* from " .. from_lib)
+    link_matching(from_lib, "libgbm.so*", out_lib)
 
     for _, required in ipairs({"libgbm.so", "libgbm.so.1"}) do
         if not os.isfile(path.join(out_lib, required)) then
-            return fail(required .. " is not in this subos. libgbm comes from "
+            return fail(required .. " is not in " .. from_lib .. ". libgbm comes from "
                         .. "`xim:mesa`, which this package declares as a "
                         .. "runtime dependency; if it is declared and this "
                         .. "still fires, that install did not finish")
@@ -295,13 +300,12 @@ function install()
         end
     end
 
-    -- 2. The header, from the same view, so it is necessarily the one that
+    -- 2. The header, from the same Mesa, so it is necessarily the one that
     --    matches the library above.
-    say("linking gbm.h from " .. view_inc)
-    link_matching(view_inc, "gbm.h", out_inc)
+    say("linking gbm.h from " .. from_inc)
+    link_matching(from_inc, "gbm.h", out_inc)
     if not os.isfile(path.join(out_inc, "gbm.h")) then
-        return fail("gbm.h is not in this subos (expected "
-                    .. path.join(view_inc, "gbm.h") .. ")")
+        return fail("gbm.h is not in " .. from_inc)
     end
     say("gbm.h present")
 

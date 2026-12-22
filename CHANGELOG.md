@@ -17,6 +17,7 @@
 
 - **mcpplibs.mwrap.mysql_connector_cpp 26.7.0：MySQL Connector/C++ 的 C++23 模块封装。** `import mcpplibs.mwrap.mysql_connector_cpp;` 给出 X DevAPI、其 C API 与宏常量，`jdbc` 特性加 JDBC；链接的是 `compat.mysql-connector-cpp` 26.7.0。Linux 上需要 glibc。
 - **mcpplibs.mwrap.libmysqlclient 8.4.6：MySQL C API 的 C++23 模块封装。** `import mcpplibs.mwrap.libmysqlclient;` 给出客户端库头文件的全部声明与宏常量；链接的是 `wellwei.libmysqlclient` 8.4.6，与 `compat.mysql-connector-cpp` 的 JDBC 共用一份客户端。Linux 上需要 glibc。
+- **openkal-image 0.8.6：openkal-ld、openkal-run、openkal-tools、openkal-bind。** 以镜像发布的程序收到 Ctrl-C 时，运行器不再向终端写出各任务所在的调用：接管了结束请求的镜像先收到请求，一秒后仍在运行才写出记录；错误流是终端时不写。此前每个任务一行，留在程序已无法收回的进度显示之下（openkal-org/openkal-image#10）。CN 是 mcpp-res/openkal-image 的同一字节（sha256 49fb1a8d…，已读回）。
 - **openkal-platform 0.33.9：openkal-windows 0.24.5 与 openkal-llvm-runtime 0.22.3。** 镜像在 Windows 上建立的符号链接不受 259 个字符的限制，向控制台的一次写入不论多长都完整显示；卷下名字的根是该卷及其根目录。平台自身的源码与其余成员同 0.33.8。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 e0501e66…，已读回）。openkal-org/openkal-platform#11。
 - **openkal-windows 0.24.5：向控制台的一次写入不论多长都完整显示。** 文本此前以 4096 字节一段转换进 2048 个字符，更长的一段被整体拒绝，带颜色的帮助页因此没有任何输出（openxlings/xlings#794）。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 2032ce98…，已读回）。
 - **mcpplibs.tinyhttps 0.3.8：找到 openSUSE 与 SLE 的信任根。** 它们位于 `/etc/ssl/ca-bundle.pem`，此前没有尝试，这些系统上未设 `SSL_CERT_FILE` 时全部 HTTPS 请求失败；新增 `ca_bundle_paths(prefix)` 按顺序列出尝试的文件。CN 是 mcpp-res/tinyhttps 的同一字节（sha256 c4e66b4c…，已读回）。
@@ -283,6 +284,7 @@
 
 ### Fixed
 
+- **compat.glx-runtime 与 compat.libgbm：在与 xlings 共用的 home 中可以安装。** 安装钩子此前只从 SubOS 的视图取用 GL、GBM 的库；mcpp 使用机器上已有的 xlings 时只向其存储安装，不改动该 home 的 SubOS，视图中没有这些库，钩子以「libGL.so.1 is not in this subos」失败（mcpp-community/mcpp#1115）。现在取用已声明依赖的载荷目录；视图中有同名文件时仍以视图为准（glx-runtime），载荷目录不可得时退回视图（libgbm）。版本不变：此前安装成功的机器上内容相同。glx-runtime 的描述符归 mcpplibs/mwrap，本处为其修正的镜像（`tools/mwrap-compat/SYNC.toml` 的 `hotfix`）。
 - **compat.curand 在 LLVM 构建的程序上可加载。** `libcurand.so.10` 需要 `libgcc_s.so.1`；以 LLVM 构建的产物链接 compiler-rt 与
   libunwind，不加载它，mcpp 的运行时闭包检查拒绝该程序（`libgcc_s.so.1 not found on the search path`，linux llvm 行的
   cuda-curand 成员）。compat.curand 依赖 `xim:gcc-runtime`，并把其中的 `libgcc_s.so.1` 与 glibc 的兼容桩一同链接进库目录，
