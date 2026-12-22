@@ -41,7 +41,7 @@ libjpeg-turbo-decode	check_installed_template.py	--package mcpplibs.mwrap.libjpe
 basis-universal-transcode	check_installed_template.py	--package mcpplibs.mwrap.basis_universal --deploy	-	Installed Basis Universal wrapper archive, actual default KTX2 template and its relocated notices
 libarchive-bundle	check_installed_template.py	--package mcpplibs.mwrap.libarchive --deploy	-	Installed libarchive wrapper archive, actual default archive template and its relocated notices
 libc-stdio	check_installed_template.py	--package mcpplibs.mwrap.libc --deploy	-	Installed libc wrapper archive, actual default C stdio template and its relocated notices
-libwebp-image	check_webp_deployment.py	--package mcpplibs.mwrap.libwebp --deploy	-	Installed libwebp wrapper archive, actual default image template and its relocated notices
+libwebp-image	check_installed_template.py	--package mcpplibs.mwrap.libwebp --deploy	-	Installed libwebp wrapper archive, actual default image template and its relocated notices
 libvpx-webm	check_installed_template.py	--package mcpplibs.mwrap.libvpx --deploy	-	Installed libvpx wrapper archive, actual default webm template and its relocated notices
 pocketpy-embed	check_installed_template.py	--package mcpplibs.mwrap.pocketpy --deploy	-	Installed PocketPy wrapper archive, actual default script template and its relocated notices
 miniaudio-engine	check_installed_template.py	--package mcpplibs.mwrap.miniaudio --deploy	-	Installed miniaudio wrapper archive, actual default tone template and its relocated notices

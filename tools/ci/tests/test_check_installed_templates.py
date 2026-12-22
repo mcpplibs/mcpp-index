@@ -22,6 +22,13 @@ class TableTests(unittest.TestCase):
                 self.assertTrue((ROOT / "tests/members/mwrap" / member / "mcpp.toml").is_file())
                 self.assertTrue((ROOT / "tools/ci" / script).is_file())
 
+    def test_every_script_declares_the_options_its_row_passes(self):
+        for member, script, arguments, *_ in TABLE:
+            source = (ROOT / "tools/ci" / script).read_text(encoding="utf-8")
+            for option in (a.split("=", 1)[0] for a in arguments if a.startswith("--")):
+                with self.subTest(member=member, script=script, option=option):
+                    self.assertIn(f'"{option}"', source)
+
     def test_only_selected_members_run_and_a_failure_does_not_hide_the_next(self):
         first = TABLE[0][0]
         repeated = [row for row in TABLE if row[0] == first]
