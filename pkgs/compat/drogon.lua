@@ -103,7 +103,7 @@ package = {
         deps = {
             ["compat.jsoncpp"] = "1.9.8",
             ["compat.trantor"] = "1.5.29",
-            ["compat.zlib"] = "1.3.2",
+            ["compat.zlib"] = "^1.3.2",
             ["compat.boost-uuid"] = "1.92.0",
         },
         generated_files = {

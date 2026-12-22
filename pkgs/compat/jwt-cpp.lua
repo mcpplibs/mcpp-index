@@ -73,6 +73,6 @@ int mcpp_compat_jwt_cpp_anchor(void) { return 0; }
         },
         sources      = { "mcpp_generated/jwt_cpp_anchor.cpp" },
         targets      = { ["jwt_cpp"] = { kind = "lib" } },
-        deps         = { ["compat.openssl"] = "3.5.9" },
+        deps         = { ["compat.openssl"] = "~3.5.9" },
     },
 }

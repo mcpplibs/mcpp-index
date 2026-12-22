@@ -95,7 +95,7 @@ package = {
             ["openssl"] = {
                 implies = { "staticlib" },
                 sources = { "*/crypto/shared.c", "*/crypto/ossl/ossl.c" },
-                deps = { ["compat.openssl"] = "3.5.9" },
+                deps = { ["compat.openssl"] = "~3.5.9" },
             },
         },
         targets       = { ["ngtcp2"] = { kind = "lib" } },

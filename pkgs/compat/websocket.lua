@@ -170,7 +170,7 @@ package = {
                 -- SocketOpenSSL and this is its one optional source.
                 defines = { "IXWEBSOCKET_USE_TLS=1", "IXWEBSOCKET_USE_OPEN_SSL=1" },
                 sources = { "*/ixwebsocket/IXSocketOpenSSL.cpp" },
-                deps    = { ["compat.openssl"] = "3.5.9" },
+                deps    = { ["compat.openssl"] = "~3.5.9" },
             },
             ["server"] = {
                 implies = { "zlib" },
@@ -183,7 +183,7 @@ package = {
             },
             ["zlib"] = {
                 defines = { "IXWEBSOCKET_USE_ZLIB=1" },
-                deps    = { ["compat.zlib"] = "1.3.2" },
+                deps    = { ["compat.zlib"] = "^1.3.2" },
             },
         },
 
