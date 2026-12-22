@@ -40,6 +40,9 @@ CN 镜像指向 gitcode `mcpp-res`，不受此约束：
 
 - 包短名与仓库 slug 允许既有变体（`llamacpp` ↔ `llama.cpp-m`、`basis_universal` ↔
   `basis-universal-m`），检查按归属而非 slug 逐字匹配。
+- 官方封装发布的 CN 镜像是 `gitcode.com/mcpp-res/mwrap-<slug>`，`<slug>` 为去掉
+  `-m` 的仓库名（`llama.cpp-m` 的镜像为 `mwrap-llamacpp`），其 release tag 只含版本号
+  （GitHub 上的 tag 是 `mwrap-<version>`）。不带前缀的 `mcpp-res/<lib>` 是源码包的镜像。
 - 个人封装的仓库与发布资产归作者所有，索引只登记身份与下载地址；不得冒用 `mcpplibs.`
   前缀，官方封装也不得把 repo 指向个人仓库（两者都被 lint 拒绝）。
 - 两种身份不可互迁：已发布身份、版本与内容保持不可变；归属错误的包只能在收敛窗口内

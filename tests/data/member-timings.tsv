@@ -208,3 +208,7 @@ linux	vulkan-hpp-module	100
 linux	websocket-tls	167
 linux	wuffs-decode	93
 linux	xxhash-digest	158
+# mysql-client has not been measured: the client library alone, twice.
+linux	mysql-client	300
+macos	mysql-client	300
+windows	mysql-client	300

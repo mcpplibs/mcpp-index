@@ -23,10 +23,10 @@ package = {
         linux = {
             ["26.7.0"] = {
                 url = {
-                    GLOBAL = "https://github.com/mcpplibs/mysql-connector-cpp/releases/download/v26.7.0-mcpp1/mysql-connector-cpp-26.7.0-mcpp1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0-mcpp1.tar.gz",
+                    GLOBAL = "https://github.com/mcpplibs/mysql-connector-cpp/releases/download/v26.7.0-mcpp2/mysql-connector-cpp-26.7.0-mcpp2.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mysql-connector-cpp/releases/download/26.7.0/mysql-connector-cpp-26.7.0-mcpp2.tar.gz",
                 },
-                sha256 = "2f1fe982a32bfd07fc55df2ad877fede0b35d2c978e3caf138173944229a1537",
+                sha256 = "42ddb526e271a6db33e14b216ca9187316e4dd9caff72d16b1eb8c2eb4e9ece7",
                 -- 11: install()-time CMake build -> source package (mcpplibs/mysql-connector-cpp).
                 revision = 11,
             },

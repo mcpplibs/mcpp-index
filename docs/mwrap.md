@@ -48,6 +48,11 @@ lint. CN mirrors point at gitcode `mcpp-res` and are exempt:
 - The short name and the repo slug may keep legacy variants (`llamacpp` ↔
   `llama.cpp-m`, `basis_universal` ↔ `basis-universal-m`); the check binds
   ownership, not the slug spelling.
+- The CN mirror of an official wrapper's release is
+  `gitcode.com/mcpp-res/mwrap-<slug>`, `<slug>` being the repository name
+  without `-m` (`llama.cpp-m` is mirrored as `mwrap-llamacpp`), and its release
+  tag is the version alone (the GitHub tag is `mwrap-<version>`).
+  `mcpp-res/<lib>` without the prefix is the mirror of the source package.
 - A personal wrapper's repo and release assets stay owned by its author; the
   index only registers the identity and download addresses. Squatting the
   `mcpplibs.` prefix is rejected, and so is an official wrapper pointing
