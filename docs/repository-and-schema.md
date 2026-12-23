@@ -351,9 +351,9 @@ on `main` — no new mcpp release required. Browse online at: https://mcpplibs.g
 |---|---|---|---|
 | C source + feature | `pkgs/mwrap-compat/cjson.lua`, `compat.gtest.lua` | `tests/members/cjson/` | `.agents/docs/2026-06-27-add-cjson-and-nlohmann-json-plan.md` / #48 |
 | C++23 module (generated wrapper) | `pkgs/n/nlohmann.json.lua` | `tests/members/nlohmann.json/` | same as above / #48 |
-| header-only + source-gated feature | `pkgs/compat/eigen.lua` | `tests/members/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
+| header-only + source-gated feature | `pkgs/mwrap-compat/eigen.lua` | `tests/members/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
 | header-only (pure headers) | `pkgs/mwrap-compat/opengl.lua`, `compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
-| External build system (`install()`-driven) | `pkgs/compat/openblas.lua` (Make) | `tests/members/openblas/` | — |
+| External build system (`install()`-driven) | `pkgs/mwrap-compat/openblas.lua` (Make) | `tests/members/openblas/` | — |
 | Source package generated from an external build system | `pkgs/compat/openssl.lua` (the [`mcpplibs/openssl`](https://github.com/mcpplibs/openssl) release archive holds what OpenSSL's Configure generates and an `mcpp.toml`; `mcpp = "*/mcpp.toml"`) | `tests/members/openssl/`, `tests/standalone/versions/compat.openssl/` | `.agents/docs/2026-12-22-openssl-hook-removal-design.md` |
 | A feature pulling in a dependency (cross-package) | the `ssl` feature of `pkgs/c/chriskohlhoff.asio.lua` → `compat.openssl` | `tests/members/asio-ssl/` | same as above |
 | Multi-component upstream flattened into one lib | `pkgs/mwrap-compat/recastnavigation.lua` (five upstream CMake targets → a base build plus `crowd` / `tilecache` / `debug-utils`; `debug-utils` `implies` `tilecache`) | `tests/members/recastnavigation/`, `recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |

@@ -27,6 +27,10 @@ on:
         description: "Bot update PR number; dispatch its exact head with selective regression"
         type: string
         required: false
+      mcpp_version:
+        description: "Run the workspace sweep with this mcpp release, or with the candidate `run:<number>` a CI run of mcpp built, instead of the pinned MCPP_VERSION; the other jobs keep the pin. Empty: the pin."
+        type: string
+        required: false
       cache:
         description: "Package build cache — 'local' rebuilds every dependency per member, which is what the timing table should be read against when comparing"
         type: choice
@@ -491,7 +495,20 @@ env:
   # collection keeps the store roots builds register. The runtime closure
   # check expands $ORIGIN at the directory a library was opened in
   # (mcpp-community/mcpp#1009), so cuda-curand on the LLVM leg passes.
-  MCPP_VERSION: "2026.12.13.2"
+  #
+  # 2026.12.22.3: the newest release. A release is an openkal bundle, one
+  # archive for every platform; xlings is a library of the engine, so there is
+  # no bundled xlings to upgrade for the current xim index (the Windows steps
+  # that did are gone) and the LLVM kit consumers build in the macOS shards
+  # again. A packed program keeps its execute bit (mcpp-community/mcpp#1113),
+  # and the engine starts without the machine's xlings (mcpp-community/mcpp#1114).
+  MCPP_VERSION: "2026.12.22.3"
+  # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
+  # PATH; a step that runs another program of it states MCPP itself.
+  MCPP: mcpp
+  # mcpp's own registry in its home (~/.mcpp, which the caches below cover),
+  # not the one of the xlings that installed it.
+  MCPP_XLINGS_PROVIDER: builtin
 
 jobs:
   lint:
@@ -711,8 +728,10 @@ jobs:
       # silently ignored at build time). This also mechanically enforces
       # the rollout rule "floor first, new grammar after": descriptors
       # needing a newer grammar cannot pass a lint pinned to an older mcpp.
-      - name: Download pinned mcpp
-        run: bash tools/ci/install_mcpp.sh linux-x86_64
+      - name: Install pinned mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       - name: Parse descriptors with the resolver grammar (mcpp xpkg parse)
         run: |
           fail=0
@@ -873,8 +892,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Download pinned mcpp
-        run: bash tools/ci/install_mcpp.sh linux-x86_64
+      - name: Install pinned mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       # What a descriptor reads as, at the base and now (tools/ci/xpm.lua).
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
@@ -1037,22 +1058,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Download mcpp
-        shell: bash
-        run: bash tools/ci/install_mcpp.sh linux-x86_64
-      - name: Point mcpp at the home the check watches
-        shell: bash
-        run: |
-          # MCPP_HOME is the tarball root, not ~/.mcpp.
-          #
-          # A released mcpp is self-contained: it resolves its registry from
-          # beside its own executable. Copying the payload tree into ~/.mcpp
-          # and pointing MCPP_HOME there therefore watches one home while the
-          # build uses another -- which this check detects and refuses to call
-          # green (it did, on the first run). Aligning them is the fix; the
-          # check was right.
-          echo "MCPP_HOME=$MCPP_ROOT" >> "$GITHUB_ENV"
-          echo "MCPP_VENDORED_XLINGS=$MCPP_ROOT/registry/bin/xlings" >> "$GITHUB_ENV"
+      # The home the check watches is the one the build resolves through:
+      # ~/.mcpp, with the builtin provider stated above.
+      - name: Install pinned mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       - name: Side-effect check
         shell: bash
         run: |
@@ -1080,74 +1091,18 @@ jobs:
         include:
           - platform: linux
             os: ubuntu-latest
-            suffix: linux-x86_64
             toolchain: gcc@16.1.0
           - platform: macos
             os: macos-15
-            suffix: macosx-arm64
             toolchain: llvm@23.1.3
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned mcpp
-        shell: bash
-        run: bash tools/ci/install_mcpp.sh ${{ matrix.suffix }}
-      - name: Immutable archive, default scaffold, strict build and loopback RPC
-        run: python3 tools/ci/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
-
-  # The consumers of the LLVM kits (`llvm-dev`, `llvm-libclang`,
-  # `llvm-libclang-cmake`) on macOS run here, with the mcpp release that can
-  # read the xim index they install the kit from. The pinned MCPP_VERSION
-  # bundles xlings 2026.12.5.3, which cannot (mcpp-community/mcpp#1102), so the
-  # three members were red on macOS from the day they were added
-  # (mcpplibs/mcpp-index#1072). mcpp 2026.12.20.x carries a libxlings that reads
-  # it, but changes more than that (a packed program's loader loses its execute
-  # bit, mcpp-community/mcpp#1113, among others), so the pin of the whole
-  # workspace stays where it is until those are gone, and this job is the one
-  # place the macOS kit is built against.
-  llvm-native:
-    name: llvm kit consumers, mcpp ${{ matrix.mcpp }} (${{ matrix.platform }})
-    needs: select
-    if: >-
-      needs.select.outputs.members == '__ALL__'
-      || contains(format(' {0} ', needs.select.outputs.members), ' llvm-dev ')
-      || contains(format(' {0} ', needs.select.outputs.members), ' llvm-libclang ')
-      || contains(format(' {0} ', needs.select.outputs.members), ' llvm-libclang-cmake ')
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos
-            os: macos-15
-            mcpp: "2026.12.20.2"
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install mcpp (setup-mcpp)
         uses: mcpp-community/setup-mcpp@v1
         with:
-          version: ${{ matrix.mcpp }}
-      # An mcpp installed through xlings reuses the runner's xlings as its
-      # provider; the members run in a home of their own, whose registry is
-      # mcpp's (the same state the workspace job's homes are in).
-      - name: Locate mcpp, state its home and provider
-        shell: bash
-        run: |
-          echo "MCPP=$(command -v mcpp)" >> "$GITHUB_ENV"
-          echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
-          echo "MCPP_XLINGS_PROVIDER=builtin" >> "$GITHUB_ENV"
-      - name: Refresh the published package index
-        shell: bash
-        env:
-          MCPP_INDEX_MIRROR: GLOBAL
-        run: '"$MCPP" index update'
-      - name: Build and run the three members
-        shell: bash
-        env:
-          MCPP_INDEX_MIRROR: GLOBAL
-        run: |
-          "$MCPP" --version
-          bash tools/ci/run_members.sh llvm-dev llvm-libclang llvm-libclang-cmake
+          version: ${{ env.MCPP_VERSION }}
+      - name: Immutable archive, default scaffold, strict build and loopback RPC
+        run: python3 tools/ci/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
 
   workspace:
     # The shard suffix appears only when the platform is actually split, and
@@ -1203,7 +1158,7 @@ jobs:
           # Linux, and the cache holds TOOLCHAINS and built compat packages.
           # Sharing one entry would let the gcc leg's objects answer for the
           # llvm leg — exactly the confusion this second leg exists to catch.
-          echo "REGISTRY_CACHE_KEY=mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-$h" >> "$GITHUB_ENV"
+          echo "REGISTRY_CACHE_KEY=mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ inputs.mcpp_version || env.MCPP_VERSION }}-$h" >> "$GITHUB_ENV"
       - name: Restore mcpp registry cache
         uses: actions/cache@v4
         with:
@@ -1231,13 +1186,20 @@ jobs:
           # a developer machine, the index trees are ~8 MB against ~28 GB of
           # `data/xpkgs`. Re-fetching 8 MB per job is the cheap half, and it is
           # the half that has to be current.
+          #
+          # `~/.mcpp/xpkgs` is the store of the packages mcpp's own indices serve
+          # (compat, freedesktop, mcpp.plugins ...) from mcpp 2026.12.20.1 on;
+          # before, they lived under `registry/data/xpkgs`. A cache of the
+          # registry alone would restore the record of a package without its
+          # payload.
           path: |
             ~/.mcpp/registry
             !~/.mcpp/registry/data/xim-pkgindex
             !~/.mcpp/registry/data/mcpplibs
+            ~/.mcpp/xpkgs
           key: ${{ env.REGISTRY_CACHE_KEY }}
           restore-keys: |
-            mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
+            mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ inputs.mcpp_version || env.MCPP_VERSION }}-
       # Host tools built from source (protoc, grpc_cpp_plugin, …).
       #
       # Measured on the run that added grpc-codegen: 636s to build protoc and
@@ -1261,35 +1223,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.mcpp/build-cache/v1/tool
-          key: mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-${{ github.run_id }}-${{ matrix.platform }}-${{ matrix.shard }}
+          key: mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ inputs.mcpp_version || env.MCPP_VERSION }}-${{ github.run_id }}-${{ matrix.platform }}-${{ matrix.shard }}
           restore-keys: |
-            mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
-      - name: Download mcpp
-        shell: bash
-        run: bash tools/ci/install_mcpp.sh ${{ matrix.suffix }} ${{ matrix.ext }}
-      - name: Point mcpp at the cached home
-        shell: bash
-        run: |
-          root="$MCPP_ROOT"
-          mkdir -p "$HOME/.mcpp/registry"
-          cp -a "$root/registry/." "$HOME/.mcpp/registry/"
-          # Point mcpp AT the home the caches above cover.
-          #
-          # Without this the copy above is one-way scenery: a released mcpp is
-          # self-contained and resolves its registry from beside its own
-          # executable, so every build used <tarball>/registry while the cache
-          # restored, and saved, ~/.mcpp/registry. Proof from the run that
-          # added grpc-codegen: abseil compiled from
-          # `<tarball>/registry/data/xpkgs/compat-x-abseil/...`, and
-          # xim:glibc@2.44 / xim:python@3.13.12 were downloaded again on a job
-          # that reported a registry cache HIT.
-          #
-          # With MCPP_HOME set, the restored registry is the one in play — so
-          # payloads stop being re-downloaded per job, and the tool store cache
-          # below lands where the build looks for it.
-          echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
-          echo "MCPP_VENDORED_XLINGS=$root/${{ matrix.xlings }}" >> "$GITHUB_ENV"
-          echo "$root/bin" >> "$GITHUB_PATH"
+            mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ inputs.mcpp_version || env.MCPP_VERSION }}-
+      # The pinned release, or the one the `mcpp_version` dispatch input names.
+      # Its registry is ~/.mcpp/registry, the one the caches above cover
+      # (MCPP_XLINGS_PROVIDER): a build that resolved another registry while the
+      # caches restored this one downloaded xim:glibc and xim:python again on a
+      # cache hit.
+      - name: Install mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ inputs.mcpp_version || env.MCPP_VERSION }}
       # compat.ffmpeg / compat.opencv5 carry NASM .asm sources. No host
       # install and no index-refresh pre-step needed: mcpp >= 0.0.97
       # resolves nasm itself through the same synchronous gate as the
@@ -1387,22 +1332,6 @@ jobs:
           mine=$(python3 tools/ci/plan_matrix_shards.py --select \
             '${{ matrix.platform }}' '${{ matrix.shards }}' '${{ matrix.shard }}' <<< "$SHARD_PLAN")
 
-          # `llvm-dev`, `llvm-libclang`, `llvm-libclang-cmake` on macOS: the
-          # `llvm-native` job builds them with the mcpp release that can read
-          # the xim index. Here, with the pinned one, they could only repeat the
-          # refusal of mcpplibs/mcpp-index#1072.
-          if [ "${{ matrix.platform }}" = "macos" ]; then
-            kept=""
-            for m in $mine; do
-              case "$m" in
-                llvm-dev|llvm-libclang|llvm-libclang-cmake)
-                  echo "skipping '$m' on macOS: it runs in the llvm-native job" ;;
-                *) kept="$kept $m" ;;
-              esac
-            done
-            mine="${kept# }"
-          fi
-
           # `mp-units-module`: the reverse case. `mpusz.mp-units` requires
           # the llvm compiler on linux because GCC 16.1 cannot import its
           # modules (`recursive lazy load`, mpusz/mp-units#717), so the gcc leg
@@ -1462,43 +1391,6 @@ jobs:
         run: |
           "$MCPP" index update
 
-      # mcpp 2026.12.13.2 bundles xlings 2026.12.5.3, which cannot read the
-      # current xim-pkgindex snapshot, and curl.se/windows rotated dl-8.21.0_7
-      # while xim:wix@5.0.2-1 (pulled by mcpp.plugins dist-wix on Windows)
-      # still pins xim:curl@8.21.0. Upgrade the bundled xlings to the latest
-      # release and let xlings install the pinned curl from the current index,
-      # whose curl entry carries the Wayback mirror fallback.
-      #
-      # The xlings that `xlings self update` leaves in the registry is not what
-      # mcpp is given. From 2026.12.18.1 xlings is the entry of an openkal
-      # bundle: it finds its image in the home it is run against or in an
-      # installed xlings home, and stops with `no xlings image found` (exit 127)
-      # where there is neither. The sandbox mcpp creates for a template check or
-      # a build holds no image, and a runner has no installed xlings, so
-      # `xlings self init` and the ninja install of every new sandbox failed.
-      # openxlings/setup-xlings installs xlings whole, and its path is what
-      # mcpp takes as MCPP_VENDORED_XLINGS.
-      - name: Install xlings 2026.12.18.1 whole
-        id: xlings
-        if: runner.os == 'Windows'
-        uses: openxlings/setup-xlings@v1
-        with:
-          version: 2026.12.18.1
-          add-to-path: false
-      - name: Upgrade the registry's xlings and install xim:curl@8.21.0 through xlings
-        if: runner.os == 'Windows'
-        shell: bash
-        env:
-          WHOLE_XLINGS: ${{ steps.xlings.outputs.path }}
-        run: |
-          xlings_home="$(cygpath -u "$MCPP_HOME")/registry"
-          export XLINGS_HOME="$(cygpath -m "$xlings_home")"
-          export PATH="$xlings_home/bin:$PATH"
-          xlings self update
-          xlings update
-          xlings install xim:curl@8.21.0 -g -y --no-declare
-          echo "MCPP_VENDORED_XLINGS=$WHOLE_XLINGS" >> "$GITHUB_ENV"
-
       - name: Namespace view preparation regression
         shell: bash
         run: |
@@ -1506,7 +1398,7 @@ jobs:
 
       - name: Complete candidate built-in index for workspace consumers
         shell: bash
-        run: python3 tools/ci/prepare_builtin_index.py --home "$MCPP_HOME"
+        run: python3 tools/ci/prepare_builtin_index.py --home "$HOME/.mcpp"
 
       - name: Installed archives, their default project templates and relocated programs
         if: matrix.toolchain == 'default'
@@ -1552,6 +1444,7 @@ jobs:
           # With the cache on, a given (package, version, features, toolchain)
           # is built once per run and every later member hits it.
         run: |
+          export MCPP_HOME="$HOME/.mcpp"
           "$MCPP" --version
           # No `timeout` wrapper: absent on macOS runners; job-level timeout-minutes bounds it.
           # One code path: the shard step above already expanded `__ALL__`
@@ -1570,6 +1463,21 @@ jobs:
           else
             MCPP_TIMINGS="$PWD/timings.tsv" bash tools/ci/run_members.sh $MEMBERS
           fi
+
+      # What an install hook said. A failed hook reports its error and the log's
+      # path, and the log is on the runner only: without this the reason of a
+      # `[pkg] failed: install hook returned false` is gone with the job.
+      - name: Install hook logs of this job
+        if: failure()
+        shell: bash
+        run: |
+          for f in "$HOME/.mcpp/registry/logs/hooks/"*.install.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$(basename "$f")"
+            tail -n 80 "$f"
+            echo "::endgroup::"
+          done
+          uname -a; ldd --version 2>/dev/null | head -1 || true
 
       # Per-shard timings, merged by the `timings` job below. `always()`: a
       # run that failed is exactly when knowing where the time went matters.

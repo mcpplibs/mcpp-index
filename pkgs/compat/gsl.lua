@@ -56,7 +56,14 @@ local function sh_quote(value)
 end
 
 local function resolve_make()
-    local dep = pkginfo.build_dep("xim:make") or pkginfo.build_dep("make")
+    -- `xim:make` is a dependency of the linux row only. From mcpp 2026.12.20.1
+    -- asking for a dependency the package does not declare is an error
+    -- (`dep_install_dir(xim:make): xim:make is not a declared dependency`),
+    -- where it used to answer nil, so the lookup is made where it is declared.
+    local dep = nil
+    if os.host() == "linux" then
+        dep = pkginfo.build_dep("xim:make") or pkginfo.build_dep("make")
+    end
     if dep and dep.bin then
         local candidate = path.join(dep.bin, "make")
         if os.isfile(candidate) then return candidate end
