@@ -17,6 +17,7 @@
 
 ### Added
 
+- **openkal 0.27.4、openkal-linux 0.28.7、openkal-macos 0.25.3、openkal-windows 0.24.6。** 为运行不受信任的程序增加：保留其程序的单元（列出、暂停、恢复、引用）、授予的目录以其名字可见、自己的网络、改动分开保存的目录、队列中的发送；均由实现声明或拒绝，0.27.3 的号码与含义不变。**openkal-linux：** 程序得到自己的名字（`AT_EXECFN` 为 `/dev/fd/<n>/<名字>`），Ubuntu 26.04 的 coreutils 因此能被直接启动（openxlings/xlings#788）。**openkal-windows：** 只读文件的名字可以移除或让给另一个文件，被替换的文件可以是打开的；链接的种类按重解析标记判定。**openkal-macos：** 修改时间精确到纳秒，落盘以 `F_FULLFSYNC` 完成。CN 是 mcpp-res 各仓库的同一字节（已读回）。openkal-org/openkal#7、openkal-linux#10、openkal-macos#7、openkal-windows#9。
 - **`compat.fcitx5` 5.1.12。** Fcitx5 的 `Fcitx5Utils` 共享库，以及可选的 `config` 特性（`Fcitx5Config` 的非 DBus 源）。目前只提供 Linux。依赖 `compat.fmt` 12.2.1；安装时把 `log.cpp` 里已从 fmt 12 移除的 `fmt::localtime` 换成 `localtime_r`，并在 `eventloopinterface.h` 补上 `<time.h>`，使 `clockid_t` 在 libc++ 下可见。
 - **openkal-platform 0.33.12：openkal-musl 0.31.3。** 镜像在 Windows 上能打开 git 仓库；其余成员同 0.33.11。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 a5ca2ff5…，已读回）。openkal-org/openkal-platform#15。
 - **openkal-musl 0.31.3：`realpath` 回答卷下的每一个名字。** 以分隔符结尾、或含 `.` 与 `..` 的名字（`C:/a/`、`C:/a/../b`）此前在 Windows 上被拒绝，镜像里的 libgit2 因此打不开任何仓库；现在给出其规范名字。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 5b8a9ec7…，已读回）。openkal-org/openkal-musl#6。
