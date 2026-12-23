@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["1.17.0"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/proto/xcb-proto-1.17.0.tar.xz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/proto/xcb-proto-1.17.0.tar.xz",
+                    GLOBAL = "https://github.com/xlings-res/xcb-proto/releases/download/1.17.0-src/xcb-proto-1.17.0.tar.xz",
                     CN     = "https://gitcode.com/mcpp-res/xcb-proto/releases/download/1.17.0/xcb-proto-1.17.0.tar.xz",
                 },
                 sha256 = "2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c",

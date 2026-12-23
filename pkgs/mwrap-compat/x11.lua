@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["1.8.13"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libX11-1.8.13.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libX11-1.8.13.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libX11/releases/download/1.8.13-src/libX11-1.8.13.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/x11/releases/download/1.8.13/x11-1.8.13.tar.gz",
                 },
                 sha256 = "acf0e7cd7541110e6330ecb539441a2d53061f386ec7be6906dfde0de2598470",
