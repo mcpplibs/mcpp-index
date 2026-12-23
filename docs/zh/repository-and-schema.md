@@ -293,7 +293,7 @@ bash tools/ci/run_members.sh --all --cache local               # 绕过包构建
 | header-only + source-gated feature | `pkgs/mwrap-compat/eigen.lua` | `tests/members/eigen/` | `.agents/docs/2026-06-28-add-eigen-plan.md` / #50 |
 | header-only(纯头) | `pkgs/mwrap-compat/opengl.lua`、`compat.khrplatform.lua` | — | `.agents/docs/2026-06-03-gl-runtime-packages-plan.md` |
 | 外部构建系统(`install()` 驱动) | `pkgs/mwrap-compat/openblas.lua`(Make) | `tests/members/openblas/` | — |
-| 由外部构建系统生成的源码包 | `pkgs/compat/openssl.lua`([`mcpplibs/openssl`](https://github.com/mcpplibs/openssl) 发布包内含 OpenSSL Configure 的生成物与 `mcpp.toml`;`mcpp = "*/mcpp.toml"`) | `tests/members/openssl/`、`tests/standalone/versions/compat.openssl/` | `.agents/docs/2026-12-22-openssl-hook-removal-design.md` |
+| 由外部构建系统生成的源码包 | `pkgs/mwrap-compat/openssl.lua`([`mcpplibs/openssl`](https://github.com/mcpplibs/openssl) 发布包内含 OpenSSL Configure 的生成物与 `mcpp.toml`;`mcpp = "*/mcpp.toml"`) | `tests/members/openssl/`、`tests/standalone/versions/compat.openssl/` | `.agents/docs/2026-12-22-openssl-hook-removal-design.md` |
 | feature 拉起依赖(跨包) | `pkgs/c/chriskohlhoff.asio.lua` 的 `ssl` feature → `compat.openssl` | `tests/members/asio-ssl/` | 同上 |
 | 多组件上游拍平进单个库 | `pkgs/mwrap-compat/recastnavigation.lua`(上游五个 CMake target → 核心构建 + `crowd`/`tilecache`/`debug-utils`;`debug-utils` `implies` `tilecache`) | `tests/members/recastnavigation/`、`recastnavigation-features/` | `.agents/docs/2026-08-29-add-recastnavigation-plan.md` |
 

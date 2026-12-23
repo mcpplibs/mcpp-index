@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import version_matrix as module  # noqa: E402
 
-DESCRIPTOR = "pkgs/compat/openssl.lua"
+DESCRIPTOR = "pkgs/mwrap-compat/openssl.lua"
 
 
 class MatrixTests(unittest.TestCase):

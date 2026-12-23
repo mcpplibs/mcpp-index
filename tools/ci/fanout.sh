@@ -14,7 +14,7 @@ emit() {   # platform os toolchain shards
 # anything else: 1 each — which asserts two things that are not
 # true. "A partial run is small": touching a widely consumed
 # descriptor selects every member that consumes it, and this PR's
-# `pkgs/compat/openssl.lua` selected four; one linux shard took
+# `pkgs/mwrap-compat/openssl.lua` selected four; one linux shard took
 # grpc-codegen (3563s) and grpc-module (1701s) back to back and was
 # cancelled at exactly 1h30m, the job cap. "A full macOS run fits in
 # one shard": at 6922s measured it does not — it fit only while the
