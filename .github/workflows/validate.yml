@@ -28,7 +28,7 @@ on:
         type: string
         required: false
       mcpp_version:
-        description: "Run the workspace sweep with this mcpp release, or with the candidate `run:<number>` a CI run of mcpp built, instead of the pinned MCPP_VERSION (tools/ci/install_mcpp.sh); the other jobs keep the pin. Empty: the pin."
+        description: "Run the workspace sweep with this mcpp release, or with the candidate `run:<number>` a CI run of mcpp built, instead of the pinned MCPP_VERSION; the other jobs keep the pin. Empty: the pin."
         type: string
         required: false
       cache:
@@ -497,13 +497,18 @@ env:
   # (mcpp-community/mcpp#1009), so cuda-curand on the LLVM leg passes.
   #
   # 2026.12.22.3: the newest release. A release is an openkal bundle, one
-  # archive for every platform, which tools/ci/install_mcpp.sh installs for
-  # every job; xlings is a library of the engine, so there is no bundled xlings
-  # to upgrade for the current xim index (the Windows steps that did are gone)
-  # and the LLVM kit consumers build in the macOS shards again. A packed program
-  # keeps its execute bit (mcpp-community/mcpp#1113), and the engine starts
-  # without the machine's xlings (mcpp-community/mcpp#1114).
+  # archive for every platform; xlings is a library of the engine, so there is
+  # no bundled xlings to upgrade for the current xim index (the Windows steps
+  # that did are gone) and the LLVM kit consumers build in the macOS shards
+  # again. A packed program keeps its execute bit (mcpp-community/mcpp#1113),
+  # and the engine starts without the machine's xlings (mcpp-community/mcpp#1114).
   MCPP_VERSION: "2026.12.22.3"
+  # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
+  # PATH; a step that runs another program of it states MCPP itself.
+  MCPP: mcpp
+  # mcpp's own registry in its home (~/.mcpp, which the caches below cover),
+  # not the one of the xlings that installed it.
+  MCPP_XLINGS_PROVIDER: builtin
 
 jobs:
   lint:
@@ -724,7 +729,9 @@ jobs:
       # the rollout rule "floor first, new grammar after": descriptors
       # needing a newer grammar cannot pass a lint pinned to an older mcpp.
       - name: Install pinned mcpp
-        run: bash tools/ci/install_mcpp.sh
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       - name: Parse descriptors with the resolver grammar (mcpp xpkg parse)
         run: |
           fail=0
@@ -886,7 +893,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install pinned mcpp
-        run: bash tools/ci/install_mcpp.sh
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       # What a descriptor reads as, at the base and now (tools/ci/xpm.lua).
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
@@ -1050,10 +1059,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # The home the check watches is the one the build resolves through:
-      # MCPP_HOME, stated with the builtin provider by the install.
+      # ~/.mcpp, with the builtin provider stated above.
       - name: Install pinned mcpp
-        shell: bash
-        run: bash tools/ci/install_mcpp.sh
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       - name: Side-effect check
         shell: bash
         run: |
@@ -1088,8 +1098,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned mcpp
-        shell: bash
-        run: bash tools/ci/install_mcpp.sh
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       - name: Immutable archive, default scaffold, strict build and loopback RPC
         run: python3 tools/ci/check_installed_template.py --mcpp "$MCPP" --package mcpplibs.mwrap.grpc --toolchain "${{ matrix.toolchain }}"
 
@@ -1216,17 +1227,14 @@ jobs:
           restore-keys: |
             mcpp-toolstore-${{ runner.os }}-${{ matrix.toolchain }}-${{ inputs.mcpp_version || env.MCPP_VERSION }}-
       # The pinned release, or the one the `mcpp_version` dispatch input names.
-      # Its home is ~/.mcpp, the one the caches above cover, and the builtin
-      # provider keeps the registry there whatever xlings the runner holds.
-      # A home stated apart from the program matters: a build that resolved
-      # its registry from beside the program while the caches restored
-      # ~/.mcpp downloaded xim:glibc and xim:python again on a cache hit.
+      # Its registry is ~/.mcpp/registry, the one the caches above cover
+      # (MCPP_XLINGS_PROVIDER): a build that resolved another registry while the
+      # caches restored this one downloaded xim:glibc and xim:python again on a
+      # cache hit.
       - name: Install mcpp
-        shell: bash
-        env:
-          MCPP_UNDER_TEST: ${{ inputs.mcpp_version }}
-          GH_TOKEN: ${{ github.token }}
-        run: bash tools/ci/install_mcpp.sh "$MCPP_UNDER_TEST"
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ inputs.mcpp_version || env.MCPP_VERSION }}
       # compat.ffmpeg / compat.opencv5 carry NASM .asm sources. No host
       # install and no index-refresh pre-step needed: mcpp >= 0.0.97
       # resolves nasm itself through the same synchronous gate as the
@@ -1390,7 +1398,7 @@ jobs:
 
       - name: Complete candidate built-in index for workspace consumers
         shell: bash
-        run: python3 tools/ci/prepare_builtin_index.py --home "$MCPP_HOME"
+        run: python3 tools/ci/prepare_builtin_index.py --home "$HOME/.mcpp"
 
       - name: Installed archives, their default project templates and relocated programs
         if: matrix.toolchain == 'default'
@@ -1436,6 +1444,7 @@ jobs:
           # With the cache on, a given (package, version, features, toolchain)
           # is built once per run and every later member hits it.
         run: |
+          export MCPP_HOME="$HOME/.mcpp"
           "$MCPP" --version
           # No `timeout` wrapper: absent on macOS runners; job-level timeout-minutes bounds it.
           # One code path: the shard step above already expanded `__ALL__`

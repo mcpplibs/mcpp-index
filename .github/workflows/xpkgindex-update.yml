@@ -26,6 +26,9 @@ concurrency:
 env:
   PYTHONUTF8: '1'
   MCPP_VERSION: '2026.12.22.3'
+  # As in validate.yml: `mcpp` on PATH, with its own registry in its home.
+  MCPP: mcpp
+  MCPP_XLINGS_PROVIDER: builtin
   # CROSS-VALIDATION BEFORE A RELEASE: a candidate that needs an mcpp newer
   # than the pin (its package states the floor) is built with mcpp built from
   # this branch of mcpp-community/mcpp, as openkal-compat.yml measures with it.
@@ -154,11 +157,11 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then
             echo "PYTHONPATH=$(cygpath -m "$PWD/.updater/src")" >> "$GITHUB_ENV"
             echo "CONSUMER=$(cygpath -m "$RUNNER_TEMP/candidate-consumer")" >> "$GITHUB_ENV"
-            echo "CANDIDATE_MCPP_HOME=$(cygpath -m "$HOME/.mcpp")" >> "$GITHUB_ENV"
+            echo "MCPP_HOME=$(cygpath -m "$HOME/.mcpp")" >> "$GITHUB_ENV"
           else
             echo "PYTHONPATH=$PWD/.updater/src" >> "$GITHUB_ENV"
             echo "CONSUMER=$RUNNER_TEMP/candidate-consumer" >> "$GITHUB_ENV"
-            echo "CANDIDATE_MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
+            echo "MCPP_HOME=$HOME/.mcpp" >> "$GITHUB_ENV"
           fi
       - name: Append the candidate and prepare its existing consumer test
         shell: bash
@@ -167,7 +170,7 @@ jobs:
           PACKAGE: ${{ matrix.id }}
         run: |
           python -m xpkgindex_update apply --plan .candidate-plan/build-plan.json --package "$PACKAGE"
-          python tools/ci/autoupdate/ci.py prepare --plan .candidate-plan/build-plan.json --package "$PACKAGE" --output "$CONSUMER" --home "$CANDIDATE_MCPP_HOME"
+          python tools/ci/autoupdate/ci.py prepare --plan .candidate-plan/build-plan.json --package "$PACKAGE" --output "$CONSUMER" --home "$MCPP_HOME"
           git diff -- pkgs
       - uses: actions/cache/restore@v4
         with:
@@ -179,8 +182,9 @@ jobs:
           restore-keys: |
             mcpp-registry-${{ runner.os }}-${{ matrix.toolchain }}-${{ env.MCPP_VERSION }}-
       - name: Install the same mcpp release as index validation
-        shell: bash
-        run: bash tools/ci/install_mcpp.sh "" "$CANDIDATE_MCPP_HOME"
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
       - name: The mcpp under review, built from MCPP_SOURCE_REF when it is set
         if: env.MCPP_SOURCE_REF != ''
         shell: bash
