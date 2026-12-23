@@ -1,0 +1,9 @@
+[package]
+name = "paddle-inference-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+paddle-inference = "3.3.1"
+
+[indices]
+compat = { path = "../../.." }
