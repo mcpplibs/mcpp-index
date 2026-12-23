@@ -17,6 +17,7 @@
 
 ### Added
 
+- **mcpplibs.os 0.4.22：库为程序保留的东西保留到进程结束。** 供给目录的表、量过的卷、保留的目录与终止请求的来源此前随程序的静态对象销毁，仍在运行的线程为文件取名时会读到已释放的内存。CN 是 mcpp-res/os 的 0.4.22，与 GitHub 的归档逐字节相同。
 - **openkal-platform 0.33.10：openkal-image 0.8.6。** 以 ok 镜像运行的程序收到 Ctrl-C 时，运行器不再向终端写出各任务所在的调用。其余成员同 0.33.9。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 1700a158…，已读回）。openkal-org/openkal-platform#12。
 - **mcpplibs.mwrap.mysql-connector-cpp 26.7.0.1：MySQL Connector/C++ 的 C++23 模块封装。** `import mcpplibs.mwrap.mysql_connector_cpp;` 给出 X DevAPI、其 C API 与宏常量，`jdbc` 特性加 JDBC；链接的是 `compat.mysql-connector-cpp` 26.7.0。Linux 上需要 glibc。
 - **mcpplibs.mwrap.libmysqlclient 8.4.6：MySQL C API 的 C++23 模块封装。** `import mcpplibs.mwrap.libmysqlclient;` 给出客户端库头文件的全部声明与宏常量；链接的是 `wellwei.libmysqlclient` 8.4.6，与 `compat.mysql-connector-cpp` 的 JDBC 共用一份客户端。Linux 上需要 glibc。
