@@ -1,0 +1,1378 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
+--
+-- compat.raylib -- raylib 6.2, the desktop build (PLATFORM_DESKTOP_GLFW, OpenGL 3.3) as a static library.
+--
+-- One implementation per program: the copies under src/external of GLFW, stb_image, stb_image_write, stb_truetype,
+-- stb_rect_pack, stb_perlin, stb_vorbis, miniaudio, dr_wav, dr_mp3, dr_flac and qoi are replaced by
+-- compat.glfw, compat.stb, compat.miniaudio, compat.dr_libs and compat.qoi: the headers raylib
+-- includes are written over here with includes of the packages'. Two stay raylib's own with their global names
+-- prefixed: rlgl's OpenGL loader (glad), beside compat.glad, and cgltf, newer than compat.cgltf with a different
+-- release callback. The other files of src/external
+-- (stb_image_resize2, par_shapes, tinyobj_loader_c, sinfl, sdefl and the module and model formats) have no
+-- counterpart in the collection.
+--
+-- A window needs a display and OpenGL 3.3 (on Linux through compat.glfw: X11 and GLX).
+--
+-- License: Zlib (LICENSE).
+package = {
+    spec        = "1",
+    namespace   = "compat",
+    name        = "raylib",
+    description = "raylib: a simple library to learn videogame programming (static)",
+    licenses    = { "Zlib" },
+    repo        = "https://github.com/raysan5/raylib",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["6.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/raysan5/raylib/archive/refs/tags/6.2.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/raylib/releases/download/6.2/raylib-6.2.tar.gz",
+                },
+                sha256 = "df7a13129b1bec9e73a6962efff170beba310ee6eab8f94cd000b7316b4db5ee",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx  = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = {
+        language      = "c++23",
+        import_std    = false,
+        c_standard    = "gnu11",
+        license_files = { "*/LICENSE" },
+        generated_files = {
+            ["raylib-6.2/src/external/stb_image.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+]==],
+            ["raylib-6.2/src/external/stb_image_write.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef STB_IMAGE_WRITE_IMPLEMENTATION
+#include <stb_image_write.h>
+/* In the implementation and not declared by the header. */
+extern unsigned char *stbi_write_png_to_mem(const unsigned char *pixels, int stride_bytes, int x,
+                                            int y, int n, int *out_len);
+]==],
+            ["raylib-6.2/src/external/stb_rect_pack.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef STB_RECT_PACK_IMPLEMENTATION
+#include <stb_rect_pack.h>
+]==],
+            ["raylib-6.2/src/external/stb_truetype.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef STB_TRUETYPE_IMPLEMENTATION
+#undef STBTT_STATIC
+#include <stb_truetype.h>
+]==],
+            ["raylib-6.2/src/external/stb_perlin.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef STB_PERLIN_IMPLEMENTATION
+#include <stb_perlin.h>
+]==],
+            ["raylib-6.2/src/external/stb_vorbis.c"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#define STB_VORBIS_HEADER_ONLY
+#include <stb_vorbis.c>
+]==],
+            ["raylib-6.2/src/external/miniaudio.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef MINIAUDIO_IMPLEMENTATION
+#undef MA_NO_JACK
+#undef MA_NO_WAV
+#undef MA_NO_FLAC
+#undef MA_NO_MP3
+#undef MA_NO_RESOURCE_MANAGER
+#undef MA_NO_NODE_GRAPH
+#undef MA_NO_ENGINE
+#undef MA_NO_GENERATION
+#include <miniaudio.h>
+]==],
+            ["raylib-6.2/src/external/dr_wav.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef DR_WAV_IMPLEMENTATION
+#include <dr_wav.h>
+/* raylib calls this private function; seeking to frame 0 is what it does. */
+#define drwav_seek_to_first_pcm_frame(wav) drwav_seek_to_pcm_frame((wav), 0)
+]==],
+            ["raylib-6.2/src/external/dr_mp3.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef DR_MP3_IMPLEMENTATION
+#include <dr_mp3.h>
+/* raylib calls this private function; seeking to frame 0 is what it does. */
+#define drmp3_seek_to_start_of_stream(mp3) drmp3_seek_to_pcm_frame((mp3), 0)
+]==],
+            ["raylib-6.2/src/external/dr_flac.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef DR_FLAC_IMPLEMENTATION
+#undef DR_FLAC_NO_WIN32_IO
+#include <dr_flac.h>
+]==],
+            ["raylib-6.2/src/external/qoi.h"] =
+[==[
+/* The collection's copy, in place of raylib's bundled one: compat.libraries give the implementation. */
+#undef QOI_IMPLEMENTATION
+#include <qoi.h>
+]==],
+            ["mcpp_generated/private/rl_glad_rename.h"] =
+[==[
+/* The global names of rlgl's OpenGL loader (1141 names), prefixed with rl_. */
+#define GLAD_GL_ARB_ES2_compatibility rl_GLAD_GL_ARB_ES2_compatibility
+#define GLAD_GL_ARB_ES3_1_compatibility rl_GLAD_GL_ARB_ES3_1_compatibility
+#define GLAD_GL_ARB_ES3_2_compatibility rl_GLAD_GL_ARB_ES3_2_compatibility
+#define GLAD_GL_ARB_ES3_compatibility rl_GLAD_GL_ARB_ES3_compatibility
+#define GLAD_GL_ARB_blend_func_extended rl_GLAD_GL_ARB_blend_func_extended
+#define GLAD_GL_ARB_buffer_storage rl_GLAD_GL_ARB_buffer_storage
+#define GLAD_GL_ARB_clear_buffer_object rl_GLAD_GL_ARB_clear_buffer_object
+#define GLAD_GL_ARB_clear_texture rl_GLAD_GL_ARB_clear_texture
+#define GLAD_GL_ARB_color_buffer_float rl_GLAD_GL_ARB_color_buffer_float
+#define GLAD_GL_ARB_compatibility rl_GLAD_GL_ARB_compatibility
+#define GLAD_GL_ARB_compressed_texture_pixel_storage rl_GLAD_GL_ARB_compressed_texture_pixel_storage
+#define GLAD_GL_ARB_compute_shader rl_GLAD_GL_ARB_compute_shader
+#define GLAD_GL_ARB_compute_variable_group_size rl_GLAD_GL_ARB_compute_variable_group_size
+#define GLAD_GL_ARB_copy_buffer rl_GLAD_GL_ARB_copy_buffer
+#define GLAD_GL_ARB_copy_image rl_GLAD_GL_ARB_copy_image
+#define GLAD_GL_ARB_debug_output rl_GLAD_GL_ARB_debug_output
+#define GLAD_GL_ARB_depth_buffer_float rl_GLAD_GL_ARB_depth_buffer_float
+#define GLAD_GL_ARB_depth_clamp rl_GLAD_GL_ARB_depth_clamp
+#define GLAD_GL_ARB_depth_texture rl_GLAD_GL_ARB_depth_texture
+#define GLAD_GL_ARB_direct_state_access rl_GLAD_GL_ARB_direct_state_access
+#define GLAD_GL_ARB_draw_buffers rl_GLAD_GL_ARB_draw_buffers
+#define GLAD_GL_ARB_draw_buffers_blend rl_GLAD_GL_ARB_draw_buffers_blend
+#define GLAD_GL_ARB_draw_elements_base_vertex rl_GLAD_GL_ARB_draw_elements_base_vertex
+#define GLAD_GL_ARB_draw_indirect rl_GLAD_GL_ARB_draw_indirect
+#define GLAD_GL_ARB_draw_instanced rl_GLAD_GL_ARB_draw_instanced
+#define GLAD_GL_ARB_enhanced_layouts rl_GLAD_GL_ARB_enhanced_layouts
+#define GLAD_GL_ARB_explicit_attrib_location rl_GLAD_GL_ARB_explicit_attrib_location
+#define GLAD_GL_ARB_explicit_uniform_location rl_GLAD_GL_ARB_explicit_uniform_location
+#define GLAD_GL_ARB_fragment_coord_conventions rl_GLAD_GL_ARB_fragment_coord_conventions
+#define GLAD_GL_ARB_fragment_layer_viewport rl_GLAD_GL_ARB_fragment_layer_viewport
+#define GLAD_GL_ARB_fragment_program rl_GLAD_GL_ARB_fragment_program
+#define GLAD_GL_ARB_fragment_program_shadow rl_GLAD_GL_ARB_fragment_program_shadow
+#define GLAD_GL_ARB_fragment_shader rl_GLAD_GL_ARB_fragment_shader
+#define GLAD_GL_ARB_fragment_shader_interlock rl_GLAD_GL_ARB_fragment_shader_interlock
+#define GLAD_GL_ARB_framebuffer_no_attachments rl_GLAD_GL_ARB_framebuffer_no_attachments
+#define GLAD_GL_ARB_framebuffer_object rl_GLAD_GL_ARB_framebuffer_object
+#define GLAD_GL_ARB_framebuffer_sRGB rl_GLAD_GL_ARB_framebuffer_sRGB
+#define GLAD_GL_ARB_geometry_shader4 rl_GLAD_GL_ARB_geometry_shader4
+#define GLAD_GL_ARB_get_program_binary rl_GLAD_GL_ARB_get_program_binary
+#define GLAD_GL_ARB_get_texture_sub_image rl_GLAD_GL_ARB_get_texture_sub_image
+#define GLAD_GL_ARB_gl_spirv rl_GLAD_GL_ARB_gl_spirv
+#define GLAD_GL_ARB_gpu_shader5 rl_GLAD_GL_ARB_gpu_shader5
+#define GLAD_GL_ARB_gpu_shader_fp64 rl_GLAD_GL_ARB_gpu_shader_fp64
+#define GLAD_GL_ARB_gpu_shader_int64 rl_GLAD_GL_ARB_gpu_shader_int64
+#define GLAD_GL_ARB_half_float_pixel rl_GLAD_GL_ARB_half_float_pixel
+#define GLAD_GL_ARB_half_float_vertex rl_GLAD_GL_ARB_half_float_vertex
+#define GLAD_GL_ARB_instanced_arrays rl_GLAD_GL_ARB_instanced_arrays
+#define GLAD_GL_ARB_internalformat_query rl_GLAD_GL_ARB_internalformat_query
+#define GLAD_GL_ARB_internalformat_query2 rl_GLAD_GL_ARB_internalformat_query2
+#define GLAD_GL_ARB_map_buffer_range rl_GLAD_GL_ARB_map_buffer_range
+#define GLAD_GL_ARB_multi_bind rl_GLAD_GL_ARB_multi_bind
+#define GLAD_GL_ARB_multi_draw_indirect rl_GLAD_GL_ARB_multi_draw_indirect
+#define GLAD_GL_ARB_multisample rl_GLAD_GL_ARB_multisample
+#define GLAD_GL_ARB_multitexture rl_GLAD_GL_ARB_multitexture
+#define GLAD_GL_ARB_occlusion_query rl_GLAD_GL_ARB_occlusion_query
+#define GLAD_GL_ARB_occlusion_query2 rl_GLAD_GL_ARB_occlusion_query2
+#define GLAD_GL_ARB_pipeline_statistics_query rl_GLAD_GL_ARB_pipeline_statistics_query
+#define GLAD_GL_ARB_query_buffer_object rl_GLAD_GL_ARB_query_buffer_object
+#define GLAD_GL_ARB_sample_locations rl_GLAD_GL_ARB_sample_locations
+#define GLAD_GL_ARB_sample_shading rl_GLAD_GL_ARB_sample_shading
+#define GLAD_GL_ARB_seamless_cube_map rl_GLAD_GL_ARB_seamless_cube_map
+#define GLAD_GL_ARB_seamless_cubemap_per_texture rl_GLAD_GL_ARB_seamless_cubemap_per_texture
+#define GLAD_GL_ARB_shader_atomic_counter_ops rl_GLAD_GL_ARB_shader_atomic_counter_ops
+#define GLAD_GL_ARB_shader_atomic_counters rl_GLAD_GL_ARB_shader_atomic_counters
+#define GLAD_GL_ARB_shader_bit_encoding rl_GLAD_GL_ARB_shader_bit_encoding
+#define GLAD_GL_ARB_shader_clock rl_GLAD_GL_ARB_shader_clock
+#define GLAD_GL_ARB_shader_image_load_store rl_GLAD_GL_ARB_shader_image_load_store
+#define GLAD_GL_ARB_shader_image_size rl_GLAD_GL_ARB_shader_image_size
+#define GLAD_GL_ARB_shader_objects rl_GLAD_GL_ARB_shader_objects
+#define GLAD_GL_ARB_shader_storage_buffer_object rl_GLAD_GL_ARB_shader_storage_buffer_object
+#define GLAD_GL_ARB_shader_texture_lod rl_GLAD_GL_ARB_shader_texture_lod
+#define GLAD_GL_ARB_shading_language_100 rl_GLAD_GL_ARB_shading_language_100
+#define GLAD_GL_ARB_shading_language_420pack rl_GLAD_GL_ARB_shading_language_420pack
+#define GLAD_GL_ARB_shading_language_include rl_GLAD_GL_ARB_shading_language_include
+#define GLAD_GL_ARB_shading_language_packing rl_GLAD_GL_ARB_shading_language_packing
+#define GLAD_GL_ARB_spirv_extensions rl_GLAD_GL_ARB_spirv_extensions
+#define GLAD_GL_ARB_tessellation_shader rl_GLAD_GL_ARB_tessellation_shader
+#define GLAD_GL_ARB_texture_border_clamp rl_GLAD_GL_ARB_texture_border_clamp
+#define GLAD_GL_ARB_texture_buffer_object_rgb32 rl_GLAD_GL_ARB_texture_buffer_object_rgb32
+#define GLAD_GL_ARB_texture_compression rl_GLAD_GL_ARB_texture_compression
+#define GLAD_GL_ARB_texture_cube_map rl_GLAD_GL_ARB_texture_cube_map
+#define GLAD_GL_ARB_texture_cube_map_array rl_GLAD_GL_ARB_texture_cube_map_array
+#define GLAD_GL_ARB_texture_env_add rl_GLAD_GL_ARB_texture_env_add
+#define GLAD_GL_ARB_texture_filter_anisotropic rl_GLAD_GL_ARB_texture_filter_anisotropic
+#define GLAD_GL_ARB_texture_filter_minmax rl_GLAD_GL_ARB_texture_filter_minmax
+#define GLAD_GL_ARB_texture_float rl_GLAD_GL_ARB_texture_float
+#define GLAD_GL_ARB_texture_mirror_clamp_to_edge rl_GLAD_GL_ARB_texture_mirror_clamp_to_edge
+#define GLAD_GL_ARB_texture_mirrored_repeat rl_GLAD_GL_ARB_texture_mirrored_repeat
+#define GLAD_GL_ARB_texture_multisample rl_GLAD_GL_ARB_texture_multisample
+#define GLAD_GL_ARB_texture_non_power_of_two rl_GLAD_GL_ARB_texture_non_power_of_two
+#define GLAD_GL_ARB_texture_rg rl_GLAD_GL_ARB_texture_rg
+#define GLAD_GL_ARB_texture_storage rl_GLAD_GL_ARB_texture_storage
+#define GLAD_GL_ARB_texture_swizzle rl_GLAD_GL_ARB_texture_swizzle
+#define GLAD_GL_ARB_texture_view rl_GLAD_GL_ARB_texture_view
+#define GLAD_GL_ARB_timer_query rl_GLAD_GL_ARB_timer_query
+#define GLAD_GL_ARB_transpose_matrix rl_GLAD_GL_ARB_transpose_matrix
+#define GLAD_GL_ARB_uniform_buffer_object rl_GLAD_GL_ARB_uniform_buffer_object
+#define GLAD_GL_ARB_vertex_array_bgra rl_GLAD_GL_ARB_vertex_array_bgra
+#define GLAD_GL_ARB_vertex_array_object rl_GLAD_GL_ARB_vertex_array_object
+#define GLAD_GL_ARB_vertex_attrib_binding rl_GLAD_GL_ARB_vertex_attrib_binding
+#define GLAD_GL_ARB_vertex_buffer_object rl_GLAD_GL_ARB_vertex_buffer_object
+#define GLAD_GL_ARB_vertex_program rl_GLAD_GL_ARB_vertex_program
+#define GLAD_GL_ARB_vertex_shader rl_GLAD_GL_ARB_vertex_shader
+#define GLAD_GL_EXT_draw_instanced rl_GLAD_GL_EXT_draw_instanced
+#define GLAD_GL_EXT_fog_coord rl_GLAD_GL_EXT_fog_coord
+#define GLAD_GL_EXT_framebuffer_blit rl_GLAD_GL_EXT_framebuffer_blit
+#define GLAD_GL_EXT_framebuffer_multisample rl_GLAD_GL_EXT_framebuffer_multisample
+#define GLAD_GL_EXT_framebuffer_object rl_GLAD_GL_EXT_framebuffer_object
+#define GLAD_GL_EXT_framebuffer_sRGB rl_GLAD_GL_EXT_framebuffer_sRGB
+#define GLAD_GL_EXT_texture_compression_s3tc rl_GLAD_GL_EXT_texture_compression_s3tc
+#define GLAD_GL_EXT_texture_filter_anisotropic rl_GLAD_GL_EXT_texture_filter_anisotropic
+#define GLAD_GL_EXT_texture_mirror_clamp rl_GLAD_GL_EXT_texture_mirror_clamp
+#define GLAD_GL_KHR_texture_compression_astc_hdr rl_GLAD_GL_KHR_texture_compression_astc_hdr
+#define GLAD_GL_KHR_texture_compression_astc_ldr rl_GLAD_GL_KHR_texture_compression_astc_ldr
+#define GLAD_GL_OES_compressed_paletted_texture rl_GLAD_GL_OES_compressed_paletted_texture
+#define GLAD_GL_OES_fixed_point rl_GLAD_GL_OES_fixed_point
+#define GLAD_GL_VERSION_1_0 rl_GLAD_GL_VERSION_1_0
+#define GLAD_GL_VERSION_1_1 rl_GLAD_GL_VERSION_1_1
+#define GLAD_GL_VERSION_1_2 rl_GLAD_GL_VERSION_1_2
+#define GLAD_GL_VERSION_1_3 rl_GLAD_GL_VERSION_1_3
+#define GLAD_GL_VERSION_1_4 rl_GLAD_GL_VERSION_1_4
+#define GLAD_GL_VERSION_1_5 rl_GLAD_GL_VERSION_1_5
+#define GLAD_GL_VERSION_2_0 rl_GLAD_GL_VERSION_2_0
+#define GLAD_GL_VERSION_2_1 rl_GLAD_GL_VERSION_2_1
+#define GLAD_GL_VERSION_3_0 rl_GLAD_GL_VERSION_3_0
+#define GLAD_GL_VERSION_3_1 rl_GLAD_GL_VERSION_3_1
+#define GLAD_GL_VERSION_3_2 rl_GLAD_GL_VERSION_3_2
+#define GLAD_GL_VERSION_3_3 rl_GLAD_GL_VERSION_3_3
+#define GLAD_GL_VERSION_4_0 rl_GLAD_GL_VERSION_4_0
+#define GLAD_GL_VERSION_4_1 rl_GLAD_GL_VERSION_4_1
+#define GLAD_GL_VERSION_4_2 rl_GLAD_GL_VERSION_4_2
+#define GLAD_GL_VERSION_4_3 rl_GLAD_GL_VERSION_4_3
+#define gladLoadGL rl_gladLoadGL
+#define gladLoadGLUserPtr rl_gladLoadGLUserPtr
+#define glad_glAccumxOES rl_glad_glAccumxOES
+#define glad_glActiveShaderProgram rl_glad_glActiveShaderProgram
+#define glad_glActiveTexture rl_glad_glActiveTexture
+#define glad_glActiveTextureARB rl_glad_glActiveTextureARB
+#define glad_glAlphaFuncxOES rl_glad_glAlphaFuncxOES
+#define glad_glAttachObjectARB rl_glad_glAttachObjectARB
+#define glad_glAttachShader rl_glad_glAttachShader
+#define glad_glBeginConditionalRender rl_glad_glBeginConditionalRender
+#define glad_glBeginQuery rl_glad_glBeginQuery
+#define glad_glBeginQueryARB rl_glad_glBeginQueryARB
+#define glad_glBeginQueryIndexed rl_glad_glBeginQueryIndexed
+#define glad_glBeginTransformFeedback rl_glad_glBeginTransformFeedback
+#define glad_glBindAttribLocation rl_glad_glBindAttribLocation
+#define glad_glBindAttribLocationARB rl_glad_glBindAttribLocationARB
+#define glad_glBindBuffer rl_glad_glBindBuffer
+#define glad_glBindBufferARB rl_glad_glBindBufferARB
+#define glad_glBindBufferBase rl_glad_glBindBufferBase
+#define glad_glBindBufferRange rl_glad_glBindBufferRange
+#define glad_glBindBuffersBase rl_glad_glBindBuffersBase
+#define glad_glBindBuffersRange rl_glad_glBindBuffersRange
+#define glad_glBindFragDataLocation rl_glad_glBindFragDataLocation
+#define glad_glBindFragDataLocationIndexed rl_glad_glBindFragDataLocationIndexed
+#define glad_glBindFramebuffer rl_glad_glBindFramebuffer
+#define glad_glBindFramebufferEXT rl_glad_glBindFramebufferEXT
+#define glad_glBindImageTexture rl_glad_glBindImageTexture
+#define glad_glBindImageTextures rl_glad_glBindImageTextures
+#define glad_glBindProgramARB rl_glad_glBindProgramARB
+#define glad_glBindProgramPipeline rl_glad_glBindProgramPipeline
+#define glad_glBindRenderbuffer rl_glad_glBindRenderbuffer
+#define glad_glBindRenderbufferEXT rl_glad_glBindRenderbufferEXT
+#define glad_glBindSampler rl_glad_glBindSampler
+#define glad_glBindSamplers rl_glad_glBindSamplers
+#define glad_glBindTexture rl_glad_glBindTexture
+#define glad_glBindTextureUnit rl_glad_glBindTextureUnit
+#define glad_glBindTextures rl_glad_glBindTextures
+#define glad_glBindTransformFeedback rl_glad_glBindTransformFeedback
+#define glad_glBindVertexArray rl_glad_glBindVertexArray
+#define glad_glBindVertexBuffer rl_glad_glBindVertexBuffer
+#define glad_glBindVertexBuffers rl_glad_glBindVertexBuffers
+#define glad_glBitmapxOES rl_glad_glBitmapxOES
+#define glad_glBlendColor rl_glad_glBlendColor
+#define glad_glBlendColorxOES rl_glad_glBlendColorxOES
+#define glad_glBlendEquation rl_glad_glBlendEquation
+#define glad_glBlendEquationSeparate rl_glad_glBlendEquationSeparate
+#define glad_glBlendEquationSeparatei rl_glad_glBlendEquationSeparatei
+#define glad_glBlendEquationSeparateiARB rl_glad_glBlendEquationSeparateiARB
+#define glad_glBlendEquationi rl_glad_glBlendEquationi
+#define glad_glBlendEquationiARB rl_glad_glBlendEquationiARB
+#define glad_glBlendFunc rl_glad_glBlendFunc
+#define glad_glBlendFuncSeparate rl_glad_glBlendFuncSeparate
+#define glad_glBlendFuncSeparatei rl_glad_glBlendFuncSeparatei
+#define glad_glBlendFuncSeparateiARB rl_glad_glBlendFuncSeparateiARB
+#define glad_glBlendFunci rl_glad_glBlendFunci
+#define glad_glBlendFunciARB rl_glad_glBlendFunciARB
+#define glad_glBlitFramebuffer rl_glad_glBlitFramebuffer
+#define glad_glBlitFramebufferEXT rl_glad_glBlitFramebufferEXT
+#define glad_glBlitNamedFramebuffer rl_glad_glBlitNamedFramebuffer
+#define glad_glBufferData rl_glad_glBufferData
+#define glad_glBufferDataARB rl_glad_glBufferDataARB
+#define glad_glBufferStorage rl_glad_glBufferStorage
+#define glad_glBufferSubData rl_glad_glBufferSubData
+#define glad_glBufferSubDataARB rl_glad_glBufferSubDataARB
+#define glad_glCheckFramebufferStatus rl_glad_glCheckFramebufferStatus
+#define glad_glCheckFramebufferStatusEXT rl_glad_glCheckFramebufferStatusEXT
+#define glad_glCheckNamedFramebufferStatus rl_glad_glCheckNamedFramebufferStatus
+#define glad_glClampColor rl_glad_glClampColor
+#define glad_glClampColorARB rl_glad_glClampColorARB
+#define glad_glClear rl_glad_glClear
+#define glad_glClearAccumxOES rl_glad_glClearAccumxOES
+#define glad_glClearBufferData rl_glad_glClearBufferData
+#define glad_glClearBufferSubData rl_glad_glClearBufferSubData
+#define glad_glClearBufferfi rl_glad_glClearBufferfi
+#define glad_glClearBufferfv rl_glad_glClearBufferfv
+#define glad_glClearBufferiv rl_glad_glClearBufferiv
+#define glad_glClearBufferuiv rl_glad_glClearBufferuiv
+#define glad_glClearColor rl_glad_glClearColor
+#define glad_glClearColorxOES rl_glad_glClearColorxOES
+#define glad_glClearDepth rl_glad_glClearDepth
+#define glad_glClearDepthf rl_glad_glClearDepthf
+#define glad_glClearDepthxOES rl_glad_glClearDepthxOES
+#define glad_glClearNamedBufferData rl_glad_glClearNamedBufferData
+#define glad_glClearNamedBufferSubData rl_glad_glClearNamedBufferSubData
+#define glad_glClearNamedFramebufferfi rl_glad_glClearNamedFramebufferfi
+#define glad_glClearNamedFramebufferfv rl_glad_glClearNamedFramebufferfv
+#define glad_glClearNamedFramebufferiv rl_glad_glClearNamedFramebufferiv
+#define glad_glClearNamedFramebufferuiv rl_glad_glClearNamedFramebufferuiv
+#define glad_glClearStencil rl_glad_glClearStencil
+#define glad_glClearTexImage rl_glad_glClearTexImage
+#define glad_glClearTexSubImage rl_glad_glClearTexSubImage
+#define glad_glClientActiveTextureARB rl_glad_glClientActiveTextureARB
+#define glad_glClientWaitSync rl_glad_glClientWaitSync
+#define glad_glClipPlanexOES rl_glad_glClipPlanexOES
+#define glad_glColor3xOES rl_glad_glColor3xOES
+#define glad_glColor3xvOES rl_glad_glColor3xvOES
+#define glad_glColor4xOES rl_glad_glColor4xOES
+#define glad_glColor4xvOES rl_glad_glColor4xvOES
+#define glad_glColorMask rl_glad_glColorMask
+#define glad_glColorMaski rl_glad_glColorMaski
+#define glad_glCompileShader rl_glad_glCompileShader
+#define glad_glCompileShaderARB rl_glad_glCompileShaderARB
+#define glad_glCompileShaderIncludeARB rl_glad_glCompileShaderIncludeARB
+#define glad_glCompressedTexImage1D rl_glad_glCompressedTexImage1D
+#define glad_glCompressedTexImage1DARB rl_glad_glCompressedTexImage1DARB
+#define glad_glCompressedTexImage2D rl_glad_glCompressedTexImage2D
+#define glad_glCompressedTexImage2DARB rl_glad_glCompressedTexImage2DARB
+#define glad_glCompressedTexImage3D rl_glad_glCompressedTexImage3D
+#define glad_glCompressedTexImage3DARB rl_glad_glCompressedTexImage3DARB
+#define glad_glCompressedTexSubImage1D rl_glad_glCompressedTexSubImage1D
+#define glad_glCompressedTexSubImage1DARB rl_glad_glCompressedTexSubImage1DARB
+#define glad_glCompressedTexSubImage2D rl_glad_glCompressedTexSubImage2D
+#define glad_glCompressedTexSubImage2DARB rl_glad_glCompressedTexSubImage2DARB
+#define glad_glCompressedTexSubImage3D rl_glad_glCompressedTexSubImage3D
+#define glad_glCompressedTexSubImage3DARB rl_glad_glCompressedTexSubImage3DARB
+#define glad_glCompressedTextureSubImage1D rl_glad_glCompressedTextureSubImage1D
+#define glad_glCompressedTextureSubImage2D rl_glad_glCompressedTextureSubImage2D
+#define glad_glCompressedTextureSubImage3D rl_glad_glCompressedTextureSubImage3D
+#define glad_glConvolutionParameterxOES rl_glad_glConvolutionParameterxOES
+#define glad_glConvolutionParameterxvOES rl_glad_glConvolutionParameterxvOES
+#define glad_glCopyBufferSubData rl_glad_glCopyBufferSubData
+#define glad_glCopyImageSubData rl_glad_glCopyImageSubData
+#define glad_glCopyNamedBufferSubData rl_glad_glCopyNamedBufferSubData
+#define glad_glCopyTexImage1D rl_glad_glCopyTexImage1D
+#define glad_glCopyTexImage2D rl_glad_glCopyTexImage2D
+#define glad_glCopyTexSubImage1D rl_glad_glCopyTexSubImage1D
+#define glad_glCopyTexSubImage2D rl_glad_glCopyTexSubImage2D
+#define glad_glCopyTexSubImage3D rl_glad_glCopyTexSubImage3D
+#define glad_glCopyTextureSubImage1D rl_glad_glCopyTextureSubImage1D
+#define glad_glCopyTextureSubImage2D rl_glad_glCopyTextureSubImage2D
+#define glad_glCopyTextureSubImage3D rl_glad_glCopyTextureSubImage3D
+#define glad_glCreateBuffers rl_glad_glCreateBuffers
+#define glad_glCreateFramebuffers rl_glad_glCreateFramebuffers
+#define glad_glCreateProgram rl_glad_glCreateProgram
+#define glad_glCreateProgramObjectARB rl_glad_glCreateProgramObjectARB
+#define glad_glCreateProgramPipelines rl_glad_glCreateProgramPipelines
+#define glad_glCreateQueries rl_glad_glCreateQueries
+#define glad_glCreateRenderbuffers rl_glad_glCreateRenderbuffers
+#define glad_glCreateSamplers rl_glad_glCreateSamplers
+#define glad_glCreateShader rl_glad_glCreateShader
+#define glad_glCreateShaderObjectARB rl_glad_glCreateShaderObjectARB
+#define glad_glCreateShaderProgramv rl_glad_glCreateShaderProgramv
+#define glad_glCreateTextures rl_glad_glCreateTextures
+#define glad_glCreateTransformFeedbacks rl_glad_glCreateTransformFeedbacks
+#define glad_glCreateVertexArrays rl_glad_glCreateVertexArrays
+#define glad_glCullFace rl_glad_glCullFace
+#define glad_glDebugMessageCallback rl_glad_glDebugMessageCallback
+#define glad_glDebugMessageCallbackARB rl_glad_glDebugMessageCallbackARB
+#define glad_glDebugMessageControl rl_glad_glDebugMessageControl
+#define glad_glDebugMessageControlARB rl_glad_glDebugMessageControlARB
+#define glad_glDebugMessageInsert rl_glad_glDebugMessageInsert
+#define glad_glDebugMessageInsertARB rl_glad_glDebugMessageInsertARB
+#define glad_glDeleteBuffers rl_glad_glDeleteBuffers
+#define glad_glDeleteBuffersARB rl_glad_glDeleteBuffersARB
+#define glad_glDeleteFramebuffers rl_glad_glDeleteFramebuffers
+#define glad_glDeleteFramebuffersEXT rl_glad_glDeleteFramebuffersEXT
+#define glad_glDeleteNamedStringARB rl_glad_glDeleteNamedStringARB
+#define glad_glDeleteObjectARB rl_glad_glDeleteObjectARB
+#define glad_glDeleteProgram rl_glad_glDeleteProgram
+#define glad_glDeleteProgramPipelines rl_glad_glDeleteProgramPipelines
+#define glad_glDeleteProgramsARB rl_glad_glDeleteProgramsARB
+#define glad_glDeleteQueries rl_glad_glDeleteQueries
+#define glad_glDeleteQueriesARB rl_glad_glDeleteQueriesARB
+#define glad_glDeleteRenderbuffers rl_glad_glDeleteRenderbuffers
+#define glad_glDeleteRenderbuffersEXT rl_glad_glDeleteRenderbuffersEXT
+#define glad_glDeleteSamplers rl_glad_glDeleteSamplers
+#define glad_glDeleteShader rl_glad_glDeleteShader
+#define glad_glDeleteSync rl_glad_glDeleteSync
+#define glad_glDeleteTextures rl_glad_glDeleteTextures
+#define glad_glDeleteTransformFeedbacks rl_glad_glDeleteTransformFeedbacks
+#define glad_glDeleteVertexArrays rl_glad_glDeleteVertexArrays
+#define glad_glDepthFunc rl_glad_glDepthFunc
+#define glad_glDepthMask rl_glad_glDepthMask
+#define glad_glDepthRange rl_glad_glDepthRange
+#define glad_glDepthRangeArrayv rl_glad_glDepthRangeArrayv
+#define glad_glDepthRangeIndexed rl_glad_glDepthRangeIndexed
+#define glad_glDepthRangef rl_glad_glDepthRangef
+#define glad_glDepthRangexOES rl_glad_glDepthRangexOES
+#define glad_glDetachObjectARB rl_glad_glDetachObjectARB
+#define glad_glDetachShader rl_glad_glDetachShader
+#define glad_glDisable rl_glad_glDisable
+#define glad_glDisableVertexArrayAttrib rl_glad_glDisableVertexArrayAttrib
+#define glad_glDisableVertexAttribArray rl_glad_glDisableVertexAttribArray
+#define glad_glDisableVertexAttribArrayARB rl_glad_glDisableVertexAttribArrayARB
+#define glad_glDisablei rl_glad_glDisablei
+#define glad_glDispatchCompute rl_glad_glDispatchCompute
+#define glad_glDispatchComputeGroupSizeARB rl_glad_glDispatchComputeGroupSizeARB
+#define glad_glDispatchComputeIndirect rl_glad_glDispatchComputeIndirect
+#define glad_glDrawArrays rl_glad_glDrawArrays
+#define glad_glDrawArraysIndirect rl_glad_glDrawArraysIndirect
+#define glad_glDrawArraysInstanced rl_glad_glDrawArraysInstanced
+#define glad_glDrawArraysInstancedARB rl_glad_glDrawArraysInstancedARB
+#define glad_glDrawArraysInstancedBaseInstance rl_glad_glDrawArraysInstancedBaseInstance
+#define glad_glDrawArraysInstancedEXT rl_glad_glDrawArraysInstancedEXT
+#define glad_glDrawBuffer rl_glad_glDrawBuffer
+#define glad_glDrawBuffers rl_glad_glDrawBuffers
+#define glad_glDrawBuffersARB rl_glad_glDrawBuffersARB
+#define glad_glDrawElements rl_glad_glDrawElements
+#define glad_glDrawElementsBaseVertex rl_glad_glDrawElementsBaseVertex
+#define glad_glDrawElementsIndirect rl_glad_glDrawElementsIndirect
+#define glad_glDrawElementsInstanced rl_glad_glDrawElementsInstanced
+#define glad_glDrawElementsInstancedARB rl_glad_glDrawElementsInstancedARB
+#define glad_glDrawElementsInstancedBaseInstance rl_glad_glDrawElementsInstancedBaseInstance
+#define glad_glDrawElementsInstancedBaseVertex rl_glad_glDrawElementsInstancedBaseVertex
+#define glad_glDrawElementsInstancedBaseVertexBaseInstance rl_glad_glDrawElementsInstancedBaseVertexBaseInstance
+#define glad_glDrawElementsInstancedEXT rl_glad_glDrawElementsInstancedEXT
+#define glad_glDrawRangeElements rl_glad_glDrawRangeElements
+#define glad_glDrawRangeElementsBaseVertex rl_glad_glDrawRangeElementsBaseVertex
+#define glad_glDrawTransformFeedback rl_glad_glDrawTransformFeedback
+#define glad_glDrawTransformFeedbackInstanced rl_glad_glDrawTransformFeedbackInstanced
+#define glad_glDrawTransformFeedbackStream rl_glad_glDrawTransformFeedbackStream
+#define glad_glDrawTransformFeedbackStreamInstanced rl_glad_glDrawTransformFeedbackStreamInstanced
+#define glad_glEnable rl_glad_glEnable
+#define glad_glEnableVertexArrayAttrib rl_glad_glEnableVertexArrayAttrib
+#define glad_glEnableVertexAttribArray rl_glad_glEnableVertexAttribArray
+#define glad_glEnableVertexAttribArrayARB rl_glad_glEnableVertexAttribArrayARB
+#define glad_glEnablei rl_glad_glEnablei
+#define glad_glEndConditionalRender rl_glad_glEndConditionalRender
+#define glad_glEndQuery rl_glad_glEndQuery
+#define glad_glEndQueryARB rl_glad_glEndQueryARB
+#define glad_glEndQueryIndexed rl_glad_glEndQueryIndexed
+#define glad_glEndTransformFeedback rl_glad_glEndTransformFeedback
+#define glad_glEvalCoord1xOES rl_glad_glEvalCoord1xOES
+#define glad_glEvalCoord1xvOES rl_glad_glEvalCoord1xvOES
+#define glad_glEvalCoord2xOES rl_glad_glEvalCoord2xOES
+#define glad_glEvalCoord2xvOES rl_glad_glEvalCoord2xvOES
+#define glad_glEvaluateDepthValuesARB rl_glad_glEvaluateDepthValuesARB
+#define glad_glFeedbackBufferxOES rl_glad_glFeedbackBufferxOES
+#define glad_glFenceSync rl_glad_glFenceSync
+#define glad_glFinish rl_glad_glFinish
+#define glad_glFlush rl_glad_glFlush
+#define glad_glFlushMappedBufferRange rl_glad_glFlushMappedBufferRange
+#define glad_glFlushMappedNamedBufferRange rl_glad_glFlushMappedNamedBufferRange
+#define glad_glFogCoordPointerEXT rl_glad_glFogCoordPointerEXT
+#define glad_glFogCoorddEXT rl_glad_glFogCoorddEXT
+#define glad_glFogCoorddvEXT rl_glad_glFogCoorddvEXT
+#define glad_glFogCoordfEXT rl_glad_glFogCoordfEXT
+#define glad_glFogCoordfvEXT rl_glad_glFogCoordfvEXT
+#define glad_glFogxOES rl_glad_glFogxOES
+#define glad_glFogxvOES rl_glad_glFogxvOES
+#define glad_glFramebufferParameteri rl_glad_glFramebufferParameteri
+#define glad_glFramebufferRenderbuffer rl_glad_glFramebufferRenderbuffer
+#define glad_glFramebufferRenderbufferEXT rl_glad_glFramebufferRenderbufferEXT
+#define glad_glFramebufferSampleLocationsfvARB rl_glad_glFramebufferSampleLocationsfvARB
+#define glad_glFramebufferTexture rl_glad_glFramebufferTexture
+#define glad_glFramebufferTexture1D rl_glad_glFramebufferTexture1D
+#define glad_glFramebufferTexture1DEXT rl_glad_glFramebufferTexture1DEXT
+#define glad_glFramebufferTexture2D rl_glad_glFramebufferTexture2D
+#define glad_glFramebufferTexture2DEXT rl_glad_glFramebufferTexture2DEXT
+#define glad_glFramebufferTexture3D rl_glad_glFramebufferTexture3D
+#define glad_glFramebufferTexture3DEXT rl_glad_glFramebufferTexture3DEXT
+#define glad_glFramebufferTextureARB rl_glad_glFramebufferTextureARB
+#define glad_glFramebufferTextureFaceARB rl_glad_glFramebufferTextureFaceARB
+#define glad_glFramebufferTextureLayer rl_glad_glFramebufferTextureLayer
+#define glad_glFramebufferTextureLayerARB rl_glad_glFramebufferTextureLayerARB
+#define glad_glFrontFace rl_glad_glFrontFace
+#define glad_glFrustumxOES rl_glad_glFrustumxOES
+#define glad_glGenBuffers rl_glad_glGenBuffers
+#define glad_glGenBuffersARB rl_glad_glGenBuffersARB
+#define glad_glGenFramebuffers rl_glad_glGenFramebuffers
+#define glad_glGenFramebuffersEXT rl_glad_glGenFramebuffersEXT
+#define glad_glGenProgramPipelines rl_glad_glGenProgramPipelines
+#define glad_glGenProgramsARB rl_glad_glGenProgramsARB
+#define glad_glGenQueries rl_glad_glGenQueries
+#define glad_glGenQueriesARB rl_glad_glGenQueriesARB
+#define glad_glGenRenderbuffers rl_glad_glGenRenderbuffers
+#define glad_glGenRenderbuffersEXT rl_glad_glGenRenderbuffersEXT
+#define glad_glGenSamplers rl_glad_glGenSamplers
+#define glad_glGenTextures rl_glad_glGenTextures
+#define glad_glGenTransformFeedbacks rl_glad_glGenTransformFeedbacks
+#define glad_glGenVertexArrays rl_glad_glGenVertexArrays
+#define glad_glGenerateMipmap rl_glad_glGenerateMipmap
+#define glad_glGenerateMipmapEXT rl_glad_glGenerateMipmapEXT
+#define glad_glGenerateTextureMipmap rl_glad_glGenerateTextureMipmap
+#define glad_glGetActiveAtomicCounterBufferiv rl_glad_glGetActiveAtomicCounterBufferiv
+#define glad_glGetActiveAttrib rl_glad_glGetActiveAttrib
+#define glad_glGetActiveAttribARB rl_glad_glGetActiveAttribARB
+#define glad_glGetActiveSubroutineName rl_glad_glGetActiveSubroutineName
+#define glad_glGetActiveSubroutineUniformName rl_glad_glGetActiveSubroutineUniformName
+#define glad_glGetActiveSubroutineUniformiv rl_glad_glGetActiveSubroutineUniformiv
+#define glad_glGetActiveUniform rl_glad_glGetActiveUniform
+#define glad_glGetActiveUniformARB rl_glad_glGetActiveUniformARB
+#define glad_glGetActiveUniformBlockName rl_glad_glGetActiveUniformBlockName
+#define glad_glGetActiveUniformBlockiv rl_glad_glGetActiveUniformBlockiv
+#define glad_glGetActiveUniformName rl_glad_glGetActiveUniformName
+#define glad_glGetActiveUniformsiv rl_glad_glGetActiveUniformsiv
+#define glad_glGetAttachedObjectsARB rl_glad_glGetAttachedObjectsARB
+#define glad_glGetAttachedShaders rl_glad_glGetAttachedShaders
+#define glad_glGetAttribLocation rl_glad_glGetAttribLocation
+#define glad_glGetAttribLocationARB rl_glad_glGetAttribLocationARB
+#define glad_glGetBooleani_v rl_glad_glGetBooleani_v
+#define glad_glGetBooleanv rl_glad_glGetBooleanv
+#define glad_glGetBufferParameteri64v rl_glad_glGetBufferParameteri64v
+#define glad_glGetBufferParameteriv rl_glad_glGetBufferParameteriv
+#define glad_glGetBufferParameterivARB rl_glad_glGetBufferParameterivARB
+#define glad_glGetBufferPointerv rl_glad_glGetBufferPointerv
+#define glad_glGetBufferPointervARB rl_glad_glGetBufferPointervARB
+#define glad_glGetBufferSubData rl_glad_glGetBufferSubData
+#define glad_glGetBufferSubDataARB rl_glad_glGetBufferSubDataARB
+#define glad_glGetClipPlanexOES rl_glad_glGetClipPlanexOES
+#define glad_glGetCompressedTexImage rl_glad_glGetCompressedTexImage
+#define glad_glGetCompressedTexImageARB rl_glad_glGetCompressedTexImageARB
+#define glad_glGetCompressedTextureImage rl_glad_glGetCompressedTextureImage
+#define glad_glGetCompressedTextureSubImage rl_glad_glGetCompressedTextureSubImage
+#define glad_glGetConvolutionParameterxvOES rl_glad_glGetConvolutionParameterxvOES
+#define glad_glGetDebugMessageLog rl_glad_glGetDebugMessageLog
+#define glad_glGetDebugMessageLogARB rl_glad_glGetDebugMessageLogARB
+#define glad_glGetDoublei_v rl_glad_glGetDoublei_v
+#define glad_glGetDoublev rl_glad_glGetDoublev
+#define glad_glGetError rl_glad_glGetError
+#define glad_glGetFixedvOES rl_glad_glGetFixedvOES
+#define glad_glGetFloati_v rl_glad_glGetFloati_v
+#define glad_glGetFloatv rl_glad_glGetFloatv
+#define glad_glGetFragDataIndex rl_glad_glGetFragDataIndex
+#define glad_glGetFragDataLocation rl_glad_glGetFragDataLocation
+#define glad_glGetFramebufferAttachmentParameteriv rl_glad_glGetFramebufferAttachmentParameteriv
+#define glad_glGetFramebufferAttachmentParameterivEXT rl_glad_glGetFramebufferAttachmentParameterivEXT
+#define glad_glGetFramebufferParameteriv rl_glad_glGetFramebufferParameteriv
+#define glad_glGetHandleARB rl_glad_glGetHandleARB
+#define glad_glGetHistogramParameterxvOES rl_glad_glGetHistogramParameterxvOES
+#define glad_glGetInfoLogARB rl_glad_glGetInfoLogARB
+#define glad_glGetInteger64i_v rl_glad_glGetInteger64i_v
+#define glad_glGetInteger64v rl_glad_glGetInteger64v
+#define glad_glGetIntegeri_v rl_glad_glGetIntegeri_v
+#define glad_glGetIntegerv rl_glad_glGetIntegerv
+#define glad_glGetInternalformati64v rl_glad_glGetInternalformati64v
+#define glad_glGetInternalformativ rl_glad_glGetInternalformativ
+#define glad_glGetLightxOES rl_glad_glGetLightxOES
+#define glad_glGetMapxvOES rl_glad_glGetMapxvOES
+#define glad_glGetMaterialxOES rl_glad_glGetMaterialxOES
+#define glad_glGetMultisamplefv rl_glad_glGetMultisamplefv
+#define glad_glGetNamedBufferParameteri64v rl_glad_glGetNamedBufferParameteri64v
+#define glad_glGetNamedBufferParameteriv rl_glad_glGetNamedBufferParameteriv
+#define glad_glGetNamedBufferPointerv rl_glad_glGetNamedBufferPointerv
+#define glad_glGetNamedBufferSubData rl_glad_glGetNamedBufferSubData
+#define glad_glGetNamedFramebufferAttachmentParameteriv rl_glad_glGetNamedFramebufferAttachmentParameteriv
+#define glad_glGetNamedFramebufferParameteriv rl_glad_glGetNamedFramebufferParameteriv
+#define glad_glGetNamedRenderbufferParameteriv rl_glad_glGetNamedRenderbufferParameteriv
+#define glad_glGetNamedStringARB rl_glad_glGetNamedStringARB
+#define glad_glGetNamedStringivARB rl_glad_glGetNamedStringivARB
+#define glad_glGetObjectLabel rl_glad_glGetObjectLabel
+#define glad_glGetObjectParameterfvARB rl_glad_glGetObjectParameterfvARB
+#define glad_glGetObjectParameterivARB rl_glad_glGetObjectParameterivARB
+#define glad_glGetObjectPtrLabel rl_glad_glGetObjectPtrLabel
+#define glad_glGetPixelMapxv rl_glad_glGetPixelMapxv
+#define glad_glGetPointerv rl_glad_glGetPointerv
+#define glad_glGetProgramBinary rl_glad_glGetProgramBinary
+#define glad_glGetProgramEnvParameterdvARB rl_glad_glGetProgramEnvParameterdvARB
+#define glad_glGetProgramEnvParameterfvARB rl_glad_glGetProgramEnvParameterfvARB
+#define glad_glGetProgramInfoLog rl_glad_glGetProgramInfoLog
+#define glad_glGetProgramInterfaceiv rl_glad_glGetProgramInterfaceiv
+#define glad_glGetProgramLocalParameterdvARB rl_glad_glGetProgramLocalParameterdvARB
+#define glad_glGetProgramLocalParameterfvARB rl_glad_glGetProgramLocalParameterfvARB
+#define glad_glGetProgramPipelineInfoLog rl_glad_glGetProgramPipelineInfoLog
+#define glad_glGetProgramPipelineiv rl_glad_glGetProgramPipelineiv
+#define glad_glGetProgramResourceIndex rl_glad_glGetProgramResourceIndex
+#define glad_glGetProgramResourceLocation rl_glad_glGetProgramResourceLocation
+#define glad_glGetProgramResourceLocationIndex rl_glad_glGetProgramResourceLocationIndex
+#define glad_glGetProgramResourceName rl_glad_glGetProgramResourceName
+#define glad_glGetProgramResourceiv rl_glad_glGetProgramResourceiv
+#define glad_glGetProgramStageiv rl_glad_glGetProgramStageiv
+#define glad_glGetProgramStringARB rl_glad_glGetProgramStringARB
+#define glad_glGetProgramiv rl_glad_glGetProgramiv
+#define glad_glGetProgramivARB rl_glad_glGetProgramivARB
+#define glad_glGetQueryBufferObjecti64v rl_glad_glGetQueryBufferObjecti64v
+#define glad_glGetQueryBufferObjectiv rl_glad_glGetQueryBufferObjectiv
+#define glad_glGetQueryBufferObjectui64v rl_glad_glGetQueryBufferObjectui64v
+#define glad_glGetQueryBufferObjectuiv rl_glad_glGetQueryBufferObjectuiv
+#define glad_glGetQueryIndexediv rl_glad_glGetQueryIndexediv
+#define glad_glGetQueryObjecti64v rl_glad_glGetQueryObjecti64v
+#define glad_glGetQueryObjectiv rl_glad_glGetQueryObjectiv
+#define glad_glGetQueryObjectivARB rl_glad_glGetQueryObjectivARB
+#define glad_glGetQueryObjectui64v rl_glad_glGetQueryObjectui64v
+#define glad_glGetQueryObjectuiv rl_glad_glGetQueryObjectuiv
+#define glad_glGetQueryObjectuivARB rl_glad_glGetQueryObjectuivARB
+#define glad_glGetQueryiv rl_glad_glGetQueryiv
+#define glad_glGetQueryivARB rl_glad_glGetQueryivARB
+#define glad_glGetRenderbufferParameteriv rl_glad_glGetRenderbufferParameteriv
+#define glad_glGetRenderbufferParameterivEXT rl_glad_glGetRenderbufferParameterivEXT
+#define glad_glGetSamplerParameterIiv rl_glad_glGetSamplerParameterIiv
+#define glad_glGetSamplerParameterIuiv rl_glad_glGetSamplerParameterIuiv
+#define glad_glGetSamplerParameterfv rl_glad_glGetSamplerParameterfv
+#define glad_glGetSamplerParameteriv rl_glad_glGetSamplerParameteriv
+#define glad_glGetShaderInfoLog rl_glad_glGetShaderInfoLog
+#define glad_glGetShaderPrecisionFormat rl_glad_glGetShaderPrecisionFormat
+#define glad_glGetShaderSource rl_glad_glGetShaderSource
+#define glad_glGetShaderSourceARB rl_glad_glGetShaderSourceARB
+#define glad_glGetShaderiv rl_glad_glGetShaderiv
+#define glad_glGetString rl_glad_glGetString
+#define glad_glGetStringi rl_glad_glGetStringi
+#define glad_glGetSubroutineIndex rl_glad_glGetSubroutineIndex
+#define glad_glGetSubroutineUniformLocation rl_glad_glGetSubroutineUniformLocation
+#define glad_glGetSynciv rl_glad_glGetSynciv
+#define glad_glGetTexEnvxvOES rl_glad_glGetTexEnvxvOES
+#define glad_glGetTexGenxvOES rl_glad_glGetTexGenxvOES
+#define glad_glGetTexImage rl_glad_glGetTexImage
+#define glad_glGetTexLevelParameterfv rl_glad_glGetTexLevelParameterfv
+#define glad_glGetTexLevelParameteriv rl_glad_glGetTexLevelParameteriv
+#define glad_glGetTexLevelParameterxvOES rl_glad_glGetTexLevelParameterxvOES
+#define glad_glGetTexParameterIiv rl_glad_glGetTexParameterIiv
+#define glad_glGetTexParameterIuiv rl_glad_glGetTexParameterIuiv
+#define glad_glGetTexParameterfv rl_glad_glGetTexParameterfv
+#define glad_glGetTexParameteriv rl_glad_glGetTexParameteriv
+#define glad_glGetTexParameterxvOES rl_glad_glGetTexParameterxvOES
+#define glad_glGetTextureImage rl_glad_glGetTextureImage
+#define glad_glGetTextureLevelParameterfv rl_glad_glGetTextureLevelParameterfv
+#define glad_glGetTextureLevelParameteriv rl_glad_glGetTextureLevelParameteriv
+#define glad_glGetTextureParameterIiv rl_glad_glGetTextureParameterIiv
+#define glad_glGetTextureParameterIuiv rl_glad_glGetTextureParameterIuiv
+#define glad_glGetTextureParameterfv rl_glad_glGetTextureParameterfv
+#define glad_glGetTextureParameteriv rl_glad_glGetTextureParameteriv
+#define glad_glGetTextureSubImage rl_glad_glGetTextureSubImage
+#define glad_glGetTransformFeedbackVarying rl_glad_glGetTransformFeedbackVarying
+#define glad_glGetTransformFeedbacki64_v rl_glad_glGetTransformFeedbacki64_v
+#define glad_glGetTransformFeedbacki_v rl_glad_glGetTransformFeedbacki_v
+#define glad_glGetTransformFeedbackiv rl_glad_glGetTransformFeedbackiv
+#define glad_glGetUniformBlockIndex rl_glad_glGetUniformBlockIndex
+#define glad_glGetUniformIndices rl_glad_glGetUniformIndices
+#define glad_glGetUniformLocation rl_glad_glGetUniformLocation
+#define glad_glGetUniformLocationARB rl_glad_glGetUniformLocationARB
+#define glad_glGetUniformSubroutineuiv rl_glad_glGetUniformSubroutineuiv
+#define glad_glGetUniformdv rl_glad_glGetUniformdv
+#define glad_glGetUniformfv rl_glad_glGetUniformfv
+#define glad_glGetUniformfvARB rl_glad_glGetUniformfvARB
+#define glad_glGetUniformi64vARB rl_glad_glGetUniformi64vARB
+#define glad_glGetUniformiv rl_glad_glGetUniformiv
+#define glad_glGetUniformivARB rl_glad_glGetUniformivARB
+#define glad_glGetUniformui64vARB rl_glad_glGetUniformui64vARB
+#define glad_glGetUniformuiv rl_glad_glGetUniformuiv
+#define glad_glGetVertexArrayIndexed64iv rl_glad_glGetVertexArrayIndexed64iv
+#define glad_glGetVertexArrayIndexediv rl_glad_glGetVertexArrayIndexediv
+#define glad_glGetVertexArrayiv rl_glad_glGetVertexArrayiv
+#define glad_glGetVertexAttribIiv rl_glad_glGetVertexAttribIiv
+#define glad_glGetVertexAttribIuiv rl_glad_glGetVertexAttribIuiv
+#define glad_glGetVertexAttribLdv rl_glad_glGetVertexAttribLdv
+#define glad_glGetVertexAttribPointerv rl_glad_glGetVertexAttribPointerv
+#define glad_glGetVertexAttribPointervARB rl_glad_glGetVertexAttribPointervARB
+#define glad_glGetVertexAttribdv rl_glad_glGetVertexAttribdv
+#define glad_glGetVertexAttribdvARB rl_glad_glGetVertexAttribdvARB
+#define glad_glGetVertexAttribfv rl_glad_glGetVertexAttribfv
+#define glad_glGetVertexAttribfvARB rl_glad_glGetVertexAttribfvARB
+#define glad_glGetVertexAttribiv rl_glad_glGetVertexAttribiv
+#define glad_glGetVertexAttribivARB rl_glad_glGetVertexAttribivARB
+#define glad_glGetnUniformi64vARB rl_glad_glGetnUniformi64vARB
+#define glad_glGetnUniformui64vARB rl_glad_glGetnUniformui64vARB
+#define glad_glHint rl_glad_glHint
+#define glad_glIndexxOES rl_glad_glIndexxOES
+#define glad_glIndexxvOES rl_glad_glIndexxvOES
+#define glad_glInvalidateBufferData rl_glad_glInvalidateBufferData
+#define glad_glInvalidateBufferSubData rl_glad_glInvalidateBufferSubData
+#define glad_glInvalidateFramebuffer rl_glad_glInvalidateFramebuffer
+#define glad_glInvalidateNamedFramebufferData rl_glad_glInvalidateNamedFramebufferData
+#define glad_glInvalidateNamedFramebufferSubData rl_glad_glInvalidateNamedFramebufferSubData
+#define glad_glInvalidateSubFramebuffer rl_glad_glInvalidateSubFramebuffer
+#define glad_glInvalidateTexImage rl_glad_glInvalidateTexImage
+#define glad_glInvalidateTexSubImage rl_glad_glInvalidateTexSubImage
+#define glad_glIsBuffer rl_glad_glIsBuffer
+#define glad_glIsBufferARB rl_glad_glIsBufferARB
+#define glad_glIsEnabled rl_glad_glIsEnabled
+#define glad_glIsEnabledi rl_glad_glIsEnabledi
+#define glad_glIsFramebuffer rl_glad_glIsFramebuffer
+#define glad_glIsFramebufferEXT rl_glad_glIsFramebufferEXT
+#define glad_glIsNamedStringARB rl_glad_glIsNamedStringARB
+#define glad_glIsProgram rl_glad_glIsProgram
+#define glad_glIsProgramARB rl_glad_glIsProgramARB
+#define glad_glIsProgramPipeline rl_glad_glIsProgramPipeline
+#define glad_glIsQuery rl_glad_glIsQuery
+#define glad_glIsQueryARB rl_glad_glIsQueryARB
+#define glad_glIsRenderbuffer rl_glad_glIsRenderbuffer
+#define glad_glIsRenderbufferEXT rl_glad_glIsRenderbufferEXT
+#define glad_glIsSampler rl_glad_glIsSampler
+#define glad_glIsShader rl_glad_glIsShader
+#define glad_glIsSync rl_glad_glIsSync
+#define glad_glIsTexture rl_glad_glIsTexture
+#define glad_glIsTransformFeedback rl_glad_glIsTransformFeedback
+#define glad_glIsVertexArray rl_glad_glIsVertexArray
+#define glad_glLightModelxOES rl_glad_glLightModelxOES
+#define glad_glLightModelxvOES rl_glad_glLightModelxvOES
+#define glad_glLightxOES rl_glad_glLightxOES
+#define glad_glLightxvOES rl_glad_glLightxvOES
+#define glad_glLineWidth rl_glad_glLineWidth
+#define glad_glLineWidthxOES rl_glad_glLineWidthxOES
+#define glad_glLinkProgram rl_glad_glLinkProgram
+#define glad_glLinkProgramARB rl_glad_glLinkProgramARB
+#define glad_glLoadMatrixxOES rl_glad_glLoadMatrixxOES
+#define glad_glLoadTransposeMatrixdARB rl_glad_glLoadTransposeMatrixdARB
+#define glad_glLoadTransposeMatrixfARB rl_glad_glLoadTransposeMatrixfARB
+#define glad_glLoadTransposeMatrixxOES rl_glad_glLoadTransposeMatrixxOES
+#define glad_glLogicOp rl_glad_glLogicOp
+#define glad_glMap1xOES rl_glad_glMap1xOES
+#define glad_glMap2xOES rl_glad_glMap2xOES
+#define glad_glMapBuffer rl_glad_glMapBuffer
+#define glad_glMapBufferARB rl_glad_glMapBufferARB
+#define glad_glMapBufferRange rl_glad_glMapBufferRange
+#define glad_glMapGrid1xOES rl_glad_glMapGrid1xOES
+#define glad_glMapGrid2xOES rl_glad_glMapGrid2xOES
+#define glad_glMapNamedBuffer rl_glad_glMapNamedBuffer
+#define glad_glMapNamedBufferRange rl_glad_glMapNamedBufferRange
+#define glad_glMaterialxOES rl_glad_glMaterialxOES
+#define glad_glMaterialxvOES rl_glad_glMaterialxvOES
+#define glad_glMemoryBarrier rl_glad_glMemoryBarrier
+#define glad_glMemoryBarrierByRegion rl_glad_glMemoryBarrierByRegion
+#define glad_glMinSampleShading rl_glad_glMinSampleShading
+#define glad_glMinSampleShadingARB rl_glad_glMinSampleShadingARB
+#define glad_glMultMatrixxOES rl_glad_glMultMatrixxOES
+#define glad_glMultTransposeMatrixdARB rl_glad_glMultTransposeMatrixdARB
+#define glad_glMultTransposeMatrixfARB rl_glad_glMultTransposeMatrixfARB
+#define glad_glMultTransposeMatrixxOES rl_glad_glMultTransposeMatrixxOES
+#define glad_glMultiDrawArrays rl_glad_glMultiDrawArrays
+#define glad_glMultiDrawArraysIndirect rl_glad_glMultiDrawArraysIndirect
+#define glad_glMultiDrawElements rl_glad_glMultiDrawElements
+#define glad_glMultiDrawElementsBaseVertex rl_glad_glMultiDrawElementsBaseVertex
+#define glad_glMultiDrawElementsIndirect rl_glad_glMultiDrawElementsIndirect
+#define glad_glMultiTexCoord1dARB rl_glad_glMultiTexCoord1dARB
+#define glad_glMultiTexCoord1dvARB rl_glad_glMultiTexCoord1dvARB
+#define glad_glMultiTexCoord1fARB rl_glad_glMultiTexCoord1fARB
+#define glad_glMultiTexCoord1fvARB rl_glad_glMultiTexCoord1fvARB
+#define glad_glMultiTexCoord1iARB rl_glad_glMultiTexCoord1iARB
+#define glad_glMultiTexCoord1ivARB rl_glad_glMultiTexCoord1ivARB
+#define glad_glMultiTexCoord1sARB rl_glad_glMultiTexCoord1sARB
+#define glad_glMultiTexCoord1svARB rl_glad_glMultiTexCoord1svARB
+#define glad_glMultiTexCoord1xOES rl_glad_glMultiTexCoord1xOES
+#define glad_glMultiTexCoord1xvOES rl_glad_glMultiTexCoord1xvOES
+#define glad_glMultiTexCoord2dARB rl_glad_glMultiTexCoord2dARB
+#define glad_glMultiTexCoord2dvARB rl_glad_glMultiTexCoord2dvARB
+#define glad_glMultiTexCoord2fARB rl_glad_glMultiTexCoord2fARB
+#define glad_glMultiTexCoord2fvARB rl_glad_glMultiTexCoord2fvARB
+#define glad_glMultiTexCoord2iARB rl_glad_glMultiTexCoord2iARB
+#define glad_glMultiTexCoord2ivARB rl_glad_glMultiTexCoord2ivARB
+#define glad_glMultiTexCoord2sARB rl_glad_glMultiTexCoord2sARB
+#define glad_glMultiTexCoord2svARB rl_glad_glMultiTexCoord2svARB
+#define glad_glMultiTexCoord2xOES rl_glad_glMultiTexCoord2xOES
+#define glad_glMultiTexCoord2xvOES rl_glad_glMultiTexCoord2xvOES
+#define glad_glMultiTexCoord3dARB rl_glad_glMultiTexCoord3dARB
+#define glad_glMultiTexCoord3dvARB rl_glad_glMultiTexCoord3dvARB
+#define glad_glMultiTexCoord3fARB rl_glad_glMultiTexCoord3fARB
+#define glad_glMultiTexCoord3fvARB rl_glad_glMultiTexCoord3fvARB
+#define glad_glMultiTexCoord3iARB rl_glad_glMultiTexCoord3iARB
+#define glad_glMultiTexCoord3ivARB rl_glad_glMultiTexCoord3ivARB
+#define glad_glMultiTexCoord3sARB rl_glad_glMultiTexCoord3sARB
+#define glad_glMultiTexCoord3svARB rl_glad_glMultiTexCoord3svARB
+#define glad_glMultiTexCoord3xOES rl_glad_glMultiTexCoord3xOES
+#define glad_glMultiTexCoord3xvOES rl_glad_glMultiTexCoord3xvOES
+#define glad_glMultiTexCoord4dARB rl_glad_glMultiTexCoord4dARB
+#define glad_glMultiTexCoord4dvARB rl_glad_glMultiTexCoord4dvARB
+#define glad_glMultiTexCoord4fARB rl_glad_glMultiTexCoord4fARB
+#define glad_glMultiTexCoord4fvARB rl_glad_glMultiTexCoord4fvARB
+#define glad_glMultiTexCoord4iARB rl_glad_glMultiTexCoord4iARB
+#define glad_glMultiTexCoord4ivARB rl_glad_glMultiTexCoord4ivARB
+#define glad_glMultiTexCoord4sARB rl_glad_glMultiTexCoord4sARB
+#define glad_glMultiTexCoord4svARB rl_glad_glMultiTexCoord4svARB
+#define glad_glMultiTexCoord4xOES rl_glad_glMultiTexCoord4xOES
+#define glad_glMultiTexCoord4xvOES rl_glad_glMultiTexCoord4xvOES
+#define glad_glNamedBufferData rl_glad_glNamedBufferData
+#define glad_glNamedBufferStorage rl_glad_glNamedBufferStorage
+#define glad_glNamedBufferSubData rl_glad_glNamedBufferSubData
+#define glad_glNamedFramebufferDrawBuffer rl_glad_glNamedFramebufferDrawBuffer
+#define glad_glNamedFramebufferDrawBuffers rl_glad_glNamedFramebufferDrawBuffers
+#define glad_glNamedFramebufferParameteri rl_glad_glNamedFramebufferParameteri
+#define glad_glNamedFramebufferReadBuffer rl_glad_glNamedFramebufferReadBuffer
+#define glad_glNamedFramebufferRenderbuffer rl_glad_glNamedFramebufferRenderbuffer
+#define glad_glNamedFramebufferSampleLocationsfvARB rl_glad_glNamedFramebufferSampleLocationsfvARB
+#define glad_glNamedFramebufferTexture rl_glad_glNamedFramebufferTexture
+#define glad_glNamedFramebufferTextureLayer rl_glad_glNamedFramebufferTextureLayer
+#define glad_glNamedRenderbufferStorage rl_glad_glNamedRenderbufferStorage
+#define glad_glNamedRenderbufferStorageMultisample rl_glad_glNamedRenderbufferStorageMultisample
+#define glad_glNamedStringARB rl_glad_glNamedStringARB
+#define glad_glNormal3xOES rl_glad_glNormal3xOES
+#define glad_glNormal3xvOES rl_glad_glNormal3xvOES
+#define glad_glObjectLabel rl_glad_glObjectLabel
+#define glad_glObjectPtrLabel rl_glad_glObjectPtrLabel
+#define glad_glOrthoxOES rl_glad_glOrthoxOES
+#define glad_glPassThroughxOES rl_glad_glPassThroughxOES
+#define glad_glPatchParameterfv rl_glad_glPatchParameterfv
+#define glad_glPatchParameteri rl_glad_glPatchParameteri
+#define glad_glPauseTransformFeedback rl_glad_glPauseTransformFeedback
+#define glad_glPixelMapx rl_glad_glPixelMapx
+#define glad_glPixelStoref rl_glad_glPixelStoref
+#define glad_glPixelStorei rl_glad_glPixelStorei
+#define glad_glPixelStorex rl_glad_glPixelStorex
+#define glad_glPixelTransferxOES rl_glad_glPixelTransferxOES
+#define glad_glPixelZoomxOES rl_glad_glPixelZoomxOES
+#define glad_glPointParameterf rl_glad_glPointParameterf
+#define glad_glPointParameterfv rl_glad_glPointParameterfv
+#define glad_glPointParameteri rl_glad_glPointParameteri
+#define glad_glPointParameteriv rl_glad_glPointParameteriv
+#define glad_glPointParameterxvOES rl_glad_glPointParameterxvOES
+#define glad_glPointSize rl_glad_glPointSize
+#define glad_glPointSizexOES rl_glad_glPointSizexOES
+#define glad_glPolygonMode rl_glad_glPolygonMode
+#define glad_glPolygonOffset rl_glad_glPolygonOffset
+#define glad_glPolygonOffsetxOES rl_glad_glPolygonOffsetxOES
+#define glad_glPopDebugGroup rl_glad_glPopDebugGroup
+#define glad_glPrimitiveBoundingBoxARB rl_glad_glPrimitiveBoundingBoxARB
+#define glad_glPrimitiveRestartIndex rl_glad_glPrimitiveRestartIndex
+#define glad_glPrioritizeTexturesxOES rl_glad_glPrioritizeTexturesxOES
+#define glad_glProgramBinary rl_glad_glProgramBinary
+#define glad_glProgramEnvParameter4dARB rl_glad_glProgramEnvParameter4dARB
+#define glad_glProgramEnvParameter4dvARB rl_glad_glProgramEnvParameter4dvARB
+#define glad_glProgramEnvParameter4fARB rl_glad_glProgramEnvParameter4fARB
+#define glad_glProgramEnvParameter4fvARB rl_glad_glProgramEnvParameter4fvARB
+#define glad_glProgramLocalParameter4dARB rl_glad_glProgramLocalParameter4dARB
+#define glad_glProgramLocalParameter4dvARB rl_glad_glProgramLocalParameter4dvARB
+#define glad_glProgramLocalParameter4fARB rl_glad_glProgramLocalParameter4fARB
+#define glad_glProgramLocalParameter4fvARB rl_glad_glProgramLocalParameter4fvARB
+#define glad_glProgramParameteri rl_glad_glProgramParameteri
+#define glad_glProgramParameteriARB rl_glad_glProgramParameteriARB
+#define glad_glProgramStringARB rl_glad_glProgramStringARB
+#define glad_glProgramUniform1d rl_glad_glProgramUniform1d
+#define glad_glProgramUniform1dv rl_glad_glProgramUniform1dv
+#define glad_glProgramUniform1f rl_glad_glProgramUniform1f
+#define glad_glProgramUniform1fv rl_glad_glProgramUniform1fv
+#define glad_glProgramUniform1i rl_glad_glProgramUniform1i
+#define glad_glProgramUniform1i64ARB rl_glad_glProgramUniform1i64ARB
+#define glad_glProgramUniform1i64vARB rl_glad_glProgramUniform1i64vARB
+#define glad_glProgramUniform1iv rl_glad_glProgramUniform1iv
+#define glad_glProgramUniform1ui rl_glad_glProgramUniform1ui
+#define glad_glProgramUniform1ui64ARB rl_glad_glProgramUniform1ui64ARB
+#define glad_glProgramUniform1ui64vARB rl_glad_glProgramUniform1ui64vARB
+#define glad_glProgramUniform1uiv rl_glad_glProgramUniform1uiv
+#define glad_glProgramUniform2d rl_glad_glProgramUniform2d
+#define glad_glProgramUniform2dv rl_glad_glProgramUniform2dv
+#define glad_glProgramUniform2f rl_glad_glProgramUniform2f
+#define glad_glProgramUniform2fv rl_glad_glProgramUniform2fv
+#define glad_glProgramUniform2i rl_glad_glProgramUniform2i
+#define glad_glProgramUniform2i64ARB rl_glad_glProgramUniform2i64ARB
+#define glad_glProgramUniform2i64vARB rl_glad_glProgramUniform2i64vARB
+#define glad_glProgramUniform2iv rl_glad_glProgramUniform2iv
+#define glad_glProgramUniform2ui rl_glad_glProgramUniform2ui
+#define glad_glProgramUniform2ui64ARB rl_glad_glProgramUniform2ui64ARB
+#define glad_glProgramUniform2ui64vARB rl_glad_glProgramUniform2ui64vARB
+#define glad_glProgramUniform2uiv rl_glad_glProgramUniform2uiv
+#define glad_glProgramUniform3d rl_glad_glProgramUniform3d
+#define glad_glProgramUniform3dv rl_glad_glProgramUniform3dv
+#define glad_glProgramUniform3f rl_glad_glProgramUniform3f
+#define glad_glProgramUniform3fv rl_glad_glProgramUniform3fv
+#define glad_glProgramUniform3i rl_glad_glProgramUniform3i
+#define glad_glProgramUniform3i64ARB rl_glad_glProgramUniform3i64ARB
+#define glad_glProgramUniform3i64vARB rl_glad_glProgramUniform3i64vARB
+#define glad_glProgramUniform3iv rl_glad_glProgramUniform3iv
+#define glad_glProgramUniform3ui rl_glad_glProgramUniform3ui
+#define glad_glProgramUniform3ui64ARB rl_glad_glProgramUniform3ui64ARB
+#define glad_glProgramUniform3ui64vARB rl_glad_glProgramUniform3ui64vARB
+#define glad_glProgramUniform3uiv rl_glad_glProgramUniform3uiv
+#define glad_glProgramUniform4d rl_glad_glProgramUniform4d
+#define glad_glProgramUniform4dv rl_glad_glProgramUniform4dv
+#define glad_glProgramUniform4f rl_glad_glProgramUniform4f
+#define glad_glProgramUniform4fv rl_glad_glProgramUniform4fv
+#define glad_glProgramUniform4i rl_glad_glProgramUniform4i
+#define glad_glProgramUniform4i64ARB rl_glad_glProgramUniform4i64ARB
+#define glad_glProgramUniform4i64vARB rl_glad_glProgramUniform4i64vARB
+#define glad_glProgramUniform4iv rl_glad_glProgramUniform4iv
+#define glad_glProgramUniform4ui rl_glad_glProgramUniform4ui
+#define glad_glProgramUniform4ui64ARB rl_glad_glProgramUniform4ui64ARB
+#define glad_glProgramUniform4ui64vARB rl_glad_glProgramUniform4ui64vARB
+#define glad_glProgramUniform4uiv rl_glad_glProgramUniform4uiv
+#define glad_glProgramUniformMatrix2dv rl_glad_glProgramUniformMatrix2dv
+#define glad_glProgramUniformMatrix2fv rl_glad_glProgramUniformMatrix2fv
+#define glad_glProgramUniformMatrix2x3dv rl_glad_glProgramUniformMatrix2x3dv
+#define glad_glProgramUniformMatrix2x3fv rl_glad_glProgramUniformMatrix2x3fv
+#define glad_glProgramUniformMatrix2x4dv rl_glad_glProgramUniformMatrix2x4dv
+#define glad_glProgramUniformMatrix2x4fv rl_glad_glProgramUniformMatrix2x4fv
+#define glad_glProgramUniformMatrix3dv rl_glad_glProgramUniformMatrix3dv
+#define glad_glProgramUniformMatrix3fv rl_glad_glProgramUniformMatrix3fv
+#define glad_glProgramUniformMatrix3x2dv rl_glad_glProgramUniformMatrix3x2dv
+#define glad_glProgramUniformMatrix3x2fv rl_glad_glProgramUniformMatrix3x2fv
+#define glad_glProgramUniformMatrix3x4dv rl_glad_glProgramUniformMatrix3x4dv
+#define glad_glProgramUniformMatrix3x4fv rl_glad_glProgramUniformMatrix3x4fv
+#define glad_glProgramUniformMatrix4dv rl_glad_glProgramUniformMatrix4dv
+#define glad_glProgramUniformMatrix4fv rl_glad_glProgramUniformMatrix4fv
+#define glad_glProgramUniformMatrix4x2dv rl_glad_glProgramUniformMatrix4x2dv
+#define glad_glProgramUniformMatrix4x2fv rl_glad_glProgramUniformMatrix4x2fv
+#define glad_glProgramUniformMatrix4x3dv rl_glad_glProgramUniformMatrix4x3dv
+#define glad_glProgramUniformMatrix4x3fv rl_glad_glProgramUniformMatrix4x3fv
+#define glad_glProvokingVertex rl_glad_glProvokingVertex
+#define glad_glPushDebugGroup rl_glad_glPushDebugGroup
+#define glad_glQueryCounter rl_glad_glQueryCounter
+#define glad_glRasterPos2xOES rl_glad_glRasterPos2xOES
+#define glad_glRasterPos2xvOES rl_glad_glRasterPos2xvOES
+#define glad_glRasterPos3xOES rl_glad_glRasterPos3xOES
+#define glad_glRasterPos3xvOES rl_glad_glRasterPos3xvOES
+#define glad_glRasterPos4xOES rl_glad_glRasterPos4xOES
+#define glad_glRasterPos4xvOES rl_glad_glRasterPos4xvOES
+#define glad_glReadBuffer rl_glad_glReadBuffer
+#define glad_glReadPixels rl_glad_glReadPixels
+#define glad_glRectxOES rl_glad_glRectxOES
+#define glad_glRectxvOES rl_glad_glRectxvOES
+#define glad_glReleaseShaderCompiler rl_glad_glReleaseShaderCompiler
+#define glad_glRenderbufferStorage rl_glad_glRenderbufferStorage
+#define glad_glRenderbufferStorageEXT rl_glad_glRenderbufferStorageEXT
+#define glad_glRenderbufferStorageMultisample rl_glad_glRenderbufferStorageMultisample
+#define glad_glRenderbufferStorageMultisampleEXT rl_glad_glRenderbufferStorageMultisampleEXT
+#define glad_glResumeTransformFeedback rl_glad_glResumeTransformFeedback
+#define glad_glRotatexOES rl_glad_glRotatexOES
+#define glad_glSampleCoverage rl_glad_glSampleCoverage
+#define glad_glSampleCoverageARB rl_glad_glSampleCoverageARB
+#define glad_glSampleMaski rl_glad_glSampleMaski
+#define glad_glSamplerParameterIiv rl_glad_glSamplerParameterIiv
+#define glad_glSamplerParameterIuiv rl_glad_glSamplerParameterIuiv
+#define glad_glSamplerParameterf rl_glad_glSamplerParameterf
+#define glad_glSamplerParameterfv rl_glad_glSamplerParameterfv
+#define glad_glSamplerParameteri rl_glad_glSamplerParameteri
+#define glad_glSamplerParameteriv rl_glad_glSamplerParameteriv
+#define glad_glScalexOES rl_glad_glScalexOES
+#define glad_glScissor rl_glad_glScissor
+#define glad_glScissorArrayv rl_glad_glScissorArrayv
+#define glad_glScissorIndexed rl_glad_glScissorIndexed
+#define glad_glScissorIndexedv rl_glad_glScissorIndexedv
+#define glad_glShaderBinary rl_glad_glShaderBinary
+#define glad_glShaderSource rl_glad_glShaderSource
+#define glad_glShaderSourceARB rl_glad_glShaderSourceARB
+#define glad_glShaderStorageBlockBinding rl_glad_glShaderStorageBlockBinding
+#define glad_glSpecializeShaderARB rl_glad_glSpecializeShaderARB
+#define glad_glStencilFunc rl_glad_glStencilFunc
+#define glad_glStencilFuncSeparate rl_glad_glStencilFuncSeparate
+#define glad_glStencilMask rl_glad_glStencilMask
+#define glad_glStencilMaskSeparate rl_glad_glStencilMaskSeparate
+#define glad_glStencilOp rl_glad_glStencilOp
+#define glad_glStencilOpSeparate rl_glad_glStencilOpSeparate
+#define glad_glTexBuffer rl_glad_glTexBuffer
+#define glad_glTexBufferRange rl_glad_glTexBufferRange
+#define glad_glTexCoord1xOES rl_glad_glTexCoord1xOES
+#define glad_glTexCoord1xvOES rl_glad_glTexCoord1xvOES
+#define glad_glTexCoord2xOES rl_glad_glTexCoord2xOES
+#define glad_glTexCoord2xvOES rl_glad_glTexCoord2xvOES
+#define glad_glTexCoord3xOES rl_glad_glTexCoord3xOES
+#define glad_glTexCoord3xvOES rl_glad_glTexCoord3xvOES
+#define glad_glTexCoord4xOES rl_glad_glTexCoord4xOES
+#define glad_glTexCoord4xvOES rl_glad_glTexCoord4xvOES
+#define glad_glTexEnvxOES rl_glad_glTexEnvxOES
+#define glad_glTexEnvxvOES rl_glad_glTexEnvxvOES
+#define glad_glTexGenxOES rl_glad_glTexGenxOES
+#define glad_glTexGenxvOES rl_glad_glTexGenxvOES
+#define glad_glTexImage1D rl_glad_glTexImage1D
+#define glad_glTexImage2D rl_glad_glTexImage2D
+#define glad_glTexImage2DMultisample rl_glad_glTexImage2DMultisample
+#define glad_glTexImage3D rl_glad_glTexImage3D
+#define glad_glTexImage3DMultisample rl_glad_glTexImage3DMultisample
+#define glad_glTexParameterIiv rl_glad_glTexParameterIiv
+#define glad_glTexParameterIuiv rl_glad_glTexParameterIuiv
+#define glad_glTexParameterf rl_glad_glTexParameterf
+#define glad_glTexParameterfv rl_glad_glTexParameterfv
+#define glad_glTexParameteri rl_glad_glTexParameteri
+#define glad_glTexParameteriv rl_glad_glTexParameteriv
+#define glad_glTexParameterxOES rl_glad_glTexParameterxOES
+#define glad_glTexParameterxvOES rl_glad_glTexParameterxvOES
+#define glad_glTexStorage1D rl_glad_glTexStorage1D
+#define glad_glTexStorage2D rl_glad_glTexStorage2D
+#define glad_glTexStorage2DMultisample rl_glad_glTexStorage2DMultisample
+#define glad_glTexStorage3D rl_glad_glTexStorage3D
+#define glad_glTexStorage3DMultisample rl_glad_glTexStorage3DMultisample
+#define glad_glTexSubImage1D rl_glad_glTexSubImage1D
+#define glad_glTexSubImage2D rl_glad_glTexSubImage2D
+#define glad_glTexSubImage3D rl_glad_glTexSubImage3D
+#define glad_glTextureBuffer rl_glad_glTextureBuffer
+#define glad_glTextureBufferRange rl_glad_glTextureBufferRange
+#define glad_glTextureParameterIiv rl_glad_glTextureParameterIiv
+#define glad_glTextureParameterIuiv rl_glad_glTextureParameterIuiv
+#define glad_glTextureParameterf rl_glad_glTextureParameterf
+#define glad_glTextureParameterfv rl_glad_glTextureParameterfv
+#define glad_glTextureParameteri rl_glad_glTextureParameteri
+#define glad_glTextureParameteriv rl_glad_glTextureParameteriv
+#define glad_glTextureStorage1D rl_glad_glTextureStorage1D
+#define glad_glTextureStorage2D rl_glad_glTextureStorage2D
+#define glad_glTextureStorage2DMultisample rl_glad_glTextureStorage2DMultisample
+#define glad_glTextureStorage3D rl_glad_glTextureStorage3D
+#define glad_glTextureStorage3DMultisample rl_glad_glTextureStorage3DMultisample
+#define glad_glTextureSubImage1D rl_glad_glTextureSubImage1D
+#define glad_glTextureSubImage2D rl_glad_glTextureSubImage2D
+#define glad_glTextureSubImage3D rl_glad_glTextureSubImage3D
+#define glad_glTextureView rl_glad_glTextureView
+#define glad_glTransformFeedbackBufferBase rl_glad_glTransformFeedbackBufferBase
+#define glad_glTransformFeedbackBufferRange rl_glad_glTransformFeedbackBufferRange
+#define glad_glTransformFeedbackVaryings rl_glad_glTransformFeedbackVaryings
+#define glad_glTranslatexOES rl_glad_glTranslatexOES
+#define glad_glUniform1d rl_glad_glUniform1d
+#define glad_glUniform1dv rl_glad_glUniform1dv
+#define glad_glUniform1f rl_glad_glUniform1f
+#define glad_glUniform1fARB rl_glad_glUniform1fARB
+#define glad_glUniform1fv rl_glad_glUniform1fv
+#define glad_glUniform1fvARB rl_glad_glUniform1fvARB
+#define glad_glUniform1i rl_glad_glUniform1i
+#define glad_glUniform1i64ARB rl_glad_glUniform1i64ARB
+#define glad_glUniform1i64vARB rl_glad_glUniform1i64vARB
+#define glad_glUniform1iARB rl_glad_glUniform1iARB
+#define glad_glUniform1iv rl_glad_glUniform1iv
+#define glad_glUniform1ivARB rl_glad_glUniform1ivARB
+#define glad_glUniform1ui rl_glad_glUniform1ui
+#define glad_glUniform1ui64ARB rl_glad_glUniform1ui64ARB
+#define glad_glUniform1ui64vARB rl_glad_glUniform1ui64vARB
+#define glad_glUniform1uiv rl_glad_glUniform1uiv
+#define glad_glUniform2d rl_glad_glUniform2d
+#define glad_glUniform2dv rl_glad_glUniform2dv
+#define glad_glUniform2f rl_glad_glUniform2f
+#define glad_glUniform2fARB rl_glad_glUniform2fARB
+#define glad_glUniform2fv rl_glad_glUniform2fv
+#define glad_glUniform2fvARB rl_glad_glUniform2fvARB
+#define glad_glUniform2i rl_glad_glUniform2i
+#define glad_glUniform2i64ARB rl_glad_glUniform2i64ARB
+#define glad_glUniform2i64vARB rl_glad_glUniform2i64vARB
+#define glad_glUniform2iARB rl_glad_glUniform2iARB
+#define glad_glUniform2iv rl_glad_glUniform2iv
+#define glad_glUniform2ivARB rl_glad_glUniform2ivARB
+#define glad_glUniform2ui rl_glad_glUniform2ui
+#define glad_glUniform2ui64ARB rl_glad_glUniform2ui64ARB
+#define glad_glUniform2ui64vARB rl_glad_glUniform2ui64vARB
+#define glad_glUniform2uiv rl_glad_glUniform2uiv
+#define glad_glUniform3d rl_glad_glUniform3d
+#define glad_glUniform3dv rl_glad_glUniform3dv
+#define glad_glUniform3f rl_glad_glUniform3f
+#define glad_glUniform3fARB rl_glad_glUniform3fARB
+#define glad_glUniform3fv rl_glad_glUniform3fv
+#define glad_glUniform3fvARB rl_glad_glUniform3fvARB
+#define glad_glUniform3i rl_glad_glUniform3i
+#define glad_glUniform3i64ARB rl_glad_glUniform3i64ARB
+#define glad_glUniform3i64vARB rl_glad_glUniform3i64vARB
+#define glad_glUniform3iARB rl_glad_glUniform3iARB
+#define glad_glUniform3iv rl_glad_glUniform3iv
+#define glad_glUniform3ivARB rl_glad_glUniform3ivARB
+#define glad_glUniform3ui rl_glad_glUniform3ui
+#define glad_glUniform3ui64ARB rl_glad_glUniform3ui64ARB
+#define glad_glUniform3ui64vARB rl_glad_glUniform3ui64vARB
+#define glad_glUniform3uiv rl_glad_glUniform3uiv
+#define glad_glUniform4d rl_glad_glUniform4d
+#define glad_glUniform4dv rl_glad_glUniform4dv
+#define glad_glUniform4f rl_glad_glUniform4f
+#define glad_glUniform4fARB rl_glad_glUniform4fARB
+#define glad_glUniform4fv rl_glad_glUniform4fv
+#define glad_glUniform4fvARB rl_glad_glUniform4fvARB
+#define glad_glUniform4i rl_glad_glUniform4i
+#define glad_glUniform4i64ARB rl_glad_glUniform4i64ARB
+#define glad_glUniform4i64vARB rl_glad_glUniform4i64vARB
+#define glad_glUniform4iARB rl_glad_glUniform4iARB
+#define glad_glUniform4iv rl_glad_glUniform4iv
+#define glad_glUniform4ivARB rl_glad_glUniform4ivARB
+#define glad_glUniform4ui rl_glad_glUniform4ui
+#define glad_glUniform4ui64ARB rl_glad_glUniform4ui64ARB
+#define glad_glUniform4ui64vARB rl_glad_glUniform4ui64vARB
+#define glad_glUniform4uiv rl_glad_glUniform4uiv
+#define glad_glUniformBlockBinding rl_glad_glUniformBlockBinding
+#define glad_glUniformMatrix2dv rl_glad_glUniformMatrix2dv
+#define glad_glUniformMatrix2fv rl_glad_glUniformMatrix2fv
+#define glad_glUniformMatrix2fvARB rl_glad_glUniformMatrix2fvARB
+#define glad_glUniformMatrix2x3dv rl_glad_glUniformMatrix2x3dv
+#define glad_glUniformMatrix2x3fv rl_glad_glUniformMatrix2x3fv
+#define glad_glUniformMatrix2x4dv rl_glad_glUniformMatrix2x4dv
+#define glad_glUniformMatrix2x4fv rl_glad_glUniformMatrix2x4fv
+#define glad_glUniformMatrix3dv rl_glad_glUniformMatrix3dv
+#define glad_glUniformMatrix3fv rl_glad_glUniformMatrix3fv
+#define glad_glUniformMatrix3fvARB rl_glad_glUniformMatrix3fvARB
+#define glad_glUniformMatrix3x2dv rl_glad_glUniformMatrix3x2dv
+#define glad_glUniformMatrix3x2fv rl_glad_glUniformMatrix3x2fv
+#define glad_glUniformMatrix3x4dv rl_glad_glUniformMatrix3x4dv
+#define glad_glUniformMatrix3x4fv rl_glad_glUniformMatrix3x4fv
+#define glad_glUniformMatrix4dv rl_glad_glUniformMatrix4dv
+#define glad_glUniformMatrix4fv rl_glad_glUniformMatrix4fv
+#define glad_glUniformMatrix4fvARB rl_glad_glUniformMatrix4fvARB
+#define glad_glUniformMatrix4x2dv rl_glad_glUniformMatrix4x2dv
+#define glad_glUniformMatrix4x2fv rl_glad_glUniformMatrix4x2fv
+#define glad_glUniformMatrix4x3dv rl_glad_glUniformMatrix4x3dv
+#define glad_glUniformMatrix4x3fv rl_glad_glUniformMatrix4x3fv
+#define glad_glUniformSubroutinesuiv rl_glad_glUniformSubroutinesuiv
+#define glad_glUnmapBuffer rl_glad_glUnmapBuffer
+#define glad_glUnmapBufferARB rl_glad_glUnmapBufferARB
+#define glad_glUnmapNamedBuffer rl_glad_glUnmapNamedBuffer
+#define glad_glUseProgram rl_glad_glUseProgram
+#define glad_glUseProgramObjectARB rl_glad_glUseProgramObjectARB
+#define glad_glUseProgramStages rl_glad_glUseProgramStages
+#define glad_glValidateProgram rl_glad_glValidateProgram
+#define glad_glValidateProgramARB rl_glad_glValidateProgramARB
+#define glad_glValidateProgramPipeline rl_glad_glValidateProgramPipeline
+#define glad_glVertex2xOES rl_glad_glVertex2xOES
+#define glad_glVertex2xvOES rl_glad_glVertex2xvOES
+#define glad_glVertex3xOES rl_glad_glVertex3xOES
+#define glad_glVertex3xvOES rl_glad_glVertex3xvOES
+#define glad_glVertex4xOES rl_glad_glVertex4xOES
+#define glad_glVertex4xvOES rl_glad_glVertex4xvOES
+#define glad_glVertexArrayAttribBinding rl_glad_glVertexArrayAttribBinding
+#define glad_glVertexArrayAttribFormat rl_glad_glVertexArrayAttribFormat
+#define glad_glVertexArrayAttribIFormat rl_glad_glVertexArrayAttribIFormat
+#define glad_glVertexArrayAttribLFormat rl_glad_glVertexArrayAttribLFormat
+#define glad_glVertexArrayBindingDivisor rl_glad_glVertexArrayBindingDivisor
+#define glad_glVertexArrayElementBuffer rl_glad_glVertexArrayElementBuffer
+#define glad_glVertexArrayVertexBuffer rl_glad_glVertexArrayVertexBuffer
+#define glad_glVertexArrayVertexBuffers rl_glad_glVertexArrayVertexBuffers
+#define glad_glVertexAttrib1d rl_glad_glVertexAttrib1d
+#define glad_glVertexAttrib1dARB rl_glad_glVertexAttrib1dARB
+#define glad_glVertexAttrib1dv rl_glad_glVertexAttrib1dv
+#define glad_glVertexAttrib1dvARB rl_glad_glVertexAttrib1dvARB
+#define glad_glVertexAttrib1f rl_glad_glVertexAttrib1f
+#define glad_glVertexAttrib1fARB rl_glad_glVertexAttrib1fARB
+#define glad_glVertexAttrib1fv rl_glad_glVertexAttrib1fv
+#define glad_glVertexAttrib1fvARB rl_glad_glVertexAttrib1fvARB
+#define glad_glVertexAttrib1s rl_glad_glVertexAttrib1s
+#define glad_glVertexAttrib1sARB rl_glad_glVertexAttrib1sARB
+#define glad_glVertexAttrib1sv rl_glad_glVertexAttrib1sv
+#define glad_glVertexAttrib1svARB rl_glad_glVertexAttrib1svARB
+#define glad_glVertexAttrib2d rl_glad_glVertexAttrib2d
+#define glad_glVertexAttrib2dARB rl_glad_glVertexAttrib2dARB
+#define glad_glVertexAttrib2dv rl_glad_glVertexAttrib2dv
+#define glad_glVertexAttrib2dvARB rl_glad_glVertexAttrib2dvARB
+#define glad_glVertexAttrib2f rl_glad_glVertexAttrib2f
+#define glad_glVertexAttrib2fARB rl_glad_glVertexAttrib2fARB
+#define glad_glVertexAttrib2fv rl_glad_glVertexAttrib2fv
+#define glad_glVertexAttrib2fvARB rl_glad_glVertexAttrib2fvARB
+#define glad_glVertexAttrib2s rl_glad_glVertexAttrib2s
+#define glad_glVertexAttrib2sARB rl_glad_glVertexAttrib2sARB
+#define glad_glVertexAttrib2sv rl_glad_glVertexAttrib2sv
+#define glad_glVertexAttrib2svARB rl_glad_glVertexAttrib2svARB
+#define glad_glVertexAttrib3d rl_glad_glVertexAttrib3d
+#define glad_glVertexAttrib3dARB rl_glad_glVertexAttrib3dARB
+#define glad_glVertexAttrib3dv rl_glad_glVertexAttrib3dv
+#define glad_glVertexAttrib3dvARB rl_glad_glVertexAttrib3dvARB
+#define glad_glVertexAttrib3f rl_glad_glVertexAttrib3f
+#define glad_glVertexAttrib3fARB rl_glad_glVertexAttrib3fARB
+#define glad_glVertexAttrib3fv rl_glad_glVertexAttrib3fv
+#define glad_glVertexAttrib3fvARB rl_glad_glVertexAttrib3fvARB
+#define glad_glVertexAttrib3s rl_glad_glVertexAttrib3s
+#define glad_glVertexAttrib3sARB rl_glad_glVertexAttrib3sARB
+#define glad_glVertexAttrib3sv rl_glad_glVertexAttrib3sv
+#define glad_glVertexAttrib3svARB rl_glad_glVertexAttrib3svARB
+#define glad_glVertexAttrib4Nbv rl_glad_glVertexAttrib4Nbv
+#define glad_glVertexAttrib4NbvARB rl_glad_glVertexAttrib4NbvARB
+#define glad_glVertexAttrib4Niv rl_glad_glVertexAttrib4Niv
+#define glad_glVertexAttrib4NivARB rl_glad_glVertexAttrib4NivARB
+#define glad_glVertexAttrib4Nsv rl_glad_glVertexAttrib4Nsv
+#define glad_glVertexAttrib4NsvARB rl_glad_glVertexAttrib4NsvARB
+#define glad_glVertexAttrib4Nub rl_glad_glVertexAttrib4Nub
+#define glad_glVertexAttrib4NubARB rl_glad_glVertexAttrib4NubARB
+#define glad_glVertexAttrib4Nubv rl_glad_glVertexAttrib4Nubv
+#define glad_glVertexAttrib4NubvARB rl_glad_glVertexAttrib4NubvARB
+#define glad_glVertexAttrib4Nuiv rl_glad_glVertexAttrib4Nuiv
+#define glad_glVertexAttrib4NuivARB rl_glad_glVertexAttrib4NuivARB
+#define glad_glVertexAttrib4Nusv rl_glad_glVertexAttrib4Nusv
+#define glad_glVertexAttrib4NusvARB rl_glad_glVertexAttrib4NusvARB
+#define glad_glVertexAttrib4bv rl_glad_glVertexAttrib4bv
+#define glad_glVertexAttrib4bvARB rl_glad_glVertexAttrib4bvARB
+#define glad_glVertexAttrib4d rl_glad_glVertexAttrib4d
+#define glad_glVertexAttrib4dARB rl_glad_glVertexAttrib4dARB
+#define glad_glVertexAttrib4dv rl_glad_glVertexAttrib4dv
+#define glad_glVertexAttrib4dvARB rl_glad_glVertexAttrib4dvARB
+#define glad_glVertexAttrib4f rl_glad_glVertexAttrib4f
+#define glad_glVertexAttrib4fARB rl_glad_glVertexAttrib4fARB
+#define glad_glVertexAttrib4fv rl_glad_glVertexAttrib4fv
+#define glad_glVertexAttrib4fvARB rl_glad_glVertexAttrib4fvARB
+#define glad_glVertexAttrib4iv rl_glad_glVertexAttrib4iv
+#define glad_glVertexAttrib4ivARB rl_glad_glVertexAttrib4ivARB
+#define glad_glVertexAttrib4s rl_glad_glVertexAttrib4s
+#define glad_glVertexAttrib4sARB rl_glad_glVertexAttrib4sARB
+#define glad_glVertexAttrib4sv rl_glad_glVertexAttrib4sv
+#define glad_glVertexAttrib4svARB rl_glad_glVertexAttrib4svARB
+#define glad_glVertexAttrib4ubv rl_glad_glVertexAttrib4ubv
+#define glad_glVertexAttrib4ubvARB rl_glad_glVertexAttrib4ubvARB
+#define glad_glVertexAttrib4uiv rl_glad_glVertexAttrib4uiv
+#define glad_glVertexAttrib4uivARB rl_glad_glVertexAttrib4uivARB
+#define glad_glVertexAttrib4usv rl_glad_glVertexAttrib4usv
+#define glad_glVertexAttrib4usvARB rl_glad_glVertexAttrib4usvARB
+#define glad_glVertexAttribBinding rl_glad_glVertexAttribBinding
+#define glad_glVertexAttribDivisor rl_glad_glVertexAttribDivisor
+#define glad_glVertexAttribDivisorARB rl_glad_glVertexAttribDivisorARB
+#define glad_glVertexAttribFormat rl_glad_glVertexAttribFormat
+#define glad_glVertexAttribI1i rl_glad_glVertexAttribI1i
+#define glad_glVertexAttribI1iv rl_glad_glVertexAttribI1iv
+#define glad_glVertexAttribI1ui rl_glad_glVertexAttribI1ui
+#define glad_glVertexAttribI1uiv rl_glad_glVertexAttribI1uiv
+#define glad_glVertexAttribI2i rl_glad_glVertexAttribI2i
+#define glad_glVertexAttribI2iv rl_glad_glVertexAttribI2iv
+#define glad_glVertexAttribI2ui rl_glad_glVertexAttribI2ui
+#define glad_glVertexAttribI2uiv rl_glad_glVertexAttribI2uiv
+#define glad_glVertexAttribI3i rl_glad_glVertexAttribI3i
+#define glad_glVertexAttribI3iv rl_glad_glVertexAttribI3iv
+#define glad_glVertexAttribI3ui rl_glad_glVertexAttribI3ui
+#define glad_glVertexAttribI3uiv rl_glad_glVertexAttribI3uiv
+#define glad_glVertexAttribI4bv rl_glad_glVertexAttribI4bv
+#define glad_glVertexAttribI4i rl_glad_glVertexAttribI4i
+#define glad_glVertexAttribI4iv rl_glad_glVertexAttribI4iv
+#define glad_glVertexAttribI4sv rl_glad_glVertexAttribI4sv
+#define glad_glVertexAttribI4ubv rl_glad_glVertexAttribI4ubv
+#define glad_glVertexAttribI4ui rl_glad_glVertexAttribI4ui
+#define glad_glVertexAttribI4uiv rl_glad_glVertexAttribI4uiv
+#define glad_glVertexAttribI4usv rl_glad_glVertexAttribI4usv
+#define glad_glVertexAttribIFormat rl_glad_glVertexAttribIFormat
+#define glad_glVertexAttribIPointer rl_glad_glVertexAttribIPointer
+#define glad_glVertexAttribL1d rl_glad_glVertexAttribL1d
+#define glad_glVertexAttribL1dv rl_glad_glVertexAttribL1dv
+#define glad_glVertexAttribL2d rl_glad_glVertexAttribL2d
+#define glad_glVertexAttribL2dv rl_glad_glVertexAttribL2dv
+#define glad_glVertexAttribL3d rl_glad_glVertexAttribL3d
+#define glad_glVertexAttribL3dv rl_glad_glVertexAttribL3dv
+#define glad_glVertexAttribL4d rl_glad_glVertexAttribL4d
+#define glad_glVertexAttribL4dv rl_glad_glVertexAttribL4dv
+#define glad_glVertexAttribLFormat rl_glad_glVertexAttribLFormat
+#define glad_glVertexAttribLPointer rl_glad_glVertexAttribLPointer
+#define glad_glVertexAttribP1ui rl_glad_glVertexAttribP1ui
+#define glad_glVertexAttribP1uiv rl_glad_glVertexAttribP1uiv
+#define glad_glVertexAttribP2ui rl_glad_glVertexAttribP2ui
+#define glad_glVertexAttribP2uiv rl_glad_glVertexAttribP2uiv
+#define glad_glVertexAttribP3ui rl_glad_glVertexAttribP3ui
+#define glad_glVertexAttribP3uiv rl_glad_glVertexAttribP3uiv
+#define glad_glVertexAttribP4ui rl_glad_glVertexAttribP4ui
+#define glad_glVertexAttribP4uiv rl_glad_glVertexAttribP4uiv
+#define glad_glVertexAttribPointer rl_glad_glVertexAttribPointer
+#define glad_glVertexAttribPointerARB rl_glad_glVertexAttribPointerARB
+#define glad_glVertexBindingDivisor rl_glad_glVertexBindingDivisor
+#define glad_glViewport rl_glad_glViewport
+#define glad_glViewportArrayv rl_glad_glViewportArrayv
+#define glad_glViewportIndexedf rl_glad_glViewportIndexedf
+#define glad_glViewportIndexedfv rl_glad_glViewportIndexedfv
+#define glad_glWaitSync rl_glad_glWaitSync
+]==],
+            ["mcpp_generated/private/rl_cgltf_rename.h"] =
+[==[
+/* The global names of raylib's cgltf and cgltf_write (37 names), prefixed with rl_. */
+#define cgltf_accessor_index rl_cgltf_accessor_index
+#define cgltf_accessor_read_float rl_cgltf_accessor_read_float
+#define cgltf_accessor_read_index rl_cgltf_accessor_read_index
+#define cgltf_accessor_read_uint rl_cgltf_accessor_read_uint
+#define cgltf_accessor_unpack_floats rl_cgltf_accessor_unpack_floats
+#define cgltf_accessor_unpack_indices rl_cgltf_accessor_unpack_indices
+#define cgltf_animation_channel_index rl_cgltf_animation_channel_index
+#define cgltf_animation_index rl_cgltf_animation_index
+#define cgltf_animation_sampler_index rl_cgltf_animation_sampler_index
+#define cgltf_buffer_index rl_cgltf_buffer_index
+#define cgltf_buffer_view_data rl_cgltf_buffer_view_data
+#define cgltf_buffer_view_index rl_cgltf_buffer_view_index
+#define cgltf_calc_size rl_cgltf_calc_size
+#define cgltf_camera_index rl_cgltf_camera_index
+#define cgltf_component_size rl_cgltf_component_size
+#define cgltf_copy_extras_json rl_cgltf_copy_extras_json
+#define cgltf_decode_string rl_cgltf_decode_string
+#define cgltf_decode_uri rl_cgltf_decode_uri
+#define cgltf_find_accessor rl_cgltf_find_accessor
+#define cgltf_free rl_cgltf_free
+#define cgltf_image_index rl_cgltf_image_index
+#define cgltf_light_index rl_cgltf_light_index
+#define cgltf_load_buffer_base64 rl_cgltf_load_buffer_base64
+#define cgltf_load_buffers rl_cgltf_load_buffers
+#define cgltf_material_index rl_cgltf_material_index
+#define cgltf_mesh_index rl_cgltf_mesh_index
+#define cgltf_node_index rl_cgltf_node_index
+#define cgltf_node_transform_local rl_cgltf_node_transform_local
+#define cgltf_node_transform_world rl_cgltf_node_transform_world
+#define cgltf_num_components rl_cgltf_num_components
+#define cgltf_parse rl_cgltf_parse
+#define cgltf_parse_file rl_cgltf_parse_file
+#define cgltf_sampler_index rl_cgltf_sampler_index
+#define cgltf_scene_index rl_cgltf_scene_index
+#define cgltf_skin_index rl_cgltf_skin_index
+#define cgltf_texture_index rl_cgltf_texture_index
+#define cgltf_validate rl_cgltf_validate
+]==],
+            ["mcpp_generated/private/rl_rmodels.c"] =
+[==[
+/* rmodels.c with raylib's cgltf, which is newer than compat.cgltf (its release callback takes the
+   size), under raylib's own names. */
+#include "rl_cgltf_rename.h"
+#include "rmodels.c"
+]==],
+            ["mcpp_generated/private/rl_rcore.c"] =
+[==[
+/* rcore.c, which holds rlgl and its OpenGL loader, with the loader's names made raylib's own. */
+#include "rl_glad_rename.h"
+#include "rcore.c"
+]==],
+            ["mcpp_generated/public/raylib.h"] = '#include "../../raylib-6.2/src/raylib.h"\n',
+            ["mcpp_generated/public/raymath.h"] = '#include "../../raylib-6.2/src/raymath.h"\n',
+            ["mcpp_generated/public/rlgl.h"] = '#include "../../raylib-6.2/src/rlgl.h"\n',
+            ["mcpp_generated/public/rcamera.h"] = '#include "../../raylib-6.2/src/rcamera.h"\n',
+            ["mcpp_generated/public/rgestures.h"] = '#include "../../raylib-6.2/src/rgestures.h"\n',
+        },
+        -- private_include_dirs names the entries of include_dirs that stop at this package's boundary.
+        include_dirs         = { "mcpp_generated/public", "mcpp_generated/private", "*/src" },
+        private_include_dirs = { "mcpp_generated/private", "*/src" },
+        sources       = {
+            "mcpp_generated/private/rl_rcore.c",
+            "*/src/raudio.c",
+            "mcpp_generated/private/rl_rmodels.c",
+            "*/src/rshapes.c",
+            "*/src/rtext.c",
+            "*/src/rtextures.c",
+        },
+        cflags        = { "-fno-strict-aliasing", "-DPLATFORM_DESKTOP_GLFW", "-DGRAPHICS_API_OPENGL_33" },
+        targets       = { raylib = { kind = "lib" } },
+        deps          = {
+            ["compat.dr_libs"]   = "2026.03.03",
+            ["compat.glfw"]      = "^3.4",
+            ["compat.miniaudio"] = "^0.11.25",
+            ["compat.qoi"]       = "2026.9.27",
+            ["compat.stb"]       = "2026.12.11",
+        },
+
+        linux = {
+            cflags  = { "-D_GNU_SOURCE" },
+            ldflags = { "-lm", "-lpthread", "-ldl", "-lrt" },
+        },
+
+        macosx = {
+            ldflags = { "-framework", "OpenGL", "-framework", "Cocoa", "-framework", "IOKit",
+                        "-framework", "CoreVideo", "-framework", "CoreGraphics" },
+        },
+
+        windows = {
+            cflags  = { "-D_CRT_SECURE_NO_WARNINGS" },
+            runtime = { libraries = { "gdi32", "winmm", "shell32", "user32" } },
+        },
+
+        target_cfg = {
+            ['cfg(compiler = "msvc")'] = { cflags = { "/std:c17" } },
+        },
+    },
+}

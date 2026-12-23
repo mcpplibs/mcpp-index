@@ -13,9 +13,12 @@ package = {
     xpm = {
         linux = {
             ["2025.1"] = {
-                revision = 1,
+                -- 2: GLOBAL is a copy of the upstream archive on xlings-res (downloads from
+                -- xorg.freedesktop.org stall on CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/proto/xorgproto-2025.1.tar.gz
+                revision = 2,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/proto/xorgproto-2025.1.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/xorgproto/releases/download/2025.1-src/xorgproto-2025.1.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xorgproto/releases/download/2025.1/xorgproto-2025.1.tar.gz",
                 },
                 sha256 = "d6f89f65bafb8c9b735e0515882b8a1511e8e864dde5e9513e191629369f2256",
