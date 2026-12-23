@@ -1,9 +1,9 @@
+#ifdef __linux__
 #include <paddle_inference_api.h>
 #include <cstdio>
 #include <string>
 
 int main() {
-#ifdef __linux__
     std::string ver = paddle_infer::GetVersion();
     std::printf("Paddle Inference version: %s\n", ver.c_str());
     if (ver.find("3.3.1") == std::string::npos) {
@@ -18,7 +18,7 @@ int main() {
         return 1;
     }
     return 0;
-#else
-    return 0;
-#endif
 }
+#else
+int main() { return 0; }
+#endif
