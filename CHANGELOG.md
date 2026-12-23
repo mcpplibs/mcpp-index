@@ -17,6 +17,7 @@
 
 ### Added
 
+- **openkal-platform 0.33.11：openkal 0.27.3、openkal-image 0.9.0 与 openkal-musl 0.31.2。** 以 openkal 0.18 起各版本构建的镜像都能由其运行器运行；镜像写明它需要的 openkal 版本，运行器缺少所导入的名字时在镜像执行之前拒绝。平台的 `runner` 另陈述两个键：`package`（提供运行器的包，`xim:okrun`）与 `floor`（询问镜像所需最低版本的工具），mcpp 2026.12.23.1 的 `mcpp pack` 据此在包与索引条目中写出依赖；更早的 mcpp 指名这两个键并忽略它们。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 369c708b…，已读回）。openkal-org/openkal-platform#13。
 - **openkal-musl 0.31.2：镜像以 openkal-ld 0.9 加载其他镜像。** 其加载库的读取器认识"镜像需要的 openkal 版本"这一注记；此前的范围只接受 0.8，一个版本组无法同时含有它与 openkal-image 0.9.0。程序所见不变。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 914be52b…，已读回）。openkal-org/openkal-musl#4。
 - **openkal-image 0.9.0：一个版本的 okrun 能运行的镜像，其后的版本都能运行。** openkal 0.27 取代了 43 个名字，0.8 的运行器因此拒绝导入其中任一名字的镜像；它们重新绑定，各经适配转到后继，以 openkal 0.18 至 0.26 构建的镜像照常运行。镜像以注记（类型 6）写明它需要的 openkal 版本；缺少某个名字的运行器在镜像的任何代码运行之前拒绝，并给出所需版本与取得办法。`okrun --version [--format json]` 给出运行器的版本与台账版本。CN 是 mcpp-res/openkal-image 的同一字节（sha256 7fbdbe45…，已读回）。openkal-org/openkal-image#11。
 - **mcpplibs.tinyhttps 0.3.10：TLS 改用 Mbed TLS 3.6.8（范围 `^3.6.8`）。** 此前精确钉在 3.6.1；其后的 3.6.2 到 3.6.8 修复了 51 个已公布的漏洞。范围写法使一次构建可以同时含有它与 `compat.libgit2`（要求 `^3.6.8`），此前被拒绝为版本不可调和。调用者无须改动。CN 是 mcpp-res/tinyhttps 的同一字节（sha256 0c176c38…，已读回）。mcpplibs/tinyhttps#32。
