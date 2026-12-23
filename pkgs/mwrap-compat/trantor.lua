@@ -3,13 +3,13 @@
 -- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
 --
 -- Trantor, the non-blocking TCP reactor under Drogon, built as upstream's CMakeLists builds it: the static
--- library with the system resolver (no c-ares, no spdlog) and without a TLS provider: TLS would take
--- compat.openssl, which mcpp-index maintains and this repository does not carry.
+-- library with the system resolver (no c-ares, no spdlog). Without a feature it has no TLS provider; the feature
+-- `openssl` builds upstream's OpenSSL provider and hashes over compat.openssl.
 package = {
     spec = "1",
     namespace = "compat",
     name = "trantor",
-    description = "Trantor non-blocking TCP reactor (static, no TLS)",
+    description = "Trantor non-blocking TCP reactor (static; TLS with the openssl feature)",
     licenses = { "BSD-3-Clause" },
     repo = "https://github.com/an-tao/trantor",
     type = "package",
@@ -64,14 +64,23 @@ package = {
             "*/trantor/net/inner/poller/EpollPoller.cc",
             "*/trantor/net/inner/poller/KQueue.cc",
             "*/trantor/net/inner/poller/PollPoller.cc",
-            "*/trantor/utils/crypto/sha3.cc",
+            "mcpp_generated/trantor_hashes.cc",  -- sha3 and blake2, when OpenSSL's file does not bring them
             "*/trantor/utils/crypto/md5.cc",
             "*/trantor/utils/crypto/sha1.cc",
             "*/trantor/utils/crypto/sha256.cc",
-            "*/trantor/utils/crypto/blake2.cc",
             "*/trantor/net/inner/NormalResolver.cc",
         },
-        cxxflags = { "-DTRANTOR_TLS_PROVIDER=None" },
+        -- With OpenSSL the builtin md5, sha1 and sha256 stay in the list: their trantor_* names are then unused.
+        features = {
+            ["openssl"] = {
+                defines = { "USE_OPENSSL" },
+                sources = {
+                    "mcpp_generated/trantor_openssl_provider.cc",
+                    "*/trantor/utils/crypto/openssl.cc",
+                },
+                deps = { ["compat.openssl"] = "~3.5.9" },
+            },
+        },
         targets = { trantor = { kind = "lib" } },
         deps = {},
         linux = {
@@ -90,12 +99,29 @@ package = {
             },
             include_dirs = { "*/third_party/wepoll" },
             cxxflags = { "-DNOMINMAX", "-DWIN32_LEAN_AND_MEAN", "-D_CRT_SECURE_NO_WARNINGS" },
-            runtime = { libraries = { "ws2_32", "rpcrt4", "advapi32" } },
+            runtime = { libraries = { "ws2_32", "rpcrt4", "advapi32", "crypt32", "secur32" } },
         },
         target_cfg = {
             ['cfg(compiler = "msvc")'] = { cxxflags = { "/Zc:__cplusplus" } },
         },
         generated_files = {
+            -- Upstream's crypto/openssl.cc includes these two itself, so its CMakeLists compiles them only without TLS.
+            ["mcpp_generated/trantor_hashes.cc"] = [==[
+#ifndef USE_OPENSSL
+#include <trantor/utils/crypto/blake2.cc>
+#include <trantor/utils/crypto/sha3.cc>
+#endif
+]==],
+            -- Upstream's OpenSSLProvider.cc takes <wincrypt.h> from <windows.h>, which WIN32_LEAN_AND_MEAN (set below)
+            -- leaves out: this file includes it first.
+            ["mcpp_generated/trantor_openssl_provider.cc"] = [==[
+#ifdef _WIN32
+#include <winsock2.h>
+#include <windows.h>
+#include <wincrypt.h>
+#endif
+#include <trantor/net/inner/tlsprovider/OpenSSLProvider.cc>
+]==],
             ["mcpp_generated/include/trantor/exports.h"] = [==[
 #pragma once
 #define TRANTOR_EXPORT
@@ -107,6 +133,14 @@ package = {
 #endif
 #define TRANTOR_DEPRECATED_EXPORT TRANTOR_DEPRECATED
 #define TRANTOR_DEPRECATED_NO_EXPORT TRANTOR_DEPRECATED
+// What utils::tlsBackend() answers; upstream's CMakeLists passes it as a definition.
+#ifndef TRANTOR_TLS_PROVIDER
+#ifdef USE_OPENSSL
+#define TRANTOR_TLS_PROVIDER OpenSSL
+#else
+#define TRANTOR_TLS_PROVIDER None
+#endif
+#endif
 ]==],
         },
     },

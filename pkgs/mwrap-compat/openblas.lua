@@ -8,7 +8,7 @@
 --
 -- OpenBLAS builds through its own GNU Make system (getarch config generation +
 -- per-arch kernels), which does not fit mcpp's "list the .c files" model. The
--- xpkg install() hook runs that Make build (build-dep `xim:make`) and lays the
+-- xpkg install() hook runs that Make build (build-dep `xim:make` on Linux) and lays the
 -- lib + headers under the install dir. Built BLAS-ONLY (NO_LAPACK — LAPACK
 -- needs Fortran) with TARGET=GENERIC (portable C kernels), static (NO_SHARED).
 --
@@ -53,8 +53,8 @@ package = {
                 sha256 = "6761af1d9f5d353ab4f0b7497be2643313b36c8f31caec0144bfef198e71e6ab",
             },
         },
+        -- macOS uses the host's make (Command Line Tools): xim:make has no macOS build.
         macosx = {
-            deps = { "xim:make@latest" },
             ["0.3.33"] = {
                 url = {
                     GLOBAL = "https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.33/OpenBLAS-0.3.33.tar.gz",
@@ -154,8 +154,8 @@ local function _install_impl()
 
     -- BLAS-only, portable C kernels, static, single-threaded — no Fortran/LAPACK
     -- (those need a Fortran compiler). CC is pinned to gcc for a stable C ABI
-    -- with the consumer's toolchain. The Make build-dep (`xim:make`) provides a
-    -- musl-static GNU Make; fall back to PATH `make` if unresolved.
+    -- with the consumer's toolchain. On Linux the build-dep `xim:make` provides a
+    -- musl-static GNU Make; macOS, and an unresolved build-dep, use PATH `make`.
     local make  = resolve_make()
     local jobs  = (os.default_njob and os.default_njob()) or 4
     local flags = "TARGET=GENERIC NO_FORTRAN=1 NO_LAPACK=1 NO_SHARED=1 "
@@ -186,8 +186,10 @@ local function _install_impl()
             if os.isfile(c) then picked = c; break end
         end
         if not picked then
+            -- The end of the log goes into the message: on a CI runner the file is gone with the job.
+            local text = os.isfile(logf) and io.readfile(logf) or ""
             log.error("compat.openblas: build produced no libopenblas archive "
-                   .. "(see %s)", logf)
+                   .. "(see %s)\n%s", logf, text:sub(-4000))
             return false
         end
         os.cp(picked, target_a)
