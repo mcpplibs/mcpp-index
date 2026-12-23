@@ -15,9 +15,13 @@ package = {
     xpm = {
         linux = {
             ["1.3.1"] = {
-                url = "https://github.com/oatpp/oatpp/archive/refs/tags/1.3.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/oatpp/oatpp/archive/refs/tags/1.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/oatpp/releases/download/1.3.1/oatpp-1.3.1.tar.gz",
+                },
                 sha256 = "9dd31f005ab0b3e8895a478d750d7dbce99e42750a147a3c42a9daecbddedd64",
-                revision = 1,
+                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 2,
             },
         },
         macosx = { ref = "linux" },

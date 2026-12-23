@@ -59,8 +59,13 @@ package = {
         -- gitcode release exists — sha256 stays the same.
         linux = {
             ["12.0.1"] = {
-                url    = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.0.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v12.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/websocket/releases/download/12.0.1/websocket-12.0.1.tar.gz",
+                },
                 sha256 = "d23bdc91dbfe2b9ae13c322d539392d7a6b8b506560f41c90e227fa0f86a2405",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["12.1.0"] = {
                 url = {

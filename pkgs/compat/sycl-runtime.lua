@@ -109,24 +109,44 @@ package = {
             -- sycl-runtime -> opencl -> opencl-runtime, and every link needs
             -- its own key or the farm at the end never arrives.
             ["2026.09.11"] = {
-                url    = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                    CN = "https://gitcode.com/mcpp-res/sycl-runtime/releases/download/2026.09.11/sycl-runtime-2026.09.11.txt",
+                },
                 sha256 = "410f3a23b4bbacbd246310d8c014a20af18cfc8c0d740ddf0f673ea20894da9c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.09.10"] = {
-                url    = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                    CN = "https://gitcode.com/mcpp-res/sycl-runtime/releases/download/2026.09.10/sycl-runtime-2026.09.10.txt",
+                },
                 sha256 = "410f3a23b4bbacbd246310d8c014a20af18cfc8c0d740ddf0f673ea20894da9c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.09.07"] = {
-                url    = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                    CN = "https://gitcode.com/mcpp-res/sycl-runtime/releases/download/2026.09.07/sycl-runtime-2026.09.07.txt",
+                },
                 sha256 = "410f3a23b4bbacbd246310d8c014a20af18cfc8c0d740ddf0f673ea20894da9c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.09.06"] = {
                 -- Nothing downloaded matters: the content is the set of
                 -- symlinks install() creates. A stable, tiny anchor keeps the
                 -- xpm entry well-formed, the same trick compat.cuda-runtime
                 -- and compat.vulkan-runtime use.
-                url    = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/intel/llvm/v7.1.0/sycl/LICENSE.TXT",
+                    CN = "https://gitcode.com/mcpp-res/sycl-runtime/releases/download/2026.09.06/sycl-runtime-2026.09.06.txt",
+                },
                 sha256 = "410f3a23b4bbacbd246310d8c014a20af18cfc8c0d740ddf0f673ea20894da9c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["latest"] = { ref = "2026.09.11" },
         },

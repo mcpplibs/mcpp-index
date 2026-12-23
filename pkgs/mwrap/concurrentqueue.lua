@@ -31,8 +31,13 @@ package = {
                 revision = 1,
             },
             ["1.0.5"] = {
-                url = "https://github.com/mcpplibs/concurrentqueue-m/releases/download/mwrap-1.0.5/concurrentqueue-m-1.0.5.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/concurrentqueue-m/releases/download/mwrap-1.0.5/concurrentqueue-m-1.0.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-concurrentqueue/releases/download/1.0.5/mwrap-concurrentqueue-1.0.5.tar.gz",
+                },
                 sha256 = "896e0adb535d74633bed4cd10cfe161bc6b45ff9b386faf141ab808f196050d1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

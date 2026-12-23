@@ -31,8 +31,13 @@ package = {
                 revision = 1,
             },
             ["0.23.1"] = {
-                url = "https://github.com/mcpplibs/accesskit-m/releases/download/mwrap-0.23.1/accesskit-m-0.23.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/accesskit-m/releases/download/mwrap-0.23.1/accesskit-m-0.23.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-accesskit/releases/download/0.23.1/mwrap-accesskit-0.23.1.tar.gz",
+                },
                 sha256 = "799928a7914f3eef7808f358f6bd14c8b18b141e0cd4f34eff99ea8b282fe893",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

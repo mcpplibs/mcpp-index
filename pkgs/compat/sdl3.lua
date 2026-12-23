@@ -182,14 +182,18 @@ package = {
             -- { GLOBAL, CN } once uploaded — sha256 does not move, the mirror
             -- re-hosts this archive byte-identically.
             ["3.4.18"] = {
-                url    = "https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.18.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.18.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/sdl3/releases/download/3.4.18/sdl3-3.4.18.tar.gz",
+                },
                 sha256 = "c4b08b950bd29d83caae0ab8d884298d27046a9d30700fb42841c50992665c90",
                 -- 1: the switches no-render and no-hidapi, read at the top of
                 -- the generated SDL_build_config.h (installed copies take them).
                 -- 2: the switch no-render-accelerated, beside them.
                 -- 3: posix_spawn_file_actions_addchdir by its _np name alone,
                 --    so a system C library older than glibc 2.40 builds it.
-                revision = 3,
+                -- 4: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 4,
                 floor    = 3,
             },
             ["3.4.20"] = {

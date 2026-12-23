@@ -25,7 +25,15 @@ package = {
     },
 
     xpm = {
-        linux   = { ["0.1.0"] = { url = "https://github.com/Sukanle/HALO/archive/refs/tags/v0.1.0.tar.gz", sha256 = "56ed4b3e7d979ef6733bdfe9d2176a6b78d18ca8724b1afba70cad4826e9890e" } },
+        linux   = { ["0.1.0"] = {
+            url = {
+                GLOBAL = "https://github.com/Sukanle/HALO/archive/refs/tags/v0.1.0.tar.gz",
+                CN = "https://gitcode.com/mcpp-res/halo/releases/download/0.1.0/halo-0.1.0.tar.gz",
+            },
+            sha256 = "56ed4b3e7d979ef6733bdfe9d2176a6b78d18ca8724b1afba70cad4826e9890e",
+            -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+            revision = 1,
+        } },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
     },

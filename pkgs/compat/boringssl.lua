@@ -28,8 +28,13 @@ package = {
     xpm = {
         linux = {
             ["0.20261105.0"] = {
-                url    = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/google/boringssl/archive/refs/tags/0.20261105.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/boringssl/releases/download/0.20261105.0/boringssl-0.20261105.0.tar.gz",
+                },
                 sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

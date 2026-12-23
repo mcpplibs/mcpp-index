@@ -32,8 +32,13 @@ package = {
         -- No mcpp-res credentials: the GLOBAL URL as a plain string until a byte-identical CN asset exists.
         linux = {
             ["0.72.0"] = {
-                url    = "https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.72.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.72.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/httplib/releases/download/0.72.0/httplib-0.72.0.tar.gz",
+                },
                 sha256 = "9de44ef21c61ed0ab09d2f3d3ee31fb3d51b7c2926c6da4623f409df8ba2f510",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

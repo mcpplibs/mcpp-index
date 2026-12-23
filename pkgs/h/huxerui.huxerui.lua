@@ -157,8 +157,13 @@ package = {
                 sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
             },
             ["0.4.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.4.0/huxerui-0.4.0.tar.gz",
+                },
                 sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.5.5"] = {
                 url = {
@@ -170,16 +175,31 @@ package = {
                 revision = 1,
             },
             ["0.7.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.7.0/huxerui-0.7.0.tar.gz",
+                },
                 sha256 = "0497e60aff5f6f2f323732c76da7d58f1d6a322b5f436e7bb2c4ecfd9323b309",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.7.1"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.7.1/huxerui-0.7.1.tar.gz",
+                },
                 sha256 = "675cdc082f8944a0b87e1414593df0cf0120a3c77fdc267267df514fe3020699",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.8.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.8.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.8.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.8.0/huxerui-0.8.0.tar.gz",
+                },
                 sha256 = "050f367fa52955b1143b61318893fbe7869a381cb169b6fdf733e292161089b5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux", deps = {} },

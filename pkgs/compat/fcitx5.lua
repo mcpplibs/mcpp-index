@@ -17,8 +17,13 @@ package = {
     xpm = {
         linux = {
             ["5.1.12"] = {
-                url    = "https://github.com/fcitx/fcitx5/archive/refs/tags/5.1.12.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/fcitx/fcitx5/archive/refs/tags/5.1.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/fcitx5/releases/download/5.1.12/fcitx5-5.1.12.tar.gz",
+                },
                 sha256 = "04fabc12cb8702f06aeb1399f30d41dd9c17a997ccac9a53352ba21a8aef16e7",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

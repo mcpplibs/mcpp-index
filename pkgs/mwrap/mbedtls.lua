@@ -24,8 +24,13 @@ package = {
     xpm = {
         linux = {
             ["3.6.8"] = {
-                url = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8/mbedtls-m-3.6.8.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/mbedtls-m/releases/download/mwrap-3.6.8/mbedtls-m-3.6.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-mbedtls/releases/download/3.6.8/mwrap-mbedtls-3.6.8.tar.gz",
+                },
                 sha256 = "91a2ecb55857499426bc764a3b7c1a1f2f94d3f8051e962cb4ff1db99f2c1584",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.6.8.1"] = {
                 url = {

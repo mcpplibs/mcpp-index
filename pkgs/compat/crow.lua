@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["1.3.5"] = {
-                url    = "https://github.com/CrowCpp/Crow/archive/refs/tags/v1.3.5.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/CrowCpp/Crow/archive/refs/tags/v1.3.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/crow/releases/download/1.3.5/crow-1.3.5.tar.gz",
+                },
                 sha256 = "4783bb3522b1de2e6300efd337ac2e234fa8f7fe9853131ee53ee47bf90cf03f",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

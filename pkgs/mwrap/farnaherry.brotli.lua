@@ -22,10 +22,14 @@ package = {
     xpm = {
         linux = {
             ["1.2.1"] = {
-                url      = "https://github.com/FarnaHerry/brotli-m/releases/download/mwrap-1.2.1/brotli-m-1.2.1.tar.gz",
+                url      = {
+                    GLOBAL = "https://github.com/FarnaHerry/brotli-m/releases/download/mwrap-1.2.1/brotli-m-1.2.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/farnaherry-brotli/releases/download/1.2.1/farnaherry-brotli-1.2.1.tar.gz",
+                },
                 sha256   = "747c48e466902ef2b2996a20794fd6e99225d01ab5ac048af4ac73fa9a3ec18b",
                 -- 1: convergence-window identity alignment to farnaherry.mwrap.brotli (#964).
-                revision = 1,
+                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 2,
             },
         },
         macosx = { ref = "linux" },
