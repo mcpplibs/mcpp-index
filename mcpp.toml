@@ -352,6 +352,7 @@ members = [
     "tests/members/msdfgen",
     "tests/members/gtl",
     "tests/members/etl",
+    "tests/members/fcitx5",
     "tests/members/galay",
     "tests/members/miniaudio",
     "tests/members/nanobind",

@@ -17,6 +17,7 @@
 
 ### Added
 
+- **`compat.fcitx5` 5.1.12。** Fcitx5 的 `Fcitx5Utils` 共享库，以及可选的 `config` 特性（`Fcitx5Config` 的非 DBus 源）。目前只提供 Linux。依赖 `compat.fmt` 12.2.1；安装时把 `log.cpp` 里已从 fmt 12 移除的 `fmt::localtime` 换成 `localtime_r`，并在 `eventloopinterface.h` 补上 `<time.h>`，使 `clockid_t` 在 libc++ 下可见。
 - **openkal-platform 0.33.12：openkal-musl 0.31.3。** 镜像在 Windows 上能打开 git 仓库；其余成员同 0.33.11。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 a5ca2ff5…，已读回）。openkal-org/openkal-platform#15。
 - **openkal-musl 0.31.3：`realpath` 回答卷下的每一个名字。** 以分隔符结尾、或含 `.` 与 `..` 的名字（`C:/a/`、`C:/a/../b`）此前在 Windows 上被拒绝，镜像里的 libgit2 因此打不开任何仓库；现在给出其规范名字。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 5b8a9ec7…，已读回）。openkal-org/openkal-musl#6。
 - **openkal-platform 0.33.11：openkal 0.27.3、openkal-image 0.9.0 与 openkal-musl 0.31.2。** 以 openkal 0.18 起各版本构建的镜像都能由其运行器运行；镜像写明它需要的 openkal 版本，运行器缺少所导入的名字时在镜像执行之前拒绝。平台的 `runner` 另陈述两个键：`package`（提供运行器的包，`xim:okrun`）与 `floor`（询问镜像所需最低版本的工具），mcpp 2026.12.23.1 的 `mcpp pack` 据此在包与索引条目中写出依赖；更早的 mcpp 指名这两个键并忽略它们。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 369c708b…，已读回）。openkal-org/openkal-platform#13。
