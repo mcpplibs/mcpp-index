@@ -1,0 +1,9 @@
+[package]
+name = "fcitx5-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+fcitx5 = { version = "5.1.12", features = ["config"] }
+
+[indices]
+compat = { path = "../../.." }
