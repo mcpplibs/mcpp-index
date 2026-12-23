@@ -24,10 +24,14 @@ package = {
     xpm = {
         linux = {
             ["0.20261105.0"] = {
-                url      = "https://github.com/FarnaHerry/boringssl-m/releases/download/mwrap-0.20261105.0/boringssl-m-0.20261105.0.tar.gz",
+                url      = {
+                    GLOBAL = "https://github.com/FarnaHerry/boringssl-m/releases/download/mwrap-0.20261105.0/boringssl-m-0.20261105.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/farnaherry-boringssl/releases/download/0.20261105.0/farnaherry-boringssl-0.20261105.0.tar.gz",
+                },
                 sha256   = "ef5f80781f801f5b4975af7a4ddbb78729b56214c1ea058c537eab110f397bbc",
                 -- 1: convergence-window identity alignment to farnaherry.mwrap.boringssl (#964).
-                revision = 1,
+                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 2,
             },
         },
         macosx = { ref = "linux" },

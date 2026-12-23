@@ -36,8 +36,13 @@ package = {
                 revision = 1,
             },
             ["14.3.0"] = {
-                url = "https://github.com/mcpplibs/harfbuzz-m/releases/download/mwrap-14.3.0/harfbuzz-m-14.3.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/harfbuzz-m/releases/download/mwrap-14.3.0/harfbuzz-m-14.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-harfbuzz/releases/download/14.3.0/mwrap-harfbuzz-14.3.0.tar.gz",
+                },
                 sha256 = "29711d07c3876229e4c0df4bcaa6595a844f92b2f749813cde979edff1c30ee1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

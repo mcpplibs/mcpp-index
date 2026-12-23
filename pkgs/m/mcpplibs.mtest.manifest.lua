@@ -198,8 +198,13 @@ package = {
                 sha256 = "b695022706d5fac107918c1d9461b953a8f462c63b78acacf52ea427e7009187",
             },
             ["0.6.1"] = {
-                url = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.6.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.6.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/0.6.1/mtest-0.6.1.tar.gz",
+                },
                 sha256 = "6ff334cc0b0eda000391a83a765454c5a828bd21416f1d9bb38709f939c72cab",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

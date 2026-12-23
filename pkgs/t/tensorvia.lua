@@ -31,7 +31,15 @@ package = {
 
     xpm = {
         linux   = {
-        ['0.3.2'] = { url = "https://github.com/Aimol-l/Tensorvia/releases/download/v0.3.2/tensorvia-0.3.2.tar.gz", sha256 = "f5170e419fa4b37a04f02fdd71d66332a83031c4b823f09128c0066f980b9cf5" },
+        ['0.3.2'] = {
+            url = {
+                GLOBAL = "https://github.com/Aimol-l/Tensorvia/releases/download/v0.3.2/tensorvia-0.3.2.tar.gz",
+                CN = "https://gitcode.com/mcpp-res/tensorvia/releases/download/0.3.2/tensorvia-0.3.2.tar.gz",
+            },
+            sha256 = "f5170e419fa4b37a04f02fdd71d66332a83031c4b823f09128c0066f980b9cf5",
+            -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+            revision = 1,
+        },
         },
         windows = { ref = "linux" },
     },

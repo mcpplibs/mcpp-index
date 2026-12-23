@@ -26,12 +26,22 @@ package = {
     xpm = {
         linux = {
             ["1.0.0"] = {
-                url    = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tomlkitpp/releases/download/1.0.0/tomlkitpp-1.0.0.tar.gz",
+                },
                 sha256 = "0a242d7eed2bf1fc785b6becf45b78f948c07c4e36097f4b898e300239691979",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.0.1"] = {
-                url    = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/julixian/tomlkitpp/archive/refs/tags/v1.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/tomlkitpp/releases/download/1.0.1/tomlkitpp-1.0.1.tar.gz",
+                },
                 sha256 = "f6060d839c32562ffc9fa279d4e57a0436de017b6d12ee6432049f05e054a899",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.0.2"] = {
                 url    = {

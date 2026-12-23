@@ -130,12 +130,22 @@ package = {
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
             },
             ["2026.09.10"] = {
-                url    = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                    CN = "https://gitcode.com/mcpp-res/vulkan-runtime/releases/download/2026.09.10/vulkan-runtime-2026.09.10.md",
+                },
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.09.07"] = {
-                url    = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                    CN = "https://gitcode.com/mcpp-res/vulkan-runtime/releases/download/2026.09.07/vulkan-runtime-2026.09.07.md",
+                },
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 2026.09.06: the payload set is DECLARED here rather than
             -- discovered. Until this version the substitution pass took a
@@ -156,12 +166,22 @@ package = {
             -- `xim:libllvm` and `xim:libxml2`, whose payloads the symbol test
             -- rejects (12215 and 195 symbols short of the host copies).
             ["2026.09.06"] = {
-                url    = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                    CN = "https://gitcode.com/mcpp-res/vulkan-runtime/releases/download/2026.09.06/vulkan-runtime-2026.09.06.md",
+                },
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.09.05"] = {
-                url    = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                    CN = "https://gitcode.com/mcpp-res/vulkan-runtime/releases/download/2026.09.05/vulkan-runtime-2026.09.05.md",
+                },
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["2026.07.29"] = {
                 -- Nothing is downloaded that matters: the package's content is
@@ -169,8 +189,13 @@ package = {
                 -- a stable, tiny anchor so the xpm entry is well-formed, the
                 -- same trick compat.glx-runtime uses with an OpenGL-Registry
                 -- README.
-                url    = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/README.md",
+                    CN = "https://gitcode.com/mcpp-res/vulkan-runtime/releases/download/2026.07.29/vulkan-runtime-2026.07.29.md",
+                },
                 sha256 = "21ec0987a05bd680ecd11f8be747e27744d7558f7318736f6cb8a5c5ec1b8ba8",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

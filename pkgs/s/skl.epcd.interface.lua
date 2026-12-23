@@ -27,9 +27,33 @@ package = {
 
     xpm = {
         linux   = {
-            ["0.2.0"] = { url = "https://github.com/Sukanle/EPCD/archive/963762976c2cbf0afb9c434f48ee2b9c4a67b5f3.tar.gz", sha256 = "b434ad6cfc841d48e6623ded7a326cd9595cb99a147300f805f06e55098692be" },
-            ["0.2.1"] = { url = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.2.1.tar.gz", sha256 = "bd4000afffa1b8218b983aa006f79148e3f66c6bfa99be2b514d5ffa69b921a1" },
-            ["0.3.0"] = { url = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.3.0.tar.gz", sha256 = "4c9003d4e2c9de0009e8c4e6fb8e895855d108212cd688a8cb6a03a336f9a5f7" },
+            ["0.2.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/EPCD/archive/963762976c2cbf0afb9c434f48ee2b9c4a67b5f3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/epcd/releases/download/0.2.0/epcd-0.2.0.tar.gz",
+                },
+                sha256 = "b434ad6cfc841d48e6623ded7a326cd9595cb99a147300f805f06e55098692be",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+            ["0.2.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.2.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/epcd/releases/download/0.2.1/epcd-0.2.1.tar.gz",
+                },
+                sha256 = "bd4000afffa1b8218b983aa006f79148e3f66c6bfa99be2b514d5ffa69b921a1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+            ["0.3.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/epcd/releases/download/0.3.0/epcd-0.3.0.tar.gz",
+                },
+                sha256 = "4c9003d4e2c9de0009e8c4e6fb8e895855d108212cd688a8cb6a03a336f9a5f7",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },

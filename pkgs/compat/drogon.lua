@@ -14,8 +14,13 @@ package = {
         },
     },
     xpm = { linux = { ["1.9.14"] = {
-        url = "https://github.com/drogonframework/drogon/archive/refs/tags/v1.9.14.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/drogonframework/drogon/archive/refs/tags/v1.9.14.tar.gz",
+            CN = "https://gitcode.com/mcpp-res/drogon/releases/download/1.9.14/drogon-1.9.14.tar.gz",
+        },
         sha256 = "3831bfae74eb6b47965a424e5c9d593d5efa31e9f7e6a5e02d4754039facff5e",
+        -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+        revision = 1,
     } } },
     mcpp = {
         language = "c++23",

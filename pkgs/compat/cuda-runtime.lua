@@ -83,8 +83,13 @@ package = {
                 -- Nothing downloaded matters: the content is the symlink this
                 -- install() creates. A stable, tiny anchor keeps the xpm entry
                 -- well-formed, the same trick compat.vulkan-runtime uses.
-                url    = "https://raw.githubusercontent.com/NVIDIA/cuda-samples/v12.5/LICENSE",
+                url    = {
+                    GLOBAL = "https://raw.githubusercontent.com/NVIDIA/cuda-samples/v12.5/LICENSE",
+                    CN = "https://gitcode.com/mcpp-res/cuda-runtime/releases/download/2026.09.05/cuda-runtime-2026.09.05.txt",
+                },
                 sha256 = "b3e40c5bfed1fca5c62d2c1f2208bf51f8d2c910219f94c443f657ace9001be3",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["latest"] = { ref = "2026.09.05" },
         },

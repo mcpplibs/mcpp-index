@@ -25,8 +25,13 @@ package = {
     xpm = {
         linux = {
             ["5.0.2"] = {
-                url    = "https://github.com/gzj-creator/galay/archive/refs/tags/v5.0.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/gzj-creator/galay/archive/refs/tags/v5.0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/galay/releases/download/5.0.2/galay-5.0.2.tar.gz",
+                },
                 sha256 = "93a93fabcfeb1b0ae160f3082ed472571532ce208c112bf2697f94267b27332a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

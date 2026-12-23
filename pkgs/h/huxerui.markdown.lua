@@ -25,8 +25,13 @@ package = {
     xpm = {
         linux = {
             ["0.3.1"] = {
-                url = "https://github.com/HuxerUI/Lib-Markdown/archive/refs/tags/v0.3.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-Markdown/archive/refs/tags/v0.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-markdown/releases/download/0.3.1/huxerui-markdown-0.3.1.tar.gz",
+                },
                 sha256 = "0e8be37f40b0377bec57e5354dc3dd1114544db92724eadbb027adf53e1a6f2a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

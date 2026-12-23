@@ -17,8 +17,13 @@ package = {
     xpm = {
         linux = {
             ["78.3"] = {
-                url = "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz",
+                url = {
+                    GLOBAL = "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz",
+                    CN = "https://gitcode.com/mcpp-res/icu/releases/download/78.3/icu-78.3.tgz",
+                },
                 sha256 = "3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

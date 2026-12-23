@@ -15,8 +15,13 @@ package = {
         linux = {
             deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3", "xim:patchelf@0.19.3" },
             ["3.3.1"] = {
-                url = "https://paddle-inference-lib.bj.bcebos.com/3.3.1/cxx_c/Linux/CPU/gcc8.2_avx_mkl/paddle_inference.tgz",
+                url = {
+                    GLOBAL = "https://paddle-inference-lib.bj.bcebos.com/3.3.1/cxx_c/Linux/CPU/gcc8.2_avx_mkl/paddle_inference.tgz",
+                    CN = "https://gitcode.com/mcpp-res/paddle-inference/releases/download/3.3.1/paddle-inference-3.3.1.tgz",
+                },
                 sha256 = "f5e7fbced025ebb26d724f5a342526e5ea90af81c8200ad174ea65d1ab842b56",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

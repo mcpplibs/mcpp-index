@@ -281,58 +281,98 @@ package = {
             -- plain strings, and the maintainer flips it to { GLOBAL, CN }
             -- when the mirror lands. sha256 stays the same.
             ["0.5.8"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.5.8.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.5.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.5.8/eui-neo-0.5.8.tar.gz",
+                },
                 sha256 = "004d46f34d986030b1351080b381bcc48053eb24ebbdf52602b78364f285cd38",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.5.9 has no CN mirror yet (never published to mcpp-res), so it
             -- is a plain-string GLOBAL url — check_mirror_urls.lua exempts
             -- plain strings, and the maintainer flips it to { GLOBAL, CN }
             -- when the mirror lands. sha256 stays the same.
             ["0.5.9"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.5.9.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.5.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.5.9/eui-neo-0.5.9.tar.gz",
+                },
                 sha256 = "370d1da706d94bbbb144fa1634e1d9796a8a1ffd58b696fbb801296aef15703d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.5.9.1: upstream 0.5.9 unchanged. Exists because the `vulkan`
             -- feature now pins compat.vulkan 1.4.357.3, whose Windows artifact
             -- carries the loader DLL; an installed 0.5.9 records the old pin.
             ["0.5.9.1"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.5.9.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.5.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.5.9.1/eui-neo-0.5.9.1.tar.gz",
+                },
                 sha256 = "370d1da706d94bbbb144fa1634e1d9796a8a1ffd58b696fbb801296aef15703d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.6.0 has no CN mirror yet (never published to mcpp-res), so it
             -- is a plain-string GLOBAL url — check_mirror_urls.lua exempts
             -- plain strings, and the maintainer flips it to { GLOBAL, CN }
             -- when the mirror lands.
             ["0.6.0"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.0/eui-neo-0.6.0.tar.gz",
+                },
                 sha256 = "11d0725bcc6f16abbbea6052b58c6949008cf78ceaa1645002ba1b3abf9772a1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.6.1: see the linux block — plain-string GLOBAL, no CN mirror.
             ["0.6.1"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.1/eui-neo-0.6.1.tar.gz",
+                },
                 sha256 = "cd0bd6bd437177db097da146fc20f4b8b01c70d0db561a6f8e26baa26dbbbf5f",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.6.2: CORE_SOURCES/VULKAN_SOURCES byte-identical to 0.6.1; the
             -- mcpp_eui_backends.h stub is now a template so the header serves
             -- both tags (see the file-top note). No CN mirror yet — plain-
             -- string GLOBAL url, same as 0.6.1.
             ["0.6.2"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.2/eui-neo-0.6.2.tar.gz",
+                },
                 sha256 = "189d97aadb044de653237e12ac97d6fa92f1a65952854e3db6211d360f4d4124",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.6.3: CORE_SOURCES/VULKAN_SOURCES byte-identical to 0.6.2; the
             -- windows leg gains -luuid and the descriptor gains the `serial`
             -- feature (see the file-top note). No CN mirror yet — plain-string
             -- GLOBAL url, same as 0.6.2.
             ["0.6.3"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.3.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.3/eui-neo-0.6.3.tar.gz",
+                },
                 sha256 = "08074e2fb72662c8a4c2f7d75dec558aed2c751545797e0ccccbdbe8f439b669",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.6.4: hotfix release; CORE_SOURCES/VULKAN_SOURCES byte-identical
             -- to 0.6.3. No CN mirror yet — plain-string GLOBAL url.
             ["0.6.4"] = {
-                url    = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.4.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/v0.6.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/eui-neo/releases/download/0.6.4/eui-neo-0.6.4.tar.gz",
+                },
                 sha256 = "d99b25600b996f1a03e3b06dfa6e0f620a50f20b281c842a0b68d7a82d92e5c1",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             -- 0.6.5: gesture_bridge.c (+ -lcomctl32 / OBJC), linux_touch.cpp +
             -- -DEUI_LINUX_TOUCH_X11=1, and optional `plot` feature (see top note).

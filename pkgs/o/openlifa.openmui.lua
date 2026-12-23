@@ -26,12 +26,22 @@ package = {
     xpm = {
         linux = {
             ["0.4.1"] = {
-                url    = "https://github.com/openlifa/openmui/archive/refs/tags/0.4.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openmui/archive/refs/tags/0.4.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openmui/releases/download/0.4.1/openmui-0.4.1.tar.gz",
+                },
                 sha256 = "f24f615626fe29bf3ef429c3c886bc1431ff5ab7eb7b5e9528875fb21479c6b3",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.3.0"] = {
-                url    = "https://github.com/openlifa/openmui/archive/refs/tags/0.3.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openmui/archive/refs/tags/0.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openmui/releases/download/0.3.0/openmui-0.3.0.tar.gz",
+                },
                 sha256 = "6986ca5d04e170fc8f8be279c30ffffd248b0e62df2f52e64d570f351d122588",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

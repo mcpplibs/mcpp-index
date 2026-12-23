@@ -86,8 +86,13 @@ package = {
                 sha256 = "2827b229972be80cdb14e5497962fa393d1adf036b5869e2b9c99f644daadacc",
             },
             ["1.38.2"] = {
-                url    = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.2/asio-1.38.2.tar.gz",
+                },
                 sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -99,8 +104,13 @@ package = {
                 sha256 = "2827b229972be80cdb14e5497962fa393d1adf036b5869e2b9c99f644daadacc",
             },
             ["1.38.2"] = {
-                url    = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.2/asio-1.38.2.tar.gz",
+                },
                 sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -119,8 +129,13 @@ package = {
             -- include/ and src/ files without the two POSIX symlinks present in
             -- GitHub's tag archives, so Windows tar.exe extracts it directly.
             ["1.38.2"] = {
-                url    = "https://downloads.sourceforge.net/project/asio/asio/1.38.2%20%28Stable%29/asio-1.38.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://downloads.sourceforge.net/project/asio/asio/1.38.2%20%28Stable%29/asio-1.38.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.2/asio-1.38.2-sourceforge.tar.gz",
+                },
                 sha256 = "4893ad026013d1f64bf111c606e6abd857bb953823a4744e449969f1063fd9ce",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
