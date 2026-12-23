@@ -15,7 +15,7 @@ A–D 是四种**基础**形态,先按它们判定;E–G 是在基础形态之�
 | 形态 | 特征 | 样例 | 关键字段 |
 |---|---|---|---|
 | **A. C 源码 compat** | 纯 C 或少量源码,用户 `#include <foo.h>` | `pkgs/mwrap-compat/cjson.lua`、`compat.zlib.lua`、`compat.gtest.lua` | `sources` 与 `c_standard` |
-| **B. header-only** | 纯头文件,无需编译 | `pkgs/compat/eigen.lua`、`compat.opengl.lua`、`compat.khrplatform.lua` | `include_dirs` 与 anchor 源 |
+| **B. header-only** | 纯头文件,无需编译 | `pkgs/mwrap-compat/eigen.lua`、`compat.opengl.lua`、`compat.khrplatform.lua` | `include_dirs` 与 anchor 源 |
 | **C. C++23 module** | 暴露 `import x.y;` | `pkgs/n/nlohmann.json.lua`(合成包装体)、`pkgs/k/khronos.vulkan-hpp.lua`(上游自带 `.cppm`) | `modules` 与 `generated_files` 或源 `.cppm` |
 | **D. 外部 Form-A 模块仓** | 上游自带 mcpp 描述符的独立仓库,或者构建需要内联描述符表达不了的东西(`build.mcpp`、workspace、必须先编译出来才能跑的代码生成器) | `pkgs/i/imgui.lua`、`pkgs/m/mcpplibs.*`、`pkgs/f/freedesktop.wayland*.lua`(一个 fork 出四个条目) | `mcpp = "<repo 路径>"`(Form A) |
 | **E. 生成 config 的全源码直编** | 上游用 configure/CMake 生成配置头,此处以 `generated_files` 落一份快照 | `pkgs/mwrap-compat/libpng.lua`、`compat.curl.lua`、`compat.sdl2.lua`、`compat.ffmpeg.lua` | `generated_files` + `include_dirs` |
