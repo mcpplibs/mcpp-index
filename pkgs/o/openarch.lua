@@ -51,7 +51,7 @@ package = {
     name        = "openarch",
     description = "openarch: the architecture-mechanism layer — execution contexts, traps and address spaces, as one interface over several instruction sets",
     licenses    = {"Apache-2.0"},
-    repo        = "https://github.com/mcpplibs/openarch",
+    repo        = "https://github.com/openlifa/openarch",
     type        = "package",
 
     xpm = {
