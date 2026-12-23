@@ -17,6 +17,7 @@
 
 ### Added
 
+- **openkal-platform 0.33.13：openkal 0.27.4 一组。** openkal 0.27.4、openkal-linux 0.28.7、openkal-macos 0.25.3、openkal-windows 0.24.6、openkal-musl 0.31.4 与 openkal-image 0.9.1；目标、约定与运行要求不变，不导入 0.27.4 新名字的镜像仍由 okrun 0.8.0 及以后运行。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 fb60f4f7…，已读回）。openkal-org/openkal-platform#14。
 - **openkal-image 0.9.1：openkal-ld、openkal-run、openkal-tools、openkal-bind。** 绑定 openkal 0.27.4 新增的名字；此前发布的镜像照常运行，导入其中任一名字的镜像写明需要 okrun 0.9.1。以 `KAL_SPAWN_STARTS_IMAGES` 启动的程序（包括 shell）能像启动程序一样启动镜像；受限的程序仍能打开自己的镜像；`okrun --prepare` 供管理员在 Ubuntu 23.10 及以后执行一次。CN 是 mcpp-res/openkal-image 的同一字节（sha256 f0f19595…，已读回）。openkal-org/openkal-image#12。
 - **openkal-musl 0.31.4：文件带着创建时要求的执行权限。** `open(path, O_CREAT, 0755)` 创建的文件可以执行，链接器写出的程序与 `std::filesystem::copy_file` 的副本因此能启动；需要复制的 `rename` 以 `EXDEV` 拒绝；`st_ctim` 是系统最后改动文件的时间；在 Windows 上指向目录的符号链接是目录的链接。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 df4c24c9…，已读回）。openkal-org/openkal-musl#5。
 - **openkal 0.27.4、openkal-linux 0.28.7、openkal-macos 0.25.3、openkal-windows 0.24.6。** 为运行不受信任的程序增加：保留其程序的单元（列出、暂停、恢复、引用）、授予的目录以其名字可见、自己的网络、改动分开保存的目录、队列中的发送；均由实现声明或拒绝，0.27.3 的号码与含义不变。**openkal-linux：** 程序得到自己的名字（`AT_EXECFN` 为 `/dev/fd/<n>/<名字>`），Ubuntu 26.04 的 coreutils 因此能被直接启动（openxlings/xlings#788）。**openkal-windows：** 只读文件的名字可以移除或让给另一个文件，被替换的文件可以是打开的；链接的种类按重解析标记判定。**openkal-macos：** 修改时间精确到纳秒，落盘以 `F_FULLFSYNC` 完成。CN 是 mcpp-res 各仓库的同一字节（已读回）。openkal-org/openkal#7、openkal-linux#10、openkal-macos#7、openkal-windows#9。
