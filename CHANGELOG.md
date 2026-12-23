@@ -9,12 +9,16 @@
 
 ### Changed
 
+- **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.22.3**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle。**各作业一律以 `mcpp-community/setup-mcpp` 安装 mcpp**，`tools/ci/install_mcpp.sh` 与 openkal-compat 中手写的下载删去；工作流写明 builtin 提供者，登记处仍在缓存所覆盖的 `~/.mcpp`。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
+- **`compat.gsl` 只在声明了 `xim:make` 的 linux 行查找它。** 从 mcpp 2026.12.20.1 起，询问没有声明的依赖是错误，此前回答 nil。
 - **`compat.openssl`、`wellwei.libmysqlclient`、`compat.mysql-connector-cpp` 改为源码包，三个安装钩子删掉。** 归档由 mcpplibs/openssl、mcpplibs/libmysqlclient、mcpplibs/mysql-connector-cpp 发布，随使用者的工具链一起编译；使用者的 `mcpp.toml` 与代码不变。OpenSSL 四个版本都带汇编（x86_64 / aarch64 的 Linux 与 macOS），默认特性 `optimized`。已发布版本换了归档，`revision` 加一，已装过的机器重装一次。MySQL 两个包在 Linux 上需要 glibc：aarch64 的默认 gcc 是 musl 目标，用 llvm。
 - **`tests/` 按类别整理，CI 脚本移到 `tools/ci/`。** `tests/examples/` 改为 `tests/members/`，`tests/mwrap/` 改为 `tests/members/mwrap/`；逐版本工程在 `tests/standalone/versions/`，openkal 测量在 `tests/standalone/openkal/`，静态检查在 `tests/lint/`，数据表在 `tests/data/`。约定见 `tests/README.md`。在途分支需要 rebase。
 - **CI。** PR 的新提交取消旧运行；`every-listed-version` 只安装改动可能改变的版本（注释改动不安装）；gRPC 安装模板只在 gRPC / protobuf 描述符或检查脚本改动时运行；48 个安装归档检查步骤合为 `tests/data/installed-templates.tsv` 的数据行；`openssl-versions` 改为按描述符读版本的通用 `package-versions`。
 
 ### Added
 
+- **openkal 0.27.3：构建好的镜像所能导入的名字只增不减。** 新增台账 `IMAGE-SURFACE.txt`：自 0.18.0 起每个版本有过的名字，连同 0.27 取代的四十三个及其后继；检查脚本以发布标签核对，删去一行即失败。规范第 8、12 条把源接口与镜像边界分开，注记类型 6 写明镜像需要的版本。声明不变，消费者与各实现不受影响。CN 是 mcpp-res/openkal 的同一字节（sha256 5569a4da…，已读回）。openkal-org/openkal#6。
+- **mcpplibs.os 0.4.22：库为程序保留的东西保留到进程结束。** 供给目录的表、量过的卷、保留的目录与终止请求的来源此前随程序的静态对象销毁，仍在运行的线程为文件取名时会读到已释放的内存。CN 是 mcpp-res/os 的 0.4.22，与 GitHub 的归档逐字节相同。
 - **mcpplibs.tinyhttps 0.3.9：`connectTimeoutMs` 在 openkal 之上也约束 TCP 连接。** 那里的 C 库的 `connect` 在非阻塞套接字上也要等到结果才返回，遇到不应答的地址，10 秒的上限实际是两分钟（Linux）；现在这次调用在自己的线程上进行，到时即不再等待，停止请求同样立即生效。解析器已给出地址时，不再另行查询名称服务器并对同一地址再等一次。CN 是 mcpp-res/tinyhttps 的同一字节（sha256 7f35f36c…，已读回）。
 - **`compat.polyclipping` 6.4.2 与 `compat.paddle-inference` 3.3.1。** Clipper 多边形裁剪库，以及 Paddle Inference 官方 CPU C++ SDK。`compat.paddle-inference` 目前只提供 Linux x86_64，并要求 `mcpp:c++-abi=libstdc++`：官方 SDK 按 gcc/libstdc++ 构建，`GetVersion()` 返回的 `std::string` 在 libc++ 下会链接失败。测试成员 `paddle-inference` 在 Linux 上陈述 gcc。
 - **openkal-platform 0.33.10：openkal-image 0.8.6。** 以 ok 镜像运行的程序收到 Ctrl-C 时，运行器不再向终端写出各任务所在的调用。其余成员同 0.33.9。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 1700a158…，已读回）。openkal-org/openkal-platform#12。
