@@ -39,16 +39,26 @@ package = {
 #error "This Paddle Inference SDK package supplies Linux x86_64 only"
 #endif
 ]=] },
-        linux = { ldflags = { "-Wl,--no-as-needed" }, runtime = {
-            libraries = { "paddle_inference", "phi", "phi_core", "common", "dnnl", "iomp5", "openvino", "openvino_paddle_frontend", "tbb", "gflags", "stdc++" },
-            link_library_dirs = {
-                "paddle_inference/paddle/lib",
-                "paddle_inference/third_party/install/gflags/lib",
+        -- ONE C++ RUNTIME PER PROCESS, AND HERE IT IS libstdc++ (mcpp SPEC-002
+        -- §7). The official Linux SDK is gcc8.2 / libstdc++; `GetVersion()`
+        -- returns `std::string`, whose mangled name differs between libstdc++
+        -- and libc++, so a libc++ consumer fails to link. gcc, or llvm with
+        -- gcc.libstdcxx, satisfies the requirement; any other build is refused
+        -- before compile.
+        linux = {
+            requires = { "mcpp:c++-abi=libstdc++" },
+            ldflags = { "-Wl,--no-as-needed" },
+            runtime = {
+                libraries = { "paddle_inference", "phi", "phi_core", "common", "dnnl", "iomp5", "openvino", "openvino_paddle_frontend", "tbb", "gflags", "stdc++" },
+                link_library_dirs = {
+                    "paddle_inference/paddle/lib",
+                    "paddle_inference/third_party/install/gflags/lib",
+                },
+                runtime_search_dirs = {
+                    "paddle_inference/paddle/lib",
+                },
             },
-            runtime_search_dirs = {
-                "paddle_inference/paddle/lib",
-            },
-        } },
+        },
     },
 }
 

@@ -21,6 +21,7 @@ Upstream `PaddlePaddle/PaddleOCR` (`v3.8.0`) ships its C++ inference pipeline un
 - `mcpp xpkg parse pkgs/compat/paddle-inference.lua` -> `parse OK`
 - `bash tools/ci/run_members.sh paddle-inference` -> `test result ok. 1 passed; 0 failed` (`Paddle Inference version: version: 3.3.1`)
 - `compat.paddle-inference` lands Linux-only with `platform_versions_diverge = true`; the consumer member gates the dependency with `[target.'cfg(linux)'.dependencies.compat]`.
+- The official Linux SDK is gcc/libstdc++. `compat.paddle-inference` declares `linux.requires = { "mcpp:c++-abi=libstdc++" }`; the `paddle-inference` member pins `[toolchain] linux = "gcc@16.1.0"` so the LLVM CI leg still builds it.
 
 ## Handoff Steps for Maintainers
 

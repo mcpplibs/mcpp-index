@@ -2,6 +2,12 @@
 name = "paddle-inference-tests"
 version = "0.1.0"
 
+# ONE C++ RUNTIME PER PROCESS: the official SDK requires libstdc++, so on Linux
+# the member states gcc, whichever leg runs it. llvm over libstdc++ is the
+# libstdcxx-llvm member's.
+[toolchain]
+linux = "gcc@16.1.0"
+
 [target.'cfg(linux)'.dependencies.compat]
 paddle-inference = "3.3.1"
 
