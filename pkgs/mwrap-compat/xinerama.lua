@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["1.1.6"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libXinerama-1.1.6.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libXinerama-1.1.6.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.6-src/libXinerama-1.1.6.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xinerama/releases/download/1.1.6/xinerama-1.1.6.tar.gz",
                 },
                 sha256 = "c74ee3d05e473671bf86285e2dece345485200bb042bea1540b1e30ff3f74bae",

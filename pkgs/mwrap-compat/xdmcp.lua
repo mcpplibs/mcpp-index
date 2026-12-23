@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["1.1.5"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libXdmcp-1.1.5.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libXdmcp-1.1.5.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libXdmcp/releases/download/1.1.5-src/libXdmcp-1.1.5.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xdmcp/releases/download/1.1.5/xdmcp-1.1.5.tar.gz",
                 },
                 sha256 = "31a7abc4f129dcf6f27ae912c3eedcb94d25ad2e8f317f69df6eda0bc4e4f2f3",

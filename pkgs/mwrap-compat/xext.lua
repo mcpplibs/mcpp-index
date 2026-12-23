@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["1.3.7"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libXext-1.3.7.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libXext-1.3.7.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libXext/releases/download/1.3.7-src/libXext-1.3.7.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xext/releases/download/1.3.7/xext-1.3.7.tar.gz",
                 },
                 sha256 = "6564608dc3b816b0cfddf0c7ddc62bc579055dd70b2f28113a618df2acb64189",
