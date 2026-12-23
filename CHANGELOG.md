@@ -17,6 +17,7 @@
 
 ### Added
 
+- **openkal-linux 0.28.8：关闭了标准输入的程序能接收随消息送来的流。** 收到的流取得最小的空闲号，此时为 0；0.28.7 把它当作“没有空间”，丢掉整条消息并回答 `kal_err_no_memory`。CN 是 mcpp-res/openkal-linux 的同一字节（sha256 a2b4e815…，已读回）。openkal-org/openkal-linux#11。
 - **openkal-platform 0.33.13：openkal 0.27.4 一组。** openkal 0.27.4、openkal-linux 0.28.7、openkal-macos 0.25.3、openkal-windows 0.24.6、openkal-musl 0.31.4 与 openkal-image 0.9.1；目标、约定与运行要求不变，不导入 0.27.4 新名字的镜像仍由 okrun 0.8.0 及以后运行。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 fb60f4f7…，已读回）。openkal-org/openkal-platform#14。
 - **openkal-image 0.9.1：openkal-ld、openkal-run、openkal-tools、openkal-bind。** 绑定 openkal 0.27.4 新增的名字；此前发布的镜像照常运行，导入其中任一名字的镜像写明需要 okrun 0.9.1。以 `KAL_SPAWN_STARTS_IMAGES` 启动的程序（包括 shell）能像启动程序一样启动镜像；受限的程序仍能打开自己的镜像；`okrun --prepare` 供管理员在 Ubuntu 23.10 及以后执行一次。CN 是 mcpp-res/openkal-image 的同一字节（sha256 f0f19595…，已读回）。openkal-org/openkal-image#12。
 - **openkal-musl 0.31.4：文件带着创建时要求的执行权限。** `open(path, O_CREAT, 0755)` 创建的文件可以执行，链接器写出的程序与 `std::filesystem::copy_file` 的副本因此能启动；需要复制的 `rename` 以 `EXDEV` 拒绝；`st_ctim` 是系统最后改动文件的时间；在 Windows 上指向目录的符号链接是目录的链接。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 df4c24c9…，已读回）。openkal-org/openkal-musl#5。
