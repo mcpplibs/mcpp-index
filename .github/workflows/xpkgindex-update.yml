@@ -25,7 +25,7 @@ concurrency:
 
 env:
   PYTHONUTF8: '1'
-  MCPP_VERSION: '2026.12.22.3'
+  MCPP_VERSION: '2026.12.24.1'
   # As in validate.yml: `mcpp` on PATH, with its own registry in its home.
   MCPP: mcpp
   MCPP_XLINGS_PROVIDER: builtin
@@ -42,6 +42,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      scanned: ${{ steps.scan.outputs.plan != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -249,7 +250,11 @@ jobs:
 
   propose:
     # PR validation and dispatches on update branches can never create more PRs.
+    # The scan is red where a package fails and its plan is whole: that one is
+    # reported, and the others go on (from 2026-12-16 on one upstream repository
+    # that was gone held back every update of the index).
     if: >-
+      always() && !cancelled() && needs.scan.outputs.scanned == 'true' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
       github.ref_name == github.event.repository.default_branch
     needs: scan

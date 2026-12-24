@@ -49,6 +49,18 @@ def versioned_by_mwrap(info: dict) -> bool:
     return info["path"].startswith("pkgs/mwrap-compat/") or info["id"] == "mcpplibs:mwrap"
 
 
+def not_installing(info: dict) -> str | None:
+    """Why none of a package's versions installs, where tests/data/versions-not-installing.tsv says it of each of them:
+    its upstream is gone, and there is none to ask for a newer version. None where one installs."""
+    table = ROOT / "tests" / "data" / "versions-not-installing.tsv"
+    lines = table.read_text(encoding="utf-8").splitlines() if table.is_file() else []
+    why = {fields[1]: fields[2] for fields in (line.split("\t") for line in lines if line and not line.startswith("#"))}
+    name = info["id"].replace(":", ".", 1)
+    versions = {f"{name}@{version}" for platform in info["platforms"].values() for version in platform["entries"]
+                if version != "latest"}
+    return next(iter(why[v] for v in sorted(versions)), None) if versions and versions <= why.keys() else None
+
+
 def immutable_commit_snapshot(info: dict) -> bool:
     """Commit archives have no release-version substitution to automate."""
     urls = []
@@ -167,6 +179,9 @@ def audit(base: str, output: Path):
                 if versioned_by_mwrap(info):
                     manual.append({"id": info["id"], "path": info["path"],
                                    "reason": "versions move with mwrap's pins (mcpplibs/mwrap); the update bot does not change it"})
+                    continue
+                if gone := not_installing(info):
+                    manual.append({"id": info["id"], "path": info["path"], "reason": gone})
                     continue
                 if immutable_commit_snapshot(info):
                     manual.append({"id": info["id"], "path": info["path"],
