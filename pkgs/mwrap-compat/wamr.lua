@@ -122,12 +122,10 @@ package = {
         import_std   = false,
         c_standard   = "c11",
 
-        include_dirs = {
-            -- public: wasm_export.h / wasm_c_api.h, and the platform types
-            -- wasm_export.h refers to
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = {
             "*/core/iwasm/include",
             "*/core/shared/platform/include",
-            -- internal: WAMR's TUs include each other by bare filename
             "*/core",
             "*/core/iwasm/common",
             "*/core/iwasm/interpreter",
@@ -135,24 +133,29 @@ package = {
             "*/core/shared/platform/linux",
             "*/core/shared/mem-alloc",
             "*/core/shared/utils",
-            -- reached by the generated dispatcher's #include
             "*/core/iwasm/common/arch",
-            -- The two features' header roots. They live here rather than in
-            -- the feature entries because a feature can only carry sources,
-            -- defines, deps, implies and requires -- there is no include_dirs
-            -- in a feature. And they are needed by BASE translation units, not
-            -- just the feature's own: with WASM_ENABLE_LIBC_WASI=1,
-            -- common/wasm_runtime_common.h itself opens `#include "posix.h"`,
-            -- so wasm_loader.c and wasm_runtime.c stop compiling without the
-            -- sandboxed-system-primitives roots. Listing them unconditionally
-            -- costs nothing when the features are off: they are -I paths into
-            -- directories no base source includes from.
             "*/core/iwasm/libraries/libc-builtin",
             "*/core/iwasm/libraries/libc-wasi",
             "*/core/iwasm/libraries/libc-wasi/sandboxed-system-primitives/include",
             "*/core/iwasm/libraries/libc-wasi/sandboxed-system-primitives/src",
             "*/core/shared/platform/common/libc-util",
-            -- wasm_c_api.c includes thread_manager.h by bare name under thread-mgr
+            "*/core/iwasm/libraries/thread-mgr",
+            "mcpp_generated/include",
+        },
+        private_include_dirs = {
+            "*/core",
+            "*/core/iwasm/common",
+            "*/core/iwasm/interpreter",
+            "*/core/shared/include",
+            "*/core/shared/platform/linux",
+            "*/core/shared/mem-alloc",
+            "*/core/shared/utils",
+            "*/core/iwasm/common/arch",
+            "*/core/iwasm/libraries/libc-builtin",
+            "*/core/iwasm/libraries/libc-wasi",
+            "*/core/iwasm/libraries/libc-wasi/sandboxed-system-primitives/include",
+            "*/core/iwasm/libraries/libc-wasi/sandboxed-system-primitives/src",
+            "*/core/shared/platform/common/libc-util",
             "*/core/iwasm/libraries/thread-mgr",
             "mcpp_generated/include",
         },

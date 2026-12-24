@@ -94,12 +94,15 @@ package = {
         language     = "c++23",
         import_std   = false,
         c_standard   = "c11",
-        include_dirs = {
-            "*/include",          -- sql.h, sqlext.h, sqltypes.h, sqlucode.h, odbcinst.h
-            "*/libltdl",          -- <ltdl.h> and <libltdl/lt_system.h>
-            "*/libltdl/libltdl",  -- lt__private.h and friends (build-internal)
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = {
+            "mcpp_generated/public",
+            "*/include",
+            "*/libltdl",
+            "*/libltdl/libltdl",
             "mcpp_generated/include",
         },
+        private_include_dirs = { "*/include", "*/libltdl/libltdl", "mcpp_generated/include" },
         cflags = {
             "-D_GNU_SOURCE",
             -- libltdl wiring, see the header comment.
@@ -124,6 +127,18 @@ package = {
         targets      = { ["odbc"] = { kind = "lib" } },
         deps         = { },
         generated_files = {
+            ["mcpp_generated/public/sql.h"] = '#include "../../unixODBC-2.3.14/include/sql.h"\n',
+            ["mcpp_generated/public/sqlext.h"] = '#include "../../unixODBC-2.3.14/include/sqlext.h"\n',
+            ["mcpp_generated/public/sqltypes.h"] = '#include "../../unixODBC-2.3.14/include/sqltypes.h"\n',
+            ["mcpp_generated/public/sqlucode.h"] = '#include "../../unixODBC-2.3.14/include/sqlucode.h"\n',
+            ["mcpp_generated/public/sqlspi.h"] = '#include "../../unixODBC-2.3.14/include/sqlspi.h"\n',
+            ["mcpp_generated/public/autotest.h"] = '#include "../../unixODBC-2.3.14/include/autotest.h"\n',
+            ["mcpp_generated/public/odbcinst.h"] = '#include "../../unixODBC-2.3.14/include/odbcinst.h"\n',
+            ["mcpp_generated/public/odbcinstext.h"] = '#include "../../unixODBC-2.3.14/include/odbcinstext.h"\n',
+            ["mcpp_generated/public/odbctrac.h"] = '#include "../../unixODBC-2.3.14/include/odbctrac.h"\n',
+            ["mcpp_generated/public/uodbc_stats.h"] = '#include "../../unixODBC-2.3.14/include/uodbc_stats.h"\n',
+            ["mcpp_generated/public/uodbc_extras.h"] = '#include "../../unixODBC-2.3.14/include/uodbc_extras.h"\n',
+            ["mcpp_generated/public/unixodbc.h"] = '#include "../include/unixodbc.h"\n',
             ["mcpp_generated/ltdl_preload.c"] = [==[
 #include <ltdl.h>
 extern lt_dlvtable *dlopen_LTX_get_vtable (lt_user_data loader_data);

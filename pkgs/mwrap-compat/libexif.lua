@@ -35,9 +35,29 @@ package = {
         import_std      = false,
         c_standard      = "c99",
         license_files   = { "*/COPYING" },
-        include_dirs    = { "*", "mcpp_generated/config" },
-        private_include_dirs = { "mcpp_generated/config" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*", "mcpp_generated/config" },
+        private_include_dirs = { "*", "mcpp_generated/config" },
         generated_files = {
+            ["mcpp_generated/public/libexif/_stdint.h"] = '#include "../../../libexif-0.6.26/libexif/_stdint.h"\n',
+            ["mcpp_generated/public/libexif/exif-byte-order.h"] = '#include "../../../libexif-0.6.26/libexif/exif-byte-order.h"\n',
+            ["mcpp_generated/public/libexif/exif-content.h"] = '#include "../../../libexif-0.6.26/libexif/exif-content.h"\n',
+            ["mcpp_generated/public/libexif/exif-data-type.h"] = '#include "../../../libexif-0.6.26/libexif/exif-data-type.h"\n',
+            ["mcpp_generated/public/libexif/exif-data.h"] = '#include "../../../libexif-0.6.26/libexif/exif-data.h"\n',
+            ["mcpp_generated/public/libexif/exif-entry.h"] = '#include "../../../libexif-0.6.26/libexif/exif-entry.h"\n',
+            ["mcpp_generated/public/libexif/exif-format.h"] = '#include "../../../libexif-0.6.26/libexif/exif-format.h"\n',
+            ["mcpp_generated/public/libexif/exif-gps-ifd.h"] = '#include "../../../libexif-0.6.26/libexif/exif-gps-ifd.h"\n',
+            ["mcpp_generated/public/libexif/exif-ifd.h"] = '#include "../../../libexif-0.6.26/libexif/exif-ifd.h"\n',
+            ["mcpp_generated/public/libexif/exif-loader.h"] = '#include "../../../libexif-0.6.26/libexif/exif-loader.h"\n',
+            ["mcpp_generated/public/libexif/exif-log.h"] = '#include "../../../libexif-0.6.26/libexif/exif-log.h"\n',
+            ["mcpp_generated/public/libexif/exif-mem.h"] = '#include "../../../libexif-0.6.26/libexif/exif-mem.h"\n',
+            ["mcpp_generated/public/libexif/exif-mnote-data-priv.h"] = '#include "../../../libexif-0.6.26/libexif/exif-mnote-data-priv.h"\n',
+            ["mcpp_generated/public/libexif/exif-mnote-data.h"] = '#include "../../../libexif-0.6.26/libexif/exif-mnote-data.h"\n',
+            ["mcpp_generated/public/libexif/exif-system.h"] = '#include "../../../libexif-0.6.26/libexif/exif-system.h"\n',
+            ["mcpp_generated/public/libexif/exif-tag.h"] = '#include "../../../libexif-0.6.26/libexif/exif-tag.h"\n',
+            ["mcpp_generated/public/libexif/exif-utils.h"] = '#include "../../../libexif-0.6.26/libexif/exif-utils.h"\n',
+            ["mcpp_generated/public/libexif/exif.h"] = '#include "../../../libexif-0.6.26/libexif/exif.h"\n',
+            ["mcpp_generated/public/libexif/i18n.h"] = '#include "../../../libexif-0.6.26/libexif/i18n.h"\n',
             ["mcpp_generated/config/config.h"] = [==[
 #ifndef MCPP_LIBEXIF_CONFIG_H
 #define MCPP_LIBEXIF_CONFIG_H

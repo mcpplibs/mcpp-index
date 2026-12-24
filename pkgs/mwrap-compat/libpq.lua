@@ -396,7 +396,8 @@ typedef int mwrap_pq_no_win32gettimeofday;
         targets = { pq = { kind = "lib" } },
         deps    = {},
         linux = {
-            cflags  = { "-D_GNU_SOURCE", "-pthread" },
+            -- libbsd has a getpeereid too: libpq's own copy (the C library has none) keeps its own name.
+            cflags  = { "-D_GNU_SOURCE", "-pthread", "-Dgetpeereid=mwrap_pq_getpeereid" },
             ldflags = { "-pthread" },
         },
         windows = {

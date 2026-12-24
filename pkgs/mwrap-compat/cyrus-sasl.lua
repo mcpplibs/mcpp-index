@@ -237,6 +237,22 @@ typedef unsigned long UINT8;
 [[
 #include "../../../cyrus-sasl-2.1.28/include/prop.h"
 ]],
+            ["mcpp_generated/public/prop.h"] =
+[[
+#include "sasl/prop.h"
+]],
+            ["mcpp_generated/public/sasl.h"] =
+[[
+#include "sasl/sasl.h"
+]],
+            ["mcpp_generated/public/saslplug.h"] =
+[[
+#include "sasl/saslplug.h"
+]],
+            ["mcpp_generated/public/saslutil.h"] =
+[[
+#include "sasl/saslutil.h"
+]],
             ["mcpp_generated/public/sasl/sasl.h"] =
 [[
 #include "../../../cyrus-sasl-2.1.28/include/sasl.h"
@@ -290,8 +306,12 @@ typedef int mwrap_sasl_db_lmdb_off;
 #endif
 ]],
         },
-        -- A consumer sees <sasl/sasl.h> (and <sasl.h>); mcpp_generated/private holds what the sources include.
+        -- A consumer sees <sasl/sasl.h> and <sasl.h> (likewise saslutil, saslplug, prop: the forwarders in
+        -- mcpp_generated/public). The sources include
+        -- their headers bare, so the other two directories are on their path only: public/sasl/md5.h would
+        -- otherwise be the <md5.h> of every consumer (libmd's, beside libbsd).
         include_dirs = { "mcpp_generated/public", "mcpp_generated/public/sasl", "mcpp_generated/private" },
+        private_include_dirs = { "mcpp_generated/public/sasl", "mcpp_generated/private" },
         sources = {
             "*/lib/auxprop.c",
             "*/lib/canonusr.c",

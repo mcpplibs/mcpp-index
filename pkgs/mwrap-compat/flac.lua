@@ -128,9 +128,10 @@ package = {
             cflags  = { "-D_CRT_SECURE_NO_WARNINGS", "-DWIN32_LEAN_AND_MEAN" },
         },
 
+        -- Read MinGW stdio declarations before share/compat.h maps fseeko and ftello to their 64-bit variants.
         -- share/win_utf8_io/win_utf8_io.c calls malloc without <stdlib.h>, which Clang refuses.
         target_cfg = {
-            ["cfg(all(windows, not(compiler = \"msvc\")))"] = { cflags = { "-include", "stdlib.h" } },
+            ["cfg(all(windows, not(compiler = \"msvc\")))"] = { cflags = { "-include", "stdlib.h", "-include", "stdio.h" } },
             ["cfg(compiler = \"msvc\")"]                    = { cflags = { "/FIstdlib.h" } },
         },
 

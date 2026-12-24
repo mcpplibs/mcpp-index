@@ -34,9 +34,12 @@ package = {
         import_std      = false,
         c_standard      = "c99",
         license_files   = { "*/COPYING" },
-        include_dirs    = { "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*" },
+        private_include_dirs = { "*" },
         cflags          = { "-DHAVE_CONFIG_H=1" },
         generated_files = {
+            ["mcpp_generated/public/qrencode.h"] = '#include "../../libqrencode-4.1.1/qrencode.h"\n',
             ["mcpp_generated/config/config.h"] = [==[
 #ifndef MCPP_LIBQRENCODE_CONFIG_H
 #define MCPP_LIBQRENCODE_CONFIG_H

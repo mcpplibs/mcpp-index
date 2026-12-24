@@ -98,9 +98,14 @@ package = {
         -- and the internal headers on the path; `mcpp_generated` carries the
         -- two headers written below, and comes FIRST so `pcre2.h` resolves to
         -- ours rather than to any host copy.
-        include_dirs = { "mcpp_generated", "*/src", "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "mcpp_generated", "*/src", "*" },
+        private_include_dirs = { "mcpp_generated", "*/src", "*" },
 
         generated_files = {
+            ["mcpp_generated/public/pcre2.h"] = '#include "../pcre2.h"\n',
+            ["mcpp_generated/public/pcre2.h.generic"] = '#include "../../pcre2-10.44/src/pcre2.h.generic"\n',
+            ["mcpp_generated/public/pcre2posix.h"] = '#include "../../pcre2-10.44/src/pcre2posix.h"\n',
             -- The public header. Upstream's `pcre2.h.in` is a template whose
             -- only substitutions are the version numbers and, in the `.generic`
             -- form, nothing else — so this is that file's content with the

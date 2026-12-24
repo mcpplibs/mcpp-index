@@ -39,8 +39,11 @@ package = {
         import_std      = false,
         c_standard      = "c99",
         license_files   = { "*/COPYING" },
-        include_dirs    = { "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*" },
+        private_include_dirs = { "*" },
         generated_files = {
+            ["mcpp_generated/public/libserialport.h"] = '#include "../../libserialport-0.1.2/libserialport.h"\n',
             ["mcpp_generated/config/config.h"] = [==[
 #ifndef MCPP_LIBSERIALPORT_CONFIG_H
 #define MCPP_LIBSERIALPORT_CONFIG_H

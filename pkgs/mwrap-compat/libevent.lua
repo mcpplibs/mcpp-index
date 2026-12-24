@@ -48,7 +48,9 @@ package = {
         language     = "c++23",
         import_std   = false,
         c_standard   = "c11",
-        include_dirs = { "*/include", "config/include", "*/compat", "*/WIN32-Code" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = { "*/include", "config/include", "*/compat" },
+        private_include_dirs = { "*/compat" },
         cflags       = { "-DHAVE_CONFIG_H" },
         sources = {
             "*/buffer.c", "*/bufferevent.c", "*/bufferevent_filter.c",
@@ -68,6 +70,9 @@ package = {
             sources = { "*/select.c", "*/poll.c", "*/kqueue.c", "*/evthread_pthread.c" },
         },
         windows = {
+            -- WIN32-Code holds stand-ins for <unistd.h>, <getopt.h> and <tree.h>: on another system they would
+            -- hide the system's own headers from every consumer.
+            include_dirs = { "*/WIN32-Code" },
             sources = { "*/buffer_iocp.c", "*/bufferevent_async.c", "*/event_iocp.c",
                         "*/win32select.c", "*/evthread_win32.c" },
             cflags = { "-D_CRT_SECURE_NO_WARNINGS", "-D_CRT_NONSTDC_NO_DEPRECATE" },

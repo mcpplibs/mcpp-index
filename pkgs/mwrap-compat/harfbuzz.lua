@@ -61,7 +61,9 @@ package = {
     mcpp = {
         language     = "c++23",
         import_std   = false,
-        include_dirs = { "mcpp_generated", "*/src" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = { "mcpp_generated", "*/src" },
+        private_include_dirs = { "mcpp_generated" },
         sources      = { "*/src/harfbuzz.cc" },
         -- HAVE_FREETYPE turns on hb-ft.cc inside the amalgamation, which is
         -- what makes <hb-ft.h> more than a set of declarations. The public

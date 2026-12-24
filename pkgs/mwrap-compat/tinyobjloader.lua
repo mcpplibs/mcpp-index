@@ -29,7 +29,13 @@ package = {
         language      = "c++23",
         import_std    = false,
         license_files = { "*/LICENSE" },
-        include_dirs  = { "*" },
+        -- Consumers get tiny_obj_loader.h alone: the source tree also bundles mapbox/earcut.hpp,
+        -- which compat.earcut provides under the same name.
+        include_dirs         = { "mcpp_generated/public", "tinyobjloader-2.0.1" },
+        private_include_dirs = { "tinyobjloader-2.0.1" },
+        generated_files = {
+            ["mcpp_generated/public/tiny_obj_loader.h"] = '#include "../../tinyobjloader-2.0.1/tiny_obj_loader.h"\n',
+        },
         sources       = { "*/tiny_obj_loader.cc" },
         targets       = { tinyobjloader = { kind = "lib" } },
         deps          = {},

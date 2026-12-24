@@ -92,9 +92,12 @@ package = {
         -- free because meson compiles from the project root; a package that
         -- only puts `*/src` on the search path resolves 39 files and fails the
         -- fortieth.
-        include_dirs = { "*", "*/src", "*/include", "mcpp_generated" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*", "*/src", "*/include", "mcpp_generated" },
+        private_include_dirs = { "*", "*/src", "*/include", "mcpp_generated" },
 
         generated_files = {
+            ["mcpp_generated/public/libinput.h"] = '#include "../../libinput-1.31.3/src/libinput.h"\n',
             ["mcpp_generated/config.h"] = [==[
 #ifndef MCPP_LIBINPUT_CONFIG_H
 #define MCPP_LIBINPUT_CONFIG_H

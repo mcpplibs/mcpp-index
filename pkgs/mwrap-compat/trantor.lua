@@ -33,7 +33,15 @@ package = {
         import_std = false,
         c_standard = "c11",
         license_files = { "*/License", "*/third_party/wepoll/LICENSE" },
-        include_dirs = { "*", "*/trantor/utils", "*/trantor/net", "*/trantor/net/inner", "mcpp_generated/include" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = {
+            "*",
+            "*/trantor/utils",
+            "*/trantor/net",
+            "*/trantor/net/inner",
+            "mcpp_generated/include",
+        },
+        private_include_dirs = { "*/trantor/utils", "*/trantor/net", "*/trantor/net/inner" },
         sources = {
             "*/trantor/utils/AsyncFileLogger.cc",
             "*/trantor/utils/ConcurrentTaskQueue.cc",

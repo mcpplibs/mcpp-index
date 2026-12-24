@@ -32,8 +32,13 @@ package = {
     xpm = {
         linux = {
             ["1.48.0"] = {
-                url    = "https://github.com/libuv/libuv/archive/refs/tags/v1.48.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/libuv/libuv/archive/refs/tags/v1.48.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/libuv/releases/download/1.48.0/libuv-1.48.0.tar.gz",
+                },
                 sha256 = "8c253adb0f800926a6cbd1c6576abae0bc8eb86a4f891049b72f9e5b7dc58f33",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.53.0"] = {
                 url = {
@@ -54,7 +59,30 @@ package = {
         import_std   = false,
         c_standard   = "c99",   -- upstream CMake's C_STANDARD floor is 90; c99 is a safe superset
 
-        include_dirs = { "*/include", "*/src" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = { "mcpp_generated/public", "*/include", "*/src" },
+        private_include_dirs = { "*/src" },
+
+        -- uv.h includes C standard headers inside its `extern "C"` block, which a C++ unit that also
+        -- imports `std` rejects. This forwarding header includes them first, outside the block, where
+        -- their include guards then keep them; upstream's header is compiled unchanged.
+        generated_files = {
+            ["mcpp_generated/public/uv.h"] = [==[
+#ifndef MCPP_COMPAT_UV_H
+#define MCPP_COMPAT_UV_H
+#include <errno.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#if __has_include("../../libuv-1.53.0/include/uv.h")
+#include "../../libuv-1.53.0/include/uv.h"
+#else
+#include "../../libuv-1.48.0/include/uv.h"
+#endif
+#endif
+]==],
+        },
 
         -- Common 12 TUs (upstream `uv_sources`), every platform.
         sources = { "*/src/*.c" },

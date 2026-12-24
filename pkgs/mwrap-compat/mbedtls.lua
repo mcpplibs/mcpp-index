@@ -48,7 +48,9 @@ package = {
         language     = "c++23",                   -- the [package].standard knob; mcpp uses it for the C++23 toolchain.
         import_std   = false,                     -- pure C lib — no std module.
         sources      = { "*/library/*.c" },       -- 108 sources, all of crypto + x509 + ssl.
-        include_dirs = { "*/include", "*/library" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = { "*/include", "*/library" },
+        private_include_dirs = { "*/library" },
         c_standard   = "c11",
         targets      = { ["mbedtls"] = { kind = "lib" } },
         deps         = { },

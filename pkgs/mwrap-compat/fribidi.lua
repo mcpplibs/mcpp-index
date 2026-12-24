@@ -73,9 +73,39 @@ package = {
 
         -- `*/lib` carries both the public headers and the seven `.tab.i`
         -- tables, which the sources include by bare name.
-        include_dirs = { "mcpp_generated", "*/lib", "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "mcpp_generated", "*/lib", "*" },
+        private_include_dirs = { "mcpp_generated", "*/lib", "*" },
 
         generated_files = {
+            ["mcpp_generated/public/fribidi-arabic.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-arabic.h"\n',
+            ["mcpp_generated/public/fribidi-begindecls.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-begindecls.h"\n',
+            ["mcpp_generated/public/fribidi-bidi-types-list.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-bidi-types-list.h"\n',
+            ["mcpp_generated/public/fribidi-bidi-types.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-bidi-types.h"\n',
+            ["mcpp_generated/public/fribidi-bidi.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-bidi.h"\n',
+            ["mcpp_generated/public/fribidi-brackets.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-brackets.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-cap-rtl.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-cap-rtl.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-cp1255.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-cp1255.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-cp1256.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-cp1256.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-iso8859-6.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-iso8859-6.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-iso8859-8.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-iso8859-8.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-list.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-list.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets-utf8.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets-utf8.h"\n',
+            ["mcpp_generated/public/fribidi-char-sets.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-char-sets.h"\n',
+            ["mcpp_generated/public/fribidi-common.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-common.h"\n',
+            ["mcpp_generated/public/fribidi-deprecated.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-deprecated.h"\n',
+            ["mcpp_generated/public/fribidi-enddecls.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-enddecls.h"\n',
+            ["mcpp_generated/public/fribidi-flags.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-flags.h"\n',
+            ["mcpp_generated/public/fribidi-joining-types-list.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-joining-types-list.h"\n',
+            ["mcpp_generated/public/fribidi-joining-types.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-joining-types.h"\n',
+            ["mcpp_generated/public/fribidi-joining.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-joining.h"\n',
+            ["mcpp_generated/public/fribidi-mirroring.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-mirroring.h"\n',
+            ["mcpp_generated/public/fribidi-shape.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-shape.h"\n',
+            ["mcpp_generated/public/fribidi-types.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-types.h"\n',
+            ["mcpp_generated/public/fribidi-unicode-version.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-unicode-version.h"\n',
+            ["mcpp_generated/public/fribidi-unicode.h"] = '#include "../../fribidi-1.0.16/lib/fribidi-unicode.h"\n',
+            ["mcpp_generated/public/fribidi.h"] = '#include "../../fribidi-1.0.16/lib/fribidi.h"\n',
+            ["mcpp_generated/public/fribidi-config.h"] = '#include "../fribidi-config.h"\n',
             -- meson's `configure_file` output. Upstream's template
             -- (lib/fribidi-config.h.in) substitutes ten placeholders; nine are
             -- constants of this release and the tenth is sizeof(int).

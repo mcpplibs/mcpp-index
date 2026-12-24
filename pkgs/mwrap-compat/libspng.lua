@@ -19,6 +19,8 @@ package = {
                     CN     = "https://gitcode.com/mcpp-res/libspng/releases/download/0.7.4/libspng-0.7.4.tar.gz",
                 },
                 sha256 = "47ec02be6c0a6323044600a9221b049f63e1953faf816903e7383d4dc4234487",
+                -- 1: <spng.h> includes the standard headers before upstream's extern "C" block.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },
@@ -30,7 +32,18 @@ package = {
         import_std    = false,
         c_standard    = "c11",
         license_files = { "*/LICENSE" },
-        include_dirs  = { "*/spng" },
+        include_dirs  = { "mcpp_generated/include" },
+        generated_files = {
+            ["mcpp_generated/include/spng.h"] = [[
+#pragma once
+/* spng.h includes these inside its extern "C" block. Here they come first, with their own linkage, so that a C++ unit
+   can include <spng.h> beside `import std;` or a module that has them (GCC: "conflicting language linkage"). */
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include "../../libspng-0.7.4/spng/spng.h"
+]],
+        },
         sources       = { "*/spng/spng.c" },
         cflags        = { "-DSPNG_STATIC" },
         features = {
