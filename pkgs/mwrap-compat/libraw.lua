@@ -21,8 +21,13 @@ package = {
     xpm = {
         linux = {
             ["0.22.3"] = {
-                url    = { GLOBAL = "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz" },
+                url    = {
+                    GLOBAL = "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libraw/releases/download/0.22.3/libraw-0.22.3.tar.gz",
+                },
                 sha256 = "789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -20,8 +20,13 @@ package = {
     xpm = {
         linux = {
             ["1.1.3"] = {
-                url    = { GLOBAL = "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libde265/releases/download/1.1.3/libde265-1.1.3.tar.gz",
+                },
                 sha256 = "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

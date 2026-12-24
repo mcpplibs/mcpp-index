@@ -25,8 +25,11 @@ package = {
             ["19.7.0"] = {
                 url    = {
                     GLOBAL = "https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/portaudio/releases/download/19.7.0/portaudio-19.7.0.tar.gz",
                 },
                 sha256 = "5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

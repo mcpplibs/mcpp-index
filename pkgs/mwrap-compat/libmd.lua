@@ -22,8 +22,11 @@ package = {
             ["1.3.0"] = {
                 url    = {
                     GLOBAL = "https://libbsd.freedesktop.org/releases/libmd-1.3.0.tar.xz",
+                    CN = "https://gitcode.com/mcpp-res-1/libmd/releases/download/1.3.0/libmd-1.3.0.tar.xz",
                 },
                 sha256 = "fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

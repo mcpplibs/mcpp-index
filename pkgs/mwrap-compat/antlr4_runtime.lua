@@ -21,8 +21,13 @@ package = {
     xpm = {
         linux = {
             ["4.13.2"] = {
-                url    = { GLOBAL = "https://github.com/antlr/antlr4/archive/refs/tags/4.13.2.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/antlr/antlr4/archive/refs/tags/4.13.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/antlr4_runtime/releases/download/4.13.2/antlr4_runtime-4.13.2.tar.gz",
+                },
                 sha256 = "9f18272a9b32b622835a3365f850dd1063d60f5045fb1e12ce475ae6e18a35bb",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

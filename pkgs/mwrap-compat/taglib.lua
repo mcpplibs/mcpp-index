@@ -25,8 +25,13 @@ package = {
     xpm = {
         linux = {
             ["2.3.2"] = {
-                url    = { GLOBAL = "https://github.com/taglib/taglib/releases/download/v2.3.2/taglib-2.3.2.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/taglib/taglib/releases/download/v2.3.2/taglib-2.3.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/taglib/releases/download/2.3.2/taglib-2.3.2.tar.gz",
+                },
                 sha256 = "3ca2d8afaa7f1cf7f6ed10e511ebc368bfacd6dcaa3dbfa690b89e502e8963dc",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

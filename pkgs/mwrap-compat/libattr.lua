@@ -23,8 +23,11 @@ package = {
             ["2.6.0"] = {
                 url    = {
                     GLOBAL = "https://download.savannah.gnu.org/releases/attr/attr-2.6.0.tar.xz",
+                    CN = "https://gitcode.com/mcpp-res-1/libattr/releases/download/2.6.0/libattr-2.6.0.tar.xz",
                 },
                 sha256 = "6c8a2148a7b85043b68492bce43316b0e2e214fc4e628c7ede078e76e216330b",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

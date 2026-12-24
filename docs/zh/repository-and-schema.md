@@ -131,6 +131,19 @@ xpm = {
 | `features` | `{ ["f"]={ sources={…}, defines={…}, deps={…}, implies={…}, requires={…} } }`;生效 feature 的 `defines` 作用于包自身的 TU,以及接收其包含目录的每个 TU(接口贡献);每个消费者都需要的宏,如静态库的 `CURL_STATICLIB`、`LZMA_API_STATIC`,写成由 `default` 蕴含的 `staticlib` feature(`compat.curl`、`compat.c-ares`、`compat.xz`) |
 | `deps` | `{ ["ns.name"]="ver" }`,扁平或点号式;feature 内同形 |
 
+### 让一个包退役
+
+已发布的包不删除、照常可解析,名字起错了也一样。在描述符里说明新项目不应再采用它:
+
+```lua
+package = {
+    status    = "deprecated",            -- 暂停维护
+    successor = "mcpplibs.mwrap.boost",  -- 可选:已转移或改名到索引里的这个包
+}
+```
+
+网站在所有列表里给它打标识,并链接到接手的包。
+
 ## 索引重定向(`[indices]`)
 
 测试面要验证的是 **checkout 里的描述符**,而不是已发布的远程索引,这靠 `[indices]` 把命名空间重定向到本仓完成。

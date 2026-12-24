@@ -20,8 +20,11 @@ package = {
             ["1.4.357"] = {
                 url = {
                     GLOBAL = "https://github.com/charles-lunarg/vk-bootstrap/archive/refs/tags/v1.4.357.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/vk-bootstrap/releases/download/1.4.357/vk-bootstrap-1.4.357.tar.gz",
                 },
                 sha256 = "a2067ce34a27af8cce382d8a6b3e57ed88da7b63d9b7fc1f5a25286d60cd5b03",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

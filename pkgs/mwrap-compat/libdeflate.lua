@@ -19,8 +19,11 @@ package = {
             ["1.27"] = {
                 url = {
                     GLOBAL = "https://github.com/ebiggers/libdeflate/releases/download/v1.27/libdeflate-1.27.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libdeflate/releases/download/1.27/libdeflate-1.27.tar.gz",
                 },
                 sha256 = "fd87458fadf2cbac51d66762c81f41ed7c7a2bb42047f3c4e6cb74675bae9c72",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

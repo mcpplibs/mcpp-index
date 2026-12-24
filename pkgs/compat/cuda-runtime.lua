@@ -66,6 +66,8 @@
 -- needs a device reports that itself.
 package = {
     spec        = "1",
+    status      = "deprecated",
+    successor   = "compat.cuda-driver",
     namespace   = "compat",
     name        = "cuda-runtime",
     description = "Host NVIDIA driver runtime adapter for mcpp Linux applications",

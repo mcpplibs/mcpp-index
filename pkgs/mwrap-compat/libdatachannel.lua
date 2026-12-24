@@ -21,8 +21,11 @@ package = {
             ["0.25.0"] = {
                 url = {
                     GLOBAL = "https://github.com/paullouisageneau/libdatachannel/archive/refs/tags/v0.25.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libdatachannel/releases/download/0.25.0/libdatachannel-0.25.0.tar.gz",
                 },
                 sha256 = "319a49bce81255bbac4ee28d1e3a8e12b1466030705319de4a4ed566541dc34a",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

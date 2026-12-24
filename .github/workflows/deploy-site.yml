@@ -41,6 +41,15 @@ jobs:
           # skips all three with a warning, so the default depth of 1 was
           # quietly shipping a site with no curve at all.
           fetch-depth: 0
+      # The committed cache is only a seed. What a build fetched from GitHub
+      # (upstream manifests, repository details) is kept for the next one, which
+      # then asks only about what changed: a manifest URL carries its release
+      # tag, so an entry does not go stale.
+      - uses: actions/cache@v4
+        with:
+          path: .xpkgindex/cache/github.json
+          key: site-upstream-cache-${{ github.run_id }}
+          restore-keys: site-upstream-cache-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

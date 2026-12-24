@@ -21,8 +21,11 @@ package = {
             ["1.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/sogou/workflow/archive/refs/tags/v1.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/workflow/releases/download/1.1.1/workflow-1.1.1.tar.gz",
                 },
                 sha256 = "8c264c209554fdb939c07228b02c4aa54e9e7f8b59e36be693abf23ebd158bf0",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

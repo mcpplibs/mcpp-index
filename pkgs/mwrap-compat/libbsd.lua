@@ -30,8 +30,11 @@ package = {
             ["0.12.2"] = {
                 url    = {
                     GLOBAL = "https://libbsd.freedesktop.org/releases/libbsd-0.12.2.tar.xz",
+                    CN = "https://gitcode.com/mcpp-res-1/libbsd/releases/download/0.12.2/libbsd-0.12.2.tar.xz",
                 },
                 sha256 = "b88cc9163d0c652aaf39a99991d974ddba1c3a9711db8f1b5838af2a14731014",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

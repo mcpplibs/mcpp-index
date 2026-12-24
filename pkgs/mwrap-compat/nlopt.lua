@@ -18,8 +18,13 @@ package = {
     xpm = {
         linux = {
             ["2.11.0"] = {
-                url    = { GLOBAL = "https://github.com/stevengj/nlopt/archive/refs/tags/v2.11.0.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/stevengj/nlopt/archive/refs/tags/v2.11.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/nlopt/releases/download/2.11.0/nlopt-2.11.0.tar.gz",
+                },
                 sha256 = "53e552d83e9294d67db37f0f4a23f15933a9ef698485301a18b98b40004cf0de",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

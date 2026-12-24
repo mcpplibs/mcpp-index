@@ -18,8 +18,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.8"] = {
-                url    = { GLOBAL = "https://github.com/osqp/qdldl/archive/refs/tags/v0.1.8.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/osqp/qdldl/archive/refs/tags/v0.1.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/qdldl/releases/download/0.1.8/qdldl-0.1.8.tar.gz",
+                },
                 sha256 = "ecf113fd6ad8714f16289eb4d5f4d8b27842b6775b978c39def5913f983f6daa",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

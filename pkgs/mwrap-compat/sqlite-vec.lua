@@ -22,8 +22,11 @@ package = {
             ["0.1.9"] = {
                 url = {
                     GLOBAL = "https://github.com/asg017/sqlite-vec/archive/refs/tags/v0.1.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/sqlite-vec/releases/download/0.1.9/sqlite-vec-0.1.9.tar.gz",
                 },
                 sha256 = "9823e737d9934dcbe85dff75d3fca81018a9beee803d70fa77b16faab5d61dc9",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

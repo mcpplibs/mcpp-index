@@ -18,8 +18,11 @@ package = {
             ["4.6.0"] = {
                 url = {
                     GLOBAL = "https://github.com/uber/h3/archive/refs/tags/v4.6.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/h3/releases/download/4.6.0/h3-4.6.0.tar.gz",
                 },
                 sha256 = "071be536307b9d6c84e3c024ed9aa4b35f8af5a1eff7f1238c04831fa4a77e68",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

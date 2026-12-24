@@ -18,8 +18,11 @@ package = {
             ["11.0.0"] = {
                 url = {
                     GLOBAL = "https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/tinyxml2/releases/download/11.0.0/tinyxml2-11.0.0.tar.gz",
                 },
                 sha256 = "5556deb5081fb246ee92afae73efd943c889cef0cafea92b0b82422d6a18f289",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

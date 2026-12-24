@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["0.2"] = {
-                url    = { GLOBAL = "https://github.com/xiph/rnnoise/releases/download/v0.2/rnnoise-0.2.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/xiph/rnnoise/releases/download/v0.2/rnnoise-0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/rnnoise/releases/download/0.2/rnnoise-0.2.tar.gz",
+                },
                 sha256 = "90fce4b00b9ff24c08dbfe31b82ffd43bae383d85c5535676d28b0a2b11c0d37",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

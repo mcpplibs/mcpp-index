@@ -20,8 +20,11 @@ package = {
             ["1.5.7"] = {
                 url = {
                     GLOBAL = "https://github.com/Haivision/srt/archive/refs/tags/v1.5.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/srt/releases/download/1.5.7/srt-1.5.7.tar.gz",
                 },
                 sha256 = "017cd1e437ef2073a4dd10ddf7b55e86bc3d6ebac0393d13bd22f6a57055d32b",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

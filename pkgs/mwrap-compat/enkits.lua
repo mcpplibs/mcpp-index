@@ -19,8 +19,11 @@ package = {
             ["1.12"] = {
                 url = {
                     GLOBAL = "https://github.com/dougbinks/enkiTS/archive/refs/tags/v1.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/enkits/releases/download/1.12/enkits-1.12.tar.gz",
                 },
                 sha256 = "8373b6199d56816bd3ba58432eae74e2ebd5afcfdffb723073cc34730b189fd5",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },
