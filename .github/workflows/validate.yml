@@ -496,13 +496,13 @@ env:
   # check expands $ORIGIN at the directory a library was opened in
   # (mcpp-community/mcpp#1009), so cuda-curand on the LLVM leg passes.
   #
-  # 2026.12.22.3: the newest release. A release is an openkal bundle, one
+  # 2026.12.24.1: the newest release. A release is an openkal bundle, one
   # archive for every platform; xlings is a library of the engine, so there is
   # no bundled xlings to upgrade for the current xim index (the Windows steps
   # that did are gone) and the LLVM kit consumers build in the macOS shards
   # again. A packed program keeps its execute bit (mcpp-community/mcpp#1113),
   # and the engine starts without the machine's xlings (mcpp-community/mcpp#1114).
-  MCPP_VERSION: "2026.12.22.3"
+  MCPP_VERSION: "2026.12.24.1"
   # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
   # PATH; a step that runs another program of it states MCPP itself.
   MCPP: mcpp

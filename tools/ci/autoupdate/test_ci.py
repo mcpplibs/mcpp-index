@@ -189,6 +189,31 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 with self.assertRaisesRegex(RuntimeError, "missing autoupdate: compat:other"):
                     ci.audit("HEAD", report)
 
+    def test_a_package_none_of_whose_versions_installs_has_no_upstream_to_ask(self):
+        descriptor = ('package = { spec = "1", namespace = "acme", name = "gone",\n'
+                      ' xpm = { linux = { %s }, windows = { ref = "linux" } } }\n')
+        entry = ('["%s"] = { url = "https://github.com/acme/gone/archive/refs/tags/v%s.tar.gz", sha256 = "' + "a" * 64 + '" }')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "pkgs/a/acme.gone.lua"
+            table = root / "tests/data/versions-not-installing.tsv"
+            for parent in (path.parent, table.parent):
+                parent.mkdir(parents=True)
+            path.write_text(descriptor % (entry % ("1.0.0", "1.0.0")))
+            table.write_text("# listed versions that do not install\nlinux\tacme.gone@1.0.0\tits repository answers 404\n")
+            for args in (("init",), ("add", "."),
+                         ("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "baseline")):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            with patch.object(ci, "ROOT", root):
+                report = root / "coverage.json"
+                ci.audit("HEAD", report)
+                self.assertEqual(json.loads(report.read_text())["manual"],
+                                 [{"id": "acme:gone", "path": "pkgs/a/acme.gone.lua", "reason": "its repository answers 404"}])
+                # One that installs is one to follow.
+                path.write_text(descriptor % ", ".join(entry % (v, v) for v in ("1.0.0", "2.0.0")))
+                with self.assertRaisesRegex(RuntimeError, "missing autoupdate: acme:gone"):
+                    ci.audit("HEAD", report)
+
     def test_a_version_written_in_place_that_names_the_same_table_is_not_a_change(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
