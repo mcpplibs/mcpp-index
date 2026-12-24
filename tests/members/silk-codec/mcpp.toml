@@ -1,0 +1,9 @@
+[package]
+name = "silk-codec-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+silk-codec = "2022.1.23"
+
+[indices]
+compat = { path = "../../.." }

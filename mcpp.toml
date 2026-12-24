@@ -339,6 +339,7 @@ members = [
     "tests/members/zlib",
     "tests/members/zlib-shared",
     "tests/members/zlib-ng",
+    "tests/members/silk-codec",
     "tests/members/magic_enum",
     "tests/members/mimalloc",
     "tests/members/harfbuzz",
