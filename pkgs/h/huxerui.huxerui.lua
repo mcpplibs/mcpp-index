@@ -35,20 +35,19 @@
 -- `xlings.workspace`). Like 0.4.0, 0.5.5 uses the plain GitHub URL without a
 -- CN mirror yet.
 --
--- ── 0.7.0 / 0.7.1 / 0.8.0 ─────────────────────────────────────────────────
+-- ── 0.7.0 / 0.7.1 / 0.8.0 / 0.9.0 ─────────────────────────────────────────
 --
 -- This descriptor skips 0.6.0/0.6.1 (which lacked `mcpp::runtime_search_dir()`
 -- after moving the 36 Linux `xlings.workspace` entries to `provision =
 -- "on-request"`). Upstream fixes that in `build.mcpp` for 0.7.0 by emitting
 -- `mcpp::runtime_search_dir()` for resolved xlings payload directories in
 -- non-host-sysroot mode. `standard = "c++23"`, the `modules/huxerui.cppm` Form A
--- layout, and the 36-entry Linux GTK/epoxy/glib/libsoup/font pin set remain
--- unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.7.0, 0.7.1
--- (macOS title-bar double-click fix and Linux AppImage/doc updates), and 0.8.0
--- (new built-in controls SpinBox/RangeSlider/Breadcrumb, desktop global
--- shortcuts, window geometry/display APIs, external open, single-instance, and
--- Backdrop GPU repaint; `mcpp.toml` only bumps `version`, `build.mcpp`
--- unchanged) use the plain GitHub URL without a CN mirror yet.
+-- layout, and the four direct Linux GTK/epoxy/glib/libsoup pkg-config pins
+-- remain unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.9.0
+-- makes Huxer Design (`HuxerLightThemeSpec` / `HuxerDarkThemeSpec`) the default
+-- theme, adds optional `testing` and `windows-installer` modules, and requests
+-- `xim:graphics` on demand via `mcpp::xpkg_request()` in `build.mcpp`; like
+-- earlier new tags, 0.9.0 uses the plain GitHub URL until a CN mirror is uploaded.
 --
 -- ── Two fields deliberately DISAGREE with `mcpp emit xpkg` ────────────────
 --
@@ -200,6 +199,10 @@ package = {
                 sha256 = "050f367fa52955b1143b61318893fbe7869a381cb169b6fdf733e292161089b5",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
+            },
+            ["0.9.0"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.0.tar.gz",
+                sha256 = "3bff520a91fc26f1d63f9e3ce000e12088bce34bc6a3809f2c9723c65d4bfc2e",
             },
         },
         macosx = { ref = "linux", deps = {} },
