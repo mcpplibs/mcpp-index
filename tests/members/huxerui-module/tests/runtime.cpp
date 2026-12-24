@@ -5,7 +5,7 @@
 // The last assertion is the one that carries that weight. Rect/Color are
 // header-attached entities that `import huxerui;` re-exports, so on their own
 // they would still compile if libhuxerui had never been built.
-// FlatLightThemeSpec/FlatDarkThemeSpec are out-of-line definitions living in
+// HuxerLightThemeSpec/HuxerDarkThemeSpec are out-of-line definitions living in
 // the library itself, so reaching them is what proves the link.
 import std;
 import huxerui;
@@ -24,7 +24,7 @@ int main() {
     const bool  decoded = orange == Color::Rgb(255, 128, 0);
 
     const bool themes_differ =
-        !(huxerui::FlatLightThemeSpec() == huxerui::FlatDarkThemeSpec());
+        !(huxerui::HuxerLightThemeSpec() == huxerui::HuxerDarkThemeSpec());
 
     return (inside && outside && decoded && themes_differ) ? 0 : 1;
 }
