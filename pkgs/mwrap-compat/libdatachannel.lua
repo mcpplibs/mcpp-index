@@ -1,0 +1,138 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
+--
+-- libdatachannel, WebRTC data channels, media transport and WebSockets, built from the source list of upstream's
+-- CMakeLists.txt as the static library with its defaults: media and WebSocket on, OpenSSL, ICE by libjuice. Its bundled
+-- dependencies are the collection's packages: compat.usrsctp, compat.libjuice, compat.libsrtp and compat.plog.
+-- libSRTP's crypto is chosen by compat.libsrtp's features: with `openssl` there, AES-GCM is offered too (the library
+-- asks libSRTP at run time); a descriptor's dependency cannot turn a feature on. Consumers see <rtc/...> alone.
+package = {
+    spec        = "1",
+    namespace   = "compat",
+    name        = "libdatachannel",
+    description = "libdatachannel: WebRTC data channels and media transport, and WebSockets, in C++ with a C API (static)",
+    licenses    = { "MPL-2.0" },
+    repo        = "https://github.com/paullouisageneau/libdatachannel",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["0.25.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/paullouisageneau/libdatachannel/archive/refs/tags/v0.25.0.tar.gz",
+                },
+                sha256 = "319a49bce81255bbac4ee28d1e3a8e12b1466030705319de4a4ed566541dc34a",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = {
+        language             = "c++23",
+        import_std           = false,
+        license_files        = { "*/LICENSE" },
+        -- include/ holds rtc/ alone; the sources also include its headers without the directory.
+        include_dirs         = { "*/include", "*/include/rtc", "*/src" },
+        private_include_dirs = { "*/include/rtc", "*/src" },
+        sources              = {
+            "*/src/candidate.cpp",
+            "*/src/channel.cpp",
+            "*/src/configuration.cpp",
+            "*/src/datachannel.cpp",
+            "*/src/dependencydescriptor.cpp",
+            "*/src/description.cpp",
+            "*/src/iceudpmuxlistener.cpp",
+            "*/src/mediahandler.cpp",
+            "*/src/global.cpp",
+            "*/src/message.cpp",
+            "*/src/peerconnection.cpp",
+            "*/src/rtcpreceivingsession.cpp",
+            "*/src/track.cpp",
+            "*/src/websocket.cpp",
+            "*/src/websocketserver.cpp",
+            "*/src/rtppacketizationconfig.cpp",
+            "*/src/video_layers_allocation.cpp",
+            "*/src/rtcpsrreporter.cpp",
+            "*/src/rtppacketizer.cpp",
+            "*/src/rtpdepacketizer.cpp",
+            "*/src/h264rtppacketizer.cpp",
+            "*/src/h264rtpdepacketizer.cpp",
+            "*/src/nalunit.cpp",
+            "*/src/h265rtppacketizer.cpp",
+            "*/src/h265rtpdepacketizer.cpp",
+            "*/src/h265nalunit.cpp",
+            "*/src/av1rtppacketizer.cpp",
+            "*/src/av1rtpdepacketizer.cpp",
+            "*/src/vp8rtppacketizer.cpp",
+            "*/src/vp8rtpdepacketizer.cpp",
+            "*/src/vp9rtppacketizer.cpp",
+            "*/src/vp9rtpdepacketizer.cpp",
+            "*/src/rtcpnackresponder.cpp",
+            "*/src/rtp.cpp",
+            "*/src/capi.cpp",
+            "*/src/plihandler.cpp",
+            "*/src/pacinghandler.cpp",
+            "*/src/rembhandler.cpp",
+            "*/src/rtcpapphandler.cpp",
+            "*/src/impl/certificate.cpp",
+            "*/src/impl/channel.cpp",
+            "*/src/impl/datachannel.cpp",
+            "*/src/impl/dtlssrtptransport.cpp",
+            "*/src/impl/dtlstransport.cpp",
+            "*/src/impl/icetransport.cpp",
+            "*/src/impl/iceudpmuxlistener.cpp",
+            "*/src/impl/init.cpp",
+            "*/src/impl/peerconnection.cpp",
+            "*/src/impl/logcounter.cpp",
+            "*/src/impl/sctptransport.cpp",
+            "*/src/impl/threadpool.cpp",
+            "*/src/impl/tls.cpp",
+            "*/src/impl/track.cpp",
+            "*/src/impl/utils.cpp",
+            "*/src/impl/processor.cpp",
+            "*/src/impl/sha.cpp",
+            "*/src/impl/pollinterrupter.cpp",
+            "*/src/impl/pollservice.cpp",
+            "*/src/impl/http.cpp",
+            "*/src/impl/httpproxytransport.cpp",
+            "*/src/impl/tcpserver.cpp",
+            "*/src/impl/tcptransport.cpp",
+            "*/src/impl/tlstransport.cpp",
+            "*/src/impl/transport.cpp",
+            "*/src/impl/verifiedtlstransport.cpp",
+            "*/src/impl/websocket.cpp",
+            "*/src/impl/websocketserver.cpp",
+            "*/src/impl/wstransport.cpp",
+            "*/src/impl/wshandshake.cpp",
+        },
+        cxxflags = {
+            "-DRTC_STATIC", "-DRTC_EXPORTS", "-DRTC_ENABLE_WEBSOCKET=1", "-DRTC_ENABLE_MEDIA=1", "-DUSE_GNUTLS=0",
+            "-DUSE_MBEDTLS=0", "-DUSE_NICE=0", "-DRTC_SYSTEM_SRTP=1", "-DRTC_SYSTEM_JUICE=1",
+        },
+        features = {
+            ["default"]   = { implies = { "staticlib" } },
+            ["staticlib"] = { defines = { "RTC_STATIC" } },
+        },
+        targets = { datachannel = { kind = "lib" } },
+        deps = {
+            ["compat.libjuice"] = "1.7.6",
+            ["compat.libsrtp"]  = "2.8.3",
+            ["compat.openssl"]  = "~3.5.9",
+            ["compat.plog"]     = "1.1.11",
+            ["compat.usrsctp"]  = "0.9.5.0",
+        },
+        linux = {
+            cxxflags = { "-pthread" },
+            ldflags  = { "-pthread" },
+        },
+        windows = {
+            cxxflags = { "-DWIN32_LEAN_AND_MEAN", "-DNOMINMAX", "-D_CRT_SECURE_NO_WARNINGS" },
+            runtime = { libraries = { "ws2_32" } },
+        },
+        target_cfg = {
+            ['cfg(compiler = "msvc")'] = { cxxflags = { "/Zc:__cplusplus" } },
+        },
+    },
+}
