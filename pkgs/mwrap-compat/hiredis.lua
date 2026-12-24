@@ -79,7 +79,9 @@ package = {
         -- `*` is the wrap-dir root (where the flat headers live; consumers and
         -- the wrappers below resolve `<hiredis.h>` through it), and
         -- `mcpp_generated/include` carries the `hiredis/`-prefixed wrappers.
-        include_dirs = { "*", "mcpp_generated/include" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*", "mcpp_generated/include" },
+        private_include_dirs = { "*" },
 
         -- One wrapper per upstream TU preserves the original seven-source
         -- build while bounding discovery to this generated directory.
@@ -97,6 +99,23 @@ package = {
         -- skip the wrapper's own directory and land on the real headers via
         -- the `*` include dir (the flat `"..."` form would self-include).
         generated_files = {
+            ["mcpp_generated/public/hiredis.h"] = '#include "../../hiredis-1.5.1/hiredis.h"\n',
+            ["mcpp_generated/public/async.h"] = '#include "../../hiredis-1.5.1/async.h"\n',
+            ["mcpp_generated/public/read.h"] = '#include "../../hiredis-1.5.1/read.h"\n',
+            ["mcpp_generated/public/sds.h"] = '#include "../../hiredis-1.5.1/sds.h"\n',
+            ["mcpp_generated/public/alloc.h"] = '#include "../../hiredis-1.5.1/alloc.h"\n',
+            ["mcpp_generated/public/adapters/ae.h"] = '#include "../../../hiredis-1.5.1/adapters/ae.h"\n',
+            ["mcpp_generated/public/adapters/glib.h"] = '#include "../../../hiredis-1.5.1/adapters/glib.h"\n',
+            ["mcpp_generated/public/adapters/ivykis.h"] = '#include "../../../hiredis-1.5.1/adapters/ivykis.h"\n',
+            ["mcpp_generated/public/adapters/libev.h"] = '#include "../../../hiredis-1.5.1/adapters/libev.h"\n',
+            ["mcpp_generated/public/adapters/libevent.h"] = '#include "../../../hiredis-1.5.1/adapters/libevent.h"\n',
+            ["mcpp_generated/public/adapters/libhv.h"] = '#include "../../../hiredis-1.5.1/adapters/libhv.h"\n',
+            ["mcpp_generated/public/adapters/libsdevent.h"] = '#include "../../../hiredis-1.5.1/adapters/libsdevent.h"\n',
+            ["mcpp_generated/public/adapters/libuv.h"] = '#include "../../../hiredis-1.5.1/adapters/libuv.h"\n',
+            ["mcpp_generated/public/adapters/macosx.h"] = '#include "../../../hiredis-1.5.1/adapters/macosx.h"\n',
+            ["mcpp_generated/public/adapters/poll.h"] = '#include "../../../hiredis-1.5.1/adapters/poll.h"\n',
+            ["mcpp_generated/public/adapters/qt.h"] = '#include "../../../hiredis-1.5.1/adapters/qt.h"\n',
+            ["mcpp_generated/public/adapters/redismoduleapi.h"] = '#include "../../../hiredis-1.5.1/adapters/redismoduleapi.h"\n',
             ["mcpp_generated/src/alloc.c"]      = "#include <alloc.c>\n",
             ["mcpp_generated/src/async.c"]      = "#include <async.c>\n",
             ["mcpp_generated/src/hiredis.c"]    = "#include <hiredis.c>\n",

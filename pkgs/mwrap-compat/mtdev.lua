@@ -48,7 +48,9 @@ package = {
         import_std = false,
         c_standard = "c11",
 
-        include_dirs = { "*/include", "*/src" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = { "*/include", "*/src" },
+        private_include_dirs = { "*/src" },
 
         sources = {
             "*/src/caps.c",

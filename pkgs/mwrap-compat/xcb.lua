@@ -34,6 +34,8 @@ package = {
         import_std   = false,
         c_standard   = "c11",
         include_dirs = {"src", "include"},
+        -- Consumers search include/ alone (<xcb/xcb.h>): src/ is the build's own, with its config.h.
+        private_include_dirs = {"src"},
         cflags = {
             "-D_GNU_SOURCE",
             "-D_DEFAULT_SOURCE",

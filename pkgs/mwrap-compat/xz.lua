@@ -28,8 +28,19 @@ package = {
         language   = "c++23",
         import_std = false,
         c_standard = "c11",
-        include_dirs = {
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = {
             "*/src/liblzma/api",
+            "*/src/liblzma/common",
+            "*/src/liblzma/check",
+            "*/src/liblzma/lz",
+            "*/src/liblzma/rangecoder",
+            "*/src/liblzma/lzma",
+            "*/src/liblzma/delta",
+            "*/src/liblzma/simple",
+            "*/src/common",
+        },
+        private_include_dirs = {
             "*/src/liblzma/common",
             "*/src/liblzma/check",
             "*/src/liblzma/lz",

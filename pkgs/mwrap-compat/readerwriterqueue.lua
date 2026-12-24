@@ -29,8 +29,13 @@ package = {
         language        = "c++23",
         import_std      = false,
         license_files   = { "*/LICENSE.md" },
-        include_dirs    = { "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*" },
+        private_include_dirs = { "*" },
         generated_files = {
+            ["mcpp_generated/public/readerwriterqueue.h"] = '#include "../../readerwriterqueue-1.0.7/readerwriterqueue.h"\n',
+            ["mcpp_generated/public/readerwritercircularbuffer.h"] = '#include "../../readerwriterqueue-1.0.7/readerwritercircularbuffer.h"\n',
+            ["mcpp_generated/public/atomicops.h"] = '#include "../../readerwriterqueue-1.0.7/atomicops.h"\n',
             ["mcpp_generated/readerwriterqueue_anchor.c"] = "int mcpp_compat_readerwriterqueue_anchor(void) { return 0; }\n",
         },
         sources         = { "mcpp_generated/readerwriterqueue_anchor.c" },

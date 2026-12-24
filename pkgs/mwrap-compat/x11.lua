@@ -44,6 +44,19 @@ package = {
             "modules/lc/Utf8",
             "modules/om/generic",
         },
+        -- Consumers search include/ alone: the rest are the build's own, with its config.h and internal headers.
+        private_include_dirs = {
+            ".",
+            "src",
+            "src/xcms",
+            "src/xkb",
+            "src/xlibi18n",
+            "modules/im/ximcp",
+            "modules/lc/def",
+            "modules/lc/gen",
+            "modules/lc/Utf8",
+            "modules/om/generic",
+        },
         cflags = {
             "-D_GNU_SOURCE",
             "-D_DEFAULT_SOURCE",

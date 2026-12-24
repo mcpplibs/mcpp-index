@@ -45,8 +45,9 @@ package = {
         import_std      = false,
         c_standard      = "gnu11",
         license_files   = { "*/LICENSE" },
-        include_dirs    = { "*", "mcpp_generated/config", "mcpp_generated/parser" },
-        private_include_dirs = { "mcpp_generated/config", "mcpp_generated/parser" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*", "mcpp_generated/config", "mcpp_generated/parser" },
+        private_include_dirs = { "*", "mcpp_generated/config", "mcpp_generated/parser" },
         cflags          = { "-DBUILDING_PCAP", "-DHAVE_CONFIG_H" },
         sources         = {
             "*/pcap.c",
@@ -73,6 +74,24 @@ package = {
         },
         macosx          = { sources = { "*/pcap-bpf.c", "*/fad-getad.c" } },
         generated_files = {
+            ["mcpp_generated/public/pcap.h"] = '#include "../../libpcap-1.11.1/pcap.h"\n',
+            ["mcpp_generated/public/pcap-bpf.h"] = '#include "../../libpcap-1.11.1/pcap-bpf.h"\n',
+            ["mcpp_generated/public/pcap-namedb.h"] = '#include "../../libpcap-1.11.1/pcap-namedb.h"\n',
+            ["mcpp_generated/public/pcap/bluetooth.h"] = '#include "../../../libpcap-1.11.1/pcap/bluetooth.h"\n',
+            ["mcpp_generated/public/pcap/bpf.h"] = '#include "../../../libpcap-1.11.1/pcap/bpf.h"\n',
+            ["mcpp_generated/public/pcap/can_socketcan.h"] = '#include "../../../libpcap-1.11.1/pcap/can_socketcan.h"\n',
+            ["mcpp_generated/public/pcap/compiler-tests.h"] = '#include "../../../libpcap-1.11.1/pcap/compiler-tests.h"\n',
+            ["mcpp_generated/public/pcap/dlt.h"] = '#include "../../../libpcap-1.11.1/pcap/dlt.h"\n',
+            ["mcpp_generated/public/pcap/funcattrs.h"] = '#include "../../../libpcap-1.11.1/pcap/funcattrs.h"\n',
+            ["mcpp_generated/public/pcap/ipnet.h"] = '#include "../../../libpcap-1.11.1/pcap/ipnet.h"\n',
+            ["mcpp_generated/public/pcap/namedb.h"] = '#include "../../../libpcap-1.11.1/pcap/namedb.h"\n',
+            ["mcpp_generated/public/pcap/nflog.h"] = '#include "../../../libpcap-1.11.1/pcap/nflog.h"\n',
+            ["mcpp_generated/public/pcap/pcap-inttypes.h"] = '#include "../../../libpcap-1.11.1/pcap/pcap-inttypes.h"\n',
+            ["mcpp_generated/public/pcap/pcap.h"] = '#include "../../../libpcap-1.11.1/pcap/pcap.h"\n',
+            ["mcpp_generated/public/pcap/sll.h"] = '#include "../../../libpcap-1.11.1/pcap/sll.h"\n',
+            ["mcpp_generated/public/pcap/socket.h"] = '#include "../../../libpcap-1.11.1/pcap/socket.h"\n',
+            ["mcpp_generated/public/pcap/usb.h"] = '#include "../../../libpcap-1.11.1/pcap/usb.h"\n',
+            ["mcpp_generated/public/pcap/vlan.h"] = '#include "../../../libpcap-1.11.1/pcap/vlan.h"\n',
             ["mcpp_generated/config/config.h"] =
 [====[
 /* config.h for libpcap 1.11.1: configure's answers on Linux (glibc or musl) and macOS, without libnl, D-Bus, RDMA,

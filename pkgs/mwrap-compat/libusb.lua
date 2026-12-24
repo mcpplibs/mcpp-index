@@ -31,9 +31,12 @@ package = {
         c_standard           = "c11",
         license_files        = { "*/COPYING" },
         -- The private directories are in each platform block: there they reach this package's own translation units only.
-        include_dirs         = { "*/libusb" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*/libusb" },
+        private_include_dirs = { "*/libusb" },
 
         generated_files = {
+            ["mcpp_generated/public/libusb.h"] = '#include "../../libusb-1.0.30/libusb/libusb.h"\n',
             ["mcpp_generated/config.h"] = [==[
 #ifndef MCPP_COMPAT_LIBUSB_CONFIG_H
 #define MCPP_COMPAT_LIBUSB_CONFIG_H

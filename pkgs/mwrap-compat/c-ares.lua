@@ -59,7 +59,9 @@ package = {
 
         -- `mcpp_generated` carries the ares_config.h emitted per-OS below;
         -- the rest mirror upstream's own include list (cares.BUILD `includes`).
-        include_dirs = { "*/include", "*/src/lib", "*/src/lib/include", "mcpp_generated" },
+        -- private_include_dirs: the directories of the package's own build, which its consumers do not search.
+        include_dirs         = { "*/include", "*/src/lib", "*/src/lib/include", "mcpp_generated" },
+        private_include_dirs = { "*/src/lib", "*/src/lib/include", "mcpp_generated" },
 
         -- Every .c under src/lib is library code: upstream keeps its tests and
         -- tools in test/ and src/tools/, so nothing here defines main().
