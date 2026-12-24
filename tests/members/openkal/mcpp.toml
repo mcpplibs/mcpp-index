@@ -37,7 +37,7 @@ openkal-linux = "0.28.8"
 openkal-macos = "0.25.4"
 
 [target.'cfg(windows)'.dependencies.mcpplibs]
-openkal-windows = "0.24.6"
+openkal-windows = "0.24.7"
 
 [target.'cfg(all(os = "linux", env = "musl"))'.dependencies.mcpplibs]
 openkal-llvm-runtime = "0.22.3"
