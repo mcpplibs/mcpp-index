@@ -18,6 +18,7 @@
 
 ### Added
 
+- **mcpplibs.os 0.4.23：程序已加载的库的文件（`library::loaded_files`）。** 由加载器回答：Linux 上是 `dl_iterate_phdr`，macOS 上是 dyld 的列表，Windows 上是进程的模块；每个文件是解析过链接的绝对路径，按加载器的次序，不含程序自身的文件；程序不加载库时为空。CN 是 mcpp-res/os 的 0.4.23，与 GitHub 的归档逐字节相同（sha256 d6adfb72…，已读回）。mcpplibs/os#46。
 - **openkal-macos 0.25.4：文件有多个名字（硬链接）的程序，得到的始终是启动它的那个名字。** 0.25.3 起以内核的记录回答 `kal_env_image`，该记录属于文件，给出最近一次查到的名字：同一文件的另一个名字被启动后，程序得到的名字随之改变。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 ce910e08…，已读回）。openkal-org/openkal-macos#8。
 - **openkal-platform 0.33.14：openkal-musl 0.31.5。** 镜像在小进程号下（容器中）不再偶发地在结束时崩溃；其余成员同 0.33.13。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 15369805…，已读回）。openkal-org/openkal-platform#16。
 - **openkal-musl 0.31.5：没有线程取得第一个上下文的编号。** 线程自 2 起编号，而第一个上下文以环境给出的编号为名，在 Linux 上是进程号；启动过的线程数达到自己进程号的程序（容器中的进程号很小）有两个上下文同号，偶尔在线程或程序结束时崩溃。线程现在自 2^29 起编号。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 eab662a6…，已读回）。openkal-org/openkal-musl#7。
