@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["4.1"] = {
-                url    = { GLOBAL = "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz" },
+                url    = {
+                    GLOBAL = "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/lame/releases/download/4.1/lame-4.1.tar.gz",
+                },
                 sha256 = "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

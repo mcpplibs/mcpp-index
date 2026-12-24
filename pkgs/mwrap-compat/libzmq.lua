@@ -25,8 +25,11 @@ package = {
             ["4.3.5"] = {
                 url = {
                     GLOBAL = "https://github.com/zeromq/libzmq/releases/download/v4.3.5/zeromq-4.3.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libzmq/releases/download/4.3.5/libzmq-4.3.5.tar.gz",
                 },
                 sha256 = "6653ef5910f17954861fe72332e68b03ca6e4d9c7160eb3a8de5a5a913bfab43",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

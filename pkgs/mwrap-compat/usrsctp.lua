@@ -19,8 +19,11 @@ package = {
             ["0.9.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/sctplab/usrsctp/archive/refs/tags/0.9.5.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/usrsctp/releases/download/0.9.5.0/usrsctp-0.9.5.0.tar.gz",
                 },
                 sha256 = "260107caf318650a57a8caa593550e39bca6943e93f970c80d6c17e59d62cd92",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

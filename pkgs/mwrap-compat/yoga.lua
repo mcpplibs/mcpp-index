@@ -19,8 +19,11 @@ package = {
             ["3.2.1"] = {
                 url = {
                     GLOBAL = "https://github.com/facebook/yoga/archive/refs/tags/v3.2.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/yoga/releases/download/3.2.1/yoga-3.2.1.tar.gz",
                 },
                 sha256 = "86b399ac31fd820d8ffa823c3fae31bb690b6fc45301b2a8a966c09b5a088b55",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

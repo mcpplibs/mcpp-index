@@ -21,8 +21,11 @@ package = {
             ["1.6"] = {
                 url = {
                     GLOBAL = "https://github.com/bombela/backward-cpp/archive/refs/tags/v1.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/backward-cpp/releases/download/1.6/backward-cpp-1.6.tar.gz",
                 },
                 sha256 = "c654d0923d43f1cea23d086729673498e4741fb2457e806cfaeaea7b20c97c10",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

@@ -18,8 +18,13 @@ package = {
     xpm = {
         linux = {
             ["2020.2"] = {
-                url    = { GLOBAL = "https://github.com/qhull/qhull/archive/refs/tags/v8.0.2.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/qhull/qhull/archive/refs/tags/v8.0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/qhull/releases/download/2020.2/qhull-2020.2.tar.gz",
+                },
                 sha256 = "8774e9a12c70b0180b95d6b0b563c5aa4bea8d5960c15e18ae3b6d2521d64f8b",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

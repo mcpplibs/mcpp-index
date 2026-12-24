@@ -18,8 +18,11 @@ package = {
             ["1.16"] = {
                 url = {
                     GLOBAL = "https://github.com/civetweb/civetweb/archive/refs/tags/v1.16.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/civetweb-cpp/releases/download/1.16/civetweb-cpp-1.16.tar.gz",
                 },
                 sha256 = "f0e471c1bf4e7804a6cfb41ea9d13e7d623b2bcc7bc1e2a4dd54951a24d60285",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

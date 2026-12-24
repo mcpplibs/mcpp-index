@@ -27,8 +27,11 @@ package = {
             ["12.4.4"] = {
                 url = {
                     GLOBAL = "https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/qpdf/releases/download/12.4.4/qpdf-12.4.4.tar.gz",
                 },
                 sha256 = "a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

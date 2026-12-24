@@ -25,8 +25,11 @@ package = {
             ["1.3.1"] = {
                 url = {
                     GLOBAL = "https://github.com/google/snappy/archive/refs/tags/1.3.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/snappy/releases/download/1.3.1/snappy-1.3.1.tar.gz",
                 },
                 sha256 = "893f708a0bf4b5529d555ffcee390e940e932fcf90261f682604475a76cd0247",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

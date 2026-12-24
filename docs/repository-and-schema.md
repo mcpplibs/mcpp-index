@@ -154,6 +154,20 @@ renews every entry that lists its rows; a new platform's entry is named. The lin
 | `features` | `{ ["f"]={ sources={…}, defines={…}, deps={…}, implies={…}, requires={…} } }`; an active feature's `defines` reach the package's own TUs and every TU that receives its include directories (an interface contribution); a define every consumer needs, such as a static library's `CURL_STATICLIB` or `LZMA_API_STATIC`, is a `staticlib` feature that `default` implies (`compat.curl`, `compat.c-ares`, `compat.xz`) |
 | `deps` | `{ ["ns.name"]="ver" }`, flat or dotted; the same shape inside a feature |
 
+### Retiring a package
+
+A published package is not deleted, and keeps resolving, even when its name was wrong. Say in the descriptor that new
+projects should not take it up:
+
+```lua
+package = {
+    status    = "deprecated",            -- no longer maintained
+    successor = "mcpplibs.mwrap.boost",  -- optional: moved or renamed to this package of the index
+}
+```
+
+The site marks it in every listing and links the successor.
+
 ## Index redirection (`[indices]`)
 
 What the test surface has to validate is **the descriptors in the checkout**, not the published remote index, and

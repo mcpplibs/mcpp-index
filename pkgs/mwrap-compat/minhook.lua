@@ -23,8 +23,11 @@ package = {
             ["1.3.4"] = {
                 url = {
                     GLOBAL = "https://github.com/TsudaKageyu/minhook/archive/refs/tags/v1.3.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/minhook/releases/download/1.3.4/minhook-1.3.4.tar.gz",
                 },
                 sha256 = "1aebeae4ca898330c507860acc2fca2eb335fe446a3a2b8444c3bf8b2660a14e",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

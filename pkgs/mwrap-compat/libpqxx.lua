@@ -19,8 +19,11 @@ package = {
             ["8.0.2"] = {
                 url = {
                     GLOBAL = "https://github.com/jtv/libpqxx/archive/refs/tags/8.0.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libpqxx/releases/download/8.0.2/libpqxx-8.0.2.tar.gz",
                 },
                 sha256 = "028c5fba4982e759fe182af1103ccd08b02bb4e1f9f12a551e01d21cac0c4440",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

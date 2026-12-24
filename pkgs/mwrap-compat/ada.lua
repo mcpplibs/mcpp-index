@@ -21,8 +21,11 @@ package = {
             ["4.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/ada-url/ada/archive/refs/tags/v4.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ada/releases/download/4.1.1/ada-4.1.1.tar.gz",
                 },
                 sha256 = "ed818cfe260ec063e1f1d93fdafca4d158162ba515369bef085adc366a03a41c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

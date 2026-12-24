@@ -20,8 +20,11 @@ package = {
             ["2.5.4"] = {
                 url = {
                     GLOBAL = "https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.5.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/openjpeg/releases/download/2.5.4/openjpeg-2.5.4.tar.gz",
                 },
                 sha256 = "a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

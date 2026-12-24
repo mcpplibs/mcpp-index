@@ -19,8 +19,11 @@ package = {
             ["1.3.18"] = {
                 url = {
                     GLOBAL = "https://github.com/lsalzman/enet/archive/refs/tags/v1.3.18.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/enet/releases/download/1.3.18/enet-1.3.18.tar.gz",
                 },
                 sha256 = "28603c895f9ed24a846478180ee72c7376b39b4bb1287b73877e5eae7d96b0dd",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

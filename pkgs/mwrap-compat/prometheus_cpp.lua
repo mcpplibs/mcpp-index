@@ -22,8 +22,11 @@ package = {
             ["1.3.0"] = {
                 url = {
                     GLOBAL = "https://github.com/jupp0r/prometheus-cpp/releases/download/v1.3.0/prometheus-cpp-with-submodules.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/prometheus_cpp/releases/download/1.3.0/prometheus_cpp-1.3.0.tar.gz",
                 },
                 sha256 = "62bc2cc9772db2314dbaae506ae2a75c8ee897dab053d8729e86a637b018fdb6",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

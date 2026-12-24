@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["1.0.0"] = {
-                url    = { GLOBAL = "https://github.com/osqp/osqp/archive/refs/tags/v1.0.0.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/osqp/osqp/archive/refs/tags/v1.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/osqp/releases/download/1.0.0/osqp-1.0.0.tar.gz",
+                },
                 sha256 = "dd6a1c2e7e921485697d5e7cdeeb043c712526c395b3700601f51d472a7d8e48",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

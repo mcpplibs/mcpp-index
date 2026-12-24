@@ -16,8 +16,13 @@ package = {
     xpm = {
         linux = {
             ["0.25.0"] = {
-                url    = { GLOBAL = "https://github.com/ufbx/ufbx/archive/refs/tags/v0.25.0.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/ufbx/ufbx/archive/refs/tags/v0.25.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/ufbx/releases/download/0.25.0/ufbx-0.25.0.tar.gz",
+                },
                 sha256 = "1520332d3d01cdcaf1b2a6856d619084ac23cc9bde2dfbc9871e1665d9622775",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

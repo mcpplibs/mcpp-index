@@ -21,8 +21,11 @@ package = {
             ["2.4.0"] = {
                 url    = {
                     GLOBAL = "https://download.savannah.gnu.org/releases/acl/acl-2.4.0.tar.xz",
+                    CN = "https://gitcode.com/mcpp-res-1/libacl/releases/download/2.4.0/libacl-2.4.0.tar.xz",
                 },
                 sha256 = "e661131456d2708a01c614a0f400e11d7d1bfaeb6f3e74b75bb980b72f0161a3",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },

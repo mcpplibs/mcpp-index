@@ -1,3 +1,3 @@
 # Shared by deployment, site-check and cache refresh; bump through a reviewed PR.
-# Includes the platform reference read as the installer reads it (xpkgindex PR #13).
-xpkgindex @ git+https://github.com/openxlings/xpkgindex.git@3d2062756327f4dc7702ed1903749800f16c96f9
+# Includes the plugin growth hook, line descriptions and retired-package marks (xpkgindex PRs #14, #15).
+xpkgindex @ git+https://github.com/openxlings/xpkgindex.git@2eb6b296933910d065d08065ee69b12f41f6c558

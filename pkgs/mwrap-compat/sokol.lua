@@ -31,8 +31,11 @@ package = {
             ["2026.12.23"] = {
                 url    = {
                     GLOBAL = "https://github.com/floooh/sokol/archive/9319c728a4eb46123c1f2ad16932e7b2693ba540.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/sokol/releases/download/2026.12.23/sokol-2026.12.23.tar.gz",
                 },
                 sha256 = "18a2697b5ed9b562e50eeeb681aa950623135b42eddd189abb57ca002b97b5ec",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

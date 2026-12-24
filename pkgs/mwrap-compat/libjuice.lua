@@ -19,8 +19,11 @@ package = {
             ["1.7.6"] = {
                 url = {
                     GLOBAL = "https://github.com/paullouisageneau/libjuice/archive/refs/tags/v1.7.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libjuice/releases/download/1.7.6/libjuice-1.7.6.tar.gz",
                 },
                 sha256 = "eeff67ebd5c163e219d93dc1957ec0c60bf9d9e3df5fcf4e7560fdd71d4db062",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

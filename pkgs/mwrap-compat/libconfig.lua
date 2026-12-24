@@ -21,8 +21,11 @@ package = {
             ["1.8.3"] = {
                 url = {
                     GLOBAL = "https://github.com/hyperrealm/libconfig/archive/refs/tags/v1.8.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libconfig/releases/download/1.8.3/libconfig-1.8.3.tar.gz",
                 },
                 sha256 = "683f723d647befcdb36e1a4a61a83ae8c89dc7959ca872a7407b6c8152104162",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

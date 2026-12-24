@@ -20,8 +20,13 @@ package = {
     xpm = {
         linux = {
             ["2026.12.22"] = {
-                url    = { GLOBAL = "https://github.com/lemenkov/libyuv/archive/cb0dd29dd2203c27fa91d87dadee38106deb2c6f.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/lemenkov/libyuv/archive/cb0dd29dd2203c27fa91d87dadee38106deb2c6f.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libyuv/releases/download/2026.12.22/libyuv-2026.12.22.tar.gz",
+                },
                 sha256 = "5555295234c6657293dfd9e80a3f22655d3bbe17321f89c120600c29f2ba5d0a",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -17,8 +17,11 @@ package = {
             ["1.1.11"] = {
                 url = {
                     GLOBAL = "https://github.com/SergiusTheBest/plog/archive/refs/tags/1.1.11.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/plog/releases/download/1.1.11/plog-1.1.11.tar.gz",
                 },
                 sha256 = "d60b8b35f56c7c852b7f00f58cbe9c1c2e9e59566c5b200512d0cdbb6309a7c2",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

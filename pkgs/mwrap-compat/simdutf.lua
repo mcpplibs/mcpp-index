@@ -20,8 +20,11 @@ package = {
             ["9.6.0"] = {
                 url = {
                     GLOBAL = "https://github.com/simdutf/simdutf/archive/refs/tags/v9.6.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/simdutf/releases/download/9.6.0/simdutf-9.6.0.tar.gz",
                 },
                 sha256 = "ed3d1a58a617bd377ee146bc55aed914cd87c6cecfffa2304ba34717199ca276",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

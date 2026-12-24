@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["4.0.1"] = {
-                url    = { GLOBAL = "https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz" },
+                url    = {
+                    GLOBAL = "https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/mpdecimal/releases/download/4.0.1/mpdecimal-4.0.1.tar.gz",
+                },
                 sha256 = "96d33abb4bb0070c7be0fed4246cd38416188325f820468214471938545b1ac8",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

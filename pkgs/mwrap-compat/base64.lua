@@ -23,8 +23,11 @@ package = {
             ["0.6.0"] = {
                 url = {
                     GLOBAL = "https://github.com/aklomp/base64/archive/refs/tags/v0.6.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/base64/releases/download/0.6.0/base64-0.6.0.tar.gz",
                 },
                 sha256 = "2e84a02a0119c0c5baf0cd73e4b35ee5cd8878dca57309442ef21b0a8349660a",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

@@ -21,8 +21,13 @@ package = {
     xpm = {
         linux = {
             ["1.23.7"] = {
-                url    = { GLOBAL = "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libheif/releases/download/1.23.7/libheif-1.23.7.tar.gz",
+                },
                 sha256 = "f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

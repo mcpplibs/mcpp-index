@@ -20,8 +20,11 @@ package = {
             ["14.2.8"] = {
                 url = {
                     GLOBAL = "https://github.com/DaanDeMeyer/reproc/archive/refs/tags/14.2.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/reproc/releases/download/14.2.8/reproc-14.2.8.tar.gz",
                 },
                 sha256 = "27c3b452bfc419a2deda23969aa10c77909c4ff9e71c549eb65d09ae6aa7aa32",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

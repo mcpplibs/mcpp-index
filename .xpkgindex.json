@@ -79,17 +79,32 @@
       "zh": "全部包",
       "zh-Hant": "全部套件"
     },
+    "total_description": {
+      "en": "Packages in the index; the whole mwrap collection is one of them",
+      "zh": "索引收录的包数；整个 mwrap 集合只算 1 个包",
+      "zh-Hant": "索引收錄的套件數；整個 mwrap 集合只算 1 個套件"
+    },
     "series": [
       {
-        "label": "import",
+        "label": "C++ Modules (import)",
         "facet": "surface",
         "value": "module",
-        "tone": "module"
+        "tone": "module",
+        "description": {
+          "en": "Libraries you can import: mwrap's, plus every other module package not among them",
+          "zh": "可直接 import 的库数：mwrap 收录的库，加上其他模块包（与 mwrap 重名的不重复计）",
+          "zh-Hant": "可直接 import 的函式庫數：mwrap 收錄的函式庫，加上其他模組套件（與 mwrap 重名的不重複計）"
+        }
       },
       {
         "label": "mcpplibs",
         "facet": "namespace",
-        "value": "mcpplibs"
+        "value": "mcpplibs",
+        "description": {
+          "en": "Packages in the mcpplibs namespace",
+          "zh": "mcpplibs 命名空间下的包数",
+          "zh-Hant": "mcpplibs 命名空間下的套件數"
+        }
       }
     ]
   },

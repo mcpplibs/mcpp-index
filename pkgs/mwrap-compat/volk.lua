@@ -21,8 +21,11 @@ package = {
             ["1.4.357.0"] = {
                 url = {
                     GLOBAL = "https://github.com/zeux/volk/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/volk/releases/download/1.4.357.0/volk-1.4.357.0.tar.gz",
                 },
                 sha256 = "6400c7b23e24d17e4f04bac49b55b06c4e87677d33398e90344743ec73560ca6",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx  = { ref = "linux" },

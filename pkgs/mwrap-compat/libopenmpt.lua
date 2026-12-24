@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["0.8.11"] = {
-                url    = { GLOBAL = "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.11+release.autotools.tar.gz" },
+                url    = {
+                    GLOBAL = "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.11+release.autotools.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/libopenmpt/releases/download/0.8.11/libopenmpt-0.8.11.tar.gz",
+                },
                 sha256 = "8cb9e1952fa7dc362a31cce97a6c4586de22edf042de427121a8d4919d77e724",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

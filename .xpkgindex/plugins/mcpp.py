@@ -10,13 +10,16 @@ The core framework knows none of that — see
 
 from __future__ import annotations
 
+import dataclasses
 import glob
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional
 
-from xpkgindex.models import Block, Facet, FacetValue, Identity, RowSpec
+from xpkgindex.models import (Block, Facet, FacetValue, GrowthPoint, GrowthSeries,
+                              Identity, RowSpec)
 from xpkgindex.plugins import Plugin
 
 try:                                    # py3.11+
@@ -293,6 +296,11 @@ def _line_kind(code: str):
     if code.startswith("#include"):
         return "#include", "header"
     return "tool", "tool"
+
+
+def _library(name: str) -> str:
+    """The library a package name stands for: `capi.lua` and `lua` are one, as are `-` and `_`."""
+    return name.rsplit(".", 1)[-1].lower().replace("-", "_")
 
 
 def _read_toml(path: str) -> Dict[str, Any]:
@@ -599,50 +607,55 @@ class McppPlugin(Plugin):
         reused until the package's version changes. `--refresh` re-fetches on
         demand.
         """
-        for pkg in packages:
-            ext = pkg.extensions.get("mcpp") or {}
-            if ext.get("form") != "A":
-                continue
-            manifest, url = None, ""
-            for candidate in self._manifest_urls(pkg, ext):
-                manifest = http.get_text(candidate, _project_manifest)
-                if manifest:
-                    url = candidate
-                    break
-            if not manifest:
-                continue
+        upstream = [p for p in packages
+                    if (p.extensions.get("mcpp") or {}).get("form") == "A"]
+        # Hundreds of small files, one round trip each: fetched side by side
+        # (the cache only ever adds entries, and each package is its own).
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(lambda pkg: self._read_upstream(pkg, http), upstream))
 
-            ext["upstream"] = manifest
-            ext["manifest_url"] = url
+    def _read_upstream(self, pkg, http) -> None:
+        ext = pkg.extensions["mcpp"]
+        manifest, url = None, ""
+        for candidate in self._manifest_urls(pkg, ext):
+            manifest = http.get_text(candidate, _project_manifest)
+            if manifest:
+                url = candidate
+                break
+        if not manifest:
+            return
 
-            # A lib target's module interface unit is the authority: mcpp
-            # defaults the unit to `src/<target>.cppm`, and the `export module`
-            # inside it overrides the target name — libxpkg's `[targets.xpkg]`
-            # exports `mcpplibs.xpkg`, not `xpkg`. Reading the declaration
-            # beats every heuristic, and it is one small file per package.
-            if not manifest.get("modules"):
-                found, source_path = self._module_from_interface_unit(
-                    http, manifest, url)
-                if found:
-                    manifest["modules"] = [found]
-                    manifest["modules_source"] = "export"
-                    manifest["modules_path"] = source_path
+        ext["upstream"] = manifest
+        ext["manifest_url"] = url
 
-            if manifest.get("modules"):
-                ext["modules"] = manifest["modules"]
-            if manifest.get("targets"):
-                ext["targets"] = manifest["targets"]
-            if manifest.get("language"):
-                ext["language"] = manifest["language"]
-            # Modular without a known name: the package IS importable, so it
-            # belongs in the `import` facet; the row shows the shape and the
-            # detail page says the manifest never names it.
-            ext["modular"] = _is_modular(manifest)
-            for dep in manifest.get("deps") or []:
-                if dep not in pkg.deps:
-                    pkg.deps.append(dep)
+        # A lib target's module interface unit is the authority: mcpp
+        # defaults the unit to `src/<target>.cppm`, and the `export module`
+        # inside it overrides the target name — libxpkg's `[targets.xpkg]`
+        # exports `mcpplibs.xpkg`, not `xpkg`. Reading the declaration
+        # beats every heuristic, and it is one small file per package.
+        if not manifest.get("modules"):
+            found, source_path = self._module_from_interface_unit(
+                http, manifest, url)
+            if found:
+                manifest["modules"] = [found]
+                manifest["modules_source"] = "export"
+                manifest["modules_path"] = source_path
 
-            self._recompute(pkg, ext)
+        if manifest.get("modules"):
+            ext["modules"] = manifest["modules"]
+        if manifest.get("targets"):
+            ext["targets"] = manifest["targets"]
+        if manifest.get("language"):
+            ext["language"] = manifest["language"]
+        # Modular without a known name: the package IS importable, so it
+        # belongs in the `import` facet; the row shows the shape and the
+        # detail page says the manifest never names it.
+        ext["modular"] = _is_modular(manifest)
+        for dep in manifest.get("deps") or []:
+            if dep not in pkg.deps:
+                pkg.deps.append(dep)
+
+        self._recompute(pkg, ext)
 
     def _module_from_interface_unit(self, http, manifest: Dict[str, Any],
                                     manifest_url: str):
@@ -703,6 +716,48 @@ class McppPlugin(Plugin):
         path = (ext.get("manifest") or "mcpp.toml").lstrip("*/")
         return [f"https://raw.githubusercontent.com/{owner}/{name}/{tag}/{path}"
                 for tag in tags]
+
+    # ------------------------------------------------------------ growth --
+    def growth(self, series, history, packages):
+        """The chart counts libraries where a package is not one library.
+
+        `mcpplibs.mwrap` is one descriptor and hundreds of libraries. Its list,
+        with the day a release first brought each to this index, is written by
+        mwrap's sync (tools/mwrap-compat/LIBRARIES.toml). The `import` line
+        becomes the libraries that can be imported: those, plus every other
+        module package that is not named like one of them. Two packages of
+        different namespaces share a last name often enough (`plugin`, `capi`)
+        that nothing else is merged.
+        """
+        record = _read_toml(os.path.join(self.root, "tools", "mwrap-compat", "LIBRARIES.toml"))
+        builtin, standalone = record.get("builtin") or {}, record.get("standalone") or {}
+        joined = {_library(name): str(day) for name, day in {**builtin, **standalone}.items()}
+        collection = next((p.source_file for p in packages
+                           if p.identity.display == "mcpplibs.mwrap"), None)
+        imported = next((i for i, s in enumerate(series) if s.key == "surface:module"), None)
+        if not joined or collection is None or imported is None:
+            return None
+
+        modules = {p.source_file: (_library(p.identity.name), p.identity.display) for p in packages
+                   if "module" in str(p.facets.get("surface", "")).split()
+                   and p.source_file != collection}
+        every, mwrap = [], []
+        for day, active in history.daily_active:
+            ours = ({name for name, since in joined.items() if since <= day}
+                    if collection in active else set())
+            theirs = {name if name in ours else full
+                      for name, full in (modules[path] for path in active if path in modules)}
+            mwrap.append(GrowthPoint(date=day, count=len(ours)))
+            every.append(GrowthPoint(date=day, count=len(ours | theirs)))
+
+        b, s = len(builtin), len(standalone)
+        series[imported] = dataclasses.replace(series[imported], points=every)
+        series.insert(imported + 1, GrowthSeries(
+            key="mwrap", label="mwrap", points=mwrap,
+            description=_t(f"Libraries in the mwrap collection: {b} built in, {s} standalone (-m)",
+                           f"mwrap 收录的库：内置 {b} 个，独立 -m 仓库 {s} 个",
+                           f"mwrap 收錄的函式庫：內建 {b} 個，獨立 -m 倉庫 {s} 個")))
+        return series
 
     # ------------------------------------------------------------ facets --
     def facets(self) -> List[Facet]:

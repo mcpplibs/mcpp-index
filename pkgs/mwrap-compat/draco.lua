@@ -19,8 +19,13 @@ package = {
     xpm = {
         linux = {
             ["1.5.9"] = {
-                url    = { GLOBAL = "https://github.com/google/draco/archive/refs/tags/1.5.9.tar.gz" },
+                url    = {
+                    GLOBAL = "https://github.com/google/draco/archive/refs/tags/1.5.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/draco/releases/download/1.5.9/draco-1.5.9.tar.gz",
+                },
                 sha256 = "5b84e0e212ccc7b03ace681760a65a66fe2481a5f54df65154cfc8f0cbb87148",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },
