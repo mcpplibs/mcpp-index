@@ -611,7 +611,7 @@ class McppPlugin(Plugin):
                     if (p.extensions.get("mcpp") or {}).get("form") == "A"]
         # Hundreds of small files, one round trip each: fetched side by side
         # (the cache only ever adds entries, and each package is its own).
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(lambda pkg: self._read_upstream(pkg, http), upstream))
 
     def _read_upstream(self, pkg, http) -> None:

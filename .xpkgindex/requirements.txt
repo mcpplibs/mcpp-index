@@ -1,3 +1,3 @@
 # Shared by deployment, site-check and cache refresh; bump through a reviewed PR.
-# Includes the plugin growth hook, line descriptions and retired-package marks (xpkgindex PRs #14, #15).
-xpkgindex @ git+https://github.com/openxlings/xpkgindex.git@2eb6b296933910d065d08065ee69b12f41f6c558
+# Includes the plugin growth hook, line descriptions and retired-package marks (xpkgindex PRs #14, #15, #16).
+xpkgindex @ git+https://github.com/openxlings/xpkgindex.git@7236a1af696564425aa4b3c9c7cac83591c16e34

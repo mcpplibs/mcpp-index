@@ -48,7 +48,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .xpkgindex/cache/github.json
-          key: site-upstream-cache-${{ github.run_id }}
+          key: site-upstream-cache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: site-upstream-cache-
       - uses: actions/setup-python@v5
         with:
@@ -71,7 +71,10 @@ jobs:
             XPKGINDEX_BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             export XPKGINDEX_BUILD_TIME
           fi
-          xpkgindex generate . --output site
+          set -o pipefail
+          xpkgindex generate . --output site 2>&1 | tee build.log
+          # A build that could not read everything still publishes; say so where it is seen.
+          grep -E 'rate limited|unreachable' build.log | sed 's/^ *warning: /::warning::site built on partial upstream data: /' || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
