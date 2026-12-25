@@ -23,7 +23,6 @@
 
 ### Added
 
-- **openkal-platform 0.34.0：镜像的标准库是 libokrt，只构建一次。** C 库、C++ 运行时与编译器的运行时由 `xim:libokrt-dev@1.0.0` 供给，项目只编译自己的源文件；`sysroot = "source"` 仍从源码构建这些层。以镜像发布的库带有供 Linux、macOS 与 Windows 程序使用的接口（`openkal-interface`），插件的包在平台的版本组里。包内的运行器在 Windows 上给镜像的主线程 8 MiB 的栈，此前是 1 MiB，用尽时程序没有任何输出就结束。需要 mcpp >= 2026.12.26.1；0.33 的各版本不变。
 - **openkal-plugin 0.10.1：C 与 C++ 程序的插件（模块 `openkal.plugin`）。** openkal-image 的成员包，与它同一标签、同一归档。插件是提供 openidl 所描述接口的 ok 映像，宿主在本进程、另一进程或受限进程中打开它。需要 mcpp >= 2026.12.26.1。
 - **openkal-image 0.10.1：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface。** 运行镜像的程序以特性 `program` 向 openkal-run 要一个线程的栈，Windows 上写进可执行文件的头；`okrun` 自 0.5.2 起已有这个栈，平台的载体此前没有。
 - **openkal-windows 0.24.9：耗尽的栈得到报告。** 每个线程为报告保留 64 KiB；此前进程以 `STATUS_STACK_OVERFLOW` 结束，没有一句话。
