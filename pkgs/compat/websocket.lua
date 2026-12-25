@@ -30,18 +30,19 @@
 --   * No server feature — the base is a client-only library; the optional
 --     `server` feature adds the four upstream server translation units.
 --
--- The 32 sources below transcribe upstream CMake's `IXWEBSOCKET_SOURCES` minus
--- the four server TUs above. All names are unique within the index, so the
--- flat-obj dir shared across a link (mcpp#233/#240) has no collisions.
+-- The 33 sources below transcribe upstream CMake's `IXWEBSOCKET_SOURCES` minus
+-- the four server TUs above (13.0.0 adds IXSocks5.cpp to the 36-TU list).
+-- All names are unique within the index, so the flat-obj dir shared across a
+-- link (mcpp#233/#240) has no collisions.
 --
 -- All `mcpp` paths are GLOBS relative to the verdir; the leading `*/` absorbs
--- the GitHub tarball's `IXWebSocket-12.0.1/` wrap layer.
+-- the GitHub tarball's `IXWebSocket-<version>/` wrap layer.
 package = {
     spec        = "1",
     namespace   = "compat",
     name        = "websocket",
     description = "IXWebSocket — pure C++ WebSocket client (RFC 6455), client-only, zero deps",
-    licenses    = {"MIT"},
+    licenses    = {"BSD-3-Clause"},
     repo        = "https://github.com/machinezone/IXWebSocket",
     type        = "package",
 
@@ -71,6 +72,10 @@ package = {
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
             },
+            ["13.0.0"] = {
+                url    = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v13.0.0.tar.gz",
+                sha256 = "39620f5b7f85f806e8189cffde9c3ffbb37f8374fccf57d3e5aaced929690ea3",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
@@ -83,11 +88,33 @@ package = {
         -- The verdir root carries `ixwebsocket/` with every header, matching
         -- upstream's install layout (`<includedir>/ixwebsocket/`), so consumers
         -- write `#include <ixwebsocket/IXWebSocket.h>`.
-        include_dirs = { "*" },
+        -- 13.0.0's public IXWebSocketPerMessageDeflateCodec.h includes the
+        -- CMake-generated <ixwebsocket/IXWebSocketCodecConfig.h>; its only
+        -- content is whether the archive was built with zlib. mcpp feature
+        -- defines reach this package's TUs and its consumers, so one snapshot
+        -- below mirrors IXWEBSOCKET_USE_ZLIB into the layout macro. Earlier
+        -- versions never include this header, which is why one file serves
+        -- every version.
+        include_dirs = { "*", "mcpp_generated" },
+        generated_files = {
+            ["mcpp_generated/ixwebsocket/IXWebSocketCodecConfig.h"] = [==[
+/* Snapshot of CMake's configure_file(IXWebSocketCodecConfig.h.in).
+ * The package's zlib feature defines IXWEBSOCKET_USE_ZLIB=1 for its own TUs
+ * and every consumer (feature defines are interface contributions under
+ * mcpp), so derive the installed-codec layout from that same definition. */
+#pragma once
 
-        -- Upstream CMake `IXWEBSOCKET_SOURCES` minus the server TUs. Only the
-        -- first 32 of the 36 are the client; IXWebSocketServer / IXSocketServer
-        -- / IXHttpServer / IXWebSocketProxyServer are intentionally absent.
+#if defined(IXWEBSOCKET_USE_ZLIB) && IXWEBSOCKET_USE_ZLIB
+#define IXWEBSOCKET_CODEC_USE_ZLIB 1
+#else
+#define IXWEBSOCKET_CODEC_USE_ZLIB 0
+#endif
+]==],
+        },
+
+        -- Upstream CMake `IXWEBSOCKET_SOURCES` minus the server TUs: 33 of the
+        -- 37 are the client; IXWebSocketServer / IXSocketServer / IXHttpServer
+        -- / IXWebSocketProxyServer are intentionally absent.
         sources = {
             "*/ixwebsocket/IXBench.cpp",
             "*/ixwebsocket/IXCancellationRequest.cpp",
@@ -108,6 +135,7 @@ package = {
             "*/ixwebsocket/IXSocketConnect.cpp",
             "*/ixwebsocket/IXSocketFactory.cpp",
             "*/ixwebsocket/IXSocketTLSOptions.cpp",
+            "*/ixwebsocket/IXSocks5.cpp",
             "*/ixwebsocket/IXStrCaseCompare.cpp",
             "*/ixwebsocket/IXUdpSocket.cpp",
             "*/ixwebsocket/IXUrlParser.cpp",
@@ -130,7 +158,7 @@ package = {
         -- can be enabled on top. mcpp features only ADD, so a consumer naming
         -- one keeps everything else:
         --
-        --   websocket = "12.0.1"                                   -> ws:// client only
+        --   websocket = "13.0.0"                                   -> ws:// client only
         --   websocket = { …, features = ["tls"] }                   -> + wss:// via OpenSSL
         --   websocket = { …, features = ["server"] }                -> + the server (implies zlib)
         --   websocket = { …, features = ["zlib"] }                  -> + compression
@@ -189,10 +217,11 @@ package = {
 
         -- ── Platform-specific ──────────────────────────────────────────────
         -- Upstream: Threads::Threads on UNIX, wsock32/ws2_32/shlwapi +
-        -- _CRT_SECURE_NO_WARNINGS on Windows. `tls` compiles
+        -- _CRT_SECURE_NO_WARNINGS on Windows, plus crypt32 when USE_TLS
+        -- (13.0.0's loadWindowsSystemCertificates). `tls` compiles
         -- IXSocketOpenSSL.cpp, which includes shlwapi's PathMatchSpecA; keep
-        -- that system import library unconditional on Windows because mcpp's
-        -- feature shape has no platform-local ldflags and it is harmless for
+        -- those system import libraries unconditional on Windows because mcpp's
+        -- feature shape has no platform-local ldflags and they are harmless for
         -- the default ws:// build.
         linux = {
             ldflags = { "-lpthread" },
@@ -202,7 +231,7 @@ package = {
         },
         windows = {
             cxxflags = { "-D_CRT_SECURE_NO_WARNINGS" },
-            ldflags  = { "-lws2_32", "-lwsock32", "-lshlwapi" },
+            ldflags  = { "-lws2_32", "-lwsock32", "-lshlwapi", "-lcrypt32" },
         },
     },
 }
