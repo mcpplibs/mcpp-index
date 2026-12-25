@@ -61,6 +61,9 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 2. 向 `openxlings/xim-pkgindex` 提交带该条目的 PR。
 3. 合并后,在本仓库(镜像来的包在 mwrap)提交带该行的 PR。CI 在各系统上向 mcpp 请求该包。
 
+有依赖的包按依赖图的次序在依赖之后制作(`grpc.grpc`:先 abseil、c-ares、re2、openssl 与 protobuf),且它们的行已就位。
+条目的 `deps` 列出版本条目指明了预构建包的依赖;其余依赖由运行逐一写出,不用 mcpp 的构建需自行提供它们。
+
 ## 依赖版本变化时
 
 包记录了制作时各依赖的版本。若本次构建中一个编译 C++ 的依赖版本不同,或一个只编译 C 的依赖版本更旧,就不取该包,

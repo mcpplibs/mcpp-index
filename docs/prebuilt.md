@@ -67,6 +67,10 @@ To submit:
 3. After it is merged, open a pull request here (or in mwrap, for a mirrored package) with the line. CI asks mcpp for
    the package on each system.
 
+A package with dependencies is made after them, in the order of the graph (for `grpc.grpc`: abseil, c-ares, re2,
+openssl and protobuf first), with their lines in place. The entry lists in `deps` the dependencies whose version names a
+prebuilt package; the others are named by the run, and a build without mcpp has to provide them.
+
 ## When a dependency changes
 
 A package records the versions of its dependencies it was made with. A build with another version of a dependency that
