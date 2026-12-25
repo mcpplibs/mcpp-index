@@ -384,6 +384,7 @@ members = [
     "tests/members/openkal-tools",
     "tests/members/openkal-bind",
     "tests/members/openkal-interface",
+    "tests/members/openkal-plugin",
     "tests/members/openlifa.openas",
     "tests/members/openlifa.openidl",
     "tests/members/openlifa.openmui",

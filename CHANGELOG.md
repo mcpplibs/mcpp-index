@@ -19,6 +19,10 @@
 
 ### Added
 
+- **openkal-platform 0.34.0：镜像的标准库是 libokrt，只构建一次。** C 库、C++ 运行时与编译器的运行时由 `xim:libokrt-dev@1.0.0` 供给，项目只编译自己的源文件；`sysroot = "source"` 仍从源码构建这些层。以镜像发布的库带有供 Linux、macOS 与 Windows 程序使用的接口（`openkal-interface`），插件的包在平台的版本组里。包内的运行器在 Windows 上给镜像的主线程 8 MiB 的栈，此前是 1 MiB，用尽时程序没有任何输出就结束。需要 mcpp >= 2026.12.26.1；0.33 的各版本不变。
+- **openkal-plugin 0.10.1：C 与 C++ 程序的插件（模块 `openkal.plugin`）。** openkal-image 的成员包，与它同一标签、同一归档。插件是提供 openidl 所描述接口的 ok 映像，宿主在本进程、另一进程或受限进程中打开它。需要 mcpp >= 2026.12.26.1。
+- **openkal-image 0.10.1：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface。** 运行镜像的程序以特性 `program` 向 openkal-run 要一个线程的栈，Windows 上写进可执行文件的头；`okrun` 自 0.5.2 起已有这个栈，平台的载体此前没有。
+- **openkal-windows 0.24.9：耗尽的栈得到报告。** 每个线程为报告保留 64 KiB；此前进程以 `STATUS_STACK_OVERFLOW` 结束，没有一句话。
 - **openkal-image 0.10.0：openkal-ld、openkal-run、openkal-tools、openkal-bind，以及新的 openkal-interface。** 一个进程只有一个加载器：运行器打开的、镜像依赖的与镜像自己打开的共用一张表，同样的内容只加载一份，被替换的文件是另一个镜像。Linux、macOS 与 Windows 的程序可以在自己的进程里使用镜像中的库（`openkal-run` 的 `native`），经由库自己的头文件或模块（openkal-interface，`mcpp pack` 使用它）。`okld abi` 记录并比较一个库的接口。调试器与 `perf` 能看到镜像。此前发布的镜像照常运行。CN 是 mcpp-res/openkal-image 的同一字节（sha256 123975f0…，已读回）。openkal-org/openkal-image#14。
 - **openkal-image 0.9.3：`okrun --unprepare`。** 撤回 `okrun --prepare` 安装的内容；Linux 上的 `okrun` 建在 openkal-linux 0.28.10 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 98e84650…，已读回）。openkal-org/openkal-image#15。
 - **openkal-musl 0.32.0：一个进程只有一个加载器，镜像只带它用到的部分。** 镜像中的 `dlopen` 一族询问进程的加载器（okrun 0.10.0），插件与程序因此共用已加载的库；关闭的镜像写出它的流、关闭它的描述符、等待它的线程；只含一次加法的镜像由 730 KB 降到 30 KB 以下。指定端口的 `bind` 立即取得端口，`getsockname` 在 `listen` 之前就给出真实端口，端口被占用、无人监听等错误以各自的 POSIX 错误号回答（openkal-org/openkal-musl#10）。`fcntl(F_GETLK)` 回答锁是否可得，`__cxa_finalize` 真正结束镜像。需要 openkal 0.27.5 与 openkal-ld 0.10。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 27ef3c16…，已读回）。openkal-org/openkal-musl#8、#9。

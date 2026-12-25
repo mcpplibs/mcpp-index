@@ -1,0 +1,36 @@
+-- openkal-plugin --- plugins of C and C++ programs, the module `openkal.plugin' (openkal-image docs/plugin.md).
+--
+-- A member of openkal-org/openkal-image from 0.10.1 (one tag, one archive). A plugin is an ok image that provides an
+-- interface described by openidl; its host, an image or a program of Linux, macOS or Windows, opens it in its own
+-- process, in a program apart, or in one the system holds to the directories it is given. That program, `okplug',
+-- comes with the package and is put beside the host.
+--
+--     [dependencies]
+--     openkal-plugin = "0.10.1"
+--
+-- The interface's package depends on openlifa.openidl, and generates its module with openlifa.openidl-gen.
+package = {
+    spec        = "1",
+    namespace   = "mcpplibs",
+    name        = "openkal-plugin",
+    description = "Plugins of C and C++ programs: an ok image that provides an interface described by openidl, opened in the host's process, apart from it, or confined.",
+    licenses    = {"Apache-2.0"},
+    repo        = "https://github.com/openkal-org/openkal-image",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["0.10.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.1/openkal-image-0.10.1.tar.gz",
+                },
+                sha256 = "e2f983c9f39a373fbd1bd933eaa883d2ad7628619fd175cdd123c070ab07cd4e",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/plugin/mcpp.toml",
+}
