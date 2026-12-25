@@ -18,4 +18,3 @@ openkal-plugin = "0.10.1"
 
 [indices]
 mcpplibs = { path = "../../.." }
-openlifa = { path = "../../.." }

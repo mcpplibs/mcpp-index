@@ -1124,8 +1124,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      # The home the check watches is the one the build resolves through:
-      # ~/.mcpp, with the builtin provider stated above.
       - name: Install pinned mcpp
         uses: mcpp-community/setup-mcpp@v1
         with:
@@ -1134,6 +1132,8 @@ jobs:
       - name: Side-effect check
         shell: bash
         run: |
+          # The home the check watches is stated: a candidate of mcpp comes with one of its own.
+          export MCPP_HOME="$HOME/.mcpp"
           "$MCPP" self config --mirror GLOBAL 2>/dev/null || true
           bash tools/ci/check_graphics_install_side_effects.sh
 
