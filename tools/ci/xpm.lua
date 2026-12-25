@@ -14,6 +14,8 @@
 --   lua5.4 tools/ci/xpm.lua values <file.lua>     every key of every platform,
 --                                              resolved: `<platform>\t<key>\t<value>`
 --                                              (a version, `deps`, ...)
+--   lua5.4 tools/ci/xpm.lua prebuilts <file.lua>  the versions that name a library package (`mcpp_prebuilt`)
+--   lua5.4 tools/ci/xpm.lua archives <file.lua>   the archives of each version, by platform and architecture
 --   lua5.4 tools/ci/xpm.lua outside <file.lua>    the code (comments dropped) with the xpm table cut out
 
 local M = {}
@@ -214,6 +216,56 @@ if arg and arg[0] and arg[0]:match("xpm%.lua$") then
         end
         table.sort(lines)
         for _, line in ipairs(lines) do io.write(line, "\n") end
+    elseif mode == "prebuilts" then
+        -- The versions that name a library package (`mcpp_prebuilt`), one line a platform:
+        -- `<namespace>\t<name>\t<platform>\t<version>\t<reference>\t<sha256>` (tools/ci/check_prebuilt.py).
+        local package, err = M.evaluate(path)
+        if not package then
+            io.stderr:write(tostring(err), "\n")
+            os.exit(1)
+        end
+        local lines = {}
+        for plat, block in pairs(M.resolve(package.xpm or {})) do
+            for version, entry in pairs(M.own_versions(block)) do
+                if type(entry) == "table" and entry.mcpp_prebuilt ~= nil then
+                    lines[#lines + 1] = table.concat({ package.namespace or "", package.name or "", plat,
+                        version, tostring(entry.mcpp_prebuilt),
+                        type(entry.sha256) == "string" and entry.sha256 or "" }, "\t")
+                end
+            end
+        end
+        table.sort(lines)
+        for _, line in ipairs(lines) do io.write(line, "\n") end
+    elseif mode == "archives" then
+        -- What an index entry installs at a version, one line a platform and architecture:
+        -- `<platform>\t<version>\t<arch or *>\t<sha256>`; a `{ ref = ... }` entry is followed.
+        local package, err = M.evaluate(path)
+        if not package then
+            io.stderr:write(tostring(err), "\n")
+            os.exit(1)
+        end
+        local lines = {}
+        for plat, block in pairs(M.resolve(package.xpm or {})) do
+            local versions = M.own_versions(block)
+            for version, entry in pairs(versions) do
+                local seen = {}
+                while type(entry) == "table" and type(entry.ref) == "string" and not seen[entry.ref] do
+                    seen[entry.ref] = true
+                    entry = versions[entry.ref]
+                end
+                if type(entry) == "table" then
+                    local digests = type(entry.sha256) == "table" and entry.sha256 or { ["*"] = entry.sha256 }
+                    for arch, digest in pairs(digests) do
+                        lines[#lines + 1] = table.concat({ plat, version, arch, tostring(digest) }, "\t")
+                    end
+                    if next(digests) == nil then
+                        lines[#lines + 1] = table.concat({ plat, version, "*", "" }, "\t")
+                    end
+                end
+            end
+        end
+        table.sort(lines)
+        for _, line in ipairs(lines) do io.write(line, "\n") end
     elseif mode == "outside" then
         local handle = assert(io.open(path, "r"))
         local text = M.code(handle:read("a"))
@@ -221,7 +273,7 @@ if arg and arg[0] and arg[0]:match("xpm%.lua$") then
         local start, close = M.xpm_span(M.without_comments(text))
         io.write(start and (text:sub(1, start - 1) .. text:sub(close + 1)) or text)
     else
-        io.stderr:write("usage: xpm.lua values|outside <file.lua>\n")
+        io.stderr:write("usage: xpm.lua values|prebuilts|archives|outside <file.lua>\n")
         os.exit(2)
     end
 end
