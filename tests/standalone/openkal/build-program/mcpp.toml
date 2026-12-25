@@ -1,0 +1,20 @@
+# A project for an openkal target whose build program uses mcpplibs.os, built and run with the released mcpp
+# (.github/workflows/openkal-target.yml).
+#
+# The platform a released mcpp names is older than this index, and names one version of openkal for the target. What
+# the index adds to the family must leave the build program, which takes the newest implementation for its own
+# system, with that same openkal: openkal-linux 0.28.9 asked for openkal 0.27.5 beside a platform that names 0.27.4,
+# and mcpp 2026.12.24.1 refused every such project ("two libraries of the build program ... declare the module
+# 'openkal.abort'").
+[package]
+name    = "openkal-target"
+version = "0.1.0"
+
+[dependencies]
+mcpplibs.os = "0.4.24"
+
+[build-dependencies]
+mcpplibs.os = "0.4.24"
+
+[indices]
+mcpplibs = { path = "../../../.." }

@@ -318,6 +318,7 @@
 
 ### Fixed
 
+- **openkal-linux 0.28.11、openkal-macos 0.25.8、openkal-windows 0.24.10：同时接受 openkal 0.27.4 与 0.27.5。** 已发布的 mcpp 所用的 openkal-platform 0.33.14 指定 openkal 0.27.4；openkal 0.27.5 进入索引后，为 openkal 目标构建、且构建程序使用 `mcpplibs.os` 的工程取得两个 openkal，被 mcpp 2026.12.24.1 及以前的版本拒绝（`two libraries of the build program ... declare the module 'openkal.abort'`）。这些工程不需要修改。工作流 `openkal-target` 用已发布的 mcpp 在三个系统上构建并运行这样一个工程。
 - **每日自动更新不再因一个上游失效而整体停止（#781）。** 个别包失败时 `scan` 仍给出其余包的计划，`propose` 此前随之跳过，从 2026-12-16 起没有创建任何升级 PR；现在照常为其余的包创建，失败的包仍使运行变红。全部版本都不能安装、且 `tests/data/versions-not-installing.tsv` 写明原因的包，不再要求声明 `autoupdate`：`aimol.tensorvia-cpu` 的上游仓库已不存在，描述符与已发布的版本保留。`huxerui.map` 与 `huxerui.interaction` 的上游同样不存在（#1137），其描述符未改动，每日扫描继续报告它们。
 
 - **compat.zlib 共享形态带 SONAME `libz.so.1`（#270）。** 工程用 `linkage = "shared"` 取 `compat.zlib` 时，产出的库原先叫 `libcompat_zlib.so` 且没有 SONAME，而预构建库（libgio、libpng 等）要的是 `libz.so.1`：进程里于是有两份 zlib，带版本的引用还会绑到无版本的定义（实测：`libpng16` 经 `dlopen` 载入后，进程映射了 `libcompat_zlib.so` 与 `xim-x-zlib/1.3.1/lib/libz.so.1.3.1` 两个文件）。现在 `targets = { zlib = { kind = "lib", soname = "libz.so.1" } }`：共享形态的库带 SONAME `libz.so.1`，同名别名放在可执行文件旁，同一情形下进程只映射工程自己的那一份。issue 里担心的 `$ORIGIN` 与依赖包 `runtime_search_dirs` 的次序已实测：RPATH 里 `$ORIGIN` 在 `subos/default/lib` 之前，工程的赢。前置条件早已满足：索引的 `min_mcpp` 是 2026.9.18.3，高于该键被静态目标接受的 2026.8.28.2。新增 `tests/members/zlib-shared`（Linux）：`dlopen("libz.so.1", RTLD_NOLOAD)` 必须已载入且就是本程序调用的 zlib；在没有 SONAME 的描述符上该测试失败。静态（默认）形态不变。
