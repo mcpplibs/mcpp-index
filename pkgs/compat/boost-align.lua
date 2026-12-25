@@ -33,6 +33,10 @@ package = {
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
             },
+            ["1.93.0"] = {
+                url = "https://github.com/boostorg/align/archive/refs/tags/boost-1.93.0.tar.gz",
+                sha256 = "de4d1da7db29e51764333d5af185917741f7c6a935d06058b96c3e96fc530d4b",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
