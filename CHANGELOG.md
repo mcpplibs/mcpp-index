@@ -9,6 +9,7 @@
 
 ### Changed
 
+- **openkal-macos 0.25.6：有图形设备的程序可以在沙箱里启动另一个程序。** 沙箱规则此前在为启动而复制出的进程里编译，编译器写系统日志，而程序加载图形设备后，日志的记录不在复制出的进程里：每次受限启动都被 SIGSEGV 结束。现在规则在调用者中编译，复制出的进程只应用它。0.25.5 未发布。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 c896081a…，已读回）。openkal-org/openkal-macos#10。
 - **给没有 CN 备份的版本补上 gitcode 镜像（189 条版本记录，110 个描述符）。** 镜像与 GLOBAL 逐字节一致（上传后匿名下载核对 sha256）。`url` 改为 `{ GLOBAL, CN }`，`sha256` 不变，`revision` 加一。`pkgs/mwrap-compat/` 的四条（`libuv` 1.48.0、`opencl-runtime` 三个旧版本）归档已传到 `mcpp-res`，描述符随 mwrap 下一次同步更新。三个上游地址已经 404、取不到归档，保持原样：`huxerui.interaction` 0.2.0、`huxerui.map` 0.1.0、`aimol.tensorvia-cpu` 0.2.3。
 - **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.24.1**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle。**各作业一律以 `mcpp-community/setup-mcpp` 安装 mcpp**，`tools/ci/install_mcpp.sh` 与 openkal-compat 中手写的下载删去；工作流写明 builtin 提供者，登记处仍在缓存所覆盖的 `~/.mcpp`。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
 - **`compat.gsl` 只在声明了 `xim:make` 的 linux 行查找它。** 从 mcpp 2026.12.20.1 起，询问没有声明的依赖是错误，此前回答 nil。
