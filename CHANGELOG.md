@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`chriskohlhoff.asio` 在 `x86_64-windows-gnu` 上链接 `ws2_32`、`mswsock` 与 `bcrypt`。** asio 以 `#pragma comment(lib)` 为 MSVC 指定这三个库,MinGW 不读该指令;条目只对 `env = "gnu"` 的 Windows 加上 `-l` 词,MSVC 路线不变(mcpp-community/mcpp#1138)。
+
 ### Changed
 
 - **openkal-macos 0.25.6：有图形设备的程序可以在沙箱里启动另一个程序。** 沙箱规则此前在为启动而复制出的进程里编译，编译器写系统日志，而程序加载图形设备后，日志的记录不在复制出的进程里：每次受限启动都被 SIGSEGV 结束。现在规则在调用者中编译，复制出的进程只应用它。0.25.5 未发布。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 c896081a…，已读回）。openkal-org/openkal-macos#10。
