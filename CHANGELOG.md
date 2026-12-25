@@ -20,6 +20,7 @@
 
 - **openkal-image 0.9.2：openkal-ld、openkal-run、openkal-tools、openkal-bind。** Windows 上的 `okrun` 建在 openkal-windows 0.24.7 之上；没有新绑定的名字，镜像写明的运行器版本不变，此前发布的镜像照常运行。CN 是 mcpp-res/openkal-image 的同一字节（sha256 76dfca74…，已读回）。openkal-org/openkal-image#13。
 - **openkal-windows 0.24.7：单元的限额由任何持有它的程序设定，控制台只属于连着它的程序。** 此前第二个持有者设定内存限额被拒绝；控制台的流随消息送出后到达的是别的控制台，现在回答不支持；没有控制台的程序启动别的程序时不再弹出窗口；控制台上的中断不再结束输入，并只属于得到前台的单元。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 c40c0600…，已读回）。openkal-org/openkal-windows#10。
+- **mcpplibs.os 0.4.24：保留的目录里，文件写完才算写入。** `fs::kept::pending` 此前在写入开始时就把文件算作已保存，页面在这时关闭会丢掉它；现在直到存储写完才不再计入。存储拒绝的写入（配额已满、存储不可用）保持待写，并在下一次查看时重写。
 - **mcpplibs.os 0.4.23：程序已加载的库的文件（`library::loaded_files`）。** 由加载器回答：Linux 上是 `dl_iterate_phdr`，macOS 上是 dyld 的列表，Windows 上是进程的模块；每个文件是解析过链接的绝对路径，按加载器的次序，不含程序自身的文件；程序不加载库时为空。CN 是 mcpp-res/os 的 0.4.23，与 GitHub 的归档逐字节相同（sha256 d6adfb72…，已读回）。mcpplibs/os#46。
 - **openkal-macos 0.25.4：文件有多个名字（硬链接）的程序，得到的始终是启动它的那个名字。** 0.25.3 起以内核的记录回答 `kal_env_image`，该记录属于文件，给出最近一次查到的名字：同一文件的另一个名字被启动后，程序得到的名字随之改变。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 ce910e08…，已读回）。openkal-org/openkal-macos#8。
 - **openkal-platform 0.33.14：openkal-musl 0.31.5。** 镜像在小进程号下（容器中）不再偶发地在结束时崩溃；其余成员同 0.33.13。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 15369805…，已读回）。openkal-org/openkal-platform#16。
