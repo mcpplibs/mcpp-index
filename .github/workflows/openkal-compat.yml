@@ -22,7 +22,7 @@ on:
         required: false
         default: ""
       mcpp_ref:
-        description: "Branch of mcpp-community/mcpp to build and measure against (empty = the released pin)"
+        description: "Branch of mcpp-community/mcpp whose newest candidate measures (empty = the released pin)"
         required: false
         default: ""
   pull_request:
