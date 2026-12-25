@@ -35,7 +35,7 @@
 -- `xlings.workspace`). Like 0.4.0, 0.5.5 uses the plain GitHub URL without a
 -- CN mirror yet.
 --
--- ── 0.7.0 / 0.7.1 / 0.8.0 / 0.9.0 ─────────────────────────────────────────
+-- ── 0.7.0 / 0.7.1 / 0.8.0 / 0.9.0 / 0.9.5 ─────────────────────────────────
 --
 -- This descriptor skips 0.6.0/0.6.1 (which lacked `mcpp::runtime_search_dir()`
 -- after moving the 36 Linux `xlings.workspace` entries to `provision =
@@ -46,8 +46,10 @@
 -- remain unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.9.0
 -- makes Huxer Design (`HuxerLightThemeSpec` / `HuxerDarkThemeSpec`) the default
 -- theme, adds optional `testing` and `windows-installer` modules, and requests
--- `xim:graphics` on demand via `mcpp::xpkg_request()` in `build.mcpp`; like
--- earlier new tags, 0.9.0 uses the plain GitHub URL until a CN mirror is uploaded.
+-- `xim:graphics` on demand via `mcpp::xpkg_request()` in `build.mcpp`. 0.9.5
+-- adds text line height, span capsules, text geometry, and borders, and fixes
+-- library `resource_namespace` propagation in `huxerui.rules`. Like earlier new
+-- tags, 0.9.0 and 0.9.5 use the plain GitHub URL until a CN mirror is uploaded.
 --
 -- ── Two fields deliberately DISAGREE with `mcpp emit xpkg` ────────────────
 --
@@ -203,6 +205,10 @@ package = {
             ["0.9.0"] = {
                 url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.0.tar.gz",
                 sha256 = "3bff520a91fc26f1d63f9e3ce000e12088bce34bc6a3809f2c9723c65d4bfc2e",
+            },
+            ["0.9.5"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.5.tar.gz",
+                sha256 = "86c2ce2a5d8622fb6bcb4f50da0ce00508554b07ae6b0df8da709f369a843f88",
             },
         },
         macosx = { ref = "linux", deps = {} },
