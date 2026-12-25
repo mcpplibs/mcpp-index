@@ -22,22 +22,23 @@ version = "0.1.0"
 # clause 8) is consumed by implementations written against an earlier patch of
 # its minor version, which is what a candidate for it measures here. 0.27.5: a
 # lock that is asked about and not taken, and a process that is another program's,
-# which the family's implementations from openkal-linux 0.28.9, openkal-macos
-# 0.25.7 and openkal-windows 0.24.8 name as ^0.27.5 and do not compile without. A
-# candidate of one of them is measured over it; one that names an earlier minor
-# version cannot be built with it, so the family moves here as a whole. A
-# candidate of the specification replaces this version with its own.
+# which openkal-linux 0.28.11, openkal-macos 0.25.8 and openkal-windows 0.24.10
+# answer over 0.27.4 as well (0.28.9, 0.25.7 and 0.24.8 to the versions before
+# these ask for 0.27.5). A candidate of one of them is measured over it; one that
+# names an earlier minor version cannot be built with it, so the family moves
+# here as a whole. A candidate of the specification replaces this version with
+# its own.
 [dependencies]
 mcpplibs.openkal = { version = "0.27.5", override = true }
 
 [target.'cfg(os = "linux")'.dependencies.mcpplibs]
-openkal-linux = "0.28.10"
+openkal-linux = "0.28.11"
 
 [target.'cfg(os = "macos")'.dependencies.mcpplibs]
-openkal-macos = "0.25.7"
+openkal-macos = "0.25.8"
 
 [target.'cfg(windows)'.dependencies.mcpplibs]
-openkal-windows = "0.24.8"
+openkal-windows = "0.24.10"
 
 [target.'cfg(all(os = "linux", env = "musl"))'.dependencies.mcpplibs]
 openkal-llvm-runtime = "0.23.0"
