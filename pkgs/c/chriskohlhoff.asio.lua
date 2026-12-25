@@ -94,6 +94,10 @@ package = {
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
             },
+            ["1.40.0"] = {
+                url = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-40-0.tar.gz",
+                sha256 = "804a4650416f63be74d429ce1ce72d39df9409ed8af4ab23346193561ff5bb97",
+            },
         },
         macosx = {
             ["1.38.1"] = {
@@ -111,6 +115,10 @@ package = {
                 sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
+            },
+            ["1.40.0"] = {
+                url = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-40-0.tar.gz",
+                sha256 = "804a4650416f63be74d429ce1ce72d39df9409ed8af4ab23346193561ff5bb97",
             },
         },
         windows = {
@@ -136,6 +144,10 @@ package = {
                 sha256 = "4893ad026013d1f64bf111c606e6abd857bb953823a4744e449969f1063fd9ce",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
+            },
+            ["1.40.0"] = {
+                url = "https://downloads.sourceforge.net/project/asio/asio/1.40.0%20%28Stable%29/asio-1.40.0.tar.gz",
+                sha256 = "dd93cb67adcf577f67685274a81d0dc5ed18a9c2b13acea6d0c44632a595f346",
             },
         },
     },
