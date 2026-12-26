@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **openkal-windows 0.24.11：由没有控制台的程序启动的程序仍有启动者的流。** 自 0.24.7 起，服务、桌面程序或 wine 下的程序启动另一个程序且未写明流时，其输出丢失。
 - **openkal-musl 0.32.1：映像如何结束，以及初始化函数得到什么回答。** 有线程存活的映像在 okrun 0.10 之前的运行器下能够结束；由快照启动的映像(除第一次以外的每次启动)按程序的方式结束；初始化函数读文件、询问当前目录或写出一行时，得到的是本次启动的回答，此前第二次启动起得到的是空表的回答。
 - **`compat.lua`：只在系统有共享库的目标上启用 C 模块的动态装入。** 此前除 Windows 与 macOS 以外一律定义 `LUA_USE_LINUX`；以 openkal、Web 与裸机为目标时改为 `LUA_USE_POSIX`，`package.loadlib` 答以没有启用动态库。openkal 的映像因引用 `dlopen` 而要求 okrun 0.10.0，持有 Lua 而从不装入 C 模块的程序（xlings、mcpp）没有这一需要。
 - **`chriskohlhoff.asio` 在 `x86_64-windows-gnu` 上链接 `ws2_32`、`mswsock` 与 `bcrypt`。** asio 以 `#pragma comment(lib)` 为 MSVC 指定这三个库,MinGW 不读该指令;条目只对 `env = "gnu"` 的 Windows 加上 `-l` 词,MSVC 路线不变(mcpp-community/mcpp#1138)。
