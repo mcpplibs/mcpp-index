@@ -29,8 +29,11 @@ on:
         description: 'openkal images, built once on Linux'
         type: boolean
         default: true
+      made_with:
+        description: '<system>=<toolchain>[,<toolchain>] ...: what the libraries are made with, instead of the lowest of each C++ library'
+        default: ''
       toolchains:
-        description: 'Consumer toolchains, instead of the oldest the range allows and the newest tested'
+        description: '<system>=<toolchain>[,<toolchain>] ...: the consumers, instead of the oldest and the newest of each C++ library'
         default: ''
       revision:
         description: 'N, when this version was published before and is made again (<version>-r<N>)'
@@ -52,6 +55,7 @@ permissions:
 
 env:
   MCPP_VERSION: ${{ inputs.mcpp_version || '2026.12.26.1' }}
+  MCPP: mcpp
   MCPP_INDEX_MIRROR: GLOBAL
   PACKAGE: ${{ inputs.package }}
 
@@ -122,7 +126,7 @@ jobs:
           out="$RUNNER_TEMP/images"
           mkdir -p "$out"
           for arch in $ARCHS; do
-            "$MCPP" pack --from "$PACKAGE" --target "$arch-openkal" -o "$out/$NAME-$RELEASE-openkal-$arch.tar.gz"
+            "$MCPP" pack --from "$PACKAGE" --target "$arch-openkal" --pkg-format tar -o "$out/$NAME-$RELEASE-openkal-$arch.tar.gz"
           done
       - uses: actions/upload-artifact@v4
         with:
@@ -147,6 +151,10 @@ jobs:
       TRIPLE: ${{ matrix.triple }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: openxlings/xim-pkgindex
+          path: xim-pkgindex
       - uses: actions/download-artifact@v4
         with:
           name: plan
@@ -166,18 +174,20 @@ jobs:
         shell: bash
         env:
           IMAGES: ${{ inputs.images }}
+          MADE_WITH: ${{ inputs.made_with }}
+          SYSTEM: ${{ matrix.system }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/out"
-          mkdir -p "$out" "$RUNNER_TEMP/native"
+          mkdir -p "$out"
           images="$RUNNER_TEMP/images/$NAME-$RELEASE-openkal-$ARCH.tar.gz"
           if [ -z "$TRIPLE" ]; then
             cp "$images" "$out/$ASSET.tar.gz"
-          elif [ "$IMAGES" != true ]; then
-            "$MCPP" pack --from "$PACKAGE" --target "$TRIPLE" -o "$out/$ASSET.tar.gz"
           else
-            "$MCPP" pack --from "$PACKAGE" --target "$TRIPLE" -o "$RUNNER_TEMP/native/$ASSET.tar.gz"
-            "$MCPP" pack --merge "$RUNNER_TEMP/native/$ASSET.tar.gz" --merge "$images" -o "$out/$ASSET.tar.gz"
+            beside=()
+            [ "$IMAGES" != true ] || beside=(--with "$images")
+            python3 tools/ci/try_prebuilt.py make --package "$PACKAGE" --system "$SYSTEM" --triple "$TRIPLE" \
+              --toolchains "$MADE_WITH" --mcpp "$MCPP" --archive "$out/$ASSET.tar.gz" ${beside[@]+"${beside[@]}"}
           fi
           cd "$out"
           python3 - <<'PY'
@@ -199,6 +209,7 @@ jobs:
           use() {
             python3 tools/ci/try_prebuilt.py use --package "$PACKAGE" --as "$NAME" --member "$MEMBER" \
               --descriptor "$RUNNER_TEMP/plan/$(basename "$DESCRIPTOR")" --archive "$RUNNER_TEMP/out/$ASSET.tar.gz" \
+              --xim xim-pkgindex \
               --system "$SYSTEM" --triple "$TRIPLE" --toolchains "$TOOLCHAINS" --mcpp "$MCPP" "$@"
           }
           use

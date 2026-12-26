@@ -45,14 +45,16 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 | `systems` | 为哪些系统制作 | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64` |
 | `native` | 每个系统的库 | 是 |
 | `images` | openkal 镜像,只在 Linux 上构建一次 | 是 |
-| `toolchains` | 使用方的工具链 | 该腿范围允许的最旧者,以及本索引测试的最新者 |
+| `made_with` | 制作库所用的工具链,用于模块只能由较新者编译的库:`linux-x86_64=gcc@16.1.0,llvm@22.1.8`,每个所指的系统一个词 | 每种 C++ 标准库的最低版本;C 的库只用第一个 |
+| `toolchains` | 使用方的工具链,写法相同 | 每种 C++ 标准库中,某条腿允许的最旧者与最新者 |
 | `revision` | 某版本已发布过、要重做时的序号 `N` | 无 |
 | `mcpp_version` | 一个发布版,或候选 `run:<编号>` | 固定版本 |
 | `publish` | 把归档上传到 `xlings-res` | 否 |
 
-各系统在本机打包自己的库,再与镜像合并,使一个系统与架构的归档同时含二者。随后该包自己的测试成员带 `try-prebuilt`
-用每个归档构建并运行,构建没有取用该包即失败。产出为:归档、`mcpp emit xpkg --package` 写给 xim-pkgindex 的条目、
-本索引那一行的补丁,以及一份摘要。
+各系统在本机打包自己的库,再与镜像合并,使一个系统与架构的归档同时含二者。一条腿供制作它的 C++ 标准库及其后续版本
+使用,因此每种标准库以最低的工具链制作。随后该包自己的测试成员带 `try-prebuilt` 用每个归档构建并运行,构建没有取用该包
+即失败:mcpp 按该包将来的条目取得它,条目加在本次运行自己的一份 xim 索引中。产出为:归档、`mcpp emit xpkg --package`
+写给 xim-pkgindex 的条目、本索引那一行的补丁,以及一份摘要。
 
 提交步骤:
 
@@ -63,6 +65,24 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 
 有依赖的包按依赖图的次序在依赖之后制作(`grpc.grpc`:先 abseil、c-ares、re2、openssl 与 protobuf),且它们的行已就位。
 条目的 `deps` 列出版本条目指明了预构建包的依赖;其余依赖由运行逐一写出,不用 mcpp 的构建需自行提供它们。
+
+## 接口需要另行说明的内容
+
+镜像经一个接口供 Linux、macOS 与 Windows 的程序使用,接口由 `mcpp pack` 从库的头文件或模块生成(mcpp SPEC-014 §6.1)。
+模块库无需说明。C 库的头文件没有写明的内容,写在描述符中读取它的平台的块里(`compat.sqlite3`):
+
+```lua
+openkal = {
+    metadata = { interface = {
+        headers = { "sqlite3.h" },          -- 程序所包含的头文件
+        words   = { sqlite3_config = 3 },   -- 可变参数函数在固定参数之后的字数
+        absent  = { "sqlite3_win32_*" },    -- 头文件中声明、本构建不定义的名称
+    } },
+},
+```
+
+以 openkal 为目标的构建读取 `openkal` 块,不再读取 `linux` 块。`linux` 块为该构建给出内容的描述符,在新的块中重复它;
+`mcpp xpkg parse` 指出被略去的键。
 
 ## 依赖版本变化时
 

@@ -28,8 +28,8 @@ class Line(unittest.TestCase):
 
 
 class Member(unittest.TestCase):
-    def asked(self, text, identity="compat.zlib"):
-        data = tomllib.loads(t.with_try_prebuilt(text, identity))
+    def asked(self, text, identity="compat.zlib", version="1.4"):
+        data = tomllib.loads(t.with_try_prebuilt(text, identity, version))
         deps = data.get("dependencies") or data["target"]["cfg(unix)"]["dependencies"]
         namespace, name = identity.split(".")
         value = deps.get(identity) or deps.get(namespace, {}).get(name) or deps.get(name)
@@ -42,15 +42,20 @@ class Member(unittest.TestCase):
         self.assertEqual(self.asked('[dependencies]\ncompat.zlib = "1.4"\n')["version"], "1.4")
         kept = self.asked('[dependencies.compat]\nzlib = { version = "1.4", features = ["shared"] }\n')
         self.assertEqual(kept["features"], ["shared"])
-        self.asked("[target.'cfg(unix)'.dependencies.grpc]\ngrpc = \"1.83.0\"\n", "grpc.grpc")
+        self.asked("[target.'cfg(unix)'.dependencies.grpc]\ngrpc = \"1.83.0\"\n", "grpc.grpc", "1.83.0")
+
+    def test_the_version_asked_for_is_the_one_on_trial(self):
+        self.assertEqual(self.asked('[dependencies.compat]\nzlib = "1.3.2"\n')["version"], "1.4")
+        kept = self.asked('[dependencies.compat]\nzlib = { features = ["shared"], version = "1.3.2" }\n')
+        self.assertEqual(kept, {"features": ["shared"], "version": "1.4", "try-prebuilt": True})
 
     def test_the_same_word_elsewhere_is_left(self):
         text = '[indices]\nzlib = "x"\n\n[dependencies.compat]\nzlib = "1.4"\n'
-        self.assertIn('[indices]\nzlib = "x"\n', t.with_try_prebuilt(text, "compat.zlib"))
+        self.assertIn('[indices]\nzlib = "x"\n', t.with_try_prebuilt(text, "compat.zlib", "1.4"))
 
     def test_a_form_that_is_not_rewritten_is_refused(self):
         with self.assertRaises(SystemExit):
-            t.with_try_prebuilt('[dependencies.compat.zlib]\nversion = "1.4"\n', "compat.zlib")
+            t.with_try_prebuilt('[dependencies.compat.zlib]\nversion = "1.4"\n', "compat.zlib", "1.4")
 
     def test_the_members_of_this_index_are_read(self):
         self.assertEqual(t.member_of("compat", "zlib"), "zlib")
@@ -58,18 +63,49 @@ class Member(unittest.TestCase):
 
 
 class Toolchains(unittest.TestCase):
-    def test_the_oldest_the_range_allows_and_the_newest_tested(self):
-        self.assertEqual(t.toolchains_for("linux", ["glibc >=2.14"]), ["gcc@15.1.0", "gcc@16.1.0", "llvm@23.1.3"])
-        self.assertEqual(t.toolchains_for("linux", ["libstdc++ >=16", "c++ >=23"]), ["gcc@16.1.0", "llvm@23.1.3"])
-        self.assertEqual(t.toolchains_for("macos", ["libc++ >=22"]), ["llvm@22.1.8", "llvm@23.1.3"])
-        self.assertEqual(t.toolchains_for("windows", ["msvc >=19.44"]), ["default"])
+    def test_of_each_cxx_library_the_oldest_and_the_newest_a_leg_allows(self):
+        def chosen(system, *legs):
+            return t.toolchains_for(system, legs)
+        self.assertEqual(chosen("linux-x86_64", ["glibc >=2.14"]),
+                         ["gcc@15.1.0", "gcc@16.1.0", "llvm@22.1.8", "llvm@23.1.3"])
+        self.assertEqual(chosen("linux-x86_64", ["libstdc++ >=16", "c++ >=23"]), ["gcc@16.1.0"])
+        self.assertEqual(chosen("linux-x86_64", ["libstdc++ >=15"], ["libc++ >=23"]),
+                         ["gcc@15.1.0", "gcc@16.1.0", "llvm@23.1.3"])
+        self.assertEqual(chosen("macos-aarch64", ["libc++ >=22"]), ["llvm@22.1.8", "llvm@23.1.3"])
+        self.assertEqual(chosen("windows-x86_64", ["msvc-stl >=14.44"]), ["default"])
 
-    def test_the_range_is_the_one_of_the_leg_asked(self):
+    def test_a_leg_of_a_system_is_each_cxx_librarys(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "mcpp.toml").write_text('[distribution.legs."x86_64-linux-gnu/libstdcxx"]\n'
-                                               'requires = ["libstdc++ >=16"]\n', encoding="utf-8")
-            self.assertEqual(t.requirements(Path(d), "x86_64-linux-gnu"), ["libstdc++ >=16"])
+                                               'requires = ["libstdc++ >=15"]\n'
+                                               '[distribution.legs."x86_64-linux-gnu/libcxx"]\n'
+                                               'requires = ["libc++ >=22"]\n', encoding="utf-8")
+            self.assertEqual(t.requirements(Path(d), "x86_64-linux-gnu"), [["libstdc++ >=15"], ["libc++ >=22"]])
             self.assertEqual(t.requirements(Path(d), "aarch64-macos"), [])
+
+    def test_an_input_states_the_toolchains_of_the_systems_it_names(self):
+        text = "linux-x86_64=gcc@16.1.0,llvm@22.1.8 macos-aarch64=llvm@22.1.8"
+        self.assertEqual(t.stated_for("linux-x86_64", text), ["gcc@16.1.0", "llvm@22.1.8"])
+        self.assertEqual(t.stated_for("macos-aarch64", text), ["llvm@22.1.8"])
+        self.assertEqual(t.stated_for("windows-x86_64", text), [])
+        for wrong in ("gcc@16.1.0", "linux=gcc@16.1.0", "linux-x86_64="):
+            with self.assertRaises(SystemExit):
+                t.stated_for("linux-x86_64", wrong)
+
+    def test_a_consumer_is_tried_with_what_a_library_is_made_with(self):
+        for system, made in t.MADE_WITH.items():
+            for toolchain in made:
+                self.assertTrue(any(toolchain == library[0] for library in t.CONSUMERS[system]), (system, toolchain))
+
+
+class Trial(unittest.TestCase):
+    def test_the_home_of_the_trial_reads_the_checkout_as_the_xim_index(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d) / "home"
+            t.make_home(home, Path("/some where/\"xim\" été"))
+            stated = tomllib.loads((home / "config.toml").read_text(encoding="utf-8"))
+            self.assertEqual(stated, {"xlings": {"provider": "builtin"},
+                                      "index": {"repos": {"xim": {"url": "/some where/\"xim\" été"}}}})
 
 
 class Names(unittest.TestCase):

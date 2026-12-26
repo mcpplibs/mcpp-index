@@ -6,7 +6,7 @@ name    = "openkal-interface-tests"
 version = "0.1.0"
 
 [build-dependencies.mcpplibs]
-openkal-interface = { version = "0.10.1", tools = ["openkal-interface"] }
+openkal-interface = { version = "0.10.2", tools = ["openkal-interface"] }
 
 [indices]
 mcpplibs = { path = "../../.." }
