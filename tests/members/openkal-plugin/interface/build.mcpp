@@ -1,0 +1,5 @@
+import std;
+import mcpp;
+import mcpp.openlifa.openidl_gen;
+
+int main() { return mcpp::openlifa::openidl_gen::generate("idl/probe.cppm"); }

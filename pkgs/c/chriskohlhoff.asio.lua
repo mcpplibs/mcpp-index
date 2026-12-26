@@ -395,7 +395,12 @@ using ::asio::ssl::error::make_error_code;
         linux = {
             ldflags = { "-pthread" },
         },
-        -- On the supported desktop MSVC-ABI route, asio autolinks ws2_32.lib
-        -- and mswsock.lib. Do not inject GNU -l flags into native link.exe.
+        -- On the MSVC-ABI route, asio autolinks ws2_32.lib, mswsock.lib and
+        -- bcrypt.lib (`#pragma comment(lib)`); GNU -l flags are not injected into
+        -- link.exe. MinGW reads no such directive, so that route names them
+        -- (mcpp#1138).
+        target_cfg = {
+            ['cfg(all(windows, env = "gnu"))'] = { ldflags = { "-lws2_32", "-lmswsock", "-lbcrypt" } },
+        },
     },
 }

@@ -22,7 +22,7 @@ on:
         required: false
         default: ""
       mcpp_ref:
-        description: "Branch of mcpp-community/mcpp to build and measure against (empty = the released pin)"
+        description: "Branch of mcpp-community/mcpp whose newest candidate measures (empty = the released pin)"
         required: false
         default: ""
   pull_request:
@@ -52,8 +52,8 @@ env:
   #
   # Empty in an ordinary run, so this measurement keeps using the RELEASED
   # engine the pin above names. Set it -- workflow_dispatch input, or the
-  # repository variable -- and the same measurement runs against mcpp built
-  # from that ref instead.
+  # repository variable -- to a branch of mcpp, and the same measurement runs
+  # against the newest candidate mcpp's CI built from it.
   #
   # THIS EXISTS BECAUSE AN ENGINE CHANGE'S REAL LOAD IS HERE. mcpp's own CI
   # cannot see a defect that appears only in a real dependency graph; this
@@ -108,31 +108,14 @@ jobs:
           echo "members=$members" >> "$GITHUB_OUTPUT"
           echo "measuring: ${members:-nothing}"
 
+      # The release the pin names, or the newest candidate mcpp's CI keeps of the
+      # branch MCPP_SOURCE_REF names.
       - name: Install mcpp
         if: steps.select.outputs.members != ''
         uses: mcpp-community/setup-mcpp@v1
         with:
           version: ${{ env.MCPP_VERSION }}
-
-      # The release above is the bootstrap when a ref is under review: mcpp
-      # builds itself, and there is no other compiler for it here.
-      - name: The mcpp under review, built from MCPP_SOURCE_REF when it is set
-        if: steps.select.outputs.members != '' && env.MCPP_SOURCE_REF != ''
-        shell: bash
-        run: |
-          src="$RUNNER_TEMP/mcpp-src"
-          git clone --quiet --depth 1 --branch "$MCPP_SOURCE_REF" \
-            https://github.com/mcpp-community/mcpp.git "$src"
-          # `.xlings.json` at mcpp's root pins the mcpp that compiles mcpp, and
-          # in that checkout `mcpp` would be the pinned one. What is wanted is
-          # the source compiled by the release installed above.
-          rm -f "$src/.xlings.json"
-          ( cd "$src" && mcpp build --release )
-          built=$(find "$src/target" -type f -name mcpp -path '*/bin/*' | head -1)
-          [ -n "$built" ] \
-            || { echo "::error::mcpp did not build from $MCPP_SOURCE_REF"; exit 1; }
-          dirname "$built" >> "$GITHUB_PATH"
-          echo "under review: $("$built" --version)  (from $MCPP_SOURCE_REF)"
+          candidate: ${{ env.MCPP_SOURCE_REF }}
 
       # The Windows cross headers of the host are installed deliberately. A
       # graph that reached them would build differently with them present, so a

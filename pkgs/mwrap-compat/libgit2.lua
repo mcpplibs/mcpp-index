@@ -164,6 +164,7 @@ package = {
             },
             cflags  = { "-D_GNU_SOURCE", "-DGIT_DEFAULT_CERT_LOCATION=\\\"/etc/ssl/certs/ca-certificates.crt\\\"" },
             deps    = { ["compat.zlib"] = "^1.3.2", ["compat.mbedtls"] = "^3.6.8", ["compat.llhttp"] = "^9.5.0", ["compat.pcre2"] = "^10.44" },
+            ldflags = { },
         },
 
         macosx = {
