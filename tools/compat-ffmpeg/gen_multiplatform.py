@@ -448,6 +448,7 @@ package = {{
     xpm = {{
         linux = {{
             ["{VER}"] = {{
+                mcpp_prebuilt = "xim:ffmpeg-dev@{VER}",
                 url = {{
                     GLOBAL = "{url_g}",
                     CN = "{url_cn}",

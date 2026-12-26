@@ -3,13 +3,7 @@
 // replacement operator surface: Size comparison via != crosses the module
 // boundary — the v0.0.1 regression scenario), PNG+JPEG codec roundtrips,
 // videoio registry.
-#if defined(_MSC_VER) && defined(__clang__) && defined(__aarch64__)
-// Clang does not precompile Visual Studio's std module for ARM64 (mcpp-community/mcpp#1027).
-#include <print>
-#include <vector>
-#else
 import std;
-#endif
 import opencv.cv;
 
 int main() {

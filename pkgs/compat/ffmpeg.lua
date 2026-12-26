@@ -28,6 +28,7 @@ package = {
     xpm = {
         linux = {
             ["8.1.2"] = {
+                mcpp_prebuilt = "xim:ffmpeg-dev@8.1.2",
                 url = {
                     GLOBAL = "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.gz",
                     CN = "https://gitcode.com/mcpp-res/ffmpeg/releases/download/8.1.2/ffmpeg-8.1.2.tar.gz",
