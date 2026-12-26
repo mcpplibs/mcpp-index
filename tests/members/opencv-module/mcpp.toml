@@ -3,7 +3,7 @@
 # every consumer had moved, so the bare name resolves to nothing at all now).
 # Since opencv 0.0.7 the package is single-repo: the OpenCV sources are
 # vendored in its own release tarball, so this member exercises the whole
-# source build on all three platforms.
+# source build, on x86_64 and aarch64 Linux and Windows and on macOS.
 # Overrides the workspace-root redirect: root declares `compat`, this member
 # needs `opencv`. A member-level [indices] REPLACES the inherited table rather
 # than merging with it, which is what keeps this to ONE project index repo —
@@ -20,12 +20,5 @@ version = "0.1.0"
 # member redirects `default`, and a member-level [indices] replaces the
 # root's `compat` rather than adding to it. The compat descriptor itself is
 # pre-merge-validated by its own dedicated member.
-[target.'cfg(linux)'.dependencies.opencv]
-opencv = "5.0.0"
-
-[target.'cfg(macos)'.dependencies.opencv]
-opencv = "5.0.0"
-
-# windows: import opencv.cv on windows-x86_64 (clang-cl; module tarball OS-neutral).
-[target.'cfg(windows)'.dependencies.opencv]
-opencv = "5.0.0"
+[dependencies.opencv]
+opencv = "5.0.0.1"
