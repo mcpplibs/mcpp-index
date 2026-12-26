@@ -97,6 +97,7 @@ members = [
     "tests/members/beman-execution",
     "tests/members/beman-execution-module",
     "tests/members/binary_tree-module",
+    "tests/members/result-module",
     "tests/members/blake3",
     "tests/members/bolt-cpp",
     "tests/members/boost-asio",

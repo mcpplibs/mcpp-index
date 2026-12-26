@@ -1,0 +1,15 @@
+# akj7.result module-package test: consumes the library by `import result;`
+# plus `#include <result/macros.hpp>`, and asserts behavior under `mcpp test`.
+#
+# This member is the only place the descriptor's Form A lookup is exercised:
+# `[indices]` points the `akj7` namespace at this checkout
+# (pkgs/a/akj7.result.lua) instead of the published index.
+[indices]
+akj7 = { path = "../../.." }
+
+[package]
+name    = "result-module-tests"
+version = "0.1.0"
+
+[dependencies.akj7]
+result = "1.5.0"
