@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **`compat.lua`：只在系统有共享库的目标上启用 C 模块的动态装入。** 此前除 Windows 与 macOS 以外一律定义 `LUA_USE_LINUX`；以 openkal、Web 与裸机为目标时改为 `LUA_USE_POSIX`，`package.loadlib` 答以没有启用动态库。openkal 的映像因引用 `dlopen` 而要求 okrun 0.10.0，持有 Lua 而从不装入 C 模块的程序（xlings、mcpp）没有这一需要。
 - **`chriskohlhoff.asio` 在 `x86_64-windows-gnu` 上链接 `ws2_32`、`mswsock` 与 `bcrypt`。** asio 以 `#pragma comment(lib)` 为 MSVC 指定这三个库,MinGW 不读该指令;条目只对 `env = "gnu"` 的 Windows 加上 `-l` 词,MSVC 路线不变(mcpp-community/mcpp#1138)。
 
 ### Changed
