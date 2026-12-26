@@ -35,7 +35,7 @@
 -- `xlings.workspace`). Like 0.4.0, 0.5.5 uses the plain GitHub URL without a
 -- CN mirror yet.
 --
--- ── 0.7.0 / 0.7.1 / 0.8.0 / 0.9.0 / 0.9.5 / 0.9.6 ─────────────────────────
+-- ── 0.7.0 / 0.7.1 / 0.8.0 / 0.9.0 / 0.9.5 / 0.9.6 / 0.9.7 ─────────────────
 --
 -- This descriptor skips 0.6.0/0.6.1 (which lacked `mcpp::runtime_search_dir()`
 -- after moving the 36 Linux `xlings.workspace` entries to `provision =
@@ -51,7 +51,9 @@
 -- library `resource_namespace` propagation in `huxerui.rules`. 0.9.6 refactors
 -- `huxerui.rules` while keeping dependency watches local and module interfaces
 -- read-only, shortens Windows CMake library build paths, and batches Web Canvas
--- paint commands. Like earlier new tags, 0.9.0+ use the plain GitHub URL until
+-- paint commands. 0.9.7 fixes Menu item alignment, Windows frame-wakeup recovery
+-- and running-app installer checks, and Android keyboard viewport resize and R8
+-- JNI preservation. Like earlier new tags, 0.9.0+ use the plain GitHub URL until
 -- a CN mirror is uploaded.
 --
 -- ── Two fields deliberately DISAGREE with `mcpp emit xpkg` ────────────────
@@ -216,6 +218,10 @@ package = {
             ["0.9.6"] = {
                 url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.6.tar.gz",
                 sha256 = "ef7342876f61683bd6002fdad1eed6447ead05489311888f5b2b37ef7da978de",
+            },
+            ["0.9.7"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.7.tar.gz",
+                sha256 = "aa5eeb879c157029d02b60b6abbd678952cbfdd3e5642597daf0f6598d4ea3e3",
             },
         },
         macosx = { ref = "linux", deps = {} },
