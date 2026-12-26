@@ -35,6 +35,9 @@ on:
       made_with:
         description: '<system>=<toolchain>[,<toolchain>] ...: what the libraries are made with, instead of the lowest of each C++ library'
         default: ''
+      sysroot:
+        description: 'The C library its Linux libraries are made over, e.g. xim:glibc@2.34 (without: the one of the toolchain)'
+        default: ''
       toolchains:
         description: '<system>=<toolchain>[,<toolchain>] ...: the consumers, instead of the oldest and the newest of each C++ library'
         default: ''
@@ -192,8 +195,10 @@ jobs:
           IMAGES: ${{ inputs.images }}
           MADE_WITH: ${{ inputs.made_with }}
           SYSTEM: ${{ matrix.system }}
+          SYSROOT: ${{ startsWith(matrix.system, 'linux-') && inputs.sysroot || '' }}
         run: |
           set -euo pipefail
+          [ -z "$SYSROOT" ] || export MCPP_SYSROOT="$SYSROOT"
           out="$RUNNER_TEMP/out"
           mkdir -p "$out"
           images="$RUNNER_TEMP/images/$NAME-$RELEASE-openkal-$ARCH.tar.gz"

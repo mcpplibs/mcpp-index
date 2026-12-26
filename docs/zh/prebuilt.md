@@ -91,8 +91,10 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
   GCC 15 拒绝;它们的 libstdc++ 腿以 GCC 16.1.0 制作,要求 libstdc++ 16。
 - **glibc** 由库决定:多数为 2.38,sqlite3 与 SQLiteCpp 为 2.34,zlib 不高于 2.17。2.38 来自索引的工具链编译时所用 glibc 的
   头文件;这些工具链的 libstdc++ 自身也要求 2.38,libc++ 要求 2.34。
+  工作流的 `sysroot` 可指定较早的一份 `xim:glibc@2.34`,用于以 LLVM 制作的 C 库与使用 libc++ 的 C++ 库。
 - **Linux aarch64** 没有 GCC 腿:mcpp 在该系统上的 GCC 是 musl 的。**Windows arm64** 以 `cl.exe` 制作,因为 Clang 23.1.3
-  不能为该系统预编译其标准库的 `std` 模块。
+  不能为该系统预编译其标准库的 `std` 模块。`compat.ffmpeg` 与 `opencv.opencv` 在该系统上以 Clang 制作:它能汇编两者的
+  NEON 代码,`cl.exe` 不能,而 ABI 相同。
 
 本索引以外的包采用相同的版本,工程便能以一套工具链取用两者。采用其他版本不被拒绝:包陈述自己由什么制作,mcpp 据此判断。
 
