@@ -62,7 +62,7 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 提交步骤:
 
 1. 带 `publish` 运行:归档发到 `xlings-res/<名字>`(GitHub 与 GitCode),每个附 `.sha256`,一个版本一个 release;
-   已发布的资产只比较、不替换。
+   已发布的资产只比较、不替换。新名字的仓库先由 xim-pkgindex 的 `mirror-provision` 工作流建立,只有它能建仓。
 2. 向 `openxlings/xim-pkgindex` 提交带该条目的 PR。
 3. 合并后,在本仓库(镜像来的包在 mwrap)提交带该行的 PR。CI 在各系统上向 mcpp 请求该包。
 

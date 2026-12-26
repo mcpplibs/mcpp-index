@@ -68,7 +68,8 @@ xpkg --package` writes for xim-pkgindex, the line for this index as a patch, and
 To submit:
 
 1. Run with `publish`: the archives go to `xlings-res/<name>` on GitHub and GitCode with a `.sha256` beside each, one
-   release a version; an asset already published is compared and never replaced.
+   release a version; an asset already published is compared and never replaced. The repositories of a new name
+   are made before, by xim-pkgindex's `mirror-provision` workflow, the one lane that may create them.
 2. Open a pull request to `openxlings/xim-pkgindex` with the entry.
 3. After it is merged, open a pull request here (or in mwrap, for a mirrored package) with the line. CI asks mcpp for
    the package on each system.
