@@ -155,7 +155,6 @@ extern "C"
 #  define G_GNUC_UNUSED		/* empty */
 # endif
 
-
 /**
  * IDN2_VERSION
  *
@@ -487,34 +486,34 @@ extern "C"
 #define HAVE_SYS_TYPES_H 1
 #define HAVE_WCHAR_H 1
 #if (((defined __APPLE__ && defined __MACH__) \
-      || defined __DragonFly__ || defined __FreeBSD__) \
-     && (defined HAVE___HEADER_INLINE \
-         ? (defined __cplusplus && defined __GNUC_STDC_INLINE__ \
-            && ! defined __clang__) \
-         : ((! defined _DONT_USE_CTYPE_INLINE_ \
-             && (defined __GNUC__ || defined __cplusplus)) \
-            || (defined _FORTIFY_SOURCE && 0 < _FORTIFY_SOURCE \
-                && defined __GNUC__ && ! defined __cplusplus))))
+|| defined __DragonFly__ || defined __FreeBSD__) \
+&& (defined HAVE___HEADER_INLINE \
+? (defined __cplusplus && defined __GNUC_STDC_INLINE__ \
+&& ! defined __clang__) \
+: ((! defined _DONT_USE_CTYPE_INLINE_ \
+&& (defined __GNUC__ || defined __cplusplus)) \
+|| (defined _FORTIFY_SOURCE && 0 < _FORTIFY_SOURCE \
+&& defined __GNUC__ && ! defined __cplusplus))))
 # define _GL_EXTERN_INLINE_STDHEADER_BUG
 #endif
 #if ((__GNUC__ \
-      ? (defined __GNUC_STDC_INLINE__ && __GNUC_STDC_INLINE__ \
-         && !defined __PCC__) \
-      : (199901L <= __STDC_VERSION__ \
-         && !defined __HP_cc \
-         && !defined __PGI \
-         && !(defined __SUNPRO_C && __STDC__))) \
-     && !defined _GL_EXTERN_INLINE_STDHEADER_BUG)
+? (defined __GNUC_STDC_INLINE__ && __GNUC_STDC_INLINE__ \
+&& !defined __PCC__) \
+: (199901L <= __STDC_VERSION__ \
+&& !defined __HP_cc \
+&& !defined __PGI \
+&& !(defined __SUNPRO_C && __STDC__))) \
+&& !defined _GL_EXTERN_INLINE_STDHEADER_BUG)
 # define _GL_INLINE inline
 # define _GL_EXTERN_INLINE extern inline
 # define _GL_EXTERN_INLINE_IN_USE
 #elif (2 < __GNUC__ + (7 <= __GNUC_MINOR__) && !defined __STRICT_ANSI__ \
-       && !defined __PCC__ \
-       && !defined _GL_EXTERN_INLINE_STDHEADER_BUG)
+&& !defined __PCC__ \
+&& !defined _GL_EXTERN_INLINE_STDHEADER_BUG)
 # if defined __GNUC_GNU_INLINE__ && __GNUC_GNU_INLINE__
-#  define _GL_INLINE extern inline __attribute__ ((__gnu_inline__))
+# define _GL_INLINE extern inline __attribute__ ((__gnu_inline__))
 # else
-#  define _GL_INLINE extern inline
+# define _GL_INLINE extern inline
 # endif
 # define _GL_EXTERN_INLINE extern
 # define _GL_EXTERN_INLINE_IN_USE
@@ -524,18 +523,18 @@ extern "C"
 #endif
 #if __GNUC__ == 4 && 6 <= __GNUC_MINOR__
 # if defined __GNUC_STDC_INLINE__ && __GNUC_STDC_INLINE__
-#  define _GL_INLINE_HEADER_CONST_PRAGMA
+# define _GL_INLINE_HEADER_CONST_PRAGMA
 # else
-#  define _GL_INLINE_HEADER_CONST_PRAGMA \
-     _Pragma ("GCC diagnostic ignored \"-Wsuggest-attribute=const\"")
+# define _GL_INLINE_HEADER_CONST_PRAGMA \
+_Pragma ("GCC diagnostic ignored \"-Wsuggest-attribute=const\"")
 # endif
 # define _GL_INLINE_HEADER_BEGIN \
-    _Pragma ("GCC diagnostic push") \
-    _Pragma ("GCC diagnostic ignored \"-Wmissing-prototypes\"") \
-    _Pragma ("GCC diagnostic ignored \"-Wmissing-declarations\"") \
-    _GL_INLINE_HEADER_CONST_PRAGMA
+_Pragma ("GCC diagnostic push") \
+_Pragma ("GCC diagnostic ignored \"-Wmissing-prototypes\"") \
+_Pragma ("GCC diagnostic ignored \"-Wmissing-declarations\"") \
+_GL_INLINE_HEADER_CONST_PRAGMA
 # define _GL_INLINE_HEADER_END \
-    _Pragma ("GCC diagnostic pop")
+_Pragma ("GCC diagnostic pop")
 #else
 # define _GL_INLINE_HEADER_BEGIN
 # define _GL_INLINE_HEADER_END
@@ -616,386 +615,386 @@ extern "C"
 #define VERSION "2.3.8"
 #if defined __GNUC__ && defined __GNUC_MINOR__ && !defined __clang__
 # define _GL_GNUC_PREREQ(major, minor) \
-    ((major) < __GNUC__ + ((minor) <= __GNUC_MINOR__))
+((major) < __GNUC__ + ((minor) <= __GNUC_MINOR__))
 #elif defined __clang__
 # define _GL_GNUC_PREREQ(major, minor) \
-    ((major) < 4 + ((minor) <= 2))
+((major) < 4 + ((minor) <= 2))
 #else
 # define _GL_GNUC_PREREQ(major, minor) 0
 #endif
 #ifndef _Noreturn
 # if (defined __cplusplus \
-      && ((201103 <= __cplusplus && !(__GNUC__ == 4 && __GNUC_MINOR__ == 7)) \
-          || (defined _MSC_VER && 1900 <= _MSC_VER)) \
-      && 0)
-#  define _Noreturn [[noreturn]]
+&& ((201103 <= __cplusplus && !(__GNUC__ == 4 && __GNUC_MINOR__ == 7)) \
+|| (defined _MSC_VER && 1900 <= _MSC_VER)) \
+&& 0)
+# define _Noreturn [[noreturn]]
 # elif (defined __clang__ && __clang_major__ < 16 \
-        && defined _GL_WORK_AROUND_LLVM_BUG_59792)
-#  define _Noreturn
+&& defined _GL_WORK_AROUND_LLVM_BUG_59792)
+# define _Noreturn
 # elif ((!defined __cplusplus || defined __clang__) \
-        && (201112 <= (defined __STDC_VERSION__ ? __STDC_VERSION__ : 0) \
-            || (!defined __STRICT_ANSI__ \
-                && (_GL_GNUC_PREREQ (4, 7) \
-                    || (defined __apple_build_version__ \
-                        ? 6000000 <= __apple_build_version__ \
-                        : 3 < __clang_major__ + (5 <= __clang_minor__))))))
+&& (201112 <= (defined __STDC_VERSION__ ? __STDC_VERSION__ : 0) \
+|| (!defined __STRICT_ANSI__ \
+&& (_GL_GNUC_PREREQ (4, 7) \
+|| (defined __apple_build_version__ \
+? 6000000 <= __apple_build_version__ \
+: 3 < __clang_major__ + (5 <= __clang_minor__))))))
 # elif _GL_GNUC_PREREQ (2, 8) || defined __clang__ || 0x5110 <= __SUNPRO_C
-#  define _Noreturn __attribute__ ((__noreturn__))
+# define _Noreturn __attribute__ ((__noreturn__))
 # elif 1200 <= (defined _MSC_VER ? _MSC_VER : 0)
-#  define _Noreturn __declspec (noreturn)
+# define _Noreturn __declspec (noreturn)
 # else
-#  define _Noreturn
+# define _Noreturn
 # endif
 #endif
 #define _GL_ASYNC_SAFE
 #ifndef _GL_HAS_ATTRIBUTE
 # if (defined __has_attribute \
-      && (!defined __clang_minor__ \
-          || (defined __apple_build_version__ \
-              ? 7000000 <= __apple_build_version__ \
-              : 5 <= __clang_major__)))
-#  define _GL_HAS_ATTRIBUTE(attr) __has_attribute (__##attr##__)
+&& (!defined __clang_minor__ \
+|| (defined __apple_build_version__ \
+? 7000000 <= __apple_build_version__ \
+: 5 <= __clang_major__)))
+# define _GL_HAS_ATTRIBUTE(attr) __has_attribute (__##attr##__)
 # else
-#  define _GL_HAS_ATTRIBUTE(attr) _GL_ATTR_##attr
-#  define _GL_ATTR_alloc_size _GL_GNUC_PREREQ (4, 3)
-#  define _GL_ATTR_always_inline _GL_GNUC_PREREQ (3, 2)
-#  define _GL_ATTR_artificial _GL_GNUC_PREREQ (4, 3)
-#  define _GL_ATTR_cold _GL_GNUC_PREREQ (4, 3)
-#  define _GL_ATTR_const _GL_GNUC_PREREQ (2, 95)
-#  define _GL_ATTR_deprecated _GL_GNUC_PREREQ (3, 1)
-#  define _GL_ATTR_diagnose_if 0
-#  define _GL_ATTR_error _GL_GNUC_PREREQ (4, 3)
-#  define _GL_ATTR_externally_visible _GL_GNUC_PREREQ (4, 1)
-#  define _GL_ATTR_fallthrough _GL_GNUC_PREREQ (7, 0)
-#  define _GL_ATTR_format _GL_GNUC_PREREQ (2, 7)
-#  define _GL_ATTR_leaf _GL_GNUC_PREREQ (4, 6)
-#  define _GL_ATTR_malloc _GL_GNUC_PREREQ (3, 0)
-#  ifdef _ICC
-#   define _GL_ATTR_may_alias 0
-#  else
-#   define _GL_ATTR_may_alias _GL_GNUC_PREREQ (3, 3)
-#  endif
-#  define _GL_ATTR_noinline _GL_GNUC_PREREQ (3, 1)
-#  define _GL_ATTR_nonnull _GL_GNUC_PREREQ (3, 3)
-#  define _GL_ATTR_nonstring _GL_GNUC_PREREQ (8, 0)
-#  define _GL_ATTR_nothrow _GL_GNUC_PREREQ (3, 3)
-#  define _GL_ATTR_packed _GL_GNUC_PREREQ (2, 7)
-#  define _GL_ATTR_pure _GL_GNUC_PREREQ (2, 96)
-#  define _GL_ATTR_reproducible 0
-#  define _GL_ATTR_returns_nonnull _GL_GNUC_PREREQ (4, 9)
-#  define _GL_ATTR_sentinel _GL_GNUC_PREREQ (4, 0)
-#  define _GL_ATTR_unsequenced 0
-#  define _GL_ATTR_unused _GL_GNUC_PREREQ (2, 7)
-#  define _GL_ATTR_warn_unused_result _GL_GNUC_PREREQ (3, 4)
+# define _GL_HAS_ATTRIBUTE(attr) _GL_ATTR_##attr
+# define _GL_ATTR_alloc_size _GL_GNUC_PREREQ (4, 3)
+# define _GL_ATTR_always_inline _GL_GNUC_PREREQ (3, 2)
+# define _GL_ATTR_artificial _GL_GNUC_PREREQ (4, 3)
+# define _GL_ATTR_cold _GL_GNUC_PREREQ (4, 3)
+# define _GL_ATTR_const _GL_GNUC_PREREQ (2, 95)
+# define _GL_ATTR_deprecated _GL_GNUC_PREREQ (3, 1)
+# define _GL_ATTR_diagnose_if 0
+# define _GL_ATTR_error _GL_GNUC_PREREQ (4, 3)
+# define _GL_ATTR_externally_visible _GL_GNUC_PREREQ (4, 1)
+# define _GL_ATTR_fallthrough _GL_GNUC_PREREQ (7, 0)
+# define _GL_ATTR_format _GL_GNUC_PREREQ (2, 7)
+# define _GL_ATTR_leaf _GL_GNUC_PREREQ (4, 6)
+# define _GL_ATTR_malloc _GL_GNUC_PREREQ (3, 0)
+# ifdef _ICC
+# define _GL_ATTR_may_alias 0
+# else
+# define _GL_ATTR_may_alias _GL_GNUC_PREREQ (3, 3)
+# endif
+# define _GL_ATTR_noinline _GL_GNUC_PREREQ (3, 1)
+# define _GL_ATTR_nonnull _GL_GNUC_PREREQ (3, 3)
+# define _GL_ATTR_nonstring _GL_GNUC_PREREQ (8, 0)
+# define _GL_ATTR_nothrow _GL_GNUC_PREREQ (3, 3)
+# define _GL_ATTR_packed _GL_GNUC_PREREQ (2, 7)
+# define _GL_ATTR_pure _GL_GNUC_PREREQ (2, 96)
+# define _GL_ATTR_reproducible 0
+# define _GL_ATTR_returns_nonnull _GL_GNUC_PREREQ (4, 9)
+# define _GL_ATTR_sentinel _GL_GNUC_PREREQ (4, 0)
+# define _GL_ATTR_unsequenced 0
+# define _GL_ATTR_unused _GL_GNUC_PREREQ (2, 7)
+# define _GL_ATTR_warn_unused_result _GL_GNUC_PREREQ (3, 4)
 # endif
 #endif
 #if (defined __has_c_attribute \
-     && ! (_GL_GNUC_PREREQ (4, 6) \
-           && (defined __STDC_VERSION__ ? __STDC_VERSION__ : 0) <= 201710))
+&& ! (_GL_GNUC_PREREQ (4, 6) \
+&& (defined __STDC_VERSION__ ? __STDC_VERSION__ : 0) <= 201710))
 # define _GL_HAVE___HAS_C_ATTRIBUTE 1
 #else
 # define _GL_HAVE___HAS_C_ATTRIBUTE 0
 #endif
 #ifdef __cplusplus
 # if defined __clang__
-#  define _GL_BRACKET_BEFORE_ATTRIBUTE 1
+# define _GL_BRACKET_BEFORE_ATTRIBUTE 1
 # endif
 #else
 # if defined __GNUC__ && !defined __clang__
-#  define _GL_BRACKET_BEFORE_ATTRIBUTE 1
+# define _GL_BRACKET_BEFORE_ATTRIBUTE 1
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_ALLOC_SIZE
 # if _GL_HAS_ATTRIBUTE (alloc_size)
-#  define _GL_ATTRIBUTE_ALLOC_SIZE(args) __attribute__ ((__alloc_size__ args))
+# define _GL_ATTRIBUTE_ALLOC_SIZE(args) __attribute__ ((__alloc_size__ args))
 # else
-#  define _GL_ATTRIBUTE_ALLOC_SIZE(args)
+# define _GL_ATTRIBUTE_ALLOC_SIZE(args)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_ALWAYS_INLINE
 # if _GL_HAS_ATTRIBUTE (always_inline)
-#  define _GL_ATTRIBUTE_ALWAYS_INLINE __attribute__ ((__always_inline__))
+# define _GL_ATTRIBUTE_ALWAYS_INLINE __attribute__ ((__always_inline__))
 # else
-#  define _GL_ATTRIBUTE_ALWAYS_INLINE
+# define _GL_ATTRIBUTE_ALWAYS_INLINE
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_ARTIFICIAL
 # if _GL_HAS_ATTRIBUTE (artificial)
-#  define _GL_ATTRIBUTE_ARTIFICIAL __attribute__ ((__artificial__))
+# define _GL_ATTRIBUTE_ARTIFICIAL __attribute__ ((__artificial__))
 # else
-#  define _GL_ATTRIBUTE_ARTIFICIAL
+# define _GL_ATTRIBUTE_ARTIFICIAL
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_COLD
 # if _GL_HAS_ATTRIBUTE (cold) && !defined __MINGW32__
-#  ifndef __SUNPRO_C
-#   define _GL_ATTRIBUTE_COLD __attribute__ ((__cold__))
-#  else
-#   define _GL_ATTRIBUTE_COLD __attribute__ ((cold))
-#  endif
+# ifndef __SUNPRO_C
+# define _GL_ATTRIBUTE_COLD __attribute__ ((__cold__))
 # else
-#  define _GL_ATTRIBUTE_COLD
+# define _GL_ATTRIBUTE_COLD __attribute__ ((cold))
+# endif
+# else
+# define _GL_ATTRIBUTE_COLD
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_CONST
 # if _GL_HAS_ATTRIBUTE (const)
-#  define _GL_ATTRIBUTE_CONST __attribute__ ((__const__))
+# define _GL_ATTRIBUTE_CONST __attribute__ ((__const__))
 # else
-#  define _GL_ATTRIBUTE_CONST _GL_ATTRIBUTE_UNSEQUENCED
+# define _GL_ATTRIBUTE_CONST _GL_ATTRIBUTE_UNSEQUENCED
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_DEALLOC
 # if _GL_GNUC_PREREQ (11, 0)
-#  define _GL_ATTRIBUTE_DEALLOC(f, i) __attribute__ ((__malloc__ (f, i)))
+# define _GL_ATTRIBUTE_DEALLOC(f, i) __attribute__ ((__malloc__ (f, i)))
 # else
-#  define _GL_ATTRIBUTE_DEALLOC(f, i)
+# define _GL_ATTRIBUTE_DEALLOC(f, i)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_DEALLOC_FREE
 # if defined __cplusplus && defined __GNUC__ && !defined __clang__
-#  define _GL_ATTRIBUTE_DEALLOC_FREE \
-     _GL_ATTRIBUTE_DEALLOC ((void (*) (void *)) free, 1)
+# define _GL_ATTRIBUTE_DEALLOC_FREE \
+_GL_ATTRIBUTE_DEALLOC ((void (*) (void *)) free, 1)
 # else
-#  define _GL_ATTRIBUTE_DEALLOC_FREE \
-     _GL_ATTRIBUTE_DEALLOC (free, 1)
+# define _GL_ATTRIBUTE_DEALLOC_FREE \
+_GL_ATTRIBUTE_DEALLOC (free, 1)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_DEPRECATED
 # ifndef _GL_BRACKET_BEFORE_ATTRIBUTE
-#  if _GL_HAVE___HAS_C_ATTRIBUTE
-#   if __has_c_attribute (__deprecated__)
-#    define _GL_ATTRIBUTE_DEPRECATED [[__deprecated__]]
-#   endif
-#  endif
+# if _GL_HAVE___HAS_C_ATTRIBUTE
+# if __has_c_attribute (__deprecated__)
+# define _GL_ATTRIBUTE_DEPRECATED [[__deprecated__]]
+# endif
+# endif
 # endif
 # if !defined _GL_ATTRIBUTE_DEPRECATED && _GL_HAS_ATTRIBUTE (deprecated)
-#  define _GL_ATTRIBUTE_DEPRECATED __attribute__ ((__deprecated__))
+# define _GL_ATTRIBUTE_DEPRECATED __attribute__ ((__deprecated__))
 # endif
 # ifndef _GL_ATTRIBUTE_DEPRECATED
-#  define _GL_ATTRIBUTE_DEPRECATED
+# define _GL_ATTRIBUTE_DEPRECATED
 # endif
 #endif
 #if !(defined _GL_ATTRIBUTE_ERROR && defined _GL_ATTRIBUTE_WARNING)
 # if _GL_HAS_ATTRIBUTE (error)
-#  define _GL_ATTRIBUTE_ERROR(msg) __attribute__ ((__error__ (msg)))
-#  define _GL_ATTRIBUTE_WARNING(msg) __attribute__ ((__warning__ (msg)))
+# define _GL_ATTRIBUTE_ERROR(msg) __attribute__ ((__error__ (msg)))
+# define _GL_ATTRIBUTE_WARNING(msg) __attribute__ ((__warning__ (msg)))
 # elif _GL_HAS_ATTRIBUTE (diagnose_if)
-#  define _GL_ATTRIBUTE_ERROR(msg) __attribute__ ((__diagnose_if__ (1, msg, "error")))
-#  define _GL_ATTRIBUTE_WARNING(msg) __attribute__ ((__diagnose_if__ (1, msg, "warning")))
+# define _GL_ATTRIBUTE_ERROR(msg) __attribute__ ((__diagnose_if__ (1, msg, "error")))
+# define _GL_ATTRIBUTE_WARNING(msg) __attribute__ ((__diagnose_if__ (1, msg, "warning")))
 # else
-#  define _GL_ATTRIBUTE_ERROR(msg)
-#  define _GL_ATTRIBUTE_WARNING(msg)
+# define _GL_ATTRIBUTE_ERROR(msg)
+# define _GL_ATTRIBUTE_WARNING(msg)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_EXTERNALLY_VISIBLE
 # if _GL_HAS_ATTRIBUTE (externally_visible)
-#  define _GL_ATTRIBUTE_EXTERNALLY_VISIBLE __attribute__ ((externally_visible))
+# define _GL_ATTRIBUTE_EXTERNALLY_VISIBLE __attribute__ ((externally_visible))
 # else
-#  define _GL_ATTRIBUTE_EXTERNALLY_VISIBLE
+# define _GL_ATTRIBUTE_EXTERNALLY_VISIBLE
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_FALLTHROUGH
 # if _GL_HAVE___HAS_C_ATTRIBUTE
-#  if __has_c_attribute (__fallthrough__)
-#   define _GL_ATTRIBUTE_FALLTHROUGH [[__fallthrough__]]
-#  endif
+# if __has_c_attribute (__fallthrough__)
+# define _GL_ATTRIBUTE_FALLTHROUGH [[__fallthrough__]]
+# endif
 # endif
 # if !defined _GL_ATTRIBUTE_FALLTHROUGH && _GL_HAS_ATTRIBUTE (fallthrough)
-#  define _GL_ATTRIBUTE_FALLTHROUGH __attribute__ ((__fallthrough__))
+# define _GL_ATTRIBUTE_FALLTHROUGH __attribute__ ((__fallthrough__))
 # endif
 # ifndef _GL_ATTRIBUTE_FALLTHROUGH
-#  define _GL_ATTRIBUTE_FALLTHROUGH ((void) 0)
+# define _GL_ATTRIBUTE_FALLTHROUGH ((void) 0)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_FORMAT
 # if _GL_HAS_ATTRIBUTE (format)
-#  define _GL_ATTRIBUTE_FORMAT(spec) __attribute__ ((__format__ spec))
+# define _GL_ATTRIBUTE_FORMAT(spec) __attribute__ ((__format__ spec))
 # else
-#  define _GL_ATTRIBUTE_FORMAT(spec)
+# define _GL_ATTRIBUTE_FORMAT(spec)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_LEAF
 # if _GL_HAS_ATTRIBUTE (leaf)
-#  define _GL_ATTRIBUTE_LEAF __attribute__ ((__leaf__))
+# define _GL_ATTRIBUTE_LEAF __attribute__ ((__leaf__))
 # else
-#  define _GL_ATTRIBUTE_LEAF
+# define _GL_ATTRIBUTE_LEAF
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_MALLOC
 # if _GL_HAS_ATTRIBUTE (malloc)
-#  define _GL_ATTRIBUTE_MALLOC __attribute__ ((__malloc__))
+# define _GL_ATTRIBUTE_MALLOC __attribute__ ((__malloc__))
 # else
-#  define _GL_ATTRIBUTE_MALLOC
+# define _GL_ATTRIBUTE_MALLOC
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_MAY_ALIAS
 # if _GL_HAS_ATTRIBUTE (may_alias) && !defined __SUNPRO_C
-#  define _GL_ATTRIBUTE_MAY_ALIAS __attribute__ ((__may_alias__))
+# define _GL_ATTRIBUTE_MAY_ALIAS __attribute__ ((__may_alias__))
 # else
-#  define _GL_ATTRIBUTE_MAY_ALIAS
+# define _GL_ATTRIBUTE_MAY_ALIAS
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_MAYBE_UNUSED
 # ifndef _GL_BRACKET_BEFORE_ATTRIBUTE
-#  if defined __clang__ && defined __cplusplus
-#   if !defined __apple_build_version__ && __clang_major__ >= 10
-#    define _GL_ATTRIBUTE_MAYBE_UNUSED [[__maybe_unused__]]
-#   endif
-#  elif _GL_HAVE___HAS_C_ATTRIBUTE
-#   if __has_c_attribute (__maybe_unused__)
-#    define _GL_ATTRIBUTE_MAYBE_UNUSED [[__maybe_unused__]]
-#   endif
-#  endif
+# if defined __clang__ && defined __cplusplus
+# if !defined __apple_build_version__ && __clang_major__ >= 10
+# define _GL_ATTRIBUTE_MAYBE_UNUSED [[__maybe_unused__]]
+# endif
+# elif _GL_HAVE___HAS_C_ATTRIBUTE
+# if __has_c_attribute (__maybe_unused__)
+# define _GL_ATTRIBUTE_MAYBE_UNUSED [[__maybe_unused__]]
+# endif
+# endif
 # endif
 # ifndef _GL_ATTRIBUTE_MAYBE_UNUSED
-#  define _GL_ATTRIBUTE_MAYBE_UNUSED _GL_ATTRIBUTE_UNUSED
+# define _GL_ATTRIBUTE_MAYBE_UNUSED _GL_ATTRIBUTE_UNUSED
 # endif
 #endif
 #define _GL_UNUSED _GL_ATTRIBUTE_MAYBE_UNUSED
 #define _UNUSED_PARAMETER_ _GL_ATTRIBUTE_MAYBE_UNUSED
 #ifndef _GL_ATTRIBUTE_NODISCARD
 # ifndef _GL_BRACKET_BEFORE_ATTRIBUTE
-#  if defined __clang__ && defined __cplusplus
-#   if __clang_major__ >= 1000
-#    define _GL_ATTRIBUTE_NODISCARD [[__nodiscard__]]
-#   endif
-#  elif _GL_HAVE___HAS_C_ATTRIBUTE
-#   if __has_c_attribute (__nodiscard__)
-#    define _GL_ATTRIBUTE_NODISCARD [[__nodiscard__]]
-#   endif
-#  endif
+# if defined __clang__ && defined __cplusplus
+# if __clang_major__ >= 1000
+# define _GL_ATTRIBUTE_NODISCARD [[__nodiscard__]]
+# endif
+# elif _GL_HAVE___HAS_C_ATTRIBUTE
+# if __has_c_attribute (__nodiscard__)
+# define _GL_ATTRIBUTE_NODISCARD [[__nodiscard__]]
+# endif
+# endif
 # endif
 # if !defined _GL_ATTRIBUTE_NODISCARD && _GL_HAS_ATTRIBUTE (warn_unused_result)
-#  define _GL_ATTRIBUTE_NODISCARD __attribute__ ((__warn_unused_result__))
+# define _GL_ATTRIBUTE_NODISCARD __attribute__ ((__warn_unused_result__))
 # endif
 # ifndef _GL_ATTRIBUTE_NODISCARD
-#  define _GL_ATTRIBUTE_NODISCARD
+# define _GL_ATTRIBUTE_NODISCARD
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_NOINLINE
 # if _GL_HAS_ATTRIBUTE (noinline)
-#  define _GL_ATTRIBUTE_NOINLINE __attribute__ ((__noinline__))
+# define _GL_ATTRIBUTE_NOINLINE __attribute__ ((__noinline__))
 # else
-#  define _GL_ATTRIBUTE_NOINLINE
+# define _GL_ATTRIBUTE_NOINLINE
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_NONNULL
 # if _GL_HAS_ATTRIBUTE (nonnull)
-#  define _GL_ATTRIBUTE_NONNULL(args) __attribute__ ((__nonnull__ args))
+# define _GL_ATTRIBUTE_NONNULL(args) __attribute__ ((__nonnull__ args))
 # else
-#  define _GL_ATTRIBUTE_NONNULL(args)
+# define _GL_ATTRIBUTE_NONNULL(args)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_NONSTRING
 # if _GL_HAS_ATTRIBUTE (nonstring)
-#  define _GL_ATTRIBUTE_NONSTRING __attribute__ ((__nonstring__))
+# define _GL_ATTRIBUTE_NONSTRING __attribute__ ((__nonstring__))
 # else
-#  define _GL_ATTRIBUTE_NONSTRING
+# define _GL_ATTRIBUTE_NONSTRING
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_NOTHROW
 # if defined __cplusplus
-#  if _GL_GNUC_PREREQ (2, 8) || __clang_major__ >= 4
-#   if __cplusplus >= 201103L
-#    define _GL_ATTRIBUTE_NOTHROW noexcept (true)
-#   else
-#    define _GL_ATTRIBUTE_NOTHROW throw ()
-#   endif
-#  else
-#   define _GL_ATTRIBUTE_NOTHROW
-#  endif
+# if _GL_GNUC_PREREQ (2, 8) || __clang_major__ >= 4
+# if __cplusplus >= 201103L
+# define _GL_ATTRIBUTE_NOTHROW noexcept (true)
 # else
-#  if _GL_HAS_ATTRIBUTE (nothrow)
-#   define _GL_ATTRIBUTE_NOTHROW __attribute__ ((__nothrow__))
-#  else
-#   define _GL_ATTRIBUTE_NOTHROW
-#  endif
+# define _GL_ATTRIBUTE_NOTHROW throw ()
+# endif
+# else
+# define _GL_ATTRIBUTE_NOTHROW
+# endif
+# else
+# if _GL_HAS_ATTRIBUTE (nothrow)
+# define _GL_ATTRIBUTE_NOTHROW __attribute__ ((__nothrow__))
+# else
+# define _GL_ATTRIBUTE_NOTHROW
+# endif
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_PACKED
 # if _GL_HAS_ATTRIBUTE (packed) && !defined __SUNPRO_C
-#  define _GL_ATTRIBUTE_PACKED __attribute__ ((__packed__))
+# define _GL_ATTRIBUTE_PACKED __attribute__ ((__packed__))
 # else
-#  define _GL_ATTRIBUTE_PACKED
+# define _GL_ATTRIBUTE_PACKED
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_PURE
 # if _GL_HAS_ATTRIBUTE (pure)
-#  define _GL_ATTRIBUTE_PURE __attribute__ ((__pure__))
+# define _GL_ATTRIBUTE_PURE __attribute__ ((__pure__))
 # else
-#  define _GL_ATTRIBUTE_PURE _GL_ATTRIBUTE_REPRODUCIBLE
+# define _GL_ATTRIBUTE_PURE _GL_ATTRIBUTE_REPRODUCIBLE
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_REPRODUCIBLE
 # ifndef _GL_BRACKET_BEFORE_ATTRIBUTE
-#  if _GL_HAS_ATTRIBUTE (reproducible)
-#   define _GL_ATTRIBUTE_REPRODUCIBLE [[reproducible]]
-#  endif
+# if _GL_HAS_ATTRIBUTE (reproducible)
+# define _GL_ATTRIBUTE_REPRODUCIBLE [[reproducible]]
+# endif
 # endif
 # ifndef _GL_ATTRIBUTE_REPRODUCIBLE
-#  define _GL_ATTRIBUTE_REPRODUCIBLE
+# define _GL_ATTRIBUTE_REPRODUCIBLE
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_RETURNS_NONNULL
 # if _GL_HAS_ATTRIBUTE (returns_nonnull)
-#  define _GL_ATTRIBUTE_RETURNS_NONNULL __attribute__ ((__returns_nonnull__))
+# define _GL_ATTRIBUTE_RETURNS_NONNULL __attribute__ ((__returns_nonnull__))
 # else
-#  define _GL_ATTRIBUTE_RETURNS_NONNULL
+# define _GL_ATTRIBUTE_RETURNS_NONNULL
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_SENTINEL
 # if _GL_HAS_ATTRIBUTE (sentinel)
-#  define _GL_ATTRIBUTE_SENTINEL(pos) __attribute__ ((__sentinel__ pos))
+# define _GL_ATTRIBUTE_SENTINEL(pos) __attribute__ ((__sentinel__ pos))
 # else
-#  define _GL_ATTRIBUTE_SENTINEL(pos)
+# define _GL_ATTRIBUTE_SENTINEL(pos)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_UNSEQUENCED
 # ifndef _GL_BRACKET_BEFORE_ATTRIBUTE
-#  if _GL_HAS_ATTRIBUTE (unsequenced)
-#   define _GL_ATTRIBUTE_UNSEQUENCED [[unsequenced]]
-#  endif
+# if _GL_HAS_ATTRIBUTE (unsequenced)
+# define _GL_ATTRIBUTE_UNSEQUENCED [[unsequenced]]
+# endif
 # endif
 # ifndef _GL_ATTRIBUTE_UNSEQUENCED
-#  define _GL_ATTRIBUTE_UNSEQUENCED
+# define _GL_ATTRIBUTE_UNSEQUENCED
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_UNUSED
 # if _GL_HAS_ATTRIBUTE (unused)
-#  define _GL_ATTRIBUTE_UNUSED __attribute__ ((__unused__))
+# define _GL_ATTRIBUTE_UNUSED __attribute__ ((__unused__))
 # else
-#  define _GL_ATTRIBUTE_UNUSED
+# define _GL_ATTRIBUTE_UNUSED
 # endif
 #endif
 #ifndef _GL_UNUSED_LABEL
 # if !(defined __cplusplus && !_GL_GNUC_PREREQ (4, 5)) || defined __clang__
-#  define _GL_UNUSED_LABEL _GL_ATTRIBUTE_UNUSED
+# define _GL_UNUSED_LABEL _GL_ATTRIBUTE_UNUSED
 # else
-#  define _GL_UNUSED_LABEL
+# define _GL_UNUSED_LABEL
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_CAPABILITY_TYPE
 # if __clang_major__ >= 15
-#  define _GL_ATTRIBUTE_CAPABILITY_TYPE(concept) \
-     __attribute__ ((__capability__ (concept)))
+# define _GL_ATTRIBUTE_CAPABILITY_TYPE(concept) \
+__attribute__ ((__capability__ (concept)))
 # else
-#  define _GL_ATTRIBUTE_CAPABILITY_TYPE(concept)
+# define _GL_ATTRIBUTE_CAPABILITY_TYPE(concept)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_ACQUIRE_CAPABILITY
 # if __clang_major__ >= 15
-#  define _GL_ATTRIBUTE_ACQUIRE_CAPABILITY(resource) \
-     __attribute__ ((__acquire_capability__ (resource)))
+# define _GL_ATTRIBUTE_ACQUIRE_CAPABILITY(resource) \
+__attribute__ ((__acquire_capability__ (resource)))
 # else
-#  define _GL_ATTRIBUTE_ACQUIRE_CAPABILITY(resource)
+# define _GL_ATTRIBUTE_ACQUIRE_CAPABILITY(resource)
 # endif
 #endif
 #ifndef _GL_ATTRIBUTE_RELEASE_CAPABILITY
 # if __clang_major__ >= 15
-#  define _GL_ATTRIBUTE_RELEASE_CAPABILITY(resource) \
-     __attribute__ ((__release_capability__ (resource)))
+# define _GL_ATTRIBUTE_RELEASE_CAPABILITY(resource) \
+__attribute__ ((__release_capability__ (resource)))
 # else
-#  define _GL_ATTRIBUTE_RELEASE_CAPABILITY(resource)
+# define _GL_ATTRIBUTE_RELEASE_CAPABILITY(resource)
 # endif
 #endif
 #ifdef __cplusplus
@@ -1017,61 +1016,61 @@ extern "C"
 # define _Restrict
 # define __restrict__
 #endif
-  # if defined __restrict \
-       || 2 < __GNUC__ + (95 <= __GNUC_MINOR__) \
-       || __clang_major__ >= 3
-  #  define _UC_RESTRICT __restrict
-  # elif 199901L <= __STDC_VERSION__ || defined restrict
-  #  define _UC_RESTRICT restrict
-  # else
-  #  define _UC_RESTRICT
-  # endif
+# if defined __restrict \
+|| 2 < __GNUC__ + (95 <= __GNUC_MINOR__) \
+|| __clang_major__ >= 3
+# define _UC_RESTRICT __restrict
+# elif 199901L <= __STDC_VERSION__ || defined restrict
+# define _UC_RESTRICT restrict
+# else
+# define _UC_RESTRICT
+# endif
 #if !(defined __cplusplus \
-      ? 1 \
-      : (defined __clang__ \
-         ? __STDC_VERSION__ >= 202000L && __clang_major__ >= 15 \
-         : (defined __GNUC__ \
-            ? __STDC_VERSION__ >= 202000L && __GNUC__ >= 13 \
-            : defined HAVE_C_BOOL)))
+? 1 \
+: (defined __clang__ \
+? __STDC_VERSION__ >= 202000L && __clang_major__ >= 15 \
+: (defined __GNUC__ \
+? __STDC_VERSION__ >= 202000L && __GNUC__ >= 13 \
+: defined HAVE_C_BOOL)))
 # if !defined __cplusplus && !defined __bool_true_false_are_defined
-#  if HAVE_STDBOOL_H
-#   include <stdbool.h>
-#  else
-#   if defined __SUNPRO_C
-#    error "<stdbool.h> is not usable with this configuration. To make it usable, add -D_STDC_C99= to $CC."
-#   else
-#    error "<stdbool.h> does not exist on this platform. Use gnulib module 'stdbool-c99' instead of gnulib module 'stdbool'."
-#   endif
-#  endif
+# if HAVE_STDBOOL_H
+# include <stdbool.h>
+# else
+# if defined __SUNPRO_C
+# error "<stdbool.h> is not usable with this configuration. To make it usable, add -D_STDC_C99= to $CC."
+# else
+# error "<stdbool.h> does not exist on this platform. Use gnulib module 'stdbool-c99' instead of gnulib module 'stdbool'."
+# endif
+# endif
 # endif
 # if !true
-#  define true (!false)
+# define true (!false)
 # endif
 #endif
 #if (!(defined __clang__ \
-       ? (defined __cplusplus \
-          ? __cplusplus >= 201703L \
-          : __STDC_VERSION__ >= 202000L && __clang_major__ >= 16 \
-            && !defined __sun) \
-       : (defined __GNUC__ \
-          ? (defined __cplusplus \
-             ? __cplusplus >= 201103L && __GNUG__ >= 6 \
-             : __STDC_VERSION__ >= 202000L && __GNUC__ >= 13 \
-               && !defined __sun) \
-          : defined HAVE_C_STATIC_ASSERT)) \
-     && !defined assert \
-     && (!defined __cplusplus \
-         || (__cpp_static_assert < 201411 \
-             && __GNUG__ < 6 && __clang_major__ < 6)))
- #include <assert.h>
- #undef assert
- #ifdef __sgi
-  #undef __ASSERT_H__
- #endif
- #if (__STDC_VERSION__ - 0 >= 201112L) && !defined __cplusplus
-  #undef static_assert
-  #define static_assert _Static_assert
- #endif
+? (defined __cplusplus \
+? __cplusplus >= 201703L \
+: __STDC_VERSION__ >= 202000L && __clang_major__ >= 16 \
+&& !defined __sun) \
+: (defined __GNUC__ \
+? (defined __cplusplus \
+? __cplusplus >= 201103L && __GNUG__ >= 6 \
+: __STDC_VERSION__ >= 202000L && __GNUC__ >= 13 \
+&& !defined __sun) \
+: defined HAVE_C_STATIC_ASSERT)) \
+&& !defined assert \
+&& (!defined __cplusplus \
+|| (__cpp_static_assert < 201411 \
+&& __GNUG__ < 6 && __clang_major__ < 6)))
+#include <assert.h>
+#undef assert
+#ifdef __sgi
+#undef __ASSERT_H__
+#endif
+#if (__STDC_VERSION__ - 0 >= 201112L) && !defined __cplusplus
+#undef static_assert
+#define static_assert _Static_assert
+#endif
 #endif
 #if !defined(_WIN32)
 #define HAVE_LANGINFO_CODESET 1
@@ -1151,19 +1150,16 @@ extern "C"
 #define uninorm_nfc idn2_uninorm_nfc
 #define uninorm_nfd idn2_uninorm_nfd
 #define version_etc_copyright idn2_version_etc_copyright
-/* glibc has both; elsewhere gnulib's are built, under idn2_ names. */
 #if defined(__APPLE__) || defined(_WIN32)
 #define strverscmp idn2_strverscmp
 #define strchrnul idn2_strchrnul
 #include <stddef.h>
 int strverscmp (const char *, const char *);
 char *strchrnul (const char *, int);
-/* gnulib's strchrnul asks rawmemchr for the terminating NUL; neither platform has that function. */
 #include <stdint.h>
 #include <string.h>
 #define rawmemchr(s, c) memchr ((s), (c), SIZE_MAX)
 #endif
-/* The sources use ssize_t, which the headers of the Microsoft C library do not declare. */
 #if defined(_MSC_VER) && !defined(_SSIZE_T_DEFINED)
 #define _SSIZE_T_DEFINED
 #include <stddef.h>
@@ -1201,55 +1197,55 @@ extern "C" {
 #endif
 typedef struct
 {
-  uint32_t bitmask : 31;
-    unsigned int generic : 1;
-  union
-  {
-    const void *table;
-    bool (*lookup_fn) (ucs4_t uc, uint32_t bitmask);
-  } lookup;
+uint32_t bitmask : 31;
+unsigned int generic : 1;
+union
+{
+const void *table;
+bool (*lookup_fn) (ucs4_t uc, uint32_t bitmask);
+} lookup;
 }
 uc_general_category_t;
 enum
 {
-  UC_CATEGORY_MASK_L  = 0x0000001f,
-  UC_CATEGORY_MASK_LC = 0x00000007,
-  UC_CATEGORY_MASK_Lu = 0x00000001,
-  UC_CATEGORY_MASK_Ll = 0x00000002,
-  UC_CATEGORY_MASK_Lt = 0x00000004,
-  UC_CATEGORY_MASK_Lm = 0x00000008,
-  UC_CATEGORY_MASK_Lo = 0x00000010,
-  UC_CATEGORY_MASK_M  = 0x000000e0,
-  UC_CATEGORY_MASK_Mn = 0x00000020,
-  UC_CATEGORY_MASK_Mc = 0x00000040,
-  UC_CATEGORY_MASK_Me = 0x00000080,
-  UC_CATEGORY_MASK_N  = 0x00000700,
-  UC_CATEGORY_MASK_Nd = 0x00000100,
-  UC_CATEGORY_MASK_Nl = 0x00000200,
-  UC_CATEGORY_MASK_No = 0x00000400,
-  UC_CATEGORY_MASK_P  = 0x0003f800,
-  UC_CATEGORY_MASK_Pc = 0x00000800,
-  UC_CATEGORY_MASK_Pd = 0x00001000,
-  UC_CATEGORY_MASK_Ps = 0x00002000,
-  UC_CATEGORY_MASK_Pe = 0x00004000,
-  UC_CATEGORY_MASK_Pi = 0x00008000,
-  UC_CATEGORY_MASK_Pf = 0x00010000,
-  UC_CATEGORY_MASK_Po = 0x00020000,
-  UC_CATEGORY_MASK_S  = 0x003c0000,
-  UC_CATEGORY_MASK_Sm = 0x00040000,
-  UC_CATEGORY_MASK_Sc = 0x00080000,
-  UC_CATEGORY_MASK_Sk = 0x00100000,
-  UC_CATEGORY_MASK_So = 0x00200000,
-  UC_CATEGORY_MASK_Z  = 0x01c00000,
-  UC_CATEGORY_MASK_Zs = 0x00400000,
-  UC_CATEGORY_MASK_Zl = 0x00800000,
-  UC_CATEGORY_MASK_Zp = 0x01000000,
-  UC_CATEGORY_MASK_C  = 0x3e000000,
-  UC_CATEGORY_MASK_Cc = 0x02000000,
-  UC_CATEGORY_MASK_Cf = 0x04000000,
-  UC_CATEGORY_MASK_Cs = 0x08000000,
-  UC_CATEGORY_MASK_Co = 0x10000000,
-  UC_CATEGORY_MASK_Cn = 0x20000000
+UC_CATEGORY_MASK_L = 0x0000001f,
+UC_CATEGORY_MASK_LC = 0x00000007,
+UC_CATEGORY_MASK_Lu = 0x00000001,
+UC_CATEGORY_MASK_Ll = 0x00000002,
+UC_CATEGORY_MASK_Lt = 0x00000004,
+UC_CATEGORY_MASK_Lm = 0x00000008,
+UC_CATEGORY_MASK_Lo = 0x00000010,
+UC_CATEGORY_MASK_M = 0x000000e0,
+UC_CATEGORY_MASK_Mn = 0x00000020,
+UC_CATEGORY_MASK_Mc = 0x00000040,
+UC_CATEGORY_MASK_Me = 0x00000080,
+UC_CATEGORY_MASK_N = 0x00000700,
+UC_CATEGORY_MASK_Nd = 0x00000100,
+UC_CATEGORY_MASK_Nl = 0x00000200,
+UC_CATEGORY_MASK_No = 0x00000400,
+UC_CATEGORY_MASK_P = 0x0003f800,
+UC_CATEGORY_MASK_Pc = 0x00000800,
+UC_CATEGORY_MASK_Pd = 0x00001000,
+UC_CATEGORY_MASK_Ps = 0x00002000,
+UC_CATEGORY_MASK_Pe = 0x00004000,
+UC_CATEGORY_MASK_Pi = 0x00008000,
+UC_CATEGORY_MASK_Pf = 0x00010000,
+UC_CATEGORY_MASK_Po = 0x00020000,
+UC_CATEGORY_MASK_S = 0x003c0000,
+UC_CATEGORY_MASK_Sm = 0x00040000,
+UC_CATEGORY_MASK_Sc = 0x00080000,
+UC_CATEGORY_MASK_Sk = 0x00100000,
+UC_CATEGORY_MASK_So = 0x00200000,
+UC_CATEGORY_MASK_Z = 0x01c00000,
+UC_CATEGORY_MASK_Zs = 0x00400000,
+UC_CATEGORY_MASK_Zl = 0x00800000,
+UC_CATEGORY_MASK_Zp = 0x01000000,
+UC_CATEGORY_MASK_C = 0x3e000000,
+UC_CATEGORY_MASK_Cc = 0x02000000,
+UC_CATEGORY_MASK_Cf = 0x04000000,
+UC_CATEGORY_MASK_Cs = 0x08000000,
+UC_CATEGORY_MASK_Co = 0x10000000,
+UC_CATEGORY_MASK_Cn = 0x20000000
 };
 extern const uc_general_category_t UC_CATEGORY_L;
 extern const uc_general_category_t UC_CATEGORY_LC;
@@ -1290,317 +1286,317 @@ extern const uc_general_category_t UC_CATEGORY_Cs;
 extern const uc_general_category_t UC_CATEGORY_Co;
 extern const uc_general_category_t UC_CATEGORY_Cn;
 extern const uc_general_category_t _UC_CATEGORY_NONE;
-#define UC_LETTER                    UC_CATEGORY_L
-#define UC_CASED_LETTER              UC_CATEGORY_LC
-#define UC_UPPERCASE_LETTER          UC_CATEGORY_Lu
-#define UC_LOWERCASE_LETTER          UC_CATEGORY_Ll
-#define UC_TITLECASE_LETTER          UC_CATEGORY_Lt
-#define UC_MODIFIER_LETTER           UC_CATEGORY_Lm
-#define UC_OTHER_LETTER              UC_CATEGORY_Lo
-#define UC_MARK                      UC_CATEGORY_M
-#define UC_NON_SPACING_MARK          UC_CATEGORY_Mn
-#define UC_COMBINING_SPACING_MARK    UC_CATEGORY_Mc
-#define UC_ENCLOSING_MARK            UC_CATEGORY_Me
-#define UC_NUMBER                    UC_CATEGORY_N
-#define UC_DECIMAL_DIGIT_NUMBER      UC_CATEGORY_Nd
-#define UC_LETTER_NUMBER             UC_CATEGORY_Nl
-#define UC_OTHER_NUMBER              UC_CATEGORY_No
-#define UC_PUNCTUATION               UC_CATEGORY_P
-#define UC_CONNECTOR_PUNCTUATION     UC_CATEGORY_Pc
-#define UC_DASH_PUNCTUATION          UC_CATEGORY_Pd
-#define UC_OPEN_PUNCTUATION          UC_CATEGORY_Ps
-#define UC_CLOSE_PUNCTUATION         UC_CATEGORY_Pe
+#define UC_LETTER UC_CATEGORY_L
+#define UC_CASED_LETTER UC_CATEGORY_LC
+#define UC_UPPERCASE_LETTER UC_CATEGORY_Lu
+#define UC_LOWERCASE_LETTER UC_CATEGORY_Ll
+#define UC_TITLECASE_LETTER UC_CATEGORY_Lt
+#define UC_MODIFIER_LETTER UC_CATEGORY_Lm
+#define UC_OTHER_LETTER UC_CATEGORY_Lo
+#define UC_MARK UC_CATEGORY_M
+#define UC_NON_SPACING_MARK UC_CATEGORY_Mn
+#define UC_COMBINING_SPACING_MARK UC_CATEGORY_Mc
+#define UC_ENCLOSING_MARK UC_CATEGORY_Me
+#define UC_NUMBER UC_CATEGORY_N
+#define UC_DECIMAL_DIGIT_NUMBER UC_CATEGORY_Nd
+#define UC_LETTER_NUMBER UC_CATEGORY_Nl
+#define UC_OTHER_NUMBER UC_CATEGORY_No
+#define UC_PUNCTUATION UC_CATEGORY_P
+#define UC_CONNECTOR_PUNCTUATION UC_CATEGORY_Pc
+#define UC_DASH_PUNCTUATION UC_CATEGORY_Pd
+#define UC_OPEN_PUNCTUATION UC_CATEGORY_Ps
+#define UC_CLOSE_PUNCTUATION UC_CATEGORY_Pe
 #define UC_INITIAL_QUOTE_PUNCTUATION UC_CATEGORY_Pi
-#define UC_FINAL_QUOTE_PUNCTUATION   UC_CATEGORY_Pf
-#define UC_OTHER_PUNCTUATION         UC_CATEGORY_Po
-#define UC_SYMBOL                    UC_CATEGORY_S
-#define UC_MATH_SYMBOL               UC_CATEGORY_Sm
-#define UC_CURRENCY_SYMBOL           UC_CATEGORY_Sc
-#define UC_MODIFIER_SYMBOL           UC_CATEGORY_Sk
-#define UC_OTHER_SYMBOL              UC_CATEGORY_So
-#define UC_SEPARATOR                 UC_CATEGORY_Z
-#define UC_SPACE_SEPARATOR           UC_CATEGORY_Zs
-#define UC_LINE_SEPARATOR            UC_CATEGORY_Zl
-#define UC_PARAGRAPH_SEPARATOR       UC_CATEGORY_Zp
-#define UC_OTHER                     UC_CATEGORY_C
-#define UC_CONTROL                   UC_CATEGORY_Cc
-#define UC_FORMAT                    UC_CATEGORY_Cf
-#define UC_SURROGATE                 UC_CATEGORY_Cs
-#define UC_PRIVATE_USE               UC_CATEGORY_Co
-#define UC_UNASSIGNED                UC_CATEGORY_Cn
+#define UC_FINAL_QUOTE_PUNCTUATION UC_CATEGORY_Pf
+#define UC_OTHER_PUNCTUATION UC_CATEGORY_Po
+#define UC_SYMBOL UC_CATEGORY_S
+#define UC_MATH_SYMBOL UC_CATEGORY_Sm
+#define UC_CURRENCY_SYMBOL UC_CATEGORY_Sc
+#define UC_MODIFIER_SYMBOL UC_CATEGORY_Sk
+#define UC_OTHER_SYMBOL UC_CATEGORY_So
+#define UC_SEPARATOR UC_CATEGORY_Z
+#define UC_SPACE_SEPARATOR UC_CATEGORY_Zs
+#define UC_LINE_SEPARATOR UC_CATEGORY_Zl
+#define UC_PARAGRAPH_SEPARATOR UC_CATEGORY_Zp
+#define UC_OTHER UC_CATEGORY_C
+#define UC_CONTROL UC_CATEGORY_Cc
+#define UC_FORMAT UC_CATEGORY_Cf
+#define UC_SURROGATE UC_CATEGORY_Cs
+#define UC_PRIVATE_USE UC_CATEGORY_Co
+#define UC_UNASSIGNED UC_CATEGORY_Cn
 extern uc_general_category_t
-       uc_general_category_or (uc_general_category_t category1,
-                               uc_general_category_t category2);
+uc_general_category_or (uc_general_category_t category1,
+uc_general_category_t category2);
 extern uc_general_category_t
-       uc_general_category_and (uc_general_category_t category1,
-                                uc_general_category_t category2);
+uc_general_category_and (uc_general_category_t category1,
+uc_general_category_t category2);
 extern uc_general_category_t
-       uc_general_category_and_not (uc_general_category_t category1,
-                                    uc_general_category_t category2);
+uc_general_category_and_not (uc_general_category_t category1,
+uc_general_category_t category2);
 extern const char *
-       uc_general_category_name (uc_general_category_t category)
-       _UC_ATTRIBUTE_PURE;
+uc_general_category_name (uc_general_category_t category)
+_UC_ATTRIBUTE_PURE;
 extern const char *
-       uc_general_category_long_name (uc_general_category_t category)
-       _UC_ATTRIBUTE_PURE;
+uc_general_category_long_name (uc_general_category_t category)
+_UC_ATTRIBUTE_PURE;
 extern uc_general_category_t
-       uc_general_category_byname (const char *category_name)
-       _UC_ATTRIBUTE_PURE;
+uc_general_category_byname (const char *category_name)
+_UC_ATTRIBUTE_PURE;
 extern uc_general_category_t
-       uc_general_category (ucs4_t uc)
-       _UC_ATTRIBUTE_PURE;
+uc_general_category (ucs4_t uc)
+_UC_ATTRIBUTE_PURE;
 extern bool
-       uc_is_general_category (ucs4_t uc, uc_general_category_t category)
-       _UC_ATTRIBUTE_PURE;
+uc_is_general_category (ucs4_t uc, uc_general_category_t category)
+_UC_ATTRIBUTE_PURE;
 extern bool
-       uc_is_general_category_withtable (ucs4_t uc, uint32_t bitmask)
-       _UC_ATTRIBUTE_CONST;
+uc_is_general_category_withtable (ucs4_t uc, uint32_t bitmask)
+_UC_ATTRIBUTE_CONST;
 enum
 {
-  UC_CCC_NR   =   0,
-  UC_CCC_OV   =   1,
-  UC_CCC_NK   =   7,
-  UC_CCC_KV   =   8,
-  UC_CCC_VR   =   9,
-  UC_CCC_ATBL = 200,
-  UC_CCC_ATB  = 202,
-  UC_CCC_ATA  = 214,
-  UC_CCC_ATAR = 216,
-  UC_CCC_BL   = 218,
-  UC_CCC_B    = 220,
-  UC_CCC_BR   = 222,
-  UC_CCC_L    = 224,
-  UC_CCC_R    = 226,
-  UC_CCC_AL   = 228,
-  UC_CCC_A    = 230,
-  UC_CCC_AR   = 232,
-  UC_CCC_DB   = 233,
-  UC_CCC_DA   = 234,
-  UC_CCC_IS   = 240
+UC_CCC_NR = 0,
+UC_CCC_OV = 1,
+UC_CCC_NK = 7,
+UC_CCC_KV = 8,
+UC_CCC_VR = 9,
+UC_CCC_ATBL = 200,
+UC_CCC_ATB = 202,
+UC_CCC_ATA = 214,
+UC_CCC_ATAR = 216,
+UC_CCC_BL = 218,
+UC_CCC_B = 220,
+UC_CCC_BR = 222,
+UC_CCC_L = 224,
+UC_CCC_R = 226,
+UC_CCC_AL = 228,
+UC_CCC_A = 230,
+UC_CCC_AR = 232,
+UC_CCC_DB = 233,
+UC_CCC_DA = 234,
+UC_CCC_IS = 240
 };
 extern int
-       uc_combining_class (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_combining_class (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern const char *
-       uc_combining_class_name (int ccc)
-       _UC_ATTRIBUTE_CONST;
+uc_combining_class_name (int ccc)
+_UC_ATTRIBUTE_CONST;
 extern const char *
-       uc_combining_class_long_name (int ccc)
-       _UC_ATTRIBUTE_CONST;
+uc_combining_class_long_name (int ccc)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_combining_class_byname (const char *ccc_name)
-       _UC_ATTRIBUTE_PURE;
+uc_combining_class_byname (const char *ccc_name)
+_UC_ATTRIBUTE_PURE;
 enum
 {
-  UC_BIDI_L,
-  UC_BIDI_LRE,
-  UC_BIDI_LRO,
-  UC_BIDI_R,
-  UC_BIDI_AL,
-  UC_BIDI_RLE,
-  UC_BIDI_RLO,
-  UC_BIDI_PDF,
-  UC_BIDI_EN,
-  UC_BIDI_ES,
-  UC_BIDI_ET,
-  UC_BIDI_AN,
-  UC_BIDI_CS,
-  UC_BIDI_NSM,
-  UC_BIDI_BN,
-  UC_BIDI_B,
-  UC_BIDI_S,
-  UC_BIDI_WS,
-  UC_BIDI_ON,
-  UC_BIDI_LRI,
-  UC_BIDI_RLI,
-  UC_BIDI_FSI,
-  UC_BIDI_PDI
+UC_BIDI_L,
+UC_BIDI_LRE,
+UC_BIDI_LRO,
+UC_BIDI_R,
+UC_BIDI_AL,
+UC_BIDI_RLE,
+UC_BIDI_RLO,
+UC_BIDI_PDF,
+UC_BIDI_EN,
+UC_BIDI_ES,
+UC_BIDI_ET,
+UC_BIDI_AN,
+UC_BIDI_CS,
+UC_BIDI_NSM,
+UC_BIDI_BN,
+UC_BIDI_B,
+UC_BIDI_S,
+UC_BIDI_WS,
+UC_BIDI_ON,
+UC_BIDI_LRI,
+UC_BIDI_RLI,
+UC_BIDI_FSI,
+UC_BIDI_PDI
 };
 extern const char *
-       uc_bidi_class_name (int bidi_class)
-       _UC_ATTRIBUTE_CONST;
+uc_bidi_class_name (int bidi_class)
+_UC_ATTRIBUTE_CONST;
 extern const char *
-       uc_bidi_category_name (int category)
-       _UC_ATTRIBUTE_CONST;
+uc_bidi_category_name (int category)
+_UC_ATTRIBUTE_CONST;
 extern const char *
-       uc_bidi_class_long_name (int bidi_class)
-       _UC_ATTRIBUTE_CONST;
+uc_bidi_class_long_name (int bidi_class)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_bidi_class_byname (const char *bidi_class_name)
-       _UC_ATTRIBUTE_PURE;
+uc_bidi_class_byname (const char *bidi_class_name)
+_UC_ATTRIBUTE_PURE;
 extern int
-       uc_bidi_category_byname (const char *category_name)
-       _UC_ATTRIBUTE_PURE;
+uc_bidi_category_byname (const char *category_name)
+_UC_ATTRIBUTE_PURE;
 extern int
-       uc_bidi_class (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_bidi_class (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_bidi_category (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_bidi_category (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_bidi_class (ucs4_t uc, int bidi_class)
-       _UC_ATTRIBUTE_CONST;
+uc_is_bidi_class (ucs4_t uc, int bidi_class)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_bidi_category (ucs4_t uc, int category)
-       _UC_ATTRIBUTE_CONST;
+uc_is_bidi_category (ucs4_t uc, int category)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_decimal_value (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_decimal_value (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_digit_value (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_digit_value (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 typedef struct
 {
-  int numerator;
-  int denominator;
+int numerator;
+int denominator;
 }
 uc_fraction_t;
 extern uc_fraction_t
-       uc_numeric_value (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_numeric_value (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_mirror_char (ucs4_t uc, ucs4_t *puc);
+uc_mirror_char (ucs4_t uc, ucs4_t *puc);
 enum
 {
-  UC_JOINING_TYPE_U,
-  UC_JOINING_TYPE_T,
-  UC_JOINING_TYPE_C,
-  UC_JOINING_TYPE_L,
-  UC_JOINING_TYPE_R,
-  UC_JOINING_TYPE_D
+UC_JOINING_TYPE_U,
+UC_JOINING_TYPE_T,
+UC_JOINING_TYPE_C,
+UC_JOINING_TYPE_L,
+UC_JOINING_TYPE_R,
+UC_JOINING_TYPE_D
 };
 extern const char *
-       uc_joining_type_name (int joining_type)
-       _UC_ATTRIBUTE_CONST;
+uc_joining_type_name (int joining_type)
+_UC_ATTRIBUTE_CONST;
 extern const char *
-       uc_joining_type_long_name (int joining_type)
-       _UC_ATTRIBUTE_CONST;
+uc_joining_type_long_name (int joining_type)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_joining_type_byname (const char *joining_type_name)
-       _UC_ATTRIBUTE_PURE;
+uc_joining_type_byname (const char *joining_type_name)
+_UC_ATTRIBUTE_PURE;
 extern int
-       uc_joining_type (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_joining_type (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 enum
 {
-  UC_JOINING_GROUP_NONE,
-  UC_JOINING_GROUP_AIN,
-  UC_JOINING_GROUP_ALAPH,
-  UC_JOINING_GROUP_ALEF,
-  UC_JOINING_GROUP_BEH,
-  UC_JOINING_GROUP_BETH,
-  UC_JOINING_GROUP_BURUSHASKI_YEH_BARREE,
-  UC_JOINING_GROUP_DAL,
-  UC_JOINING_GROUP_DALATH_RISH,
-  UC_JOINING_GROUP_E,
-  UC_JOINING_GROUP_FARSI_YEH,
-  UC_JOINING_GROUP_FE,
-  UC_JOINING_GROUP_FEH,
-  UC_JOINING_GROUP_FINAL_SEMKATH,
-  UC_JOINING_GROUP_GAF,
-  UC_JOINING_GROUP_GAMAL,
-  UC_JOINING_GROUP_HAH,
-  UC_JOINING_GROUP_HE,
-  UC_JOINING_GROUP_HEH,
-  UC_JOINING_GROUP_HEH_GOAL,
-  UC_JOINING_GROUP_HETH,
-  UC_JOINING_GROUP_KAF,
-  UC_JOINING_GROUP_KAPH,
-  UC_JOINING_GROUP_KHAPH,
-  UC_JOINING_GROUP_KNOTTED_HEH,
-  UC_JOINING_GROUP_LAM,
-  UC_JOINING_GROUP_LAMADH,
-  UC_JOINING_GROUP_MEEM,
-  UC_JOINING_GROUP_MIM,
-  UC_JOINING_GROUP_NOON,
-  UC_JOINING_GROUP_NUN,
-  UC_JOINING_GROUP_NYA,
-  UC_JOINING_GROUP_PE,
-  UC_JOINING_GROUP_QAF,
-  UC_JOINING_GROUP_QAPH,
-  UC_JOINING_GROUP_REH,
-  UC_JOINING_GROUP_REVERSED_PE,
-  UC_JOINING_GROUP_SAD,
-  UC_JOINING_GROUP_SADHE,
-  UC_JOINING_GROUP_SEEN,
-  UC_JOINING_GROUP_SEMKATH,
-  UC_JOINING_GROUP_SHIN,
-  UC_JOINING_GROUP_SWASH_KAF,
-  UC_JOINING_GROUP_SYRIAC_WAW,
-  UC_JOINING_GROUP_TAH,
-  UC_JOINING_GROUP_TAW,
-  UC_JOINING_GROUP_TEH_MARBUTA,
-  UC_JOINING_GROUP_TEH_MARBUTA_GOAL,
-  UC_JOINING_GROUP_TETH,
-  UC_JOINING_GROUP_WAW,
-  UC_JOINING_GROUP_YEH,
-  UC_JOINING_GROUP_YEH_BARREE,
-  UC_JOINING_GROUP_YEH_WITH_TAIL,
-  UC_JOINING_GROUP_YUDH,
-  UC_JOINING_GROUP_YUDH_HE,
-  UC_JOINING_GROUP_ZAIN,
-  UC_JOINING_GROUP_ZHAIN,
-  UC_JOINING_GROUP_ROHINGYA_YEH,
-  UC_JOINING_GROUP_STRAIGHT_WAW,
-  UC_JOINING_GROUP_MANICHAEAN_ALEPH,
-  UC_JOINING_GROUP_MANICHAEAN_BETH,
-  UC_JOINING_GROUP_MANICHAEAN_GIMEL,
-  UC_JOINING_GROUP_MANICHAEAN_DALETH,
-  UC_JOINING_GROUP_MANICHAEAN_WAW,
-  UC_JOINING_GROUP_MANICHAEAN_ZAYIN,
-  UC_JOINING_GROUP_MANICHAEAN_HETH,
-  UC_JOINING_GROUP_MANICHAEAN_TETH,
-  UC_JOINING_GROUP_MANICHAEAN_YODH,
-  UC_JOINING_GROUP_MANICHAEAN_KAPH,
-  UC_JOINING_GROUP_MANICHAEAN_LAMEDH,
-  UC_JOINING_GROUP_MANICHAEAN_DHAMEDH,
-  UC_JOINING_GROUP_MANICHAEAN_THAMEDH,
-  UC_JOINING_GROUP_MANICHAEAN_MEM,
-  UC_JOINING_GROUP_MANICHAEAN_NUN,
-  UC_JOINING_GROUP_MANICHAEAN_SAMEKH,
-  UC_JOINING_GROUP_MANICHAEAN_AYIN,
-  UC_JOINING_GROUP_MANICHAEAN_PE,
-  UC_JOINING_GROUP_MANICHAEAN_SADHE,
-  UC_JOINING_GROUP_MANICHAEAN_QOPH,
-  UC_JOINING_GROUP_MANICHAEAN_RESH,
-  UC_JOINING_GROUP_MANICHAEAN_TAW,
-  UC_JOINING_GROUP_MANICHAEAN_ONE,
-  UC_JOINING_GROUP_MANICHAEAN_FIVE,
-  UC_JOINING_GROUP_MANICHAEAN_TEN,
-  UC_JOINING_GROUP_MANICHAEAN_TWENTY,
-  UC_JOINING_GROUP_MANICHAEAN_HUNDRED,
-  UC_JOINING_GROUP_AFRICAN_FEH,
-  UC_JOINING_GROUP_AFRICAN_QAF,
-  UC_JOINING_GROUP_AFRICAN_NOON,
-  UC_JOINING_GROUP_MALAYALAM_NGA,
-  UC_JOINING_GROUP_MALAYALAM_JA,
-  UC_JOINING_GROUP_MALAYALAM_NYA,
-  UC_JOINING_GROUP_MALAYALAM_TTA,
-  UC_JOINING_GROUP_MALAYALAM_NNA,
-  UC_JOINING_GROUP_MALAYALAM_NNNA,
-  UC_JOINING_GROUP_MALAYALAM_BHA,
-  UC_JOINING_GROUP_MALAYALAM_RA,
-  UC_JOINING_GROUP_MALAYALAM_LLA,
-  UC_JOINING_GROUP_MALAYALAM_LLLA,
-  UC_JOINING_GROUP_MALAYALAM_SSA,
-  UC_JOINING_GROUP_HANIFI_ROHINGYA_PA,
-  UC_JOINING_GROUP_HANIFI_ROHINGYA_KINNA_YA,
-  UC_JOINING_GROUP_THIN_YEH,
-  UC_JOINING_GROUP_VERTICAL_TAIL,
-  UC_JOINING_GROUP_KASHMIRI_YEH
+UC_JOINING_GROUP_NONE,
+UC_JOINING_GROUP_AIN,
+UC_JOINING_GROUP_ALAPH,
+UC_JOINING_GROUP_ALEF,
+UC_JOINING_GROUP_BEH,
+UC_JOINING_GROUP_BETH,
+UC_JOINING_GROUP_BURUSHASKI_YEH_BARREE,
+UC_JOINING_GROUP_DAL,
+UC_JOINING_GROUP_DALATH_RISH,
+UC_JOINING_GROUP_E,
+UC_JOINING_GROUP_FARSI_YEH,
+UC_JOINING_GROUP_FE,
+UC_JOINING_GROUP_FEH,
+UC_JOINING_GROUP_FINAL_SEMKATH,
+UC_JOINING_GROUP_GAF,
+UC_JOINING_GROUP_GAMAL,
+UC_JOINING_GROUP_HAH,
+UC_JOINING_GROUP_HE,
+UC_JOINING_GROUP_HEH,
+UC_JOINING_GROUP_HEH_GOAL,
+UC_JOINING_GROUP_HETH,
+UC_JOINING_GROUP_KAF,
+UC_JOINING_GROUP_KAPH,
+UC_JOINING_GROUP_KHAPH,
+UC_JOINING_GROUP_KNOTTED_HEH,
+UC_JOINING_GROUP_LAM,
+UC_JOINING_GROUP_LAMADH,
+UC_JOINING_GROUP_MEEM,
+UC_JOINING_GROUP_MIM,
+UC_JOINING_GROUP_NOON,
+UC_JOINING_GROUP_NUN,
+UC_JOINING_GROUP_NYA,
+UC_JOINING_GROUP_PE,
+UC_JOINING_GROUP_QAF,
+UC_JOINING_GROUP_QAPH,
+UC_JOINING_GROUP_REH,
+UC_JOINING_GROUP_REVERSED_PE,
+UC_JOINING_GROUP_SAD,
+UC_JOINING_GROUP_SADHE,
+UC_JOINING_GROUP_SEEN,
+UC_JOINING_GROUP_SEMKATH,
+UC_JOINING_GROUP_SHIN,
+UC_JOINING_GROUP_SWASH_KAF,
+UC_JOINING_GROUP_SYRIAC_WAW,
+UC_JOINING_GROUP_TAH,
+UC_JOINING_GROUP_TAW,
+UC_JOINING_GROUP_TEH_MARBUTA,
+UC_JOINING_GROUP_TEH_MARBUTA_GOAL,
+UC_JOINING_GROUP_TETH,
+UC_JOINING_GROUP_WAW,
+UC_JOINING_GROUP_YEH,
+UC_JOINING_GROUP_YEH_BARREE,
+UC_JOINING_GROUP_YEH_WITH_TAIL,
+UC_JOINING_GROUP_YUDH,
+UC_JOINING_GROUP_YUDH_HE,
+UC_JOINING_GROUP_ZAIN,
+UC_JOINING_GROUP_ZHAIN,
+UC_JOINING_GROUP_ROHINGYA_YEH,
+UC_JOINING_GROUP_STRAIGHT_WAW,
+UC_JOINING_GROUP_MANICHAEAN_ALEPH,
+UC_JOINING_GROUP_MANICHAEAN_BETH,
+UC_JOINING_GROUP_MANICHAEAN_GIMEL,
+UC_JOINING_GROUP_MANICHAEAN_DALETH,
+UC_JOINING_GROUP_MANICHAEAN_WAW,
+UC_JOINING_GROUP_MANICHAEAN_ZAYIN,
+UC_JOINING_GROUP_MANICHAEAN_HETH,
+UC_JOINING_GROUP_MANICHAEAN_TETH,
+UC_JOINING_GROUP_MANICHAEAN_YODH,
+UC_JOINING_GROUP_MANICHAEAN_KAPH,
+UC_JOINING_GROUP_MANICHAEAN_LAMEDH,
+UC_JOINING_GROUP_MANICHAEAN_DHAMEDH,
+UC_JOINING_GROUP_MANICHAEAN_THAMEDH,
+UC_JOINING_GROUP_MANICHAEAN_MEM,
+UC_JOINING_GROUP_MANICHAEAN_NUN,
+UC_JOINING_GROUP_MANICHAEAN_SAMEKH,
+UC_JOINING_GROUP_MANICHAEAN_AYIN,
+UC_JOINING_GROUP_MANICHAEAN_PE,
+UC_JOINING_GROUP_MANICHAEAN_SADHE,
+UC_JOINING_GROUP_MANICHAEAN_QOPH,
+UC_JOINING_GROUP_MANICHAEAN_RESH,
+UC_JOINING_GROUP_MANICHAEAN_TAW,
+UC_JOINING_GROUP_MANICHAEAN_ONE,
+UC_JOINING_GROUP_MANICHAEAN_FIVE,
+UC_JOINING_GROUP_MANICHAEAN_TEN,
+UC_JOINING_GROUP_MANICHAEAN_TWENTY,
+UC_JOINING_GROUP_MANICHAEAN_HUNDRED,
+UC_JOINING_GROUP_AFRICAN_FEH,
+UC_JOINING_GROUP_AFRICAN_QAF,
+UC_JOINING_GROUP_AFRICAN_NOON,
+UC_JOINING_GROUP_MALAYALAM_NGA,
+UC_JOINING_GROUP_MALAYALAM_JA,
+UC_JOINING_GROUP_MALAYALAM_NYA,
+UC_JOINING_GROUP_MALAYALAM_TTA,
+UC_JOINING_GROUP_MALAYALAM_NNA,
+UC_JOINING_GROUP_MALAYALAM_NNNA,
+UC_JOINING_GROUP_MALAYALAM_BHA,
+UC_JOINING_GROUP_MALAYALAM_RA,
+UC_JOINING_GROUP_MALAYALAM_LLA,
+UC_JOINING_GROUP_MALAYALAM_LLLA,
+UC_JOINING_GROUP_MALAYALAM_SSA,
+UC_JOINING_GROUP_HANIFI_ROHINGYA_PA,
+UC_JOINING_GROUP_HANIFI_ROHINGYA_KINNA_YA,
+UC_JOINING_GROUP_THIN_YEH,
+UC_JOINING_GROUP_VERTICAL_TAIL,
+UC_JOINING_GROUP_KASHMIRI_YEH
 };
 extern const char *
-       uc_joining_group_name (int joining_group)
-       _UC_ATTRIBUTE_CONST;
+uc_joining_group_name (int joining_group)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_joining_group_byname (const char *joining_group_name)
-       _UC_ATTRIBUTE_PURE;
+uc_joining_group_byname (const char *joining_group_name)
+_UC_ATTRIBUTE_PURE;
 extern int
-       uc_joining_group (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_joining_group (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 typedef struct
 {
-  bool (*test_fn) (ucs4_t uc);
+bool (*test_fn) (ucs4_t uc);
 }
 uc_property_t;
 extern const uc_property_t UC_PROPERTY_WHITE_SPACE;
@@ -1702,317 +1698,317 @@ extern const uc_property_t UC_PROPERTY_EXTENDER;
 extern const uc_property_t UC_PROPERTY_IGNORABLE_CONTROL;
 extern const uc_property_t UC_PROPERTY_REGIONAL_INDICATOR;
 extern uc_property_t
-       uc_property_byname (const char *property_name);
+uc_property_byname (const char *property_name);
 #define uc_property_is_valid(property) ((property).test_fn != NULL)
 extern bool
-       uc_is_property (ucs4_t uc, uc_property_t property);
+uc_is_property (ucs4_t uc, uc_property_t property);
 extern bool uc_is_property_white_space (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_alphabetic (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_alphabetic (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_not_a_character (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_default_ignorable_code_point (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_default_ignorable_code_point (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_deprecated (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_logical_order_exception (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_variation_selector (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_private_use (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_unassigned_code_value (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_uppercase (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_uppercase (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_lowercase (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_lowercase (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_titlecase (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_cased (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_case_ignorable (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_changes_when_lowercased (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_changes_when_uppercased (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_changes_when_titlecased (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_changes_when_casefolded (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_changes_when_casemapped (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_soft_dotted (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_id_start (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_id_start (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_id_continue (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_id_continue (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_xid_start (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_xid_continue (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_id_compat_math_start (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_id_compat_math_continue (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_pattern_white_space (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_pattern_syntax (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_join_control (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_grapheme_base (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_grapheme_extend (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_grapheme_extend (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_grapheme_link (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_modifier_combining_mark (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_control (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_left_to_right (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_hebrew_right_to_left (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_arabic_right_to_left (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_european_digit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_eur_num_separator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_eur_num_terminator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_arabic_digit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_common_separator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_block_separator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_segment_separator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_whitespace (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_non_spacing_mark (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_boundary_neutral (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_pdf (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_embedding_or_override (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_bidi_other_neutral (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_hex_digit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_ascii_hex_digit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_ideographic (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_unified_ideograph (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_radical (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_ids_unary_operator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_ids_binary_operator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_ids_trinary_operator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_emoji (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_emoji_presentation (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_emoji_modifier (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_emoji_modifier_base (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_emoji_component (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_extended_pictographic (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_zero_width (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_space (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_non_break (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_iso_control (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_format_control (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_prepended_concatenation_mark (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_dash (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_hyphen (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_punctuation (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_line_separator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_paragraph_separator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_quotation_mark (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_sentence_terminal (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_terminal_punctuation (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_currency_symbol (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_math (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_other_math (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_paired_punctuation (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_left_of_pair (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_combining (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_composite (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_decimal_digit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_numeric (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_diacritic (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_extender (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_ignorable_control (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 extern bool uc_is_property_regional_indicator (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+_UC_ATTRIBUTE_CONST;
 enum
 {
-  UC_INDIC_CONJUNCT_BREAK_NONE,
-  UC_INDIC_CONJUNCT_BREAK_CONSONANT,
-  UC_INDIC_CONJUNCT_BREAK_LINKER,
-  UC_INDIC_CONJUNCT_BREAK_EXTEND
+UC_INDIC_CONJUNCT_BREAK_NONE,
+UC_INDIC_CONJUNCT_BREAK_CONSONANT,
+UC_INDIC_CONJUNCT_BREAK_LINKER,
+UC_INDIC_CONJUNCT_BREAK_EXTEND
 };
 extern const char *
-       uc_indic_conjunct_break_name (int indic_conjunct_break)
-       _UC_ATTRIBUTE_CONST;
+uc_indic_conjunct_break_name (int indic_conjunct_break)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_indic_conjunct_break_byname (const char *indic_conjunct_break_name)
-       _UC_ATTRIBUTE_PURE;
+uc_indic_conjunct_break_byname (const char *indic_conjunct_break_name)
+_UC_ATTRIBUTE_PURE;
 extern int
-       uc_indic_conjunct_break (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_indic_conjunct_break (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 typedef struct
 {
-  unsigned int code : 21;
-  unsigned int start : 1;
-  unsigned int end : 1;
+unsigned int code : 21;
+unsigned int start : 1;
+unsigned int end : 1;
 }
 uc_interval_t;
 typedef struct
 {
-  unsigned int nintervals;
-  const uc_interval_t *intervals;
-  const char *name;
+unsigned int nintervals;
+const uc_interval_t *intervals;
+const char *name;
 }
 uc_script_t;
 extern const uc_script_t *
-       uc_script (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_script (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern const uc_script_t *
-       uc_script_byname (const char *script_name)
-       _UC_ATTRIBUTE_PURE;
+uc_script_byname (const char *script_name)
+_UC_ATTRIBUTE_PURE;
 extern bool
-       uc_is_script (ucs4_t uc, const uc_script_t *script)
-       _UC_ATTRIBUTE_PURE;
+uc_is_script (ucs4_t uc, const uc_script_t *script)
+_UC_ATTRIBUTE_PURE;
 extern void
-       uc_all_scripts (const uc_script_t **scripts, size_t *count);
+uc_all_scripts (const uc_script_t **scripts, size_t *count);
 typedef struct
 {
-  ucs4_t start;
-  ucs4_t end;
-  const char *name;
+ucs4_t start;
+ucs4_t end;
+const char *name;
 }
 uc_block_t;
 extern const uc_block_t *
-       uc_block (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_block (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_block (ucs4_t uc, const uc_block_t *block)
-       _UC_ATTRIBUTE_PURE;
+uc_is_block (ucs4_t uc, const uc_block_t *block)
+_UC_ATTRIBUTE_PURE;
 extern void
-       uc_all_blocks (const uc_block_t **blocks, size_t *count);
+uc_all_blocks (const uc_block_t **blocks, size_t *count);
 extern bool
-       uc_is_c_whitespace (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_c_whitespace (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_java_whitespace (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_java_whitespace (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 enum
 {
-  UC_IDENTIFIER_START,
-  UC_IDENTIFIER_VALID,
-  UC_IDENTIFIER_INVALID,
-  UC_IDENTIFIER_IGNORABLE
+UC_IDENTIFIER_START,
+UC_IDENTIFIER_VALID,
+UC_IDENTIFIER_INVALID,
+UC_IDENTIFIER_IGNORABLE
 };
 extern int
-       uc_c_ident_category (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_c_ident_category (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern int
-       uc_java_ident_category (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_java_ident_category (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_alnum (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_alnum (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_alpha (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_alpha (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_cntrl (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_cntrl (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_digit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_digit (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_graph (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_graph (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_lower (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_lower (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_print (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_print (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_punct (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_punct (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_space (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_space (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_upper (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_upper (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_xdigit (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_xdigit (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 extern bool
-       uc_is_blank (ucs4_t uc)
-       _UC_ATTRIBUTE_CONST;
+uc_is_blank (ucs4_t uc)
+_UC_ATTRIBUTE_CONST;
 #ifdef __cplusplus
 }
 #endif
@@ -2033,32 +2029,32 @@ extern "C" {
 #endif
 enum
 {
-  UC_DECOMP_CANONICAL,
-  UC_DECOMP_FONT,
-  UC_DECOMP_NOBREAK,
-  UC_DECOMP_INITIAL,
-  UC_DECOMP_MEDIAL,
-  UC_DECOMP_FINAL,
-  UC_DECOMP_ISOLATED,
-  UC_DECOMP_CIRCLE,
-  UC_DECOMP_SUPER,
-  UC_DECOMP_SUB,
-  UC_DECOMP_VERTICAL,
-  UC_DECOMP_WIDE,
-  UC_DECOMP_NARROW,
-  UC_DECOMP_SMALL,
-  UC_DECOMP_SQUARE,
-  UC_DECOMP_FRACTION,
-  UC_DECOMP_COMPAT
+UC_DECOMP_CANONICAL,
+UC_DECOMP_FONT,
+UC_DECOMP_NOBREAK,
+UC_DECOMP_INITIAL,
+UC_DECOMP_MEDIAL,
+UC_DECOMP_FINAL,
+UC_DECOMP_ISOLATED,
+UC_DECOMP_CIRCLE,
+UC_DECOMP_SUPER,
+UC_DECOMP_SUB,
+UC_DECOMP_VERTICAL,
+UC_DECOMP_WIDE,
+UC_DECOMP_NARROW,
+UC_DECOMP_SMALL,
+UC_DECOMP_SQUARE,
+UC_DECOMP_FRACTION,
+UC_DECOMP_COMPAT
 };
 #define UC_DECOMPOSITION_MAX_LENGTH 32
 extern int
-       uc_decomposition (ucs4_t uc, int *decomp_tag, ucs4_t *decomposition);
+uc_decomposition (ucs4_t uc, int *decomp_tag, ucs4_t *decomposition);
 extern int
-       uc_canonical_decomposition (ucs4_t uc, ucs4_t *decomposition);
+uc_canonical_decomposition (ucs4_t uc, ucs4_t *decomposition);
 extern ucs4_t
-       uc_composition (ucs4_t uc1, ucs4_t uc2)
-       _UC_ATTRIBUTE_CONST;
+uc_composition (ucs4_t uc1, ucs4_t uc2)
+_UC_ATTRIBUTE_CONST;
 struct unicode_normalization_form;
 typedef const struct unicode_normalization_form *uninorm_t;
 extern const struct unicode_normalization_form uninorm_nfd;
@@ -2070,60 +2066,60 @@ extern const struct unicode_normalization_form uninorm_nfkd;
 extern const struct unicode_normalization_form uninorm_nfkc;
 #define UNINORM_NFKC (&uninorm_nfkc)
 #define uninorm_is_compat_decomposing(nf) \
-  ((* (const unsigned int *) (nf) >> 0) & 1)
+((* (const unsigned int *) (nf) >> 0) & 1)
 #define uninorm_is_composing(nf) \
-  ((* (const unsigned int *) (nf) >> 1) & 1)
+((* (const unsigned int *) (nf) >> 1) & 1)
 extern uninorm_t
-       uninorm_decomposing_form (uninorm_t nf)
-       _UC_ATTRIBUTE_PURE;
+uninorm_decomposing_form (uninorm_t nf)
+_UC_ATTRIBUTE_PURE;
 extern uint8_t *
-       u8_normalize (uninorm_t nf, const uint8_t *s, size_t n,
-                     uint8_t *_UC_RESTRICT resultbuf, size_t *lengthp);
+u8_normalize (uninorm_t nf, const uint8_t *s, size_t n,
+uint8_t *_UC_RESTRICT resultbuf, size_t *lengthp);
 extern uint16_t *
-       u16_normalize (uninorm_t nf, const uint16_t *s, size_t n,
-                      uint16_t *_UC_RESTRICT resultbuf, size_t *lengthp);
+u16_normalize (uninorm_t nf, const uint16_t *s, size_t n,
+uint16_t *_UC_RESTRICT resultbuf, size_t *lengthp);
 extern uint32_t *
-       u32_normalize (uninorm_t nf, const uint32_t *s, size_t n,
-                      uint32_t *_UC_RESTRICT resultbuf, size_t *lengthp);
+u32_normalize (uninorm_t nf, const uint32_t *s, size_t n,
+uint32_t *_UC_RESTRICT resultbuf, size_t *lengthp);
 extern int
-       u8_normcmp (const uint8_t *s1, size_t n1, const uint8_t *s2, size_t n2,
-                   uninorm_t nf, int *resultp);
+u8_normcmp (const uint8_t *s1, size_t n1, const uint8_t *s2, size_t n2,
+uninorm_t nf, int *resultp);
 extern int
-       u16_normcmp (const uint16_t *s1, size_t n1, const uint16_t *s2, size_t n2,
-                    uninorm_t nf, int *resultp);
+u16_normcmp (const uint16_t *s1, size_t n1, const uint16_t *s2, size_t n2,
+uninorm_t nf, int *resultp);
 extern int
-       u32_normcmp (const uint32_t *s1, size_t n1, const uint32_t *s2, size_t n2,
-                    uninorm_t nf, int *resultp);
+u32_normcmp (const uint32_t *s1, size_t n1, const uint32_t *s2, size_t n2,
+uninorm_t nf, int *resultp);
 extern char *
-       u8_normxfrm (const uint8_t *s, size_t n, uninorm_t nf,
-                    char *resultbuf, size_t *lengthp);
+u8_normxfrm (const uint8_t *s, size_t n, uninorm_t nf,
+char *resultbuf, size_t *lengthp);
 extern char *
-       u16_normxfrm (const uint16_t *s, size_t n, uninorm_t nf,
-                     char *resultbuf, size_t *lengthp);
+u16_normxfrm (const uint16_t *s, size_t n, uninorm_t nf,
+char *resultbuf, size_t *lengthp);
 extern char *
-       u32_normxfrm (const uint32_t *s, size_t n, uninorm_t nf,
-                     char *resultbuf, size_t *lengthp);
+u32_normxfrm (const uint32_t *s, size_t n, uninorm_t nf,
+char *resultbuf, size_t *lengthp);
 extern int
-       u8_normcoll (const uint8_t *s1, size_t n1, const uint8_t *s2, size_t n2,
-                    uninorm_t nf, int *resultp);
+u8_normcoll (const uint8_t *s1, size_t n1, const uint8_t *s2, size_t n2,
+uninorm_t nf, int *resultp);
 extern int
-       u16_normcoll (const uint16_t *s1, size_t n1, const uint16_t *s2, size_t n2,
-                     uninorm_t nf, int *resultp);
+u16_normcoll (const uint16_t *s1, size_t n1, const uint16_t *s2, size_t n2,
+uninorm_t nf, int *resultp);
 extern int
-       u32_normcoll (const uint32_t *s1, size_t n1, const uint32_t *s2, size_t n2,
-                     uninorm_t nf, int *resultp);
+u32_normcoll (const uint32_t *s1, size_t n1, const uint32_t *s2, size_t n2,
+uninorm_t nf, int *resultp);
 struct uninorm_filter;
 extern int
-       uninorm_filter_free (struct uninorm_filter *filter);
+uninorm_filter_free (struct uninorm_filter *filter);
 extern struct uninorm_filter *
-       uninorm_filter_create (uninorm_t nf,
-                              int (*stream_func) (void *stream_data, ucs4_t uc),
-                              void *stream_data)
-       _GL_ATTRIBUTE_DEALLOC (uninorm_filter_free, 1);
+uninorm_filter_create (uninorm_t nf,
+int (*stream_func) (void *stream_data, ucs4_t uc),
+void *stream_data)
+_GL_ATTRIBUTE_DEALLOC (uninorm_filter_free, 1);
 extern int
-       uninorm_filter_write (struct uninorm_filter *filter, ucs4_t uc);
+uninorm_filter_write (struct uninorm_filter *filter, ucs4_t uc);
 extern int
-       uninorm_filter_flush (struct uninorm_filter *filter);
+uninorm_filter_flush (struct uninorm_filter *filter);
 #ifdef __cplusplus
 }
 #endif

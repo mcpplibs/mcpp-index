@@ -17,6 +17,8 @@
 
 ### Changed
 
+- **携带生成代码的描述只写编译器读取的内容，构建结果不变。** `compat.ffmpeg` 的源文件按目录以模式列出，配置只保留源码读取的定义，348 KB 降为 146 KB(`tools/compat-ffmpeg/gen_multiplatform.py`)。来自 mwrap 的 ncurses、libpcap、libnl、liboqs、tinycc 与 libidn2 去掉生成代码的注释与排版，许可声明与 `#line` 保留(mwrap 的 `tools/compact_descriptor.py`)。新旧描述的每个目标文件逐字节比较相同：FFmpeg 在 Linux 与 Windows 的 x86_64、aarch64 上，其余在 Linux x86_64 上。
+- **`prebuilt.yml` 增加输入 `sysroot`：** Linux 的库以所写的 C 库制作，例如 `xim:glibc@2.34`；不写时为工具链自带的 glibc。
 - **`compat.ffmpeg` 支持 aarch64 的 Linux 与 Windows，并各带 NEON 汇编。** 每个系统的配置头按架构分支，架构自己的源文件在 `target_cfg` 中。Windows ARM64 与发行的做法一致：由 Clang 按 MSVC ABI(或 MinGW)汇编 FFmpeg 的 `.S`；cl.exe 不读 GNU 汇编，自动取不含汇编的配置，只编译 C。Windows 的系统库改以名称写在 `runtime.libraries`，cl.exe 因而也能链接。x86_64 与 macOS 的配置和源文件集合不变(逐项核对)。测试增加处理器指令集已启用的断言，以及一次 MPEG-4 编码再解码。生成步骤为 `tools/compat-ffmpeg/gen_config.sh`(每个目标一份快照)与 `gen_multiplatform.py`；只写单一平台的 `gen_descriptor.py` 删去。
 - **版本条目中写明、改动或去掉 `mcpp_prebuilt` 不需要 `revision`。** 这一行指明预构建包在哪里，不是该版本归档的一部分；`xpkgindex-update` 比较已有版本时不计它，其余字段的改动仍须提升 `revision`。
 - **`prebuilt.yml`：库为每种 C++ 标准库各做一份，试用的步骤与使用者的相同。** 一条腿供制作它的标准库及其后续版本使用，因此每种标准库以最低的工具链制作（`made_with` 可另行指定），并以各自允许的最旧与最新的工具链试用。试用有自己的 mcpp 主目录：包按将来的条目写入一份 xim 索引，由 mcpp 从本地的服务取得，机器的 xlings 与主目录不受影响。
