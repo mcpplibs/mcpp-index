@@ -1,0 +1,13 @@
+# scave.sweetline module-package test: consumes the library via `import sweetline;`
+# and traditional headers, and verifies access to built-in `syntaxes/` via
+# `mcpp::dep_dir("sweetline")`.
+[indices]
+scave = { path = "../../.." }
+
+[package]
+name     = "sweetline-module-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.scave]
+sweetline = "2.0.1"

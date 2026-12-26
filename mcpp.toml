@@ -304,6 +304,7 @@ members = [
     "tests/members/soci",
     "tests/members/sqlite3",
     "tests/members/sqlitecpp",
+    "tests/members/sweetline-module",
     "tests/members/taskflow-module",
     "tests/members/quill-module",
     "tests/members/mp-units-module",
