@@ -45,22 +45,25 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 |---|---|---|
 | `package` | `<namespace>.<name>@<version>` of this index | required |
 | `as` | its name in the xim index | the library's name, `-dev` where another package holds it |
-| `member` | the test member that uses it | the one named after it |
+| `features` | features it is made with beside its defaults, those its dependents ask for: `upb` | none |
+| `member` | the test member that uses it | the one named after it, else the first that asks for no feature it lacks |
 | `systems` | systems to make it for | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64` |
 | `native` | a library of each system | yes |
 | `images` | openkal images, built once on Linux | yes |
 | `made_with` | toolchains the libraries are made with, for one whose modules a later one alone compiles: `linux-x86_64=gcc@16.1.0,llvm@22.1.8`, a word for each system meant | the lowest of each C++ library; a library of C takes the first alone |
 | `toolchains` | consumer toolchains, written alike | of each C++ library, the oldest and the newest a leg allows |
+| `xim_ref` | branch of `openxlings/xim-pkgindex` the run reads, where a pull request holds the entries of the dependencies | its main branch |
 | `revision` | `N` for a version published before and made again | none |
 | `mcpp_version` | a release, or `run:<number>` for a candidate | the pinned one |
 | `publish` | upload the archives to `xlings-res` | no |
 
-The run packs each system's library on that system and merges it with the images, so that one archive for a system and
-an architecture holds both. A leg serves the C++ library it was made with and the later versions of it, so each library
-is made with its lowest toolchain. The package's own test member then builds and runs with `try-prebuilt` against each
-archive, and fails unless the build takes the package: mcpp fetches it by the entry the package will have, which the run
-adds to a copy of the xim index of its own. The result is the archives, the entry `mcpp emit xpkg --package` writes for
-xim-pkgindex, the line for this index as a patch, and a summary of them.
+The run makes the package as the branch it is started on describes it, in an mcpp home of its own that reads that branch
+and the xim index as its indices. It packs each system's library on that system and merges it with the images, so that
+one archive for a system and an architecture holds both. A leg serves the C++ library it was made with and the later
+versions of it, so each library is made with its lowest toolchain. The package's own test member then builds and runs
+with `try-prebuilt` against each archive, and fails unless the build takes the package: mcpp fetches it by the entry the
+package will have, which the run adds to its copy of the xim index. The result is the archives, the entry `mcpp emit
+xpkg --package` writes for xim-pkgindex, the line for this index as a patch, and a summary of them.
 
 To submit:
 
@@ -71,8 +74,10 @@ To submit:
    the package on each system.
 
 A package with dependencies is made after them, in the order of the graph (for `grpc.grpc`: abseil, c-ares, re2,
-openssl and protobuf first), with their lines in place. The entry lists in `deps` the dependencies whose version names a
-prebuilt package; the others are named by the run, and a build without mcpp has to provide them.
+openssl, and protobuf with the feature `upb` first), on a branch with their lines in place and, until their entries are
+merged, with `xim_ref` naming the branch that holds them: one pull request in each index then holds the whole graph. The
+entry lists in `deps` the dependencies whose version names a prebuilt package; the others are named by the run, and a
+build without mcpp has to provide them.
 
 ## What an interface needs to be told
 

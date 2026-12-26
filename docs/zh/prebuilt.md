@@ -41,20 +41,23 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 |---|---|---|
 | `package` | 本索引的 `<命名空间>.<名字>@<版本>` | 必给 |
 | `as` | 它在 xim 索引中的名字 | 库名;被别的包占用时加 `-dev` |
-| `member` | 使用它的测试成员 | 与包同名的那个 |
+| `features` | 制作时在缺省之外启用的 feature,即依赖它的包所要求的:`upb` | 无 |
+| `member` | 使用它的测试成员 | 与包同名的那个,否则是不要求所缺 feature 的第一个 |
 | `systems` | 为哪些系统制作 | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64` |
 | `native` | 每个系统的库 | 是 |
 | `images` | openkal 镜像,只在 Linux 上构建一次 | 是 |
 | `made_with` | 制作库所用的工具链,用于模块只能由较新者编译的库:`linux-x86_64=gcc@16.1.0,llvm@22.1.8`,每个所指的系统一个词 | 每种 C++ 标准库的最低版本;C 的库只用第一个 |
 | `toolchains` | 使用方的工具链,写法相同 | 每种 C++ 标准库中,某条腿允许的最旧者与最新者 |
+| `xim_ref` | 本次运行读取的 `openxlings/xim-pkgindex` 分支,用于依赖的条目尚在 PR 中的情形 | 主分支 |
 | `revision` | 某版本已发布过、要重做时的序号 `N` | 无 |
 | `mcpp_version` | 一个发布版,或候选 `run:<编号>` | 固定版本 |
 | `publish` | 把归档上传到 `xlings-res` | 否 |
 
-各系统在本机打包自己的库,再与镜像合并,使一个系统与架构的归档同时含二者。一条腿供制作它的 C++ 标准库及其后续版本
-使用,因此每种标准库以最低的工具链制作。随后该包自己的测试成员带 `try-prebuilt` 用每个归档构建并运行,构建没有取用该包
-即失败:mcpp 按该包将来的条目取得它,条目加在本次运行自己的一份 xim 索引中。产出为:归档、`mcpp emit xpkg --package`
-写给 xim-pkgindex 的条目、本索引那一行的补丁,以及一份摘要。
+运行按启动它的分支中的描述符制作该包,使用自己的 mcpp home,其索引即该分支与 xim 索引。各系统在本机打包自己的库,再与
+镜像合并,使一个系统与架构的归档同时含二者。一条腿供制作它的 C++ 标准库及其后续版本使用,因此每种标准库以最低的工具链
+制作。随后该包自己的测试成员带 `try-prebuilt` 用每个归档构建并运行,构建没有取用该包即失败:mcpp 按该包将来的条目取得
+它,条目加在本次运行所用的那份 xim 索引中。产出为:归档、`mcpp emit xpkg --package` 写给 xim-pkgindex 的条目、本索引
+那一行的补丁,以及一份摘要。
 
 提交步骤:
 
@@ -63,8 +66,9 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 2. 向 `openxlings/xim-pkgindex` 提交带该条目的 PR。
 3. 合并后,在本仓库(镜像来的包在 mwrap)提交带该行的 PR。CI 在各系统上向 mcpp 请求该包。
 
-有依赖的包按依赖图的次序在依赖之后制作(`grpc.grpc`:先 abseil、c-ares、re2、openssl 与 protobuf),且它们的行已就位。
-条目的 `deps` 列出版本条目指明了预构建包的依赖;其余依赖由运行逐一写出,不用 mcpp 的构建需自行提供它们。
+有依赖的包按依赖图的次序在依赖之后制作(`grpc.grpc`:先 abseil、c-ares、re2、openssl 与带 `upb` 的 protobuf):所用分支中
+它们的行已就位,条目合并之前以 `xim_ref` 指明其所在分支,因此两个索引各用一个 PR 即可容纳整张图。条目的 `deps` 列出
+版本条目指明了预构建包的依赖;其余依赖由运行逐一写出,不用 mcpp 的构建需自行提供它们。
 
 ## 接口需要另行说明的内容
 

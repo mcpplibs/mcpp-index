@@ -60,6 +60,41 @@ class Member(unittest.TestCase):
     def test_the_members_of_this_index_are_read(self):
         self.assertEqual(t.member_of("compat", "zlib"), "zlib")
         self.assertEqual(t.member_of("opencv", "opencv"), "opencv-module")
+        # grpc-codegen asks for a feature the package of the defaults does not hold.
+        self.assertEqual(t.member_of("grpc", "grpc"), "grpc-module")
+
+    def members(self, directory, **manifests):
+        for name, text in manifests.items():
+            manifest = Path(directory) / "tests" / "members" / name / "mcpp.toml"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(text, encoding="utf-8")
+        return Path(directory)
+
+    def test_the_member_asks_for_no_feature_the_package_lacks(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.members(d, a='[dependencies.compat]\nlib = { version = "1", features = ["x", "y"] }\n',
+                                b="[target.'cfg(unix)'.dependencies]\ncompat.lib = \"1\"\n",
+                                c='[dependencies]\nother = "1"\n')
+            self.assertEqual(t.member_of("compat", "lib", root=root), "b")
+            self.assertEqual(t.member_of("compat", "lib", root=root, features=t.listed("y,x")), "a")
+            self.assertEqual(t.member_of("compat", "lib", "a", root), "a")
+            for wrong in (dict(name="lib", wanted="c"), dict(name="another")):
+                with self.assertRaises(SystemExit):
+                    t.member_of("compat", root=root, **wrong)
+
+    def test_a_package_no_member_can_use_is_refused_with_what_they_ask(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.members(d, a='[dependencies.compat]\nlib = { version = "1", features = ["x"] }\n')
+            with self.assertRaisesRegex(SystemExit, r"a \(x\)"):
+                t.member_of("compat", "lib", root=root)
+
+    def test_the_member_reads_the_package_from_the_checkout(self):
+        for text in ('[package]\nname = "a"\n', '[indices]\ncompat = { path = "../../.." }\n\n[package]\nname = "a"\n'):
+            data = tomllib.loads(t.with_index(text, "grpc"))
+            self.assertEqual(data["indices"]["grpc"], {"path": "../../.."})
+            self.assertEqual(data["package"], {"name": "a"})
+        stated = '[indices]\ngrpc = { path = "../../.." }\n'
+        self.assertEqual(t.with_index(stated, "grpc"), stated)
 
 
 class Toolchains(unittest.TestCase):
@@ -98,14 +133,15 @@ class Toolchains(unittest.TestCase):
                 self.assertTrue(any(toolchain == library[0] for library in t.CONSUMERS[system]), (system, toolchain))
 
 
-class Trial(unittest.TestCase):
-    def test_the_home_of_the_trial_reads_the_checkout_as_the_xim_index(self):
+class Home(unittest.TestCase):
+    def test_the_home_of_the_run_reads_the_two_checkouts(self):
         with tempfile.TemporaryDirectory() as d:
             home = Path(d) / "home"
-            t.make_home(home, Path("/some where/\"xim\" été"))
+            t.make_home(home, Path("/some where/\"xim\" été"), Path("/index"))
             stated = tomllib.loads((home / "config.toml").read_text(encoding="utf-8"))
             self.assertEqual(stated, {"xlings": {"provider": "builtin"},
-                                      "index": {"repos": {"xim": {"url": "/some where/\"xim\" été"}}}})
+                                      "index": {"repos": {"xim": {"url": "/some where/\"xim\" été"},
+                                                          "mcpplibs": {"url": "/index"}}}})
 
 
 class Names(unittest.TestCase):
