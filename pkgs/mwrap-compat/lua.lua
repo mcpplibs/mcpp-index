@@ -44,8 +44,12 @@ package = {
         c_standard   = "c99",                     -- Lua's reference build is c99-clean; matches upstream src/Makefile.
         include_dirs = { "*/src", "mcpp_generated/include" }, -- public headers plus package-owned config.
         cflags       = { "-include mcpp_lua_platform_config.h" },
+        -- C modules for Lua are the system's shared libraries, which a program for openkal, the web or a bare
+        -- machine has none of: there `require` finds Lua's own modules, and `package.loadlib` says that dynamic
+        -- libraries are not enabled. Asked of the C library, `dlopen` made an ok image need a newer okrun than
+        -- the program has a use for (0.10.0).
         generated_files = {
-            ["mcpp_generated/include/mcpp_lua_platform_config.h"] = "#ifndef MCPP_LUA_PLATFORM_CONFIG_H\n#define MCPP_LUA_PLATFORM_CONFIG_H\n#if !defined(_WIN32) && !defined(LUA_USE_LINUX) && !defined(LUA_USE_MACOSX)\n#if defined(__APPLE__)\n#define LUA_USE_MACOSX\n#else\n#define LUA_USE_LINUX\n#endif\n#endif\n#endif\n",
+            ["mcpp_generated/include/mcpp_lua_platform_config.h"] = "#ifndef MCPP_LUA_PLATFORM_CONFIG_H\n#define MCPP_LUA_PLATFORM_CONFIG_H\n#if !defined(_WIN32) && !defined(LUA_USE_LINUX) && !defined(LUA_USE_MACOSX)\n#if defined(__APPLE__)\n#define LUA_USE_MACOSX\n#elif defined(__linux__) || defined(__FreeBSD__)\n#define LUA_USE_LINUX\n#else\n#define LUA_USE_POSIX\n#endif\n#endif\n#endif\n",
         },
         sources = {
             "*/src/lapi.c",
