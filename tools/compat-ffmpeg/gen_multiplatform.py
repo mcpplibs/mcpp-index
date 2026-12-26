@@ -1,32 +1,37 @@
 #!/usr/bin/env python3
-"""gen_multiplatform.py <snapshots> <out.lua> -- the descriptor of compat.ffmpeg.
+"""gen_multiplatform.py <snapshots> <source> <out.lua> -- the descriptor of compat.ffmpeg.
 
 <snapshots> holds a directory for each configuration (SNAPSHOTS below), as gen_config.sh leaves it: what FFmpeg's
-configure generated for a target, and the sources its make compiles. The descriptor holds each thing once:
+configure generated for a target, and the sources its make compiles. <source> is the unpacked release. The descriptor
+holds each thing once, and what no source reads not at all:
 
-  * sources         compressed by directory; those every architecture of a system compiles are in the system's block,
-                    the others in `target_cfg' under the architecture they are of
+  * sources         by directory, `*' with what is left out where that is shorter than the names; those every
+                    architecture of a system compiles are in the system's block, the others in `target_cfg' under the
+                    architecture they are of
   * list files      once for all systems where they are the same, else in the system's block
   * config.h, config_components.h
                     <name>.base.h with the lines all configurations share, and one <name>.h a system with the rest,
                     the lines of an architecture (and on ARM64 Windows of a compiler) between `#if' and `#endif'
   * config.asm, config_components.asm
                     the same for NASM, which x86_64 alone has
+  * a definition of these four is written where a source names it: configure writes one for each component and each
+    thing it looked for, and of the 2,294 of config_components.asm the assembly reads one
 
 ARM64 Windows has two configurations. Clang assembles FFmpeg's GNU-syntax NEON sources for the MSVC ABI and has the
 one FFmpeg is distributed with there. cl.exe assembles none of them (upstream translates them with a Perl script for
 armasm64), and compiles the C alone.
 
-Each configuration is read back out of what is written and held to its snapshot.
+Each configuration is read back out of what is written and held to its snapshot: the definitions that are read, and
+the sources the patterns take of <source>.
 """
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-if len(sys.argv) != 3:
+if len(sys.argv) != 4:
     sys.exit(__doc__.splitlines()[0])
-SP, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+SP, SOURCE, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 VER, SHA = "8.1.2", "32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22"
 
 # (system, architecture, compiler): the last where a target has a configuration of its own for cl.exe.
@@ -162,14 +167,80 @@ def longbracket(name, content, ind):
     return f'{" "*ind}["{name}"] = [==[\n{content}]==],'
 
 
+# ── what the sources read ───────────────────────────────────────────────
+# The names a macro puts together, by the file that does: a definition so read is found by no search for its name.
+PASTED = {
+    "libavcodec/adpcm.c": r"CONFIG_ADPCM_\w+_DECODER",
+    "libavcodec/adpcmenc.c": r"CONFIG_ADPCM_\w+_ENCODER",
+    "libavcodec/pcm.c": r"CONFIG_PCM_\w+_(EN|DE)CODER",
+    "libavformat/img2dec.c": r"CONFIG_IMAGE_\w+_PIPE_DEMUXER",
+    "libavformat/pcmdec.c": r"CONFIG_PCM_\w+_DEMUXER",
+    "libavformat/pcmenc.c": r"CONFIG_PCM_\w+_MUXER",
+    "libavformat/movenc.c": r"CONFIG_(TGP|TG2|MOV|PSP|IPOD|ISMV|F4V|AVIF)_MUXER",
+    "libavformat/rtmpproto.c": r"CONFIG_RTMP\w*_PROTOCOL",
+    "libavutil/cpu_internal.h": r"HAVE_\w+_(EXTERNAL|INLINE)",     # and HAVE_<extension> itself (`is_read')
+    "libavutil/arm/cpu.c": r"HAVE_\w+_(EXTERNAL|INLINE)",
+}
+
+
+def names_read(suffixes):
+    """Whether a source of these suffixes, or none of them for all but NASM's, names a definition."""
+    words, pasting = set(), set()
+    for f in SOURCE.glob("lib*/**/*"):
+        if not f.is_file() or (f.suffix in (".asm", ".inc")) != (suffixes == "asm") or f.name.startswith("Makefile"):
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        words |= set(re.findall(r"\w+", text))
+        if re.search(r"\b(CONFIG|HAVE|ARCH)_\w*\s*(##|%\+)", text):
+            pasting.add(f.relative_to(SOURCE).as_posix())
+    assert suffixes == "asm" and not pasting or pasting == set(PASTED), f"names put together in {sorted(pasting ^ set(PASTED))}"
+    pasted = re.compile("|".join(PASTED.values()))
+    return lambda name: name in words or (suffixes != "asm" and pasted.fullmatch(name) is not None)
+
+
+READ = {"h": names_read("c"), "asm": names_read("asm")}
+
+
+def is_read(name, ext, every):
+    """`every': the names configure defines. An extension of a processor, which CPUEXT names, has a definition of its
+    own and one for each way its code is written."""
+    return READ[ext](name) or (ext == "h" and f"{name}_EXTERNAL" in every)
+
+
 # ── sources: compressed by directory ────────────────────────────────────
-def compress_sources(files):
-    by_dir = defaultdict(list)
+def compress_sources(files, others):
+    """The patterns of `files', beside which `others' are compiled too, by patterns of their own."""
+    by_dir, beside = defaultdict(set), {(str(Path(f).parent), Path(f).suffix) for f in others}
     for f in files:
         p = Path(f)
-        by_dir[(str(p.parent), p.suffix)].append(p.stem)
-    return [f"*/{d}/{stems[0]}{suf}" if len(stems) == 1 else f"*/{d}/{{{','.join(sorted(stems))}}}{suf}"
-            for (d, suf), stems in sorted(by_dir.items())]
+        by_dir[(str(p.parent), p.suffix)].add(p.stem)
+
+    def pattern(d, suf, stems):
+        return f"*/{d}/{','.join(stems)}{suf}" if len(stems) == 1 else f"*/{d}/{{{','.join(sorted(stems))}}}{suf}"
+    out = []
+    for (d, suf), stems in sorted(by_dir.items()):
+        named = [pattern(d, suf, stems)]
+        left = {p.stem for p in (SOURCE / d).glob("*" + suf)} - stems
+        # Not `*/': mcpp_generated has directories of these names too, whose files are included and not compiled.
+        every = [f"ffmpeg-*/{d}/*{suf}"] + (["!" + pattern(d, suf, left)] if left else [])
+        # What is left out here is left out of every pattern of the build.
+        out += every if (d, suf) not in beside and sum(map(len, every)) < sum(map(len, named)) else named
+    return out
+
+
+def taken(patterns, generated):
+    """The files mcpp compiles by these patterns: of the release, and of what the descriptor writes beside it."""
+    files = [f"ffmpeg-{VER}/{f.relative_to(SOURCE).as_posix()}" for f in SOURCE.glob("lib*/**/*.*")]
+    files += [f"mcpp_generated/{name}" for name in generated]
+
+    def expand(p):
+        m = re.search(r"\{([^{}]*)\}", p)
+        return [q for word in m[1].split(",") for q in expand(p[:m.start()] + word + p[m.end():])] if m else [p]
+
+    def matched(sign):
+        words = [re.escape(q).replace(r"\*", "[^/]*") for p in patterns if p.startswith("!") == sign for q in expand(p.removeprefix("!"))]
+        return set(filter(re.compile("|".join(words) or r"(?!)").fullmatch, files))
+    return {f.removeprefix(f"ffmpeg-{VER}/") for f in matched(False) - matched(True)}
 
 
 # ── the common part and the rest of a flat list of definitions ──────────
@@ -219,7 +290,11 @@ per_os_gen = {s: {} for s in SYSTEMS}
 
 def split(rel, define, included, comment):
     """<rel>.base with what every configuration that has <rel> shares, and <rel> for each system."""
+    ext = rel.rsplit(".", 1)[1]
     lines = {v: [l for l in read(v, rel).splitlines() if l.startswith(define)] for v in SNAPSHOTS if read(v, rel) is not None}
+    name = {l: re.match(r"\w+", l.removeprefix(define))[0] for of in lines.values() for l in of}
+    every = set(name.values())
+    lines = {v: [l for l in of if is_read(name[l], ext, every)] for v, of in lines.items()}
     base = among(lines, lambda _: True)
     stem, ext = rel.rsplit(".", 1)
     base_name = f"{stem}.base.{ext}"
@@ -303,6 +378,10 @@ sources = {v: sources_of(v) for v in SNAPSHOTS}
 common = {s: set.intersection(*(sources[v] for v in of_system[s])) for s in SYSTEMS}
 assert sources[("windows", "aarch64", "msvc")] == common["windows"], "cl.exe compiles a source no other configuration has"
 counts = {SNAPSHOTS[v]: len(sources[v]) for v in SNAPSHOTS}
+of_block = {s: compress_sources(common[s], set.union(*(sources[v] for v in of_system[s])) - common[s]) for s in SYSTEMS}
+of_arch = {v: compress_sources(sources[v] - common[v[0]], common[v[0]]) for v in CFG}
+for v in SNAPSHOTS:
+    assert taken(of_block[v[0]] + of_arch.get(v, []), [*neutral_gen, *per_os_gen[v[0]]]) == sources[v], f"the sources of {v}"
 
 
 def per_os_block(s):
@@ -313,7 +392,7 @@ def per_os_block(s):
         parts.append(f'{PAD}ldflags = {L(PER_OS_LDFLAGS[s], 12)},')
     root = "include_dirs" if s in ROOT_ON_PLAIN_I else "include_dirs_after"
     parts.append(f'{PAD}{root} = {L(ROOT_INCLUDE_AFTER, 12)},')
-    parts.append(f'{PAD}sources = {L(compress_sources(common[s]), 12)},')
+    parts.append(f'{PAD}sources = {L(of_block[s], 12)},')
     parts.append(f'{PAD}generated_files = ' + gen_block(per_os_gen[s], 12))
     return f'        {s} = {{\n' + "\n".join(parts) + '\n        },'
 
@@ -327,7 +406,7 @@ def arch_block(variant):
     if x86:
         parts.append(f'{PAD}    include_dirs = {L(X86_INCLUDE, 16)},')
         parts.append(f'{PAD}    flags = {{\n{PAD}        {{ glob = "**/*.asm", asmflags = {{ "-Pconfig.asm" }} }},\n{PAD}    }},')
-    parts.append(f'{PAD}    sources = {L(compress_sources(sources[variant] - common[variant[0]]), 16)},')
+    parts.append(f'{PAD}    sources = {L(of_arch[variant], 16)},')
     return f"{PAD}['{CFG[variant]}'] = {{\n" + "\n".join(parts) + f'\n{PAD}}},'
 
 
@@ -343,10 +422,11 @@ lua = f'''-- FFmpeg {VER} for Linux and Windows (x86_64, aarch64) and macOS (arm
 -- full source build. The configuration of each system is a frozen snapshot;
 -- consumers build from source with zero configure/make. Written by
 -- tools/compat-ffmpeg/gen_multiplatform.py — do not edit.
--- Data/logic separation (mcpp 0.0.100 design): sources glob-compressed, list
--- files shared when identical, config.{{h,asm}}/config_components.{{h,asm}} split
--- into a neutral <name>.base and what a system and an architecture have beside
--- it. The sources of an architecture are in `target_cfg'. On ARM64 Windows,
+-- Each thing stands here once: a directory's sources as `*' and what is left
+-- out of it, list files shared when identical, config.{{h,asm}} and
+-- config_components.{{h,asm}} split into a neutral <name>.base and what a system
+-- and an architecture have beside it, without the definitions no source reads.
+-- The sources of an architecture are in `target_cfg'. On ARM64 Windows,
 -- Clang assembles the NEON sources for the MSVC ABI; cl.exe, which reads no
 -- GNU assembly, compiles the C alone.
 -- ffmpeg source root sits on
