@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-a2ui-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+a2ui = "0.1.0"
