@@ -1,0 +1,18 @@
+# The interface the test opens: one function, a package of its own, as an interface of openidl is. idl/probe.cppm
+# is the declaration; idl/probe.gen.cppm is what openlifa.openidl-gen generates from it, carried with the package
+# (openidl SPEC.md, clause 8), so a system without GCC 16 builds it too.
+[package]
+name    = "probe"
+version = "0.1.0"
+
+[build]
+sources = []
+
+[targets.probe]
+kind = "lib"
+
+[dependencies]
+openlifa.openidl = "0.2.1"
+
+[build-dependencies]
+openlifa.openidl-gen = "0.2.1"

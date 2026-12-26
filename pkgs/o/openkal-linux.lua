@@ -19,6 +19,27 @@ package = {
 
     xpm = {
         linux = {
+            ["0.28.11"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.11.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.11/openkal-linux-0.28.11.tar.gz",
+                },
+                sha256 = "822cc6e3dd77a9bc44c17d51d2d410b2081edd1a89474bd3453ca0bb604aac90",
+            },
+            ["0.28.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.10.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.10/openkal-linux-0.28.10.tar.gz",
+                },
+                sha256 = "096470a384c5d0614e1ba9feb673125ef3d7c6f23dca115b56772a9bba30432e",
+            },
+            ["0.28.9"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-linux/releases/download/0.28.9/openkal-linux-0.28.9.tar.gz",
+                },
+                sha256 = "ef62137280b4e05849bf327a9c4be057b57b9dcfd0b532688e235e385b7734e5",
+            },
             ["0.28.8"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-linux/archive/refs/tags/0.28.8.tar.gz",

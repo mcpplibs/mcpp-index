@@ -6,10 +6,10 @@ huxerui = { path = "../../.." }
 [package]
 name    = "huxerui-module-tests"
 version = "0.1.0"
-# C++23, matching upstream v0.9.0's `standard = "c++23"` (`huxerui.rules`
+# C++23, matching upstream v0.9.5's `standard = "c++23"` (`huxerui.rules`
 # imports C++23 `mcpp:plugins` modules, and Clang requires C++23 for
 # `import std;` on Windows). mcpp applies the root's standard to the module graph.
 standard = "c++23"
 
 [dependencies.huxerui]
-huxerui = "0.9.0"
+huxerui = "0.9.5"

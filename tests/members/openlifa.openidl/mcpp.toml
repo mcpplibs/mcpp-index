@@ -1,0 +1,10 @@
+# openlifa.openidl test project: a value encoded to its bytes and read back, and bytes cut short refused.
+[package]
+name    = "openlifa-openidl-tests"
+version = "0.1.0"
+
+[dependencies]
+openlifa.openidl = "0.2.1"
+
+[indices]
+openlifa = { path = "../../.." }

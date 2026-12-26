@@ -1,0 +1,336 @@
+name: prebuilt package
+
+# Makes the prebuilt package of one version of this index, tries it and, when asked to, publishes its archives
+# (docs/prebuilt.md). Nothing is submitted: the entry for xim-pkgindex and the line for pkgs/** are the run's
+# artifacts, and a person opens the two pull requests.
+#
+#   gh workflow run prebuilt.yml -f package=compat.zlib@1.4
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: '<namespace>.<name>@<version> of this index, e.g. compat.zlib@1.4'
+        required: true
+      as:
+        description: "Its name in the xim index (without: the library's name, -dev where that is taken)"
+        default: ''
+      member:
+        description: 'The test member that uses it (without: the one named after it)'
+        default: ''
+      systems:
+        description: 'Systems to make it for'
+        default: 'linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64'
+      native:
+        description: "A library of each system"
+        type: boolean
+        default: true
+      images:
+        description: 'openkal images, built once on Linux'
+        type: boolean
+        default: true
+      made_with:
+        description: '<system>=<toolchain>[,<toolchain>] ...: what the libraries are made with, instead of the lowest of each C++ library'
+        default: ''
+      toolchains:
+        description: '<system>=<toolchain>[,<toolchain>] ...: the consumers, instead of the oldest and the newest of each C++ library'
+        default: ''
+      revision:
+        description: 'N, when this version was published before and is made again (<version>-r<N>)'
+        default: ''
+      mcpp_version:
+        description: 'mcpp to pack with: a release, or run:<number> for a candidate (without: the pinned one)'
+        default: ''
+      publish:
+        description: 'Publish the archives to xlings-res/<name> on GitHub and GitCode'
+        type: boolean
+        default: false
+
+concurrency:
+  group: prebuilt-${{ inputs.package }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MCPP_VERSION: ${{ inputs.mcpp_version || '2026.12.26.1' }}
+  MCPP: mcpp
+  MCPP_INDEX_MIRROR: GLOBAL
+  PACKAGE: ${{ inputs.package }}
+
+jobs:
+  plan:
+    name: what is made
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      version: ${{ steps.plan.outputs.version }}
+      release: ${{ steps.plan.outputs.release }}
+      member: ${{ steps.plan.outputs.member }}
+      descriptor: ${{ steps.plan.outputs.descriptor }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      archs: ${{ steps.plan.outputs.archs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: openxlings/xim-pkgindex
+          path: xim-pkgindex
+      - name: Plan
+        id: plan
+        shell: bash
+        env:
+          AS: ${{ inputs.as }}
+          MEMBER: ${{ inputs.member }}
+          SYSTEMS: ${{ inputs.systems }}
+          REVISION: ${{ inputs.revision }}
+          NATIVE: ${{ inputs.native }}
+          IMAGES: ${{ inputs.images }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends lua5.4
+          python3 tools/ci/tests/test_try_prebuilt.py
+          flags=()
+          [ "$NATIVE" = true ] || flags+=(--no-native)
+          [ "$IMAGES" = true ] || flags+=(--no-images)
+          python3 tools/ci/try_prebuilt.py plan --package "$PACKAGE" --as "$AS" --member "$MEMBER" \
+            --systems "$SYSTEMS" --revision "$REVISION" "${flags[@]}" --xim xim-pkgindex --out "$RUNNER_TEMP/plan" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+          if-no-files-found: error
+
+  # The legs of images are built once: the same bytes serve every system.
+  images:
+    name: openkal images
+    needs: plan
+    if: inputs.images
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      - name: Pack
+        shell: bash
+        env:
+          NAME: ${{ needs.plan.outputs.name }}
+          RELEASE: ${{ needs.plan.outputs.release }}
+          ARCHS: ${{ needs.plan.outputs.archs }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/images"
+          mkdir -p "$out"
+          for arch in $ARCHS; do
+            "$MCPP" pack --from "$PACKAGE" --target "$arch-openkal" --pkg-format tar -o "$out/$NAME-$RELEASE-openkal-$arch.tar.gz"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: ${{ runner.temp }}/images
+          if-no-files-found: error
+
+  system:
+    name: ${{ matrix.system }}
+    needs: [plan, images]
+    if: always() && needs.plan.result == 'success' && needs.images.result != 'failure'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      NAME: ${{ needs.plan.outputs.name }}
+      RELEASE: ${{ needs.plan.outputs.release }}
+      ASSET: ${{ matrix.asset }}
+      ARCH: ${{ matrix.arch }}
+      TRIPLE: ${{ matrix.triple }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: openxlings/xim-pkgindex
+          path: xim-pkgindex
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@v4
+        if: inputs.images
+        with:
+          name: images
+          path: ${{ runner.temp }}/images
+      - name: Install mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      # One archive for a system and an architecture holds the system's library and the images
+      # (mcpp SPEC-014 §8.1).
+      - name: Pack
+        shell: bash
+        env:
+          IMAGES: ${{ inputs.images }}
+          MADE_WITH: ${{ inputs.made_with }}
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          images="$RUNNER_TEMP/images/$NAME-$RELEASE-openkal-$ARCH.tar.gz"
+          if [ -z "$TRIPLE" ]; then
+            cp "$images" "$out/$ASSET.tar.gz"
+          else
+            beside=()
+            [ "$IMAGES" != true ] || beside=(--with "$images")
+            python3 tools/ci/try_prebuilt.py make --package "$PACKAGE" --system "$SYSTEM" --triple "$TRIPLE" \
+              --toolchains "$MADE_WITH" --mcpp "$MCPP" --archive "$out/$ASSET.tar.gz" ${beside[@]+"${beside[@]}"}
+          fi
+          cd "$out"
+          python3 - <<'PY'
+          import hashlib, pathlib
+          for p in pathlib.Path(".").glob("*.tar.gz"):
+              digest = hashlib.sha256(p.read_bytes()).hexdigest()
+              pathlib.Path(p.name + ".sha256").write_bytes(f"{digest}  {p.name}\n".encode())
+          PY
+      - name: Use it
+        shell: bash
+        env:
+          TOOLCHAINS: ${{ inputs.toolchains }}
+          MEMBER: ${{ needs.plan.outputs.member }}
+          DESCRIPTOR: ${{ needs.plan.outputs.descriptor }}
+          SYSTEM: ${{ matrix.system }}
+          IMAGES: ${{ inputs.images }}
+        run: |
+          set -euo pipefail
+          use() {
+            python3 tools/ci/try_prebuilt.py use --package "$PACKAGE" --as "$NAME" --member "$MEMBER" \
+              --descriptor "$RUNNER_TEMP/plan/$(basename "$DESCRIPTOR")" --archive "$RUNNER_TEMP/out/$ASSET.tar.gz" \
+              --xim xim-pkgindex \
+              --system "$SYSTEM" --triple "$TRIPLE" --toolchains "$TOOLCHAINS" --mcpp "$MCPP" "$@"
+          }
+          use
+          # A package with both forms is also used where its images are what a build takes.
+          if [ -n "$TRIPLE" ] && [ "$IMAGES" = true ]; then use --target "$ARCH-openkal"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ matrix.system }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+
+  entry:
+    name: entry and line
+    needs: [plan, system]
+    if: always() && needs.system.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{plan,archive-*}'
+          path: ${{ runner.temp }}/made
+      - name: Install mcpp
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+      - name: Write the entry
+        shell: bash
+        env:
+          NAME: ${{ needs.plan.outputs.name }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          RELEASE: ${{ needs.plan.outputs.release }}
+          REVISION: ${{ inputs.revision }}
+          DESCRIPTOR: ${{ needs.plan.outputs.descriptor }}
+          PUBLISHED: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          made="$RUNNER_TEMP/made"
+          result="$RUNNER_TEMP/result"
+          mkdir -p "$result"
+          packages=()
+          for archive in "$made"/archive-*/*.tar.gz; do packages+=(--package "$archive"); done
+          "$MCPP" emit xpkg "${packages[@]}" --name "$NAME" \
+            --url "https://github.com/xlings-res/$NAME/releases/download/$RELEASE" -o "$result/$NAME.lua"
+          cp "$made/plan/line.patch" "$result/"
+          {
+            echo "## $PACKAGE as xim:$NAME@$VERSION"
+            echo
+            echo "| Archive | sha256 |"
+            echo "|---|---|"
+            cat "$made"/archive-*/*.sha256 | sort -u | awk '{ printf "| %s | `%s` |\n", $2, $1 }'
+            echo
+            echo "### Entry for xim-pkgindex (pkgs/${NAME:0:1}/$NAME.lua)"
+            echo
+            echo '```lua'
+            cat "$result/$NAME.lua"
+            echo '```'
+            echo
+            if [ -n "$REVISION" ]; then
+              echo "The entry of $VERSION states \`revision = $REVISION\` as well: add it to each system's block."
+              echo
+            fi
+            case "$DESCRIPTOR" in
+              pkgs/mwrap-compat/*) echo "### Line, made in mcpplibs/mwrap (mcpp/index/pkgs/compat/$(basename "$DESCRIPTOR"))" ;;
+              *) echo "### Line for this index" ;;
+            esac
+            echo
+            echo '```diff'
+            cat "$result/line.patch"
+            echo '```'
+            echo
+            if [ "$PUBLISHED" = true ]; then
+              echo "The publish job uploads the archives to xlings-res/$NAME."
+            else
+              echo "Nothing was published: the entry's addresses answer after a run with \`publish\`."
+            fi
+            echo "Then: a pull request to openxlings/xim-pkgindex with the entry, and, after it is merged,"
+            echo "the pull request with the line."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: ${{ runner.temp }}/result
+          if-no-files-found: error
+
+  # The publisher of xim-pkgindex: xlings-res on GitHub and GitCode, one release a version, a `.sha256`
+  # beside each asset, and an asset already there is compared and never replaced
+  # (xim-pkgindex docs/11-official-resources.md).
+  publish:
+    name: publish
+    needs: [plan, system, entry]
+    if: always() && inputs.publish && needs.entry.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: openxlings/xim-pkgindex
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: archive-*
+          path: ${{ runner.temp }}/archives
+      - name: Publish
+        shell: bash
+        env:
+          NAME: ${{ needs.plan.outputs.name }}
+          RELEASE: ${{ needs.plan.outputs.release }}
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ secrets.GITCODE_TOKEN }}
+          XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$XLINGS_RES_TOKEN" ] || [ -z "$GITCODE_TOKEN" ]; then
+            echo "::notice::XLINGS_RES_TOKEN and GITCODE_TOKEN are not both set here (a fork): nothing is published"
+            exit 0
+          fi
+          tree="$RUNNER_TEMP/publish"
+          for archive in "$RUNNER_TEMP"/archives/*/*.tar.gz; do
+            arch="${archive%.tar.gz}"; arch="${arch##*-}"
+            mkdir -p "$tree/res-$NAME-$RELEASE-$arch"
+            cp "$archive" "$archive.sha256" "$tree/res-$NAME-$RELEASE-$arch/"
+          done
+          python3 tools/res/publish.py "$tree" --region all --execute
