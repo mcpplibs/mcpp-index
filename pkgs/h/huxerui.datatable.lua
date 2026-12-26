@@ -6,6 +6,7 @@
 -- provides the transitive SDK and platform dependencies.
 --
 -- 0.1.0 uses plain upstream GitHub URLs (no CN mcpp-res mirror yet).
+-- 0.1.1 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -24,6 +25,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.1"] = {
+                url    = "https://github.com/HuxerUI/Lib-DataTable/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "aab017511dfc1948f3df36d91a4f9723a6e139fd6866c9c199bc96c5218ce915",
+            },
             ["0.1.0"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-DataTable/archive/refs/tags/v0.1.0.tar.gz",

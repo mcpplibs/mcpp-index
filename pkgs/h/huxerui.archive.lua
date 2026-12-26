@@ -7,6 +7,7 @@
 -- zlib 1.3.2, zstd 1.5.7}`.
 --
 -- 0.1.1 uses plain upstream GitHub URLs across all platforms (no CN mcpp-res mirror yet).
+-- 0.1.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -25,6 +26,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-Archive/archive/refs/tags/v0.1.2.tar.gz",
+                sha256 = "9f78511b213661c375ebdbe4f3db027525bc4001171c18a9d9cd8dfe9621182e",
+            },
             ["0.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-Archive/archive/refs/tags/v0.1.1.tar.gz",

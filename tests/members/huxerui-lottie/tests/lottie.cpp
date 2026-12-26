@@ -274,6 +274,7 @@ int main() {
             platform.Pump(std::chrono::milliseconds{10});
             std::this_thread::sleep_for(std::chrono::milliseconds{1});
         }
+        if (!errors.empty()) throw std::runtime_error("playback failed: " + errors.front().message);
         Require(completed_count == 1, "expected LottieEvents::Completed after playback");
         const auto textures = CollectTextures(platform.BuildFrame().render_frame.scene.root);
         Require(textures.size() == 1 && textures[0] && textures[0]->Revision() > 0,
