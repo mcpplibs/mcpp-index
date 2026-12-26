@@ -133,7 +133,16 @@ typedef int mwrap_rabbitmq_no_win32_threads;
         windows = {
             include_dirs         = { "*/librabbitmq/win32" },
             private_include_dirs = { "*/librabbitmq/win32" },
-            cflags = { "-D_CRT_SECURE_NO_WARNINGS", "-DWIN32_LEAN_AND_MEAN" },
+            cflags = {
+                "-D_CRT_SECURE_NO_WARNINGS", "-DWIN32_LEAN_AND_MEAN",
+                -- win32/threads.c exports the mutexes under POSIX's names, as compat.libpq's own and MinGW's
+                -- winpthreads do: a program with both did not link.
+                "-Dpthread_self=amqp_win32_pthread_self",
+                "-Dpthread_mutex_init=amqp_win32_pthread_mutex_init",
+                "-Dpthread_mutex_lock=amqp_win32_pthread_mutex_lock",
+                "-Dpthread_mutex_unlock=amqp_win32_pthread_mutex_unlock",
+                "-Dpthread_mutex_destroy=amqp_win32_pthread_mutex_destroy",
+            },
             -- By name: cl.exe's link.exe does not read `-l`.
             runtime = { libraries = { "ws2_32" } },
         },
