@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""What the `mcpp_prebuilt` lines of this index state, held to them (mcpp SPEC-014 §4.11).
+
+A version of pkgs/** may name the library package a consumer that asks `try-prebuilt` takes instead of compiling the
+package: `mcpp_prebuilt = "xim:<package>@<version>"`. The line is a statement about an archive another index names, so
+it is checked against that index and by mcpp itself; the rule that decides whether a package serves a build is the
+engine's and is not written here.
+
+  check_prebuilt.py list  [--pkgs <names>]                   the lines of the changed descriptors, as JSON
+  check_prebuilt.py xim   --xim <xim-pkgindex> [--pkgs ...]  the xim index has the referenced version, for each
+                                                             system whose entry states the line
+  check_prebuilt.py serve --mcpp <mcpp> [--pkgs ...]         on this machine, a project that asks `try-prebuilt` is
+          [--toolchain <spec>] [--target <triple>]           given the package: mcpp fetches the archive (once, by its
+          [--lines <json>]                                   digest), checks the package's record and picks the leg,
+                                                             and `mcpp why features` says what it did. Nothing is
+                                                             compiled. `--lines` takes what `list` printed, for a
+                                                             runner that has no lua.
+
+`--pkgs` is what the `select` job states: descriptor paths separated by spaces, `__ALL__` for every descriptor, or
+nothing.
+"""
+import argparse
+import json
+import os
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+from collections import namedtuple
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+XPM = ROOT / "tools" / "ci" / "xpm.lua"
+REFERENCE = re.compile(r"^xim:([A-Za-z0-9][A-Za-z0-9._+-]*)@([^@\s:]+)$")
+SYSTEM = {"Linux": "linux", "Darwin": "macosx", "Windows": "windows"}
+
+Line = namedtuple("Line", "path namespace name system version reference sha256")
+
+
+def lua(mode, path):
+    out = subprocess.run([os.environ.get("LUA", "lua5.4"), str(XPM), mode, str(path)], check=True,
+                         capture_output=True, text=True).stdout
+    return [line.split("\t") for line in out.splitlines() if line]
+
+
+def descriptors(pkgs, root=ROOT):
+    """The descriptors `--pkgs` names."""
+    if pkgs is None or pkgs.strip() == "__ALL__":
+        return sorted(root.glob("pkgs/*/*.lua"))
+    return [root / p for p in pkgs.split() if (root / p).is_file()]
+
+
+def stated(paths):
+    """Every `mcpp_prebuilt` line of `paths`, one for each system whose entry states it."""
+    found = []
+    for path in paths:
+        if "mcpp_prebuilt" not in path.read_text(encoding="utf-8"):
+            continue
+        for namespace, name, system, version, reference, sha256 in lua("prebuilts", path):
+            if namespace and name.startswith(namespace + "."):
+                name = name[len(namespace) + 1:]
+            found.append(Line(path, namespace, name, system, version, reference, sha256))
+    return found
+
+
+def as_json(lines, root=ROOT):
+    return json.dumps([{**line._asdict(), "path": line.path.relative_to(root).as_posix()} for line in lines],
+                      separators=(",", ":"))
+
+
+def from_json(text, root=ROOT):
+    return [Line(**{**line, "path": root / line["path"]}) for line in json.loads(text)]
+
+
+def identity(line):
+    return f"{line.namespace}.{line.name}" if line.namespace else line.name
+
+
+def submit_command(line):
+    return (f"gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package={identity(line)}@{line.version} "
+            "-f publish=true")
+
+
+# ---------------------------------------------------------------------------- the xim index
+
+def xim_versions(xim, name):
+    """{system: {version, ...}} of the xim entry `name`, or None when the index has no such package."""
+    path = xim / "pkgs" / name[0] / f"{name}.lua"
+    if not path.is_file():
+        return None
+    out = {}
+    for system, version, _arch, _sha256 in lua("archives", path):
+        out.setdefault(system, set()).add(version)
+    return out
+
+
+def check_xim(lines, xim):
+    problems = []
+    for line in lines:
+        where = f"{line.path.name}: {identity(line)} {line.version} ({line.system})"
+        match = REFERENCE.match(line.reference)
+        if not match:
+            problems.append(f"{where}: `{line.reference}` is not `xim:<package>@<version>`")
+            continue
+        name, version = match.groups()
+        listed = xim_versions(xim, name)
+        if listed and version in listed.get(line.system, ()):
+            continue
+        if listed is None:
+            what = f"the xim index has no package `{name}`"
+        else:
+            have = ", ".join(sorted(listed.get(line.system, ()))) or "none"
+            what = f"the xim index lists no {version} of `{name}` for {line.system} (it lists {have})"
+        problems.append(f"{where}: {what}.\n"
+                        f"    Make the package and submit it: {submit_command(line)}\n"
+                        "    then open the pull request to openxlings/xim-pkgindex with the entry the run writes; "
+                        "this line waits until it is merged.")
+    return problems
+
+
+# ---------------------------------------------------------------------------- mcpp is asked
+
+def member_features(root=ROOT):
+    """{identity: features} that the index's own test members ask of each package."""
+    asked = {}
+
+    def walk(table, prefix):
+        for key, value in table.items():
+            name = f"{prefix}{key}"
+            if isinstance(value, dict) and not ({"version", "path", "git", "features"} & value.keys()):
+                walk(value, name + ".")
+            elif isinstance(value, dict):
+                asked.setdefault(name, set()).update(value.get("features", []))
+
+    for manifest in sorted(root.glob("tests/members/**/mcpp.toml")):
+        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        tables = [data] + list(data.get("target", {}).values())
+        for table in tables:
+            for key in ("dependencies", "dev-dependencies"):
+                walk(table.get(key, {}), "")
+    return asked
+
+
+def toml_string(text):
+    return json.dumps(text)
+
+
+def consumer(directory, line, features, root=ROOT):
+    """A project whose one dependency is the package, asked prebuilt."""
+    index = toml_string(root.as_posix())
+    namespaces = ["compat"] if line.namespace in ("", "compat") else ["compat", line.namespace]
+    indices = "".join(f"{ns} = {{ path = {index} }}\n" for ns in namespaces)
+    table = f"dependencies.{line.namespace}" if line.namespace else "dependencies"
+    spec = f'version = {toml_string(line.version)}, try-prebuilt = true'
+    if features:
+        spec += f", features = [{', '.join(toml_string(f) for f in sorted(features))}]"
+    (directory / "src").mkdir(parents=True, exist_ok=True)
+    (directory / "mcpp.toml").write_text(
+        f'[package]\nname = "prebuilt-check"\nversion = "0.1.0"\n\n[indices]\n{indices}\n'
+        f'[{table}]\n{line.name} = {{ {spec} }}\n', encoding="utf-8")
+    (directory / "src" / "main.cpp").write_text("int main() {}\n", encoding="utf-8")
+
+
+def answer(envelope, line):
+    """None when the build takes the package; else why it does not."""
+    data = envelope.get("data", {})
+    if data.get("status") != "ok":
+        messages = [d.get("message", "") for d in envelope.get("diagnostics", [])]
+        return "mcpp refused the project: " + "; ".join(messages)
+    for package in data.get("packages", []):
+        described = package.get("package", {})
+        if package.get("root") or described.get("name") not in (line.name, identity(line)):
+            continue
+        choice = package.get("prebuilt")
+        if choice is None:
+            return "mcpp did not try it: the engine does not read `mcpp_prebuilt` (mcpp 2026.12.26.1 or later)"
+        if choice.get("form") != "source":
+            return None
+        return choice.get("reason", "built from source")
+    return "the package is not in the graph of this system"
+
+
+def serve(lines, mcpp, toolchain=None, target=None, system=None, root=ROOT):
+    system = system or SYSTEM[platform.system()]
+    features = member_features(root)
+    problems, asked = [], 0
+    for line in lines:
+        if line.system != system:
+            continue
+        asked += 1
+        with tempfile.TemporaryDirectory(prefix="prebuilt-") as directory:
+            project = Path(directory)
+            consumer(project, line, features.get(identity(line), set()), root)
+            command = [str(mcpp), "why", "features", "--format", "json"]
+            if toolchain:
+                command += ["--toolchain", toolchain]
+            if target:
+                command += ["--target", target]
+            run = subprocess.run(command, cwd=project, capture_output=True, text=True)
+            try:
+                why = answer(json.loads(run.stdout), line)
+            except json.JSONDecodeError:
+                why = f"mcpp answered no JSON (status {run.returncode}): {run.stderr.strip()[-2000:]}"
+        where = f"{identity(line)} {line.version} <- {line.reference}" + (f" for {target}" if target else "")
+        if why:
+            problems.append(f"{line.path.name}: {where}: {why}")
+        else:
+            print(f"served: {where}")
+    print(f"asked mcpp about {asked} line(s) on {system}")
+    return problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("list", "xim", "serve"))
+    parser.add_argument("--pkgs", help="descriptor paths, or __ALL__ (the default)")
+    parser.add_argument("--xim", type=Path, help="a checkout of openxlings/xim-pkgindex")
+    parser.add_argument("--mcpp", default=os.environ.get("MCPP", "mcpp"))
+    parser.add_argument("--toolchain")
+    parser.add_argument("--target")
+    parser.add_argument("--lines", help="what `list` printed")
+    args = parser.parse_args(argv)
+
+    lines = from_json(args.lines) if args.lines else stated(descriptors(args.pkgs))
+    if args.command == "list":
+        print(as_json(lines))
+        return 0
+    if args.command == "xim":
+        if not args.xim or not (args.xim / "pkgs").is_dir():
+            parser.error("--xim names a checkout of openxlings/xim-pkgindex")
+        problems = check_xim(lines, args.xim)
+    else:
+        problems = serve(lines, args.mcpp, args.toolchain, args.target)
+    for problem in problems:
+        print(f"::error::{problem}" if os.environ.get("GITHUB_ACTIONS") else problem, file=sys.stderr)
+    print(f"{len(lines)} line(s) checked, {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

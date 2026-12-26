@@ -1,0 +1,89 @@
+# Prebuilt packages
+
+**English** | [简体中文](zh/prebuilt.md)
+
+A version of a package of this index may name a **prebuilt package**: the same library, already compiled, published in
+the xim index.
+
+```lua
+["1.4"] = {
+    url    = { ... },
+    sha256 = "...",
+    mcpp_prebuilt = "xim:zlib-dev@1.4",
+},
+```
+
+A project that writes `try-prebuilt = true` on a dependency (mcpp SPEC-004 §21) then links the published library where
+it serves the build, and compiles the source where it does not, with the reason in the build output. A project that
+does not write it, and an mcpp that does not know the key, build from source as before. The rules that decide are the
+engine's (mcpp SPEC-014 §4.11); this index states nothing of them a second time. Using a line needs mcpp 2026.12.26.1
+or later; the index's floor of mcpp is not raised for it.
+
+The line of a package mirrored from `mcpplibs/mwrap` (`pkgs/mwrap-compat/`) is made in mwrap, in
+`mcpp/index/pkgs/compat/`; `tools/compat_index.py sync` brings it here.
+
+## What holds a line
+
+CI checks each line of a changed descriptor, and every line weekly (job `prebuilt`, `tools/ci/check_prebuilt.py`):
+
+- the xim index has the referenced version for each system whose entry states the line;
+- on Linux x86_64 and aarch64, macOS and Windows, a project that asks `try-prebuilt` is given the package: mcpp fetches
+  the archive by its digest, checks the package's record (`[distribution]`: source and source digest, features,
+  dependencies) and picks a leg, and `mcpp why features` reports it. Nothing is compiled.
+
+A line whose version the xim index does not list yet is refused, with the command that makes and submits the package.
+
+## Making, trying and submitting a package
+
+The workflow `.github/workflows/prebuilt.yml`, started by hand:
+
+```bash
+gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
+```
+
+| Input | Meaning | Without an answer |
+|---|---|---|
+| `package` | `<namespace>.<name>@<version>` of this index | required |
+| `as` | its name in the xim index | the library's name, `-dev` where another package holds it |
+| `member` | the test member that uses it | the one named after it |
+| `systems` | systems to make it for | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64` |
+| `native` | a library of each system | yes |
+| `images` | openkal images, built once on Linux | yes |
+| `toolchains` | consumer toolchains | the oldest the leg's range allows, and the newest this index is tested with |
+| `revision` | `N` for a version published before and made again | none |
+| `mcpp_version` | a release, or `run:<number>` for a candidate | the pinned one |
+| `publish` | upload the archives to `xlings-res` | no |
+
+The run packs each system's library on that system and merges it with the images, so that one archive for a system and
+an architecture holds both. The package's own test member then builds and runs with `try-prebuilt` against each archive,
+and fails unless the build takes the package. The result is the archives, the entry `mcpp emit xpkg --package` writes for
+xim-pkgindex, the line for this index as a patch, and a summary of them.
+
+To submit:
+
+1. Run with `publish`: the archives go to `xlings-res/<name>` on GitHub and GitCode with a `.sha256` beside each, one
+   release a version; an asset already published is compared and never replaced.
+2. Open a pull request to `openxlings/xim-pkgindex` with the entry.
+3. After it is merged, open a pull request here (or in mwrap, for a mirrored package) with the line. CI asks mcpp for
+   the package on each system.
+
+A package with dependencies is made after them, in the order of the graph (for `grpc.grpc`: abseil, c-ares, re2,
+openssl and protobuf first), with their lines in place. The entry lists in `deps` the dependencies whose version names a
+prebuilt package; the others are named by the run, and a build without mcpp has to provide them.
+
+## When a dependency changes
+
+A package records the versions of its dependencies it was made with. A build with another version of a dependency that
+compiles C++, or an older version of a dependency that compiles only C, does not take the package and builds from
+source (the build output says which). After a change of the version of such a dependency in this index, make the
+dependents again: run the workflow with `revision` set to the next number, publish, and add `revision = <N>` to the
+entry of the version in xim-pkgindex. The line here does not change.
+
+The same holds after a change of the source archive or of the descriptor's features for a published version: the record
+states the source digest and the features.
+
+## Withdrawing a package
+
+Remove the line. Projects that asked `try-prebuilt` then build from source. The xim entry and the archives stay:
+a published asset is never replaced or removed, and a client with a cached index still holds its digest. A defective
+package is fixed by making a new revision, not by changing an asset.
