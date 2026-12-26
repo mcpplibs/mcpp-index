@@ -7,8 +7,18 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **openkal-windows 0.24.11：由没有控制台的程序启动的程序仍有启动者的流。** 自 0.24.7 起，服务、桌面程序或 wine 下的程序启动另一个程序且未写明流时，其输出丢失。
+- **openkal-musl 0.32.1：映像如何结束，以及初始化函数得到什么回答。** 有线程存活的映像在 okrun 0.10 之前的运行器下能够结束；由快照启动的映像(除第一次以外的每次启动)按程序的方式结束；初始化函数读文件、询问当前目录或写出一行时，得到的是本次启动的回答，此前第二次启动起得到的是空表的回答。
+- **`compat.lua`：只在系统有共享库的目标上启用 C 模块的动态装入。** 此前除 Windows 与 macOS 以外一律定义 `LUA_USE_LINUX`；以 openkal、Web 与裸机为目标时改为 `LUA_USE_POSIX`，`package.loadlib` 答以没有启用动态库。openkal 的映像因引用 `dlopen` 而要求 okrun 0.10.0，持有 Lua 而从不装入 C 模块的程序（xlings、mcpp）没有这一需要。
+- **`chriskohlhoff.asio` 在 `x86_64-windows-gnu` 上链接 `ws2_32`、`mswsock` 与 `bcrypt`。** asio 以 `#pragma comment(lib)` 为 MSVC 指定这三个库,MinGW 不读该指令;条目只对 `env = "gnu"` 的 Windows 加上 `-l` 词,MSVC 路线不变(mcpp-community/mcpp#1138)。
+
 ### Changed
 
+- **`prebuilt.yml`：库为每种 C++ 标准库各做一份，试用的步骤与使用者的相同。** 一条腿供制作它的标准库及其后续版本使用，因此每种标准库以最低的工具链制作（`made_with` 可另行指定），并以各自允许的最旧与最新的工具链试用。试用有自己的 mcpp 主目录：包按将来的条目写入一份 xim 索引，由 mcpp 从本地的服务取得，机器的 xlings 与主目录不受影响。
+- **`compat.sqlite3` 写明以 openkal 映像发布时的接口。** 头文件、可变参数的字数与本构建不定义的名称写在 `openkal` 块的 `metadata`，只供制作接口的程序读取；其他目标的构建不变。`compat.libgit2` 与 `compat.trantor` 随 mwrap 同步。
+- **openkal-macos 0.25.6：有图形设备的程序可以在沙箱里启动另一个程序。** 沙箱规则此前在为启动而复制出的进程里编译，编译器写系统日志，而程序加载图形设备后，日志的记录不在复制出的进程里：每次受限启动都被 SIGSEGV 结束。现在规则在调用者中编译，复制出的进程只应用它。0.25.5 未发布。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 c896081a…，已读回）。openkal-org/openkal-macos#10。
 - **给没有 CN 备份的版本补上 gitcode 镜像（189 条版本记录，110 个描述符）。** 镜像与 GLOBAL 逐字节一致（上传后匿名下载核对 sha256）。`url` 改为 `{ GLOBAL, CN }`，`sha256` 不变，`revision` 加一。`pkgs/mwrap-compat/` 的四条（`libuv` 1.48.0、`opencl-runtime` 三个旧版本）归档已传到 `mcpp-res`，描述符随 mwrap 下一次同步更新。三个上游地址已经 404、取不到归档，保持原样：`huxerui.interaction` 0.2.0、`huxerui.map` 0.1.0、`aimol.tensorvia-cpu` 0.2.3。
 - **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.24.1**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle。**各作业一律以 `mcpp-community/setup-mcpp` 安装 mcpp**，`tools/ci/install_mcpp.sh` 与 openkal-compat 中手写的下载删去；工作流写明 builtin 提供者，登记处仍在缓存所覆盖的 `~/.mcpp`。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
 - **`compat.gsl` 只在声明了 `xim:make` 的 linux 行查找它。** 从 mcpp 2026.12.20.1 起，询问没有声明的依赖是错误，此前回答 nil。
@@ -18,8 +28,21 @@
 
 ### Added
 
+- **openkal-platform 0.34.0：镜像的标准库是 libokrt，只构建一次。** C 库、C++ 运行时与编译器的运行时由 `xim:libokrt-dev@1.0.0` 供给，项目只编译自己的源文件；`sysroot = "source"` 仍从源码构建这些层。以镜像发布的库带有供 Linux、macOS 与 Windows 程序使用的接口（`openkal-interface`），插件的包在平台的版本组里。包内的运行器在 Windows 上给镜像的主线程 8 MiB 的栈，此前是 1 MiB，用尽时程序没有任何输出就结束。需要 mcpp >= 2026.12.26.1；0.33 的各版本不变。
+- **openkal-image 0.10.2：受限的程序得到映像旁经链接给出的运行时。** xlings 只安装一份 `libokrt.okso`，由各包旁的 `lib/<架构>/` 链接过去；插件以 `confined` 打开时，或映像以受限方式启动自己时，此前报告找不到它。只含映像的目录才会被授予，链接因而不能把其他文件交给插件。CN 是 mcpp-res/openkal-image 的同一字节。openkal-org/openkal-image#18。
+- **openkal-plugin 0.10.1：C 与 C++ 程序的插件（模块 `openkal.plugin`）。** openkal-image 的成员包，与它同一标签、同一归档。插件是提供 openidl 所描述接口的 ok 映像，宿主在本进程、另一进程或受限进程中打开它。需要 mcpp >= 2026.12.26.1。
+- **openkal-image 0.10.1：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface。** 运行镜像的程序以特性 `program` 向 openkal-run 要一个线程的栈，Windows 上写进可执行文件的头；`okrun` 自 0.5.2 起已有这个栈，平台的载体此前没有。
+- **openkal-windows 0.24.9：耗尽的栈得到报告。** 每个线程为报告保留 64 KiB；此前进程以 `STATUS_STACK_OVERFLOW` 结束，没有一句话。
+- **版本条目可以用 `mcpp_prebuilt` 指明预构建包(mcpp SPEC-014 §4.11)。** 写 `try-prebuilt` 的项目链接已发布的库,其余项目与旧版 mcpp 照旧从源码构建。CI 对每一行核对 xim 索引有所指版本,并在 Linux(x86_64、aarch64)、macOS、Windows 上让 mcpp 实际取用(`tools/ci/check_prebuilt.py`)。新工作流 `prebuilt.yml` 制作、试用并(按要求)发布预构建包,写出给 xim-pkgindex 的条目与本索引的行(`docs/prebuilt.md`)。本索引的 mcpp 下限不提高。
+- **openkal-image 0.10.0：openkal-ld、openkal-run、openkal-tools、openkal-bind，以及新的 openkal-interface。** 一个进程只有一个加载器：运行器打开的、镜像依赖的与镜像自己打开的共用一张表，同样的内容只加载一份，被替换的文件是另一个镜像。Linux、macOS 与 Windows 的程序可以在自己的进程里使用镜像中的库（`openkal-run` 的 `native`），经由库自己的头文件或模块（openkal-interface，`mcpp pack` 使用它）。`okld abi` 记录并比较一个库的接口。调试器与 `perf` 能看到镜像。此前发布的镜像照常运行。CN 是 mcpp-res/openkal-image 的同一字节（sha256 123975f0…，已读回）。openkal-org/openkal-image#14。
+- **openkal-image 0.9.3：`okrun --unprepare`。** 撤回 `okrun --prepare` 安装的内容；Linux 上的 `okrun` 建在 openkal-linux 0.28.10 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 98e84650…，已读回）。openkal-org/openkal-image#15。
+- **openkal-musl 0.32.0：一个进程只有一个加载器，镜像只带它用到的部分。** 镜像中的 `dlopen` 一族询问进程的加载器（okrun 0.10.0），插件与程序因此共用已加载的库；关闭的镜像写出它的流、关闭它的描述符、等待它的线程；只含一次加法的镜像由 730 KB 降到 30 KB 以下。指定端口的 `bind` 立即取得端口，`getsockname` 在 `listen` 之前就给出真实端口，端口被占用、无人监听等错误以各自的 POSIX 错误号回答（openkal-org/openkal-musl#10）。`fcntl(F_GETLK)` 回答锁是否可得，`__cxa_finalize` 真正结束镜像。需要 openkal 0.27.5 与 openkal-ld 0.10。CN 是 mcpp-res/openkal-musl 的同一字节（sha256 27ef3c16…，已读回）。openkal-org/openkal-musl#8、#9。
+- **openkal-llvm-runtime 0.23.0：C++ 对象与异常可以在一个进程的多个镜像之间传递。** 镜像中的类型以名字相等，异常留住抛出它的镜像直到销毁，另一份运行时的异常只由 `catch (...)` 接住并由它自己释放。建在 openkal-musl 0.32 之上。CN 是 mcpp-res/openkal-llvm-runtime 的同一字节（sha256 00d17da2…，已读回）。openkal-org/openkal-llvm-runtime#6。
+- **openkal 0.27.5、openkal-linux 0.28.9 与 0.28.10、openkal-macos 0.25.7、openkal-windows 0.24.8。** 供其他程序使用的库可以声明进程是借来的（`openkal_process_lent`）：信号的处理、目录与具名值保持那个程序安排的样子；可以询问锁是否可得而不取得它（`KAL_LOCK_ASK`）；端口被占用、无人监听、本机没有的地址各有自己的错误。**openkal-linux 0.28.10** 另外让一棵共享的树成为虚拟机的根，给受限程序的终端一个名字（`/dev/console`），并能撤回管理员准备的内容（`okrun --unprepare`）。**openkal-windows 0.24.8** 中，在已有名字上创建链接会替换它，此前报告成功而什么也没有改变；挂载在目录上的卷是目录。CN 是 mcpp-res 各仓库的同一字节（已读回）。openkal-org/openkal-linux#12、#13，openkal-macos#9，openkal-windows#11。
+- **openlifa.openidl 0.2.1 与构建插件 openlifa.openidl-gen。** 接口是模块中一个只有虚函数的类；生成器用反射读取作者写的声明，写出两侧的代码、值的编码与接口的描述。生成的文件随接口的包一起提供，使用者不需要生成任何东西；生成需要 GCC 16。CN 是 mcpp-res-1/openidl 的同一字节（sha256 79f52eb8…，已读回）。openlifa/openidl#1、#2。
 - **openkal-image 0.9.2：openkal-ld、openkal-run、openkal-tools、openkal-bind。** Windows 上的 `okrun` 建在 openkal-windows 0.24.7 之上；没有新绑定的名字，镜像写明的运行器版本不变，此前发布的镜像照常运行。CN 是 mcpp-res/openkal-image 的同一字节（sha256 76dfca74…，已读回）。openkal-org/openkal-image#13。
 - **openkal-windows 0.24.7：单元的限额由任何持有它的程序设定，控制台只属于连着它的程序。** 此前第二个持有者设定内存限额被拒绝；控制台的流随消息送出后到达的是别的控制台，现在回答不支持；没有控制台的程序启动别的程序时不再弹出窗口；控制台上的中断不再结束输入，并只属于得到前台的单元。CN 是 mcpp-res/openkal-windows 的同一字节（sha256 c40c0600…，已读回）。openkal-org/openkal-windows#10。
+- **mcpplibs.os 0.4.24：保留的目录里，文件写完才算写入。** `fs::kept::pending` 此前在写入开始时就把文件算作已保存，页面在这时关闭会丢掉它；现在直到存储写完才不再计入。存储拒绝的写入（配额已满、存储不可用）保持待写，并在下一次查看时重写。
 - **mcpplibs.os 0.4.23：程序已加载的库的文件（`library::loaded_files`）。** 由加载器回答：Linux 上是 `dl_iterate_phdr`，macOS 上是 dyld 的列表，Windows 上是进程的模块；每个文件是解析过链接的绝对路径，按加载器的次序，不含程序自身的文件；程序不加载库时为空。CN 是 mcpp-res/os 的 0.4.23，与 GitHub 的归档逐字节相同（sha256 d6adfb72…，已读回）。mcpplibs/os#46。
 - **openkal-macos 0.25.4：文件有多个名字（硬链接）的程序，得到的始终是启动它的那个名字。** 0.25.3 起以内核的记录回答 `kal_env_image`，该记录属于文件，给出最近一次查到的名字：同一文件的另一个名字被启动后，程序得到的名字随之改变。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 ce910e08…，已读回）。openkal-org/openkal-macos#8。
 - **openkal-platform 0.33.14：openkal-musl 0.31.5。** 镜像在小进程号下（容器中）不再偶发地在结束时崩溃；其余成员同 0.33.13。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 15369805…，已读回）。openkal-org/openkal-platform#16。
@@ -310,6 +333,7 @@
 
 ### Fixed
 
+- **openkal-linux 0.28.11、openkal-macos 0.25.8、openkal-windows 0.24.10：同时接受 openkal 0.27.4 与 0.27.5。** 已发布的 mcpp 所用的 openkal-platform 0.33.14 指定 openkal 0.27.4；openkal 0.27.5 进入索引后，为 openkal 目标构建、且构建程序使用 `mcpplibs.os` 的工程取得两个 openkal，被 mcpp 2026.12.24.1 及以前的版本拒绝（`two libraries of the build program ... declare the module 'openkal.abort'`）。这些工程不需要修改。工作流 `openkal-target` 用已发布的 mcpp 在三个系统上构建并运行这样一个工程。
 - **每日自动更新不再因一个上游失效而整体停止（#781）。** 个别包失败时 `scan` 仍给出其余包的计划，`propose` 此前随之跳过，从 2026-12-16 起没有创建任何升级 PR；现在照常为其余的包创建，失败的包仍使运行变红。全部版本都不能安装、且 `tests/data/versions-not-installing.tsv` 写明原因的包，不再要求声明 `autoupdate`：`aimol.tensorvia-cpu` 的上游仓库已不存在，描述符与已发布的版本保留。`huxerui.map` 与 `huxerui.interaction` 的上游同样不存在（#1137），其描述符未改动，每日扫描继续报告它们。
 
 - **compat.zlib 共享形态带 SONAME `libz.so.1`（#270）。** 工程用 `linkage = "shared"` 取 `compat.zlib` 时，产出的库原先叫 `libcompat_zlib.so` 且没有 SONAME，而预构建库（libgio、libpng 等）要的是 `libz.so.1`：进程里于是有两份 zlib，带版本的引用还会绑到无版本的定义（实测：`libpng16` 经 `dlopen` 载入后，进程映射了 `libcompat_zlib.so` 与 `xim-x-zlib/1.3.1/lib/libz.so.1.3.1` 两个文件）。现在 `targets = { zlib = { kind = "lib", soname = "libz.so.1" } }`：共享形态的库带 SONAME `libz.so.1`，同名别名放在可执行文件旁，同一情形下进程只映射工程自己的那一份。issue 里担心的 `$ORIGIN` 与依赖包 `runtime_search_dirs` 的次序已实测：RPATH 里 `$ORIGIN` 在 `subos/default/lib` 之前，工程的赢。前置条件早已满足：索引的 `min_mcpp` 是 2026.9.18.3，高于该键被静态目标接受的 2026.8.28.2。新增 `tests/members/zlib-shared`（Linux）：`dlopen("libz.so.1", RTLD_NOLOAD)` 必须已载入且就是本程序调用的 zlib；在没有 SONAME 的描述符上该测试失败。静态（默认）形态不变。

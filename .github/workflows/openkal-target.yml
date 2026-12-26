@@ -1,0 +1,51 @@
+name: openkal-target
+
+# A project for an openkal target whose build program uses mcpplibs.os, built and run by a released mcpp on each
+# system it runs on (tests/standalone/openkal/build-program).
+#
+# A released mcpp names an older platform than this index holds, and a build program takes the newest implementation
+# of openkal for its own system, so what the index adds to the family reaches every such project at once. No member
+# is built this way: a member is built for the system it runs on.
+
+on:
+  pull_request:
+    paths:
+      - "pkgs/o/openkal*.lua"
+      - "pkgs/o/os.lua"
+      - "tests/standalone/openkal/build-program/**"
+      - ".github/workflows/openkal-target.yml"
+  workflow_dispatch:
+
+# A pull request's new commit replaces its run (see validate.yml).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-program:
+    name: ${{ matrix.target }} with mcpp ${{ matrix.mcpp }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # The last mcpp whose platform is of the 0.33 series.
+        mcpp: ["2026.12.24.1"]
+        os: [ubuntu-latest, windows-latest, macos-15]
+        include:
+          - target: x86_64-openkal
+          - { os: macos-15, target: aarch64-openkal }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ matrix.mcpp }}
+      - name: Build it and run it
+        shell: bash
+        run: |
+          cd tests/standalone/openkal/build-program
+          mcpp run --target ${{ matrix.target }} | tee "$RUNNER_TEMP/out.txt"
+          tr -d '\r' < "$RUNNER_TEMP/out.txt" | grep -qE '^built on Windows: (true|false), runs on Windows: (true|false)$'
