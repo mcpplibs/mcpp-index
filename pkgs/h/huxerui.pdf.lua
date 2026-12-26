@@ -7,6 +7,7 @@
 --
 -- 0.2.1 uses plain upstream GitHub URLs across all platforms (no CN mcpp-res
 -- mirror yet).
+-- 0.2.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -25,6 +26,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.2.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-PDF/archive/refs/tags/v0.2.2.tar.gz",
+                sha256 = "8dc60b39b72cc2c07d7c24b3a7150a2e9f9a2186e4d8fe977a0e6c991efedc61",
+            },
             ["0.2.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-PDF/archive/refs/tags/v0.2.1.tar.gz",

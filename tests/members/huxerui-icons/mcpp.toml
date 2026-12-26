@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-icons-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+icons = "0.1.0"

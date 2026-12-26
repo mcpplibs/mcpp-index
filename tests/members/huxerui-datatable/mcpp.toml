@@ -7,4 +7,4 @@ version  = "0.1.0"
 standard = "c++23"
 
 [dependencies.huxerui]
-datatable = "0.1.0"
+datatable = "0.1.1"

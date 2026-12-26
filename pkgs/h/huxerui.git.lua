@@ -3,6 +3,7 @@
 -- Form A: upstream carries its own `mcpp.toml` (`Lib-Git-0.1.1/mcpp.toml`),
 -- `build.mcpp` (`huxerui.rules`), and `modules/git.cppm` (`export module huxerui.git;`),
 -- depending on `huxerui.huxerui = "0.5.5"` and `compat.libgit2 = "1.9.7"`.
+-- 0.1.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -21,6 +22,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-Git/archive/refs/tags/v0.1.2.tar.gz",
+                sha256 = "e88f23f37f8fb9373e9db56ea6f526d0698d839b714245b7fabe27f3049d8606",
+            },
             ["0.1.1"] = {
                 url    = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-Git/archive/refs/tags/v0.1.1.tar.gz",

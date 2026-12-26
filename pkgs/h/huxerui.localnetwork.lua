@@ -6,6 +6,7 @@
 -- `compat.mbedtls = "3.6.8"`.
 --
 -- 0.1.1 uses plain upstream GitHub URLs across all platforms (no CN mcpp-res mirror yet).
+-- 0.1.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -24,6 +25,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-LocalNetwork/archive/refs/tags/v0.1.2.tar.gz",
+                sha256 = "5650b242ce148aa49f64294d243527c5bdb24ef5922e72a4e534d7163f64e879",
+            },
             ["0.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-LocalNetwork/archive/refs/tags/v0.1.1.tar.gz",

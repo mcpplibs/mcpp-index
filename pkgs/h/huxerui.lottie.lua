@@ -6,6 +6,7 @@
 -- `compat.thorvg = "1.1.3"`.
 --
 -- 0.1.0 uses plain upstream GitHub URLs (no CN mcpp-res mirror yet).
+-- 0.1.1 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -24,6 +25,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.1"] = {
+                url    = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "edbedd33fd536abe5682ab1611f9b4022de70d740469384418eea88f439aaf1b",
+            },
             ["0.1.0"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
