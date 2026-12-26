@@ -47,7 +47,7 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 | `as` | its name in the xim index | the library's name, `-dev` where another package holds it |
 | `features` | features it is made with beside its defaults, those its dependents ask for: `upb` | none |
 | `member` | the test member that uses it | the one named after it, else the first that asks for no feature it lacks |
-| `systems` | systems to make it for | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64` |
+| `systems` | systems to make it for | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64 windows-aarch64` |
 | `native` | a library of each system | yes |
 | `images` | openkal images, built once on Linux | yes |
 | `made_with` | toolchains the libraries are made with, for one whose modules a later one alone compiles: `linux-x86_64=gcc@16.1.0,llvm@22.1.8`, a word for each system meant | the lowest of each C++ library; a library of C takes the first alone |

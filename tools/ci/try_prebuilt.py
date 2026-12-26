@@ -54,6 +54,7 @@ SYSTEMS = {
     "macos-aarch64": ("macos-15", "aarch64-macos", "macos", "aarch64"),
     # The oldest image of the runners: a leg serves the toolset it was made with and the later ones.
     "windows-x86_64": ("windows-2022", "x86_64-windows-msvc", "windows", "x86_64"),
+    "windows-aarch64": ("windows-11-arm", "aarch64-windows-msvc", "windows", "aarch64"),
 }
 
 # The toolchains a library is made with on each system, the lowest of each C++ library: a leg serves the version it
@@ -65,6 +66,8 @@ MADE_WITH = {
     "linux-aarch64": ("llvm@23.1.3",),
     "macos-aarch64": ("llvm@20.1.7",),
     "windows-x86_64": ("default",),
+    # Visual Studio's own compiler: clang 23.1.3 does not precompile the std module of its library for ARM64.
+    "windows-aarch64": ("default",),
 }
 
 # The toolchains a consumer is tried with on each system, by C++ library and oldest first: of each library the
@@ -74,6 +77,7 @@ CONSUMERS = {
     "linux-aarch64": (("llvm@23.1.3",),),
     "macos-aarch64": (("llvm@20.1.7", "llvm@22.1.8", "llvm@23.1.3"),),
     "windows-x86_64": (("default",),),
+    "windows-aarch64": (("default",),),
 }
 
 

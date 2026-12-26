@@ -43,7 +43,7 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 | `as` | 它在 xim 索引中的名字 | 库名;被别的包占用时加 `-dev` |
 | `features` | 制作时在缺省之外启用的 feature,即依赖它的包所要求的:`upb` | 无 |
 | `member` | 使用它的测试成员 | 与包同名的那个,否则是不要求所缺 feature 的第一个 |
-| `systems` | 为哪些系统制作 | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64` |
+| `systems` | 为哪些系统制作 | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64 windows-aarch64` |
 | `native` | 每个系统的库 | 是 |
 | `images` | openkal 镜像,只在 Linux 上构建一次 | 是 |
 | `made_with` | 制作库所用的工具链,用于模块只能由较新者编译的库:`linux-x86_64=gcc@16.1.0,llvm@22.1.8`,每个所指的系统一个词 | 每种 C++ 标准库的最低版本;C 的库只用第一个 |

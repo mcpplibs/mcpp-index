@@ -23,7 +23,7 @@ on:
         default: ''
       systems:
         description: 'Systems to make it for'
-        default: 'linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64'
+        default: 'linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64 windows-aarch64'
       native:
         description: "A library of each system"
         type: boolean
