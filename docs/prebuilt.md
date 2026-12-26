@@ -102,9 +102,11 @@ of C asks for no C++ library, so its package serves each of them.
   their libstdc++ leg, which asks for libstdc++ 16.
 - **glibc** follows from the library: 2.38 for most, 2.34 for sqlite3 and SQLiteCpp, 2.17 or earlier for zlib. 2.38
   comes from the headers of the glibc the index's toolchains compile over. Their libstdc++ asks for it too, and their
-  libc++ for 2.34.
+  libc++ for 2.34. `sysroot` of the workflow states an older one, `xim:glibc@2.34`, for a library of C or of C++ over
+  libc++ that is made by LLVM.
 - **Linux aarch64** has no GCC leg: the GCC mcpp uses there is one of musl. **Windows arm64** is made by `cl.exe`,
-  since Clang 23.1.3 does not precompile the `std` module of its library for that system.
+  since Clang 23.1.3 does not precompile the `std` module of its library for that system. `compat.ffmpeg` and
+  `opencv.opencv` are made by Clang there: it assembles their NEON code, which `cl.exe` does not take, for the same ABI.
 
 A package outside this index does well to take the same versions: a project then takes both with one toolchain.
 Nothing refuses others; the package states what it was made with, and mcpp decides by that.
