@@ -13,6 +13,8 @@
 
 ### Changed
 
+- **`prebuilt.yml`：库为每种 C++ 标准库各做一份，试用的步骤与使用者的相同。** 一条腿供制作它的标准库及其后续版本使用，因此每种标准库以最低的工具链制作（`made_with` 可另行指定），并以各自允许的最旧与最新的工具链试用。试用有自己的 mcpp 主目录：包按将来的条目写入一份 xim 索引，由 mcpp 从本地的服务取得，机器的 xlings 与主目录不受影响。
+- **`compat.sqlite3` 写明以 openkal 映像发布时的接口。** 头文件、可变参数的字数与本构建不定义的名称写在 `openkal` 块的 `metadata`，只供制作接口的程序读取；其他目标的构建不变。`compat.libgit2` 与 `compat.trantor` 随 mwrap 同步。
 - **openkal-macos 0.25.6：有图形设备的程序可以在沙箱里启动另一个程序。** 沙箱规则此前在为启动而复制出的进程里编译，编译器写系统日志，而程序加载图形设备后，日志的记录不在复制出的进程里：每次受限启动都被 SIGSEGV 结束。现在规则在调用者中编译，复制出的进程只应用它。0.25.5 未发布。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 c896081a…，已读回）。openkal-org/openkal-macos#10。
 - **给没有 CN 备份的版本补上 gitcode 镜像（189 条版本记录，110 个描述符）。** 镜像与 GLOBAL 逐字节一致（上传后匿名下载核对 sha256）。`url` 改为 `{ GLOBAL, CN }`，`sha256` 不变，`revision` 加一。`pkgs/mwrap-compat/` 的四条（`libuv` 1.48.0、`opencl-runtime` 三个旧版本）归档已传到 `mcpp-res`，描述符随 mwrap 下一次同步更新。三个上游地址已经 404、取不到归档，保持原样：`huxerui.interaction` 0.2.0、`huxerui.map` 0.1.0、`aimol.tensorvia-cpu` 0.2.3。
 - **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.24.1**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle。**各作业一律以 `mcpp-community/setup-mcpp` 安装 mcpp**，`tools/ci/install_mcpp.sh` 与 openkal-compat 中手写的下载删去；工作流写明 builtin 提供者，登记处仍在缓存所覆盖的 `~/.mcpp`。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
@@ -23,6 +25,8 @@
 
 ### Added
 
+- **openkal-platform 0.34.0：镜像的标准库是 libokrt，只构建一次。** C 库、C++ 运行时与编译器的运行时由 `xim:libokrt-dev@1.0.0` 供给，项目只编译自己的源文件；`sysroot = "source"` 仍从源码构建这些层。以镜像发布的库带有供 Linux、macOS 与 Windows 程序使用的接口（`openkal-interface`），插件的包在平台的版本组里。包内的运行器在 Windows 上给镜像的主线程 8 MiB 的栈，此前是 1 MiB，用尽时程序没有任何输出就结束。需要 mcpp >= 2026.12.26.1；0.33 的各版本不变。
+- **openkal-image 0.10.2：受限的程序得到映像旁经链接给出的运行时。** xlings 只安装一份 `libokrt.okso`，由各包旁的 `lib/<架构>/` 链接过去；插件以 `confined` 打开时，或映像以受限方式启动自己时，此前报告找不到它。只含映像的目录才会被授予，链接因而不能把其他文件交给插件。CN 是 mcpp-res/openkal-image 的同一字节。openkal-org/openkal-image#18。
 - **openkal-plugin 0.10.1：C 与 C++ 程序的插件（模块 `openkal.plugin`）。** openkal-image 的成员包，与它同一标签、同一归档。插件是提供 openidl 所描述接口的 ok 映像，宿主在本进程、另一进程或受限进程中打开它。需要 mcpp >= 2026.12.26.1。
 - **openkal-image 0.10.1：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface。** 运行镜像的程序以特性 `program` 向 openkal-run 要一个线程的栈，Windows 上写进可执行文件的头；`okrun` 自 0.5.2 起已有这个栈，平台的载体此前没有。
 - **openkal-windows 0.24.9：耗尽的栈得到报告。** 每个线程为报告保留 64 KiB；此前进程以 `STATUS_STACK_OVERFLOW` 结束，没有一句话。

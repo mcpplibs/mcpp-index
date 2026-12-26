@@ -110,6 +110,7 @@ package = {
         openkal = {
             sources  = { "*/trantor/net/inner/FileBufferNodeUnix.cc" },
             cxxflags = { "-pthread", "-D_GNU_SOURCE" },
+            ldflags  = { },
         },
         windows = {
             sources = {

@@ -7,15 +7,25 @@
       uses it, and the descriptor with the `mcpp_prebuilt` line (written to <dir>, with the change as a patch).
       Prints the plan as `key=value` lines for a workflow. Needs lua.
 
+  try_prebuilt.py make --package ... --system <system> --triple <leg> --archive <file> [--with <archive>]
+          [--mcpp <mcpp>] [--toolchains <list>]
+      The archive of one system: its library, made with the lowest toolchain of each C++ library, and, with
+      `--with`, the legs of an archive made before (the images).
+
   try_prebuilt.py use --package ... --as ... --member ... --descriptor <patched> --archive <file>
-          --triple <leg> [--mcpp <mcpp>] [--toolchains <list>] [--target <triple>]
-      The index's own test member of the package, asked `try-prebuilt`, built and run against the archive,
-      which is placed in the store where a fetch of `xim:<as>@<version>` finds it: with the oldest toolchain
-      the leg's range allows and with the newest the index is tested with. Fails unless each build takes the
-      package.
+          --xim <xim-pkgindex> --triple <leg> [--mcpp <mcpp>] [--toolchains <list>] [--target <triple>]
+          [--home <dir>]
+      The index's own test member of the package, asked `try-prebuilt` of this version, built and run against
+      the archive: with the oldest and the newest toolchain of each C++ library that a leg allows. mcpp
+      fetches it as it will the published one, by the entry `mcpp emit xpkg` writes, which is added to the
+      checkout of the xim index; the trial has a home of its own that reads that checkout, and the archive
+      comes from a server of this program. Fails unless each build takes the package.
 """
 import argparse
+import contextlib
 import difflib
+import functools
+import http.server
 import json
 import os
 import re
@@ -24,6 +34,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import tomllib
 import zipfile
 from pathlib import Path
@@ -38,16 +49,28 @@ SYSTEMS = {
     "linux-x86_64": ("ubuntu-latest", "x86_64-linux-gnu", "linux", "x86_64"),
     "linux-aarch64": ("ubuntu-24.04-arm", "aarch64-linux-gnu", "linux", "aarch64"),
     "macos-aarch64": ("macos-15", "aarch64-macos", "macos", "aarch64"),
-    "windows-x86_64": ("windows-latest", "x86_64-windows-msvc", "windows", "x86_64"),
+    # The oldest image of the runners: a leg serves the toolset it was made with and the later ones.
+    "windows-x86_64": ("windows-2022", "x86_64-windows-msvc", "windows", "x86_64"),
 }
 
-# The toolchains a consumer is tried with, by the word of the system: the oldest the range of the leg allows
-# is taken from the first list, in its order, and every one of the second, the newest the index is tested
-# with, is added. `default` is mcpp's own choice on that machine.
-TOOLCHAINS = {
-    "linux": (("gcc@15.1.0", "gcc@16.1.0"), ("gcc@16.1.0", "llvm@23.1.3")),
-    "macos": (("llvm@20.1.7", "llvm@22.1.8", "llvm@23.1.3"), ("llvm@23.1.3",)),
-    "windows": ((), ("default",)),
+# The toolchains a library is made with on each system, the lowest of each C++ library: a leg serves the version it
+# was made with and the later ones (mcpp SPEC-014 §4.9). A library of C is made with the first alone. `default` is
+# mcpp's own choice on that machine. On Linux on aarch64 a GCC is mcpp's musl toolchain, whose programs take no
+# library of the GNU system's, and 23.1.3 is the first LLVM of the xim index.
+MADE_WITH = {
+    "linux-x86_64": ("gcc@15.1.0", "llvm@22.1.8"),
+    "linux-aarch64": ("llvm@23.1.3",),
+    "macos-aarch64": ("llvm@20.1.7",),
+    "windows-x86_64": ("default",),
+}
+
+# The toolchains a consumer is tried with on each system, by C++ library and oldest first: of each library the
+# oldest and the newest that a leg allows.
+CONSUMERS = {
+    "linux-x86_64": (("gcc@15.1.0", "gcc@16.1.0"), ("llvm@22.1.8", "llvm@23.1.3")),
+    "linux-aarch64": (("llvm@23.1.3",),),
+    "macos-aarch64": (("llvm@20.1.7", "llvm@22.1.8", "llvm@23.1.3"),),
+    "windows-x86_64": (("default",),),
 }
 
 
@@ -133,8 +156,8 @@ def with_line(text, version, reference):
     return out
 
 
-def with_try_prebuilt(text, identity, root=ROOT):
-    """The member's manifest with `try-prebuilt = true` on its dependency on `identity`."""
+def with_try_prebuilt(text, identity, version):
+    """The member's manifest with its dependency on `identity` at `version`, with `try-prebuilt = true`."""
     namespace, _, name = identity.rpartition(".")
     keys = [re.escape(identity), re.escape(name)]
     entry = re.compile(r'^(?P<head>[ \t]*(?:%s)[ \t]*=[ \t]*)(?P<value>"[^"]*"|\{.*\})(?P<tail>[ \t]*(?:#.*)?)$'
@@ -152,8 +175,9 @@ def with_try_prebuilt(text, identity, root=ROOT):
             qualified = f"{under}.{written}" if under else written if "." in written else f"compat.{written}"
             if qualified == identity:
                 value = match.group("value")
-                value = (f"{{ version = {value}, try-prebuilt = true }}" if value.startswith('"')
-                         else "{ try-prebuilt = true, " + value[1:].lstrip())
+                value = (f'{{ version = "{version}", try-prebuilt = true }}' if value.startswith('"')
+                         else "{ try-prebuilt = true, "
+                              + re.sub(r'\bversion(\s*)=(\s*)"[^"]*"', rf'version\1=\2"{version}"', value[1:].lstrip()))
                 line = match.group("head") + value + match.group("tail")
                 count += 1
         out.append(line)
@@ -164,31 +188,72 @@ def with_try_prebuilt(text, identity, root=ROOT):
     return result
 
 
+def stated_for(system, text):
+    """The toolchains `text` states for `system`: words `<system>=<toolchain>[,<toolchain>]`, as an input of the
+    workflow states them for the systems it means; none where it does not name this one."""
+    stated = {}
+    for word in text.split():
+        name, _, toolchains = word.partition("=")
+        if name not in SYSTEMS or not toolchains:
+            raise SystemExit(f"`{word}` is not `<system>=<toolchain>[,<toolchain>]`, with a system of: {' '.join(SYSTEMS)}")
+        stated[name] = toolchains.split(",")
+    return stated.get(system, [])
+
+
 def allows(toolchain, requires):
-    """Whether a consumer with `toolchain` meets the floor `requires` states for its standard library."""
+    """Whether a consumer with `toolchain` has the C++ standard library that `requires` states."""
     family, _, version = toolchain.partition("@")
     library = {"gcc": "libstdc++", "llvm": "libc++"}.get(family)
-    for stated in requires:
-        match = re.match(r"%s >=(\d+)" % re.escape(library or "-"), stated)
-        if match and int(version.split(".")[0]) < int(match.group(1)):
-            return False
-    return True
+    stated = [match.groups() for text in requires if (match := re.match(r"(libstdc\+\+|libc\+\+) >=(\d+)", text))]
+    return all(name == library and int(version.split(".")[0]) >= int(least) for name, least in stated)
 
 
-def toolchains_for(system, requires):
-    """The toolchains the consumers of a leg of `system` are built with, oldest first."""
-    oldest, newest = TOOLCHAINS[system]
-    first = [t for t in oldest if allows(t, requires)][:1]
-    return list(dict.fromkeys(first + [t for t in newest if allows(t, requires)]))
+def toolchains_for(system, legs):
+    """The toolchains the consumers on `system` are built with, for `legs`, the requirements of each leg."""
+    out = []
+    for library in CONSUMERS[system]:
+        allowed = [t for t in library if any(allows(t, requires) for requires in legs)]
+        out += allowed[:1] + allowed[-1:]
+    return list(dict.fromkeys(out))
 
 
 def requirements(directory, triple):
-    """`requires` of the leg of `triple` in the package unpacked at `directory`; none where it has no such leg."""
+    """`requires` of each leg of `triple` in the package unpacked at `directory`."""
     manifest = tomllib.loads((directory / "mcpp.toml").read_text(encoding="utf-8"))
-    for leg, stated in manifest.get("distribution", {}).get("legs", {}).items():
-        if leg == triple or leg.startswith(triple + "/"):
-            return stated.get("requires", [])
-    return []
+    return [stated.get("requires", []) for leg, stated in manifest.get("distribution", {}).get("legs", {}).items()
+            if leg == triple or leg.startswith(triple + "/")]
+
+
+def asks_for_a_cxx_library(archive, triple):
+    """Whether the legs of `triple` in `archive` ask for a C++ standard library: each such library needs a leg."""
+    with tempfile.TemporaryDirectory(prefix="try-prebuilt-") as scratch:
+        unpack(archive, Path(scratch) / "package")
+        legs = requirements(Path(scratch) / "package", triple)
+    return any(re.match(r"(libstdc\+\+|libc\+\+) ", text) for requires in legs for text in requires)
+
+
+def make(args):
+    """The archive of one system: its library and, where asked, the legs of an archive made before."""
+    chosen = stated_for(args.system, args.toolchains) or list(MADE_WITH[args.system])
+    args.archive.parent.mkdir(parents=True, exist_ok=True)
+
+    def mcpp(*words):
+        print("$ " + " ".join(str(word) for word in (args.mcpp, *words)), flush=True)
+        if subprocess.run([args.mcpp, *(str(word) for word in words)]).returncode:
+            raise SystemExit(f"{args.package}: the package was not made")
+
+    with tempfile.TemporaryDirectory(prefix="try-prebuilt-") as scratch:
+        library = Path(scratch) / args.archive.name if args.beside else args.archive
+
+        def pack(toolchains):
+            stated = [word for t in toolchains if t != "default" for word in ("--toolchain", t)]
+            mcpp("pack", "--from", args.package, "--target", args.triple, *stated, "--pkg-format", "tar", "-o", library)
+
+        pack(chosen[:1])
+        if len(chosen) > 1 and asks_for_a_cxx_library(library, args.triple):
+            pack(chosen)
+        if args.beside:
+            mcpp("pack", "--merge", library, "--merge", args.beside, "--pkg-format", "tar", "-o", args.archive)
 
 
 def make_plan(args, root=ROOT):
@@ -255,32 +320,86 @@ def unpack(archive, directory):
         entries[0].rename(directory)
 
 
+class Files(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+@contextlib.contextmanager
+def served(directory):
+    """The files of `directory` at the address given, for as long as the block runs."""
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Files, directory=str(directory)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def run(command, **more):
+    return subprocess.run([str(word) for word in command], check=True, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", **more).stdout
+
+
+def make_home(home, checkout):
+    """An mcpp home whose xim index is `checkout`, which only a registry of mcpp's own can state (docs/25 of mcpp)."""
+    home.mkdir(parents=True, exist_ok=True)
+    (home / "config.toml").write_text(f"""\
+[xlings]
+provider = "builtin"
+
+[index.repos.xim]
+url = {json.dumps(checkout.as_posix(), ensure_ascii=False)}
+""", encoding="utf-8")
+
+
+def list_locally(args, address, env):
+    """The entry of the archive in the checkout of the xim index, read by the home of `env`."""
+    xim = args.xim.resolve()
+    entry = xim / "pkgs" / args.as_name[0] / f"{args.as_name}.lua"
+    entry.parent.mkdir(parents=True, exist_ok=True)
+    run([args.mcpp, "emit", "xpkg", "--package", args.archive.resolve(), "--name", args.as_name, "--url", address,
+         "-o", entry], env=env)
+    author = ["-c", "user.name=try-prebuilt", "-c", "user.email=try-prebuilt@localhost"]
+    run(["git", "-C", xim, "add", "-A", "pkgs"])
+    run(["git", "-C", xim, *author, "commit", "-q", "--allow-empty", "-m", f"{args.as_name}: a package on trial"])
+    run([args.mcpp, "index", "update"], env=env)
+
+
 def use(args, root=ROOT):
     namespace, name, version = split_package(args.package)
     identity = f"{namespace}.{name}"
-    home = Path(os.environ.get("MCPP_HOME") or Path.home() / ".mcpp")
-    store = home / "registry" / "data" / "xpkgs" / f"xim-x-{args.as_name}" / version
-    store.parent.mkdir(parents=True, exist_ok=True)
-    unpack(args.archive.resolve(), store)
+    # A file a process of the build still holds does not decide the trial (Windows).
+    scratch_directory = tempfile.TemporaryDirectory(prefix="try-prebuilt-", ignore_cleanup_errors=True)
+    with scratch_directory as scratch, served(args.archive.resolve().parent) as address:
+        # The trial has a home of its own: the checkout is the xim index of no other.
+        home = (args.home or Path(scratch) / "home").resolve()
+        make_home(home, args.xim.resolve())
+        env = {**os.environ, "MCPP_HOME": str(home)}
+        list_locally(args, address, env)
+        unpack(args.archive.resolve(), Path(scratch) / "package")
+        # A package of images alone is used by its interface, which any of the toolchains compiles.
+        legs = requirements(Path(scratch) / "package", args.triple) or [[]]
 
-    with tempfile.TemporaryDirectory(prefix="try-prebuilt-") as scratch:
         index = Path(scratch) / "index"
-        shutil.copytree(root, index, ignore=shutil.ignore_patterns(".git", "target", ".mcpp", "__pycache__"))
+        shutil.copytree(root, index, ignore=shutil.ignore_patterns(".git", "target", ".mcpp", "__pycache__", args.xim.name))
         relative = descriptor_of(namespace, name, index).relative_to(index)
         shutil.copyfile(args.descriptor, index / relative)
         manifest = index / "tests" / "members" / args.member / "mcpp.toml"
-        manifest.write_text(with_try_prebuilt(manifest.read_text(encoding="utf-8"), identity), encoding="utf-8")
+        manifest.write_text(with_try_prebuilt(manifest.read_text(encoding="utf-8"), identity, version),
+                            encoding="utf-8")
 
-        word = SYSTEMS[args.system][2]
-        chosen = args.toolchains.split() or toolchains_for(word, requirements(store, args.triple))
+        # Images are used by the toolchain of their platform.
+        chosen = stated_for(args.system, args.toolchains) or (
+            ["default"] if args.target else toolchains_for(args.system, legs))
         if not chosen:
-            raise SystemExit(f"{identity} {version}: no listed toolchain meets {requirements(store, args.triple)}; "
-                             "name one with --toolchains")
+            raise SystemExit(f"{identity} {version}: no listed toolchain meets {legs}; name one with --toolchains")
         for toolchain in chosen:
-            build(args, index, identity, toolchain)
+            build(args, index, identity, toolchain, env)
 
 
-def build(args, index, identity, toolchain):
+def build(args, index, identity, toolchain, env):
     namespace, name, version = split_package(args.package)
     command = [args.mcpp, "test", "-p", args.member]
     if toolchain != "default":
@@ -288,7 +407,7 @@ def build(args, index, identity, toolchain):
     if args.target:
         command += ["--target", args.target]
     print("$ " + " ".join(command), flush=True)
-    run = subprocess.run(command, cwd=index, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    run = subprocess.run(command, cwd=index, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     said = run.stdout + run.stderr
     print(said, flush=True)
     if run.returncode:
@@ -306,7 +425,7 @@ def build(args, index, identity, toolchain):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("plan", "use"))
+    parser.add_argument("command", choices=("plan", "make", "use"))
     parser.add_argument("--package", required=True)
     parser.add_argument("--as", dest="as_name", default="", help="the package's name in the xim index")
     parser.add_argument("--member", default="")
@@ -319,20 +438,28 @@ def main(argv=None):
     parser.add_argument("--descriptor", type=Path)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--mcpp", default=os.environ.get("MCPP", "mcpp"))
-    parser.add_argument("--toolchains", default="", help="instead of the listed ones")
+    parser.add_argument("--with", dest="beside", type=Path, help="an archive whose legs the one made holds as well")
+    parser.add_argument("--toolchains", default="", help="<system>=<toolchain>[,<toolchain>] ..., instead of the listed ones")
     parser.add_argument("--system", default="linux-x86_64", choices=tuple(SYSTEMS))
-    parser.add_argument("--triple", default="", help="the leg whose range chooses the oldest toolchain")
+    parser.add_argument("--triple", default="", help="the leg of the system")
     parser.add_argument("--target", default="")
+    parser.add_argument("--home", type=Path, help="the mcpp home of the trial, kept for the next one; without it, a new one")
     args = parser.parse_args(argv)
+    # What mcpp says is UTF-8, which the console of a Windows runner is not.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     if args.command == "plan":
         if not args.xim or not (args.xim / "pkgs").is_dir() or not args.out:
             parser.error("plan needs --xim (a checkout of openxlings/xim-pkgindex) and --out")
         for key, value in make_plan(args).items():
             print(f"{key}={value}")
+    elif args.command == "make":
+        if not (args.triple and args.archive):
+            parser.error("make needs --triple and --archive")
+        make(args)
     else:
-        if not (args.as_name and args.member and args.descriptor and args.archive):
-            parser.error("use needs --as, --member, --descriptor and --archive")
+        if not (args.as_name and args.member and args.descriptor and args.archive and args.xim):
+            parser.error("use needs --as, --member, --descriptor, --archive and --xim")
         use(args)
     return 0
 
