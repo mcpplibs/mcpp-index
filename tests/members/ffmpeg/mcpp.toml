@@ -1,9 +1,7 @@
-# FFmpeg test project. compat.ffmpeg compiles all of FFmpeg 8.1.2 from source
-# with mcpp itself (2281 TUs incl. 157 NASM .asm; no configure/make at build
-# time — the config snapshot ships as generated_files in the descriptor).
-# Linux + macOS: under those cfgs the dep is pulled (per-OS frozen config
-# per-OS frozen config snapshot — linux NASM, macosx NEON, windows win64
-# NASM) and the test asserts the full component surface on all three.
+# FFmpeg test project. compat.ffmpeg compiles all of FFmpeg 8.1.2 from source with mcpp itself, over the frozen
+# configuration of each system and architecture that the descriptor holds: NASM on x86_64 Linux and Windows, NEON on
+# aarch64 Linux, macOS and Windows. The test asserts the component surface, that the processor's own code is in use,
+# and a picture through an encoder and a decoder.
 [package]
 name    = "ffmpeg-tests"
 version = "0.1.0"
