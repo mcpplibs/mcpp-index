@@ -17,14 +17,23 @@
 -- both -- a dir named on -I and -idirafter dedupes to the last one, cancelling
 -- the -I.
 package = {
-    spec = "1", namespace = "compat", name = "ffmpeg",
+    spec = "1",
+    namespace = "compat",
+    name = "ffmpeg",
     description = "FFmpeg 8.1.2 multimedia libraries, full source build (LGPL profile, multi-platform)",
-    licenses = {"LGPL-2.1-or-later"}, repo = "https://ffmpeg.org", type = "package",
+    licenses = {"LGPL-2.1-or-later"},
+    repo = "https://ffmpeg.org",
+    type = "package",
     xpm = {
-        linux = { ["8.1.2"] = {
-            url = { GLOBAL = "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.gz", CN = "https://gitcode.com/mcpp-res/ffmpeg/releases/download/8.1.2/ffmpeg-8.1.2.tar.gz" },
-            sha256 = "32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22",
-        } },
+        linux = {
+            ["8.1.2"] = {
+                url = {
+                    GLOBAL = "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ffmpeg/releases/download/8.1.2/ffmpeg-8.1.2.tar.gz",
+                },
+                sha256 = "32faba5ef67340d54724941eae1425580791195312a4fd13bf6f820a2818bf22",
+            },
+        },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
     },

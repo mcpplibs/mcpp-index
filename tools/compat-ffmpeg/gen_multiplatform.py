@@ -358,14 +358,23 @@ lua = f'''-- FFmpeg {VER} for Linux and Windows (x86_64, aarch64) and macOS (arm
 -- both -- a dir named on -I and -idirafter dedupes to the last one, cancelling
 -- the -I.
 package = {{
-    spec = "1", namespace = "compat", name = "ffmpeg",
+    spec = "1",
+    namespace = "compat",
+    name = "ffmpeg",
     description = "FFmpeg {VER} multimedia libraries, full source build (LGPL profile, multi-platform)",
-    licenses = {{"LGPL-2.1-or-later"}}, repo = "https://ffmpeg.org", type = "package",
+    licenses = {{"LGPL-2.1-or-later"}},
+    repo = "https://ffmpeg.org",
+    type = "package",
     xpm = {{
-        linux = {{ ["{VER}"] = {{
-            url = {{ GLOBAL = "{url_g}", CN = "{url_cn}" }},
-            sha256 = "{SHA}",
-        }} }},
+        linux = {{
+            ["{VER}"] = {{
+                url = {{
+                    GLOBAL = "{url_g}",
+                    CN = "{url_cn}",
+                }},
+                sha256 = "{SHA}",
+            }},
+        }},
         macosx = {{ ref = "linux" }},
         windows = {{ ref = "linux" }},
     }},
