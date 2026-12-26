@@ -50,7 +50,7 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 | `systems` | systems to make it for | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64 windows-aarch64` |
 | `native` | a library of each system | yes |
 | `images` | openkal images, built once on Linux | yes |
-| `made_with` | toolchains the libraries are made with, for one whose modules a later one alone compiles: `linux-x86_64=gcc@16.1.0,llvm@22.1.8`, a word for each system meant | the lowest of each C++ library; a library of C takes the first alone |
+| `made_with` | toolchains the libraries are made with, for one whose modules a later one alone compiles: `linux-x86_64=gcc@16.1.0,llvm@20.1.7`, a word for each system meant | the lowest of each C++ library; a library of C takes the first alone |
 | `toolchains` | consumer toolchains, written alike | of each C++ library, the oldest and the newest a leg allows |
 | `xim_ref` | branch of `openxlings/xim-pkgindex` the run reads, where a pull request holds the entries of the dependencies | its main branch |
 | `revision` | `N` for a version published before and made again | none |
@@ -79,6 +79,35 @@ openssl, and protobuf with the feature `upb` first), on a branch with their line
 merged, with `xim_ref` naming the branch that holds them: one pull request in each index then holds the whole graph. The
 entry lists in `deps` the dependencies whose version names a prebuilt package; the others are named by the run, and a
 build without mcpp has to provide them.
+
+## The toolchains the packages are made with
+
+A leg serves the versions it was made with and the later ones, never the earlier ones (mcpp's
+[docs/12](https://github.com/mcpp-community/mcpp/blob/main/docs/12-binary-distribution.md) states each range and what
+it follows from). The packages of this index are therefore made with the earliest toolchain that serves:
+
+| System | Made with | A build that takes them has |
+|---|---|---|
+| Linux x86_64 | GCC 15.1.0; LLVM 20.1.7 | libstdc++ 15 or libc++ 20, or later |
+| Linux aarch64 | LLVM 23.1.3 | libc++ 23 or later |
+| macOS arm64 | LLVM 20.1.7 | libc++ 20 or later, macOS 14.0 or later |
+| Windows x86_64 | Clang 23.1.3 over Visual Studio 2022 | the MSVC toolset 14.44 or later, `/MD` |
+| Windows arm64 | Visual Studio 2026, `cl.exe` 19.52 | `cl.exe` 19.52 or later, `/MD` |
+
+`MADE_WITH` in `tools/ci/try_prebuilt.py` holds these versions; `made_with` states others for one package. A library
+of C asks for no C++ library, so its package serves each of them.
+
+- **A library whose modules a later compiler alone compiles** states that compiler. The interfaces of `grpc.grpc` and
+  `opencv.opencv` expose names with internal linkage of the headers they wrap, which GCC 15 refuses; GCC 16.1.0 makes
+  their libstdc++ leg, which asks for libstdc++ 16.
+- **glibc** follows from the library: 2.38 for most, 2.34 for sqlite3 and SQLiteCpp, 2.17 or earlier for zlib. 2.38
+  comes from the headers of the glibc the index's toolchains compile over. Their libstdc++ asks for it too, and their
+  libc++ for 2.34.
+- **Linux aarch64** has no GCC leg: the GCC mcpp uses there is one of musl. **Windows arm64** is made by `cl.exe`,
+  since Clang 23.1.3 does not precompile the `std` module of its library for that system.
+
+A package outside this index does well to take the same versions: a project then takes both with one toolchain.
+Nothing refuses others; the package states what it was made with, and mcpp decides by that.
 
 ## What an interface needs to be told
 

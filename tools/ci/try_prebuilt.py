@@ -62,7 +62,7 @@ SYSTEMS = {
 # mcpp's own choice on that machine. On Linux on aarch64 a GCC is mcpp's musl toolchain, whose programs take no
 # library of the GNU system's, and 23.1.3 is the first LLVM of the xim index.
 MADE_WITH = {
-    "linux-x86_64": ("gcc@15.1.0", "llvm@22.1.8"),
+    "linux-x86_64": ("gcc@15.1.0", "llvm@20.1.7"),
     "linux-aarch64": ("llvm@23.1.3",),
     "macos-aarch64": ("llvm@20.1.7",),
     "windows-x86_64": ("default",),
@@ -73,7 +73,7 @@ MADE_WITH = {
 # The toolchains a consumer is tried with on each system, by C++ library and oldest first: of each library the
 # oldest and the newest that a leg allows.
 CONSUMERS = {
-    "linux-x86_64": (("gcc@15.1.0", "gcc@16.1.0"), ("llvm@22.1.8", "llvm@23.1.3")),
+    "linux-x86_64": (("gcc@15.1.0", "gcc@16.1.0"), ("llvm@20.1.7", "llvm@22.1.8", "llvm@23.1.3")),
     "linux-aarch64": (("llvm@23.1.3",),),
     "macos-aarch64": (("llvm@20.1.7", "llvm@22.1.8", "llvm@23.1.3"),),
     "windows-x86_64": (("default",),),

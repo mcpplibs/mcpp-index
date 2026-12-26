@@ -46,7 +46,7 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 | `systems` | 为哪些系统制作 | `linux-x86_64 linux-aarch64 macos-aarch64 windows-x86_64 windows-aarch64` |
 | `native` | 每个系统的库 | 是 |
 | `images` | openkal 镜像,只在 Linux 上构建一次 | 是 |
-| `made_with` | 制作库所用的工具链,用于模块只能由较新者编译的库:`linux-x86_64=gcc@16.1.0,llvm@22.1.8`,每个所指的系统一个词 | 每种 C++ 标准库的最低版本;C 的库只用第一个 |
+| `made_with` | 制作库所用的工具链,用于模块只能由较新者编译的库:`linux-x86_64=gcc@16.1.0,llvm@20.1.7`,每个所指的系统一个词 | 每种 C++ 标准库的最低版本;C 的库只用第一个 |
 | `toolchains` | 使用方的工具链,写法相同 | 每种 C++ 标准库中,某条腿允许的最旧者与最新者 |
 | `xim_ref` | 本次运行读取的 `openxlings/xim-pkgindex` 分支,用于依赖的条目尚在 PR 中的情形 | 主分支 |
 | `revision` | 某版本已发布过、要重做时的序号 `N` | 无 |
@@ -69,6 +69,32 @@ gh workflow run prebuilt.yml -R mcpplibs/mcpp-index -f package=compat.zlib@1.4
 有依赖的包按依赖图的次序在依赖之后制作(`grpc.grpc`:先 abseil、c-ares、re2、openssl 与带 `upb` 的 protobuf):所用分支中
 它们的行已就位,条目合并之前以 `xim_ref` 指明其所在分支,因此两个索引各用一个 PR 即可容纳整张图。条目的 `deps` 列出
 版本条目指明了预构建包的依赖;其余依赖由运行逐一写出,不用 mcpp 的构建需自行提供它们。
+
+## 各系统以什么工具链制作
+
+一条腿供制作它的版本及以后的版本使用,不供更早的版本使用(每种范围及其由来见 mcpp 的
+[第 12 章](https://github.com/mcpp-community/mcpp/blob/main/docs/zh/12-binary-distribution.md))。因此本索引的包以可用的最低
+版本制作:
+
+| 系统 | 制作所用 | 能够取用的构建 |
+|---|---|---|
+| Linux x86_64 | GCC 15.1.0;LLVM 20.1.7 | libstdc++ 15 或 libc++ 20,及以后 |
+| Linux aarch64 | LLVM 23.1.3 | libc++ 23 及以后 |
+| macOS arm64 | LLVM 20.1.7 | libc++ 20 及以后,macOS 14.0 及以后 |
+| Windows x86_64 | 基于 Visual Studio 2022 的 Clang 23.1.3 | MSVC 工具集 14.44 及以后,`/MD` |
+| Windows arm64 | Visual Studio 2026,`cl.exe` 19.52 | `cl.exe` 19.52 及以后,`/MD` |
+
+这些版本写在 `tools/ci/try_prebuilt.py` 的 `MADE_WITH`,`made_with` 为单个包另行指定。C 的库不要求 C++ 标准库,一份即可供
+各种标准库使用。
+
+- **模块只能由较新编译器编译的库**写明该编译器。`grpc.grpc` 与 `opencv.opencv` 的接口暴露所包装头文件中内部链接的名称,
+  GCC 15 拒绝;它们的 libstdc++ 腿以 GCC 16.1.0 制作,要求 libstdc++ 16。
+- **glibc** 由库决定:多数为 2.38,sqlite3 与 SQLiteCpp 为 2.34,zlib 不高于 2.17。2.38 来自索引的工具链编译时所用 glibc 的
+  头文件;这些工具链的 libstdc++ 自身也要求 2.38,libc++ 要求 2.34。
+- **Linux aarch64** 没有 GCC 腿:mcpp 在该系统上的 GCC 是 musl 的。**Windows arm64** 以 `cl.exe` 制作,因为 Clang 23.1.3
+  不能为该系统预编译其标准库的 `std` 模块。
+
+本索引以外的包采用相同的版本,工程便能以一套工具链取用两者。采用其他版本不被拒绝:包陈述自己由什么制作,mcpp 据此判断。
 
 ## 接口需要另行说明的内容
 

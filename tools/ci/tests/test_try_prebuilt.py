@@ -102,7 +102,7 @@ class Toolchains(unittest.TestCase):
         def chosen(system, *legs):
             return t.toolchains_for(system, legs)
         self.assertEqual(chosen("linux-x86_64", ["glibc >=2.14"]),
-                         ["gcc@15.1.0", "gcc@16.1.0", "llvm@22.1.8", "llvm@23.1.3"])
+                         ["gcc@15.1.0", "gcc@16.1.0", "llvm@20.1.7", "llvm@23.1.3"])
         self.assertEqual(chosen("linux-x86_64", ["libstdc++ >=16", "c++ >=23"]), ["gcc@16.1.0"])
         self.assertEqual(chosen("linux-x86_64", ["libstdc++ >=15"], ["libc++ >=23"]),
                          ["gcc@15.1.0", "gcc@16.1.0", "llvm@23.1.3"])
