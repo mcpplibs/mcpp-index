@@ -160,6 +160,16 @@ class Serve(Fixture):
             seen = c.tomllib.loads((self.root / "seen.toml").read_text(encoding="utf-8"))
             self.assertEqual(seen["index"]["repos"], {"mcpplibs": {"url": self.root.as_posix()}})
 
+    def test_a_version_whose_sources_are_refused_here_is_not_asked_of_the_line(self):
+        refused = c.json.dumps(envelope(None, "refused"))
+        served = c.json.dumps(envelope(None))
+        for otherwise, count in ((refused, 0), (served, 1)):
+            fake = self.write("fake-mcpp", "#!/bin/sh\nif grep -q try-prebuilt mcpp.toml 2>/dev/null; then cat <<'EOF'\n"
+                              + refused + "\nEOF\nelse cat <<'EOF'\n" + otherwise + "\nEOF\nfi\n")
+            fake.chmod(0o755)
+            if sys.platform != "win32":
+                self.assertEqual(len(c.serve(self.lines(), fake, system="linux", root=self.root)), count)
+
     def test_a_refusal_of_mcpp_fails_the_line(self):
         fake = self.write("fake-mcpp", "#!/bin/sh\ncat <<'EOF'\n"
                           + c.json.dumps(envelope({"form": "source", "reason": "it needs a newer mcpp"}))

@@ -161,10 +161,10 @@ def make_home(home, index, xim=None):
         encoding="utf-8")
 
 
-def consumer(directory, line, features):
-    """A project whose one dependency is the package, asked prebuilt."""
+def consumer(directory, line, features, prebuilt=True):
+    """A project whose one dependency is the package, asked prebuilt or from source."""
     table = f"dependencies.{line.namespace}" if line.namespace else "dependencies"
-    spec = f'version = {toml_string(line.version)}, try-prebuilt = true'
+    spec = f"version = {toml_string(line.version)}" + (", try-prebuilt = true" if prebuilt else "")
     if features:
         spec += f", features = [{', '.join(toml_string(f) for f in sorted(features))}]"
     (directory / "src").mkdir(parents=True, exist_ok=True)
@@ -174,12 +174,15 @@ def consumer(directory, line, features):
     (directory / "src" / "main.cpp").write_text("int main() {}\n", encoding="utf-8")
 
 
+REFUSED = "mcpp refused the project: "
+
+
 def answer(envelope, line):
     """None when the build takes the package; else why it does not."""
     data = envelope.get("data", {})
     if data.get("status") != "ok":
         messages = [d.get("message", "") for d in envelope.get("diagnostics", [])]
-        return "mcpp refused the project: " + "; ".join(messages)
+        return REFUSED + "; ".join(messages)
     for package in data.get("packages", []):
         described = package.get("package", {})
         if package.get("root") or described.get("name") not in (line.name, identity(line)):
@@ -193,11 +196,11 @@ def answer(envelope, line):
     return "the package is not in the graph of this system"
 
 
-def ask(line, mcpp, arguments, features, env):
+def ask(line, mcpp, arguments, features, env, prebuilt=True):
     """Why mcpp does not give a project the package; None where it does."""
     with tempfile.TemporaryDirectory(prefix="prebuilt-", ignore_cleanup_errors=True) as directory:
         project = Path(directory)
-        consumer(project, line, features)
+        consumer(project, line, features, prebuilt)
         run = subprocess.run([str(mcpp), "why", "features", "--format", "json", *arguments], cwd=project, env=env,
                              capture_output=True, text=True)
     try:
@@ -227,9 +230,15 @@ def serve(lines, mcpp, toolchain=None, target=None, system=None, root=ROOT):
             for features in sorted(asked.get(identity(line)) or [set()], key=len):
                 said = f" with {', '.join(sorted(features))}" if features else ""
                 why = ask(line, mcpp, arguments, features, env)
+                # Refused without the line as well: the version is not for this machine, by its own sources, and the
+                # line has no build to serve.
+                if (why or "").startswith(REFUSED) and \
+                        (ask(line, mcpp, arguments, features, env, prebuilt=False) or "").startswith(REFUSED):
+                    print(f"not for this machine: {where}{said}: {why}", flush=True)
+                    continue
                 print(f"built from source: {where}{said}: {why}" if why else f"served: {where}{said}", flush=True)
                 reasons.append(why)
-            if all(reasons):
+            if reasons and all(reasons):
                 problems.append(f"{line.path.name}: {where}: {reasons[0]}")
     print(f"asked mcpp about {len(lines)} line(s) on {system}")
     return problems
