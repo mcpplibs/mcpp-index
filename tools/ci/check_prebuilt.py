@@ -123,21 +123,25 @@ def check_xim(lines, xim):
 # ---------------------------------------------------------------------------- mcpp is asked
 
 def member_features(root=ROOT):
-    """{identity: features} that the index's own test members ask of each package."""
+    """{identity: [features, ...]}: each set of features that a test member of the index asks of each package."""
     asked = {}
+
+    def ask(name, features):
+        sets = asked.setdefault(name, [])
+        if features not in sets:
+            sets.append(features)
 
     def walk(table, prefix):
         for key, value in table.items():
             name = f"{prefix}{key}"
             if isinstance(value, dict) and not ({"version", "path", "git", "features"} & value.keys()):
                 walk(value, name + ".")
-            elif isinstance(value, dict):
-                asked.setdefault(name, set()).update(value.get("features", []))
+            else:
+                ask(name, set(value.get("features", [])) if isinstance(value, dict) else set())
 
     for manifest in sorted(root.glob("tests/members/**/mcpp.toml")):
         data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-        tables = [data] + list(data.get("target", {}).values())
-        for table in tables:
+        for table in [data] + list(data.get("target", {}).values()):
             for key in ("dependencies", "dev-dependencies"):
                 walk(table.get(key, {}), "")
     return asked
@@ -205,7 +209,7 @@ def ask(line, mcpp, arguments, features, env):
 def serve(lines, mcpp, toolchain=None, target=None, system=None, root=ROOT):
     system = system or SYSTEM[platform.system()]
     lines = [line for line in lines if line.system == system]
-    features = member_features(root)
+    asked = member_features(root)
     arguments = [*(["--toolchain", toolchain] if toolchain else []), *(["--target", target] if target else [])]
     problems = []
     # A package is taken with those it needs, whose lines are in this index as well: the home's index is this checkout,
@@ -216,12 +220,17 @@ def serve(lines, mcpp, toolchain=None, target=None, system=None, root=ROOT):
         if lines:
             subprocess.run([str(mcpp), "index", "update"], cwd=directory, env=env, stdout=subprocess.DEVNULL, check=True)
         for line in lines:
-            why = ask(line, mcpp, arguments, features.get(identity(line), set()), env)
             where = f"{identity(line)} {line.version} <- {line.reference}" + (f" for {target}" if target else "")
-            if why:
-                problems.append(f"{line.path.name}: {where}: {why}")
-            else:
-                print(f"served: {where}", flush=True)
+            # A feature the package was not made with, or one it was made with that changes how it is built, has the
+            # project build from source. One of the sets of features the members ask is served; the others are told.
+            reasons = []
+            for features in sorted(asked.get(identity(line)) or [set()], key=len):
+                said = f" with {', '.join(sorted(features))}" if features else ""
+                why = ask(line, mcpp, arguments, features, env)
+                print(f"built from source: {where}{said}: {why}" if why else f"served: {where}{said}", flush=True)
+                reasons.append(why)
+            if all(reasons):
+                problems.append(f"{line.path.name}: {where}: {reasons[0]}")
     print(f"asked mcpp about {len(lines)} line(s) on {system}")
     return problems
 

@@ -127,16 +127,29 @@ class Serve(Fixture):
         self.assertIn("does not match what was packaged", c.answer(envelope(None, "refused"), line))
 
     def test_the_project_asks_try_prebuilt_with_the_features_the_members_ask(self):
-        self.write("tests/members/zlib/mcpp.toml",
-                   '[package]\nname = "z"\n[dependencies.compat]\nzlib = { version = "1.4", features = ["gz"] }\n')
-        features = c.member_features(self.root)
-        self.assertEqual(features["compat.zlib"], {"gz"})
+        self.write("tests/members/zlib/mcpp.toml", '[package]\nname = "z"\n[dependencies.compat]\nzlib = "1.4"\n')
+        self.write("tests/members/zlib-gz/mcpp.toml",
+                   '[package]\nname = "zg"\n[dependencies.compat]\nzlib = { version = "1.4", features = ["gz"] }\n')
+        self.assertEqual(c.member_features(self.root)["compat.zlib"], [set(), {"gz"}])
         project = self.root / "consumer"
-        c.consumer(project, self.lines()[0], features["compat.zlib"])
+        c.consumer(project, self.lines()[0], {"gz"})
         manifest = c.tomllib.loads((project / "mcpp.toml").read_text(encoding="utf-8"))
         self.assertEqual(manifest["dependencies"]["compat"]["zlib"],
                          {"version": "1.4", "try-prebuilt": True, "features": ["gz"]})
         self.assertNotIn("indices", manifest)
+
+    def test_a_line_serves_one_of_the_sets_of_features_its_members_ask(self):
+        for name, features in (("zlib", ""), ("zlib-gz", ', features = ["gz"]')):
+            self.write(f"tests/members/{name}/mcpp.toml",
+                       f'[package]\nname = "m"\n[dependencies.compat]\nzlib = {{ version = "1.4"{features} }}\n')
+        fake = self.write("fake-mcpp", "#!/bin/sh\n[ \"$1\" = index ] && exit 0\nif grep -q '\"gz\"' mcpp.toml; then cat <<'EOF'\n"
+                          + c.json.dumps(envelope({"form": "source", "reason": "the prebuilt has no feature 'gz'"}))
+                          + "\nEOF\nelse cat <<'EOF'\n" + c.json.dumps(envelope({"form": "native"})) + "\nEOF\nfi\n")
+        fake.chmod(0o755)
+        if sys.platform != "win32":
+            self.assertEqual(c.serve(self.lines(), fake, system="linux", root=self.root), [])
+            (self.root / "tests/members/zlib/mcpp.toml").unlink()
+            self.assertIn("has no feature 'gz'", c.serve(self.lines(), fake, system="linux", root=self.root)[0])
 
     def test_mcpp_reads_this_checkout_as_the_index_of_its_home(self):
         fake = self.write("fake-mcpp", '#!/bin/sh\n[ "$1" = index ] && { cp "$MCPP_HOME/config.toml" "' + str(self.root) + '/seen.toml"; exit 0; }\n'
