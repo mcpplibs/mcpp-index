@@ -7856,6 +7856,7 @@ static const FFOutputFormat * const muxer_list[] = {
                     "*/libswscale/aarch64/{rgb2rgb,swscale,swscale_unscaled}.c",
                 },
             },
+            ['cfg(compiler = "msvc")'] = { cflags = { "/experimental:c11atomics" } },
         },
         linux = {
             cflags = {
@@ -8764,19 +8765,21 @@ static const URLProtocol * const url_protocols[] = {
                 "-D_CRT_NONSTDC_NO_WARNINGS",
                 "-D_WIN32_WINNT=0x0600",
             },
-            ldflags = {
-                "-lbcrypt",
-                "-lws2_32",
-                "-lsecur32",
-                "-luser32",
-                "-lole32",
-                "-loleaut32",
-                "-ladvapi32",
-                "-lshell32",
-                "-lgdi32",
-                "-lstrmiids",
-                "-luuid",
-                "-lshlwapi",
+            runtime = {
+                libraries = {
+                    "bcrypt",
+                    "ws2_32",
+                    "secur32",
+                    "user32",
+                    "ole32",
+                    "oleaut32",
+                    "advapi32",
+                    "shell32",
+                    "gdi32",
+                    "strmiids",
+                    "uuid",
+                    "shlwapi",
+                },
             },
             include_dirs_after = {
                 "*",
