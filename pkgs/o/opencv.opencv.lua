@@ -19,6 +19,7 @@ package = {
     xpm = {
         linux = {
             ["5.0.0"] = {
+                mcpp_prebuilt = "xim:opencv@5.0.0",
                 url = {
                     GLOBAL = "https://github.com/Sunrisepeak/opencv-m/archive/refs/tags/v5.0.0.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/opencv/releases/download/5.0.0/opencv-m-5.0.0.tar.gz",

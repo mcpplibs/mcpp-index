@@ -111,6 +111,12 @@ def evaluated_versions(text: str) -> dict[tuple[str, str], str] | None:
     return out
 
 
+# `mcpp_prebuilt = "xim:<name>@<version>"` in a version's table: where prebuilt libraries of that version are
+# (docs/prebuilt.md). It names no part of the version's own archive, so it is stated, changed and taken away
+# without a `revision`, which would have every user fetch the same sources again.
+PREBUILT = re.compile(r"""\s*\bmcpp_prebuilt\s*=\s*(?:"[^"\n]*"|'[^'\n]*')\s*,?""")
+
+
 def audit(base: str, output: Path):
     records = []
     manual = []
@@ -130,14 +136,15 @@ def audit(base: str, output: Path):
     for info in infos:
         origin = moved.get(info["path"], info["path"])
         if origin in previous:
-            before = subprocess.check_output(["git", "show", f"{base}:{origin}"], cwd=ROOT).decode()
+            before = PREBUILT.sub("", subprocess.check_output(["git", "show", f"{base}:{origin}"], cwd=ROOT).decode())
+            after = PREBUILT.sub("", info["text"])
             # `revision` exists to replace a payload under an unchanged
             # version, so it must be allowed to change that version block.
             # Applying the updater's byte-for-byte append-only guard here would
             # reject every packaging fix; audit the invariants this workflow
             # owns instead.
             old = version_blocks(before)
-            new = version_blocks(info["text"])
+            new = version_blocks(after)
             # Text compared first; where it differs, the values Lua evaluates
             # decide, so a version rewritten in place that names the same table
             # is not a change (mcpp reads `revision' only from a table written
@@ -157,7 +164,7 @@ def audit(base: str, output: Path):
                         continue
                     if evaluated_old is None:
                         evaluated_old = evaluated_versions(before) or {}
-                        evaluated_new = evaluated_versions(info["text"]) or {}
+                        evaluated_new = evaluated_versions(after) or {}
                     if (plat, version) in evaluated_old and \
                             evaluated_old.get((plat, version)) == evaluated_new.get((plat, version)):
                         continue
