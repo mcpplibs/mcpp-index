@@ -147,18 +147,25 @@ def toml_string(text):
     return json.dumps(text)
 
 
-def consumer(directory, line, features, root=ROOT):
+def make_home(home, index, xim=None):
+    """An mcpp home whose index is the checkout `index` (of this repository), and whose xim index is the checkout `xim`
+    where one is given; only a registry of mcpp's own takes another xim index (docs/25 of mcpp)."""
+    home.mkdir(parents=True, exist_ok=True)
+    repos = {"mcpplibs": index, **({"xim": xim} if xim else {})}
+    (home / "config.toml").write_text('[xlings]\nprovider = "builtin"\n' + "".join(
+        f"\n[index.repos.{name}]\nurl = {json.dumps(path.as_posix(), ensure_ascii=False)}\n" for name, path in repos.items()),
+        encoding="utf-8")
+
+
+def consumer(directory, line, features):
     """A project whose one dependency is the package, asked prebuilt."""
-    index = toml_string(root.as_posix())
-    namespaces = ["compat"] if line.namespace in ("", "compat") else ["compat", line.namespace]
-    indices = "".join(f"{ns} = {{ path = {index} }}\n" for ns in namespaces)
     table = f"dependencies.{line.namespace}" if line.namespace else "dependencies"
     spec = f'version = {toml_string(line.version)}, try-prebuilt = true'
     if features:
         spec += f", features = [{', '.join(toml_string(f) for f in sorted(features))}]"
     (directory / "src").mkdir(parents=True, exist_ok=True)
     (directory / "mcpp.toml").write_text(
-        f'[package]\nname = "prebuilt-check"\nversion = "0.1.0"\n\n[indices]\n{indices}\n'
+        f'[package]\nname = "prebuilt-check"\nversion = "0.1.0"\n\n'
         f'[{table}]\n{line.name} = {{ {spec} }}\n', encoding="utf-8")
     (directory / "src" / "main.cpp").write_text("int main() {}\n", encoding="utf-8")
 
@@ -182,33 +189,40 @@ def answer(envelope, line):
     return "the package is not in the graph of this system"
 
 
+def ask(line, mcpp, arguments, features, env):
+    """Why mcpp does not give a project the package; None where it does."""
+    with tempfile.TemporaryDirectory(prefix="prebuilt-", ignore_cleanup_errors=True) as directory:
+        project = Path(directory)
+        consumer(project, line, features)
+        run = subprocess.run([str(mcpp), "why", "features", "--format", "json", *arguments], cwd=project, env=env,
+                             capture_output=True, text=True)
+    try:
+        return answer(json.loads(run.stdout), line)
+    except json.JSONDecodeError:
+        return f"mcpp answered no JSON (status {run.returncode}): {run.stderr.strip()[-2000:]}"
+
+
 def serve(lines, mcpp, toolchain=None, target=None, system=None, root=ROOT):
     system = system or SYSTEM[platform.system()]
+    lines = [line for line in lines if line.system == system]
     features = member_features(root)
-    problems, asked = [], 0
-    for line in lines:
-        if line.system != system:
-            continue
-        asked += 1
-        with tempfile.TemporaryDirectory(prefix="prebuilt-") as directory:
-            project = Path(directory)
-            consumer(project, line, features.get(identity(line), set()), root)
-            command = [str(mcpp), "why", "features", "--format", "json"]
-            if toolchain:
-                command += ["--toolchain", toolchain]
-            if target:
-                command += ["--target", target]
-            run = subprocess.run(command, cwd=project, capture_output=True, text=True)
-            try:
-                why = answer(json.loads(run.stdout), line)
-            except json.JSONDecodeError:
-                why = f"mcpp answered no JSON (status {run.returncode}): {run.stderr.strip()[-2000:]}"
-        where = f"{identity(line)} {line.version} <- {line.reference}" + (f" for {target}" if target else "")
-        if why:
-            problems.append(f"{line.path.name}: {where}: {why}")
-        else:
-            print(f"served: {where}")
-    print(f"asked mcpp about {asked} line(s) on {system}")
+    arguments = [*(["--toolchain", toolchain] if toolchain else []), *(["--target", target] if target else [])]
+    problems = []
+    # A package is taken with those it needs, whose lines are in this index as well: the home's index is this checkout,
+    # as every home's is once the change is merged.
+    with tempfile.TemporaryDirectory(prefix="prebuilt-home-", ignore_cleanup_errors=True) as directory:
+        make_home(Path(directory), root)
+        env = {**os.environ, "MCPP_HOME": directory}
+        if lines:
+            subprocess.run([str(mcpp), "index", "update"], cwd=directory, env=env, stdout=subprocess.DEVNULL, check=True)
+        for line in lines:
+            why = ask(line, mcpp, arguments, features.get(identity(line), set()), env)
+            where = f"{identity(line)} {line.version} <- {line.reference}" + (f" for {target}" if target else "")
+            if why:
+                problems.append(f"{line.path.name}: {where}: {why}")
+            else:
+                print(f"served: {where}", flush=True)
+    print(f"asked mcpp about {len(lines)} line(s) on {system}")
     return problems
 
 

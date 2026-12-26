@@ -385,27 +385,11 @@ def run(command, **more):
     return said
 
 
-def make_home(home, xim, index):
-    """An mcpp home whose indices are the checkouts `xim` (of xim-pkgindex) and `index` (of this repository); only a
-    registry of mcpp's own takes another xim index (docs/25 of mcpp)."""
-    home.mkdir(parents=True, exist_ok=True)
-    (home / "config.toml").write_text(f"""\
-[xlings]
-provider = "builtin"
-
-[index.repos.xim]
-url = {json.dumps(xim.as_posix(), ensure_ascii=False)}
-
-[index.repos.mcpplibs]
-url = {json.dumps(index.as_posix(), ensure_ascii=False)}
-""", encoding="utf-8")
-
-
 def home_of(args, scratch, root=ROOT):
     """The environment of an mcpp in the home of this run: `--home`, else one under `scratch`. A home that was there
     holds the data of the indices it read before."""
     home = (args.home or Path(scratch) / "home").resolve()
-    make_home(home, args.xim.resolve(), root)
+    check_prebuilt.make_home(home, root, args.xim.resolve())
     env = {**os.environ, "MCPP_HOME": str(home)}
     run([args.mcpp, "index", "update"], env=env)
     return env

@@ -132,11 +132,20 @@ class Serve(Fixture):
         features = c.member_features(self.root)
         self.assertEqual(features["compat.zlib"], {"gz"})
         project = self.root / "consumer"
-        c.consumer(project, self.lines()[0], features["compat.zlib"], self.root)
+        c.consumer(project, self.lines()[0], features["compat.zlib"])
         manifest = c.tomllib.loads((project / "mcpp.toml").read_text(encoding="utf-8"))
         self.assertEqual(manifest["dependencies"]["compat"]["zlib"],
                          {"version": "1.4", "try-prebuilt": True, "features": ["gz"]})
-        self.assertEqual(manifest["indices"]["compat"]["path"], self.root.as_posix())
+        self.assertNotIn("indices", manifest)
+
+    def test_mcpp_reads_this_checkout_as_the_index_of_its_home(self):
+        fake = self.write("fake-mcpp", '#!/bin/sh\n[ "$1" = index ] && { cp "$MCPP_HOME/config.toml" "' + str(self.root) + '/seen.toml"; exit 0; }\n'
+                          + "cat <<'EOF'\n" + c.json.dumps(envelope({"form": "native"})) + "\nEOF\n")
+        fake.chmod(0o755)
+        if sys.platform != "win32":
+            self.assertEqual(c.serve(self.lines(), fake, system="linux", root=self.root), [])
+            seen = c.tomllib.loads((self.root / "seen.toml").read_text(encoding="utf-8"))
+            self.assertEqual(seen["index"]["repos"], {"mcpplibs": {"url": self.root.as_posix()}})
 
     def test_a_refusal_of_mcpp_fails_the_line(self):
         fake = self.write("fake-mcpp", "#!/bin/sh\ncat <<'EOF'\n"

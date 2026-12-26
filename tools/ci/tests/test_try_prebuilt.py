@@ -137,7 +137,7 @@ class Home(unittest.TestCase):
     def test_the_home_of_the_run_reads_the_two_checkouts(self):
         with tempfile.TemporaryDirectory() as d:
             home = Path(d) / "home"
-            t.make_home(home, Path("/some where/\"xim\" été"), Path("/index"))
+            t.check_prebuilt.make_home(home, Path("/index"), Path("/some where/\"xim\" été"))
             stated = tomllib.loads((home / "config.toml").read_text(encoding="utf-8"))
             self.assertEqual(stated, {"xlings": {"provider": "builtin"},
                                       "index": {"repos": {"xim": {"url": "/some where/\"xim\" été"},
