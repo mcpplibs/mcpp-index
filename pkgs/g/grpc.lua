@@ -58,6 +58,7 @@ package = {
     xpm = {
         linux = {
             ["1.83.0"] = {
+                mcpp_prebuilt = "xim:grpc@1.83.0",
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/grpc-m/archive/refs/tags/v1.83.0-4.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/grpc/releases/download/1.83.0/grpc-m-1.83.0-4.tar.gz",

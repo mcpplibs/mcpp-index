@@ -69,6 +69,7 @@ package = {
                 revision = 2,
             },
             ["3.5.1"] = {
+                mcpp_prebuilt = "xim:openssl-dev@3.5.1",
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openssl/releases/download/v3.5.1-mcpp1/openssl-3.5.1-mcpp1.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/openssl/releases/download/3.5.1/openssl-3.5.1-mcpp1.tar.gz",

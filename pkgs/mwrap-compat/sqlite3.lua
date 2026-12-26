@@ -31,6 +31,7 @@ package = {
     xpm = {
         linux = {
             ["3.45.3"] = {
+                mcpp_prebuilt = "xim:sqlite-dev@3.45.3",
                 url    = {
                     GLOBAL = "https://sqlite.org/2024/sqlite-amalgamation-3450300.zip",
                     CN = "https://gitcode.com/mcpp-res/sqlite3/releases/download/3.45.3/sqlite3-3.45.3.zip",

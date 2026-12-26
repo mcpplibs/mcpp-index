@@ -49,6 +49,7 @@ package = {
     xpm = {
         linux = {
             ["35.1"] = {
+                mcpp_prebuilt = "xim:protobuf@35.1",
                 url = {
                     GLOBAL = "https://github.com/protocolbuffers/protobuf/releases/download/v35.1/protobuf-35.1.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/protobuf/releases/download/35.1/protobuf-35.1.tar.gz",
