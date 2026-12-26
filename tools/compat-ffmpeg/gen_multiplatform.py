@@ -121,13 +121,13 @@ PER_OS_CFLAGS = {
 PER_OS_LDFLAGS = {
     "linux":   ["-lpthread", "-lm"],
     "macosx":  ["-lm"],
-    "windows": ["-lbcrypt", "-lws2_32", "-lsecur32", "-luser32", "-lole32", "-loleaut32",
-                "-ladvapi32", "-lshell32", "-lgdi32",
-                # libavdevice dshow capture backend: strmiids (DirectShow
-                # CLSID_/IID_/MEDIATYPE_ GUIDs) + uuid; + shlwapi
-                # (SHCreateStreamOnFileA). vfwcap dropped (avicap32.lib absent).
-                "-lstrmiids", "-luuid", "-lshlwapi"],
 }
+# By name: each linker has a spelling of its own for them.
+WINDOWS_LIBRARIES = ["bcrypt", "ws2_32", "secur32", "user32", "ole32", "oleaut32", "advapi32", "shell32", "gdi32",
+    # libavdevice dshow capture backend: strmiids (DirectShow
+    # CLSID_/IID_/MEDIATYPE_ GUIDs) + uuid; + shlwapi
+    # (SHCreateStreamOnFileA). vfwcap dropped (avicap32.lib absent).
+    "strmiids", "uuid", "shlwapi"]
 BUILDING = ["avutil", "avcodec", "avformat", "avfilter", "avdevice", "swscale", "swresample"]
 PAD = " " * 12
 
@@ -306,7 +306,11 @@ counts = {SNAPSHOTS[v]: len(sources[v]) for v in SNAPSHOTS}
 
 
 def per_os_block(s):
-    parts = [f'{PAD}cflags = {L(PER_OS_CFLAGS[s], 12)},', f'{PAD}ldflags = {L(PER_OS_LDFLAGS[s], 12)},']
+    parts = [f'{PAD}cflags = {L(PER_OS_CFLAGS[s], 12)},']
+    if s == "windows":
+        parts.append(f'{PAD}runtime = {{\n{PAD}    libraries = {L(WINDOWS_LIBRARIES, 16)},\n{PAD}}},')
+    else:
+        parts.append(f'{PAD}ldflags = {L(PER_OS_LDFLAGS[s], 12)},')
     root = "include_dirs" if s in ROOT_ON_PLAIN_I else "include_dirs_after"
     parts.append(f'{PAD}{root} = {L(ROOT_INCLUDE_AFTER, 12)},')
     parts.append(f'{PAD}sources = {L(compress_sources(common[s]), 12)},')
@@ -328,7 +332,9 @@ def arch_block(variant):
 
 
 blocks = [per_os_block(s) for s in SYSTEMS]
-arch_blocks = [arch_block(v) for v in CFG]
+# FFmpeg's own configure compiles with C11 atomics where cl.exe has them.
+arch_blocks = [arch_block(v) for v in CFG] + [
+    f"""{PAD}['cfg(compiler = "msvc")'] = {{ cflags = {{ "/experimental:c11atomics" }} }},"""]
 bflags = [f'            {{ glob = "*/lib{lib}/**", defines = {{ "BUILDING_{lib}" }} }},' for lib in BUILDING]
 url_g = f"https://ffmpeg.org/releases/ffmpeg-{VER}.tar.gz"
 url_cn = f"https://gitcode.com/mcpp-res/ffmpeg/releases/download/{VER}/ffmpeg-{VER}.tar.gz"
