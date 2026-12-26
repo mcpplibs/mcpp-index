@@ -230,8 +230,11 @@ jobs:
               --system "$SYSTEM" --triple "$TRIPLE" --toolchains "$TOOLCHAINS" --mcpp "$MCPP" "$@"
           }
           use
-          # A package with both forms is also used where its images are what a build takes.
-          if [ -n "$TRIPLE" ] && [ "$IMAGES" = true ]; then use --target "$ARCH-openkal"; fi
+          # A package with both forms is also used where its images are what a build takes. Not on Windows on ARM64:
+          # mcpp builds the platform's tools there with cl.exe, which does not compile them (mcpp#1152).
+          if [ -n "$TRIPLE" ] && [ "$IMAGES" = true ] && [ "$SYSTEM" != windows-aarch64 ]; then
+            use --target "$ARCH-openkal"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: archive-${{ matrix.system }}
