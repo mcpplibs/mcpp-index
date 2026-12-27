@@ -3,7 +3,6 @@
 // replacement operator surface: Size comparison via != crosses the module
 // boundary — the v0.0.1 regression scenario), PNG+JPEG codec roundtrips,
 // videoio registry.
-#if defined(__linux__) || defined(__APPLE__) || defined(_WIN32)
 import std;
 import opencv.cv;
 
@@ -28,6 +27,3 @@ int main() {
     std::println("OpenCV {} module package ok", cv::getVersionString());
     return 0;
 }
-#else
-int main() { return 0; }
-#endif

@@ -20,6 +20,7 @@ package = {
                 sha256 = "b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1",
             },
             ["1.4"] = {
+                mcpp_prebuilt = "xim:zlib-dev@1.4",
                 url    = {
                     GLOBAL = "https://github.com/madler/zlib/archive/refs/tags/v1.4.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/zlib/releases/download/1.4/zlib-1.4.tar.gz",
