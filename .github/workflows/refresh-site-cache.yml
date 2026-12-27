@@ -24,7 +24,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write            # to start `validate` on the pull request's branch
 
 jobs:
   refresh:
@@ -45,8 +44,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: xpkgindex generate . --output /tmp/site --refresh
 
-      # `main` takes changes through pull requests only. One opened with the workflow's token starts no
-      # `pull_request` run, so `validate` is dispatched on its branch to answer the required check.
+      # `main` takes changes through pull requests only. The runs of one opened with the workflow's token wait
+      # for a maintainer's approval, so its description says so.
       - name: Open a pull request if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,5 +63,4 @@ jobs:
           git commit -m "chore(site): refresh upstream cache ($REASON)"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "chore(site): refresh upstream cache" \
-            --body "Run ${{ github.run_id }} of refresh-site-cache. \`validate\` is dispatched on this branch."
-          gh workflow run validate.yml --ref "$branch"
+            --body "Run ${{ github.run_id }} of refresh-site-cache. Its checks wait for a maintainer: press **Approve workflows to run** to get \`required\`."
