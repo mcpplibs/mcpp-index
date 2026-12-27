@@ -54,10 +54,6 @@ package = {
     },
 
     xpm = {
-        -- CN mirror not published yet (no mcpp-res write access here);
-        -- plain-string url keeps lint green and lets CN users fall back to
-        -- upstream, per docs/cn-mirror.md. Flip to { GLOBAL, CN } once a
-        -- gitcode release exists — sha256 stays the same.
         linux = {
             ["12.0.1"] = {
                 url    = {
@@ -78,7 +74,10 @@ package = {
                 revision = 1,
             },
             ["13.0.0"] = {
-                url    = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v13.0.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/machinezone/IXWebSocket/archive/refs/tags/v13.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/websocket/releases/download/13.0.0/websocket-13.0.0.tar.gz",
+                },
                 sha256 = "39620f5b7f85f806e8189cffde9c3ffbb37f8374fccf57d3e5aaced929690ea3",
             },
         },
@@ -223,7 +222,7 @@ package = {
         -- ── Platform-specific ──────────────────────────────────────────────
         -- Upstream: Threads::Threads on UNIX, wsock32/ws2_32/shlwapi +
         -- _CRT_SECURE_NO_WARNINGS on Windows, plus crypt32 when USE_TLS
-        -- (13.0.0's loadWindowsSystemCertificates). `tls` compiles
+        -- (loadWindowsSystemCertificates). `tls` compiles
         -- IXSocketOpenSSL.cpp, which includes shlwapi's PathMatchSpecA; keep
         -- those system import libraries unconditional on Windows because mcpp's
         -- feature shape has no platform-local ldflags and they are harmless for

@@ -15,7 +15,7 @@ release with 53 merged pull requests since 12.1.0. This adds `13.0.0` to
 | Tarball | `archive/refs/tags/v13.0.0.tar.gz` |
 | sha256 (downloaded twice) | `39620f5b7f85f806e8189cffde9c3ffbb37f8374fccf57d3e5aaced929690ea3` |
 | Wrap directory | `IXWebSocket-13.0.0/` |
-| CN mirror | None yet (plain GitHub URL per CN-mirror fallback SOP) |
+| CN mirror | `mcpp-res/websocket` 13.0.0, byte-identical with the GitHub archive |
 | License | `BSD-3-Clause` (LICENSE.txt; descriptor previously said `MIT` and is corrected here) |
 
 ## What changed in the descriptor
@@ -41,9 +41,9 @@ release with 53 merged pull requests since 12.1.0. This adds `13.0.0` to
 
 ## Consumer changes
 
-- `tests/examples/websocket/mcpp.toml`: `13.0.0` (base, zero features).
-- `tests/examples/websocket-features/mcpp.toml`: `13.0.0` with `server`, `zlib`.
-- `tests/examples/websocket-tls/mcpp.toml`: `13.0.0` with `tls`, `server` on
+- `tests/members/websocket/mcpp.toml`: `13.0.0` (base, zero features).
+- `tests/members/websocket-features/mcpp.toml`: `13.0.0` with `server`, `zlib`.
+- `tests/members/websocket-tls/mcpp.toml`: `13.0.0` with `tls`, `server` on
   linux/macos/windows.
 
 ## Verification (mcpp 2026.12.13.2, isolated `MCPP_HOME`, `MCPP_INDEX_MIRROR=GLOBAL`)
@@ -66,3 +66,5 @@ release with 53 merged pull requests since 12.1.0. This adds `13.0.0` to
   and no `IXSocketOpenSSL.o`; the `tls` build contains `IXSocketOpenSSL.o`.
 - Platform coverage: Linux (gcc 16.2.0) verified locally; macOS and Windows
   are covered by this PR's workspace jobs.
+
+12.x stays built: `tests/standalone/versions/compat.websocket` builds and runs every listed version.
