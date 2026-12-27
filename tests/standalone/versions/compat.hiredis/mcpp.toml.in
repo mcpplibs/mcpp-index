@@ -1,0 +1,16 @@
+# One consumer of compat.hiredis, written out per version by the package-versions
+# job of validate.yml (and by hand: replace @VERSION@ and @INDEX@). The versions
+# come from the descriptor (tools/ci/version_matrix.py).
+#
+# The redis-plus-plus members pin one hiredis version. The descriptor's one `mcpp`
+# block forwards its public headers into the archive's wrapper directory, which is
+# named after the version, so each listed version has to be built on its own.
+[package]
+name    = "version-consumer"
+version = "0.1.0"
+
+[dependencies.compat]
+hiredis = "@VERSION@"
+
+[indices]
+compat = { path = "@INDEX@" }

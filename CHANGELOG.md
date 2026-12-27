@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **`compat.hiredis` 1.2.0 与 1.5.0 可以编译。** 公开头文件（`mcpp_generated/public`）写死了 1.5.1 归档的目录名，而所有版本共用一个 `mcpp` 段，使用 1.2.0（`compat.redis-plus-plus` 依赖的版本）或 1.5.0 的工程以 `hiredis-1.5.1/hiredis.h: No such file or directory` 失败。现在头文件按解开的版本转发；三个版本的 `revision` 升为 2，归档不变。新增 `tests/standalone/versions/compat.hiredis`，逐版本构建并运行。
 - **mcpplibs.os 0.4.25：含有无目标链接的目录可以复制。** `fs::copy_tree` 询问链接指向什么，以便在 Windows 上建立正确种类的链接，并把“没有目标”当作复制失败：目录复制到该链接为止，调用返回 `io`。现在链接原样建立。工具链含有这种链接，例如 `musl-gcc` 与 `libglvnd` 的装入器路径。CN 是 mcpp-res/os 的 0.4.25，与 GitHub 的归档逐字节相同（sha256 9305325c…，已读回）。mcpplibs/os#48。
 - **openkal-platform 0.34.1：映像如何结束，初始化函数得到什么，以及没有控制台的启动者。** 平台取 libokrt 1.0.1、openkal-musl 0.32.1 与 openkal-windows 0.24.11：有线程存活的映像在 okrun 0.10 之前的运行器下能够结束；由快照启动的映像按程序的方式结束，尚未开始的线程不再失去它的栈；初始化函数得到自己这次启动的回答；没有控制台的程序所启动的程序仍有输出。需要 mcpp 2026.12.26.1。
 - **openkal-windows 0.24.11：由没有控制台的程序启动的程序仍有启动者的流。** 自 0.24.7 起，服务、桌面程序或 wine 下的程序启动另一个程序且未写明流时，其输出丢失。
