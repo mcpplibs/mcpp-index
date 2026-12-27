@@ -43,3 +43,24 @@
 - 潜在风险及注意事项：
   - 仍未在 Linux aarch64/NPU 板上实际运行；CI 的 aarch64 路径不执行。
   - 首次校验时发现 `fs` 不是兼容层全局变量，需 `import("xim.libxpkg.fs")`（已修复）。
+
+## 2026-12-27 20:25
+
+- 修改目的：按用户提供的 `/home/tz/下载/rknnrt`（RKNN runtime 2.5.0）将 `compat.rknn` 从 2.3.2 升级到 2.5.0，并更新运行时仓库。
+- 涉及文件 / 资源：
+  - GitHub 仓库 `tz12323/rknpu2`：更新 `include/{rknn_api.h,rknn_custom_op.h,rknn_matmul_api.h}`、`Linux/aarch64/{librknnrt.so,librknnmrt.so}`、`LICENSE`（上游 v2.5.0）；提交 `9db9227b4b15865afa0090dd26f7dcd9bdd38bb1`，标签 `v2.5.0`；`include/Float16.h` 保持为 v2.5.0 examples 中同字节文件。
+  - `pkgs/compat/rknn.lua`、`tests/members/rknn/mcpp.toml`、`tests/members/rknn/tests/rknn_test.cpp`、`.agents/docs/2026-12-27-add-compat-rknn-plan.md`、`CHANGELOG.md`、`AI_CHANGELOG.md`。
+- 具体修改内容：
+  - 核对 `/home/tz/下载/rknnrt` 的 3 个头文件与 aarch64 库与上游 `rknn-toolkit2 v2.5.0` 的 `rknpu2/runtime/Linux/librknn_api/` 逐字节一致；`librknnrt.so` 版本串 `2.5.0 (74ea630ce8@2026-09-30T09:41:17)`。
+  - 推送运行时仓库 2.5.0 更新（新提交 + 新标签 v2.5.0，保留旧 v2.3.2 标签）；提交归档 sha256 两次下载一致：`7d9a250abca4368ebf3f87c7d797ac087c3592caa5da5d87b9e77d1ecbd17bb0`。
+  - `compat.rknn` 版本键、描述、锚点断言、测试成员版本改为 2.5.0；xpm url 指向新提交归档；`install()` 额外为 `librknnmrt.so` 设置 `DT_RPATH=$ORIGIN`（未打包 armhf/armhf-uclibc 库）。
+  - 设计说明与 CHANGELOG 同步更新到 2.5.0（许可改为上游 v2.5.0 RKNN SDK License，头文件为普通版权声明）。
+- 修改原因：用户已下载 RKNNRT 2.5.0 要求据此更新。
+- 编译及测试结果：
+  - `mcpp 2026.12.27.1 xpkg parse pkgs/compat/rknn.lua` -> `parse OK`（versions: linux 2.5.0）；全部 lint 通过；固定版本 updater `ci.py audit --base main` 通过（`compat:rknn` 归为不可变提交快照）。
+  - 临时项目 `mcpp fetch` 下载 `compat.rknn@2.5.0`（2.4 MB）并执行 `install()` 成功：`rknn/{LICENSE,include,Linux/aarch64}`，`librknnrt.so` 与 `librknnmrt.so` 的 `DT_RPATH` 均为 `$ORIGIN`。
+  - `bash tools/ci/run_members.sh rknn`（x86_64 门控空 `main`）-> `test result ok. 1 passed; 0 failed`。
+  - `aarch64-linux-gnu-g++` 交叉编译并链接 `rknn_test.cpp`（使用 2.5.0 头文件/库）成功（未运行）。
+- 潜在风险及注意事项：
+  - 仍未在 Linux aarch64 / Rockchip NPU 板卡上实际运行。
+  - 上游 v2.5.0 LICENSE 为完整 RKNN SDK License，再分发条款需维护者确认。

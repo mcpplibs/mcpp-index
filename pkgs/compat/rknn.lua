@@ -1,19 +1,19 @@
--- Rockchip RKNN runtime 2.3.2 (Linux aarch64).
+-- Rockchip RKNN runtime 2.5.0 (Linux aarch64).
 --
 -- The upstream repository airockchip/rknn-toolkit2 publishes no standalone
--- runtime release: at tag v2.3.2 its working tree is ~2 GB (examples, Python
--- packages, documents) while the C runtime is four headers and one 7.7 MB
--- shared library. The files packaged here are byte-identical to
--- rknpu2/runtime/Linux/librknn_api/{include,aarch64/librknnrt.so} at that tag
--- (plus Float16.h from rknpu2/examples/3rdparty/fp16) and are served from a
--- runtime-only public repository, tz12323/rknpu2 (tag v2.3.2, commit
--- 4bf13255ebb2db4d0342f07a53f383ae506622ac), together with the upstream
--- LICENSE. librknnrt.so reports "2.3.2 (429f97ae6b@2025-04-09)".
+-- runtime release: at tag v2.5.0 its working tree is ~2.2 GB (examples, Python
+-- packages, documents) while the C runtime is three headers and the shared
+-- libraries. The files packaged here are byte-identical to
+-- rknpu2/runtime/Linux/librknn_api/{include,aarch64/{librknnrt,librknnmrt}.so}
+-- at that tag (plus the unchanged Float16.h from rknpu2/examples/3rdparty/fp16)
+-- and are served from a runtime-only public repository, tz12323/rknpu2 (tag
+-- v2.5.0, commit 9db9227b4b15865afa0090dd26f7dcd9bdd38bb1), together with the
+-- upstream LICENSE. librknnrt.so reports "2.5.0 (74ea630ce8@2026-09-30T09:41:17)".
 --
--- Licensing: the upstream repository's LICENSE at v2.3.2 is Rockchip's
--- Copyright Statement (not an SPDX licence), and the packaged headers carry
--- Rockchip's older proprietary notice; the descriptor states
--- LicenseRef-Rockchip-RKNN-License and deploys LICENSE with the package.
+-- Licensing: the upstream repository's LICENSE at v2.5.0 is the RKNN SDK
+-- License (not an SPDX licence); the packaged headers carry Rockchip's normal
+-- copyright notice. The descriptor states LicenseRef-Rockchip-RKNN-License and
+-- deploys LICENSE with the package.
 --
 -- Platform: Linux aarch64 only. xpm has one entry per system, so the anchor
 -- translation unit rejects every other architecture and libc.
@@ -21,7 +21,7 @@ package = {
     spec        = "1",
     namespace   = "compat",
     name        = "rknn",
-    description = "Rockchip RKNN runtime 2.3.2 C API SDK (Linux aarch64)",
+    description = "Rockchip RKNN runtime 2.5.0 C API SDK (Linux aarch64)",
     licenses    = { "LicenseRef-Rockchip-RKNN-License" },
     repo        = "https://github.com/tz12323/rknpu2",
     type        = "package",
@@ -32,14 +32,14 @@ package = {
             -- install() links libstdc++/libgcc_s and the glibc compatibility
             -- stubs beside librknnrt.so and sets its RPATH to $ORIGIN.
             deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3", "xim:patchelf@0.19.3" },
-            ["2.3.2"] = {
+            ["2.5.0"] = {
                 -- Plain url: no gitcode mcpp-res mirror yet. A full commit
                 -- archive URL: the bytes are immutable and the updater audit
                 -- accepts it as a manual snapshot (the runtime-only mirror
                 -- repository's tags are published by hand, and no autoupdate
                 -- is declared). Downloaded twice with the same sha256.
-                url = "https://github.com/tz12323/rknpu2/archive/4bf13255ebb2db4d0342f07a53f383ae506622ac.tar.gz",
-                sha256 = "c7af64af8d2894528d9564194ee0f78bb5843a15e0a9e57d148ee9e78534a02d",
+                url = "https://github.com/tz12323/rknpu2/archive/9db9227b4b15865afa0090dd26f7dcd9bdd38bb1.tar.gz",
+                sha256 = "7d9a250abca4368ebf3f87c7d797ac087c3592caa5da5d87b9e77d1ecbd17bb0",
             },
         },
     },
@@ -55,7 +55,7 @@ package = {
 #include <rknn_custom_op.h>
 #include <rknn_matmul_api.h>
 static_assert(RKNN_QUERY_SDK_VERSION == 5,
-              "RKNN API headers must match runtime 2.3.2");
+              "RKNN API headers must match runtime 2.5.0");
 #if !defined(__linux__) || !defined(__aarch64__)
 #error "compat.rknn supplies the Linux aarch64 RKNN runtime only"
 #endif
@@ -155,6 +155,10 @@ function install()
             return false
         end
         os.exec(quote(patchelf) .. " --force-rpath --set-rpath '$ORIGIN' " .. quote(library))
+        local mrt = path.join(directory, "librknnmrt.so")
+        if os.isfile(mrt) then
+            os.exec(quote(patchelf) .. " --force-rpath --set-rpath '$ORIGIN' " .. quote(mrt))
+        end
     end
     return true
 end

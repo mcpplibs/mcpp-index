@@ -6,7 +6,7 @@
 #include <cstdio>
 
 int main() {
-    static_assert(RKNN_QUERY_SDK_VERSION == 5, "RKNN API 2.3.2 query enum");
+    static_assert(RKNN_QUERY_SDK_VERSION == 5, "RKNN API 2.5.0 query enum");
     static_assert(sizeof(rknpu2::float16) == 2, "Float16.h half type size");
 
     // No model is supplied: rknn_init must reject the call with an error code
