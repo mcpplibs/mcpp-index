@@ -39,3 +39,6 @@ The full steps are in [`.agents/skills/pr-workflow`](.agents/skills/pr-workflow/
 | `binaries` | no binary in a download unless it is listed in [`tools/ci/binary-exceptions.txt`](tools/ci/binary-exceptions.txt) |
 | `workspace`, … | the members the change reaches build and pass on Linux, macOS and Windows |
 | comment | one comment, updated in place: the binary check, the reason for a hook, the fork's run |
+
+What CI and bots write (job output, comments, the bodies of the pull requests they open) is in English.
+CI 和机器人写出的内容(任务日志、评论、它们所开 PR 的说明)一律用英文。
