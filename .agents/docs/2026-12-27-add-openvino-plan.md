@@ -108,6 +108,11 @@ outputs `2.5, 4.5`.
   CI must cover it. The Windows header patch's pattern was reproduced against the same C++23 lambda shape with
   clang++ 23 and g++ 16 on Linux (the unpatched line fails, the patched line compiles and returns an lvalue).
   The OpenVINO headers were also syntax-checked with clang++ 23 on Linux.
+- PR #1212 CI after the fix (run 52097455169, commit `ee24448`): `lint`, `every-listed-version`,
+  `mirror-cn-reachable`, `workspace (linux default 0/1)`, `workspace (linux llvm 0/1)` and
+  `workspace (windows default 0/1)` all pass. The macOS job was cancelled after 15 minutes with no runner
+  assigned (`runner_name` empty, no steps), an infrastructure cancellation before any project step ran; the
+  macOS member is now the no-op `main` so it has no package download.
 - macOS is withheld for now (see above); its archive was hash- and layout-verified only.
 
 ## Cautions
