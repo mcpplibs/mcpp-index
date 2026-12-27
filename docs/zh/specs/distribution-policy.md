@@ -43,7 +43,8 @@
 **只有二进制**(厂商 SDK、带 C API 的 Rust 库、导入库)。包绑定 xim 载荷
 ([包形态](../package-types.md#j-绑定-xim-的二进制compatpdfium--compatslint)):
 
-- 每个版本的平台声明 `deps = { "xim:<名>@<版本>" }`;
+- 每个版本条目声明自己的 `deps = { "xim:<名>@<版本>" }`,并写 `min_client = "2026.12.14.1"` 或更新
+  (能读版本条目 `deps` 的最早客户端);
 - 包自己的下载是这份构建的许可文件;
 - `install()` 把载荷的目录放进包目录(链接;Windows 上复制),名字与 `mcpp` 块里用的一致;
 - `mcpp` 块写锚点源和链接声明。
