@@ -19,11 +19,20 @@ package = {
     xpm = {
         linux = {
             ["5.0.0"] = {
+                mcpp_prebuilt = "xim:opencv@5.0.0",
                 url = {
                     GLOBAL = "https://github.com/Sunrisepeak/opencv-m/archive/refs/tags/v5.0.0.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/opencv/releases/download/5.0.0/opencv-m-5.0.0.tar.gz",
                 },
                 sha256 = "fb6880777907a86e736e0f4ea81847ad56575dbcce05dd573be808dec7aefa9b",
+            },
+            ["5.0.0.1"] = {
+                mcpp_prebuilt = "xim:opencv@5.0.0.1",
+                url = {
+                    GLOBAL = "https://github.com/Sunrisepeak/opencv-m/archive/refs/tags/v5.0.0.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/opencv/releases/download/5.0.0.1/opencv-5.0.0.1.tar.gz",
+                },
+                sha256 = "38dc2e90a790c9e25f2a381bd4549e2501d572e62d82290b7961263a3ed674e0",
             },
         },
         macosx = { ref = "linux" },

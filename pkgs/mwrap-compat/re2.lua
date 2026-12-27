@@ -32,6 +32,7 @@ package = {
     xpm = {
         linux = {
             ["2022-04-01"] = {
+                mcpp_prebuilt = "xim:re2@2022-04-01",
                 url = {
                     GLOBAL = "https://github.com/google/re2/archive/refs/tags/2022-04-01.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/re2/releases/download/2022-04-01/re2-2022-04-01.tar.gz",
