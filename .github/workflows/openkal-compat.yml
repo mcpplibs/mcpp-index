@@ -209,6 +209,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write          # to start `validate` on the pull request's branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -243,4 +244,6 @@ jobs:
             --title "openkal compatibility: the measurement of $(date +%F)" \
             --body "Measured by .github/workflows/openkal-compat.yml run ${{ github.run_id }}. See the run summary for every member and target." \
             || echo "a pull request for $branch already exists"
+          # No `pull_request` run starts for a pull request a workflow opens.
+          gh workflow run validate.yml --ref "$branch"
 
