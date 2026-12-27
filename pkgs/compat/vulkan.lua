@@ -37,18 +37,15 @@
 -- and load `vulkan-1.dll` at process start. Through 1.4.357.2 that DLL was
 -- assumed to come from the machine's GPU driver, which a driverless machine
 -- does not have (0xC0000135 before `main`, measured on `windows-2022`). From
--- 1.4.357.3 the artifact also carries the DLL, built from the same tag, and
+-- 1.4.357.3 the package also carries the DLL, built from the same tag, and
 -- `runtime.runtime_search_dirs` has mcpp place it beside every consuming executable;
--- see the windows xpm entry. The import library in that artifact — symbol
--- stubs, no code — is generated from Khronos' own `loader/vulkan-1.def`
--- (shipped in this very loader tarball) with a single reproducible command:
+-- see the windows xpm entry.
 --
---     llvm-dlltool -d vulkan-1.def -l lib/vulkan-1.lib -m i386:x86-64
---
--- Deliberately NOT an install() hook running that command at build time: the
--- hook would have to locate llvm-dlltool inside the resolved toolchain, and the
--- output is a fixed function of an upstream text file. Prebuilt Windows
--- artifacts on xlings-res are the pattern `compat.openssl` already anticipates.
+-- THE IMPORT LIBRARY AND THE DLL ARE BINARIES, so they are not this package's
+-- (docs/specs/distribution-policy.md). They are `xim:vulkan-loader`'s Windows
+-- payload, built from the same tag; install() places its `lib/` (and, from
+-- 1.4.357.3, its `bin/`) here. The download of a Windows version is the loader's
+-- license.
 --
 -- SYSCONFDIR / FALLBACK_*_DIRS are the ICD and layer manifest search paths.
 -- Upstream's CMake derives them from the install prefix; the values below are
@@ -182,6 +179,7 @@ package = {
             },
         },
         windows = {
+            deps = { "xim:vulkan-loader@1.4.357" },
             -- 1.4.357.1: the same loader source, pinned to the farm that
             -- answers for its own members (compat.vulkan-runtime 2026.09.10).
             --
@@ -232,31 +230,43 @@ package = {
             -- an application that redistributes the loader.
             ["1.4.357.3"] = {
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/vulkan-import/releases/download/1.4.357.3/vulkan-import-1.4.357.3.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.3/vulkan-import-1.4.357.3.tar.gz",
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/LICENSE.txt",
+                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.3/vulkan-loader-1.4.357.0-LICENSE.txt",
                 },
-                sha256 = "8118f1bd897e553baffabf484a14db980ce1f0a6cfdb5a6222c0a236ecdf12f5",
+                sha256 = "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece",
+                -- 1: the binaries moved to xim:vulkan-loader@1.4.357; this package binds it and downloads the
+                -- license.
+                revision = 1,
             },
             ["1.4.357.2"] = {
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/vulkan-import/releases/download/1.4.357.1/vulkan-import-1.4.357.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.1/vulkan-import-1.4.357.1.tar.gz",
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/LICENSE.txt",
+                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.3/vulkan-loader-1.4.357.0-LICENSE.txt",
                 },
-                sha256 = "37a206f866f75f54a56bdb428e4767c9926acd3f8abc8e1b9539853bb45acbf9",
+                sha256 = "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece",
+                -- 1: the binaries moved to xim:vulkan-loader@1.4.357; this package binds it and downloads the
+                -- license.
+                revision = 1,
             },
             ["1.4.357.1"] = {
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/vulkan-import/releases/download/1.4.357.1/vulkan-import-1.4.357.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.1/vulkan-import-1.4.357.1.tar.gz",
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/LICENSE.txt",
+                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.3/vulkan-loader-1.4.357.0-LICENSE.txt",
                 },
-                sha256 = "37a206f866f75f54a56bdb428e4767c9926acd3f8abc8e1b9539853bb45acbf9",
+                sha256 = "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece",
+                -- 1: the binaries moved to xim:vulkan-loader@1.4.357; this package binds it and downloads the
+                -- license.
+                revision = 1,
             },
             ["1.4.357.0"] = {
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/vulkan-import/releases/download/1.4.357.1/vulkan-import-1.4.357.1.tar.gz",
-                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.1/vulkan-import-1.4.357.1.tar.gz",
+                    GLOBAL = "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/vulkan-sdk-1.4.357.0/LICENSE.txt",
+                    CN     = "https://gitcode.com/mcpp-res/vulkan-import/releases/download/1.4.357.3/vulkan-loader-1.4.357.0-LICENSE.txt",
                 },
-                sha256 = "37a206f866f75f54a56bdb428e4767c9926acd3f8abc8e1b9539853bb45acbf9",
+                sha256 = "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece",
+                -- 1: the binaries moved to xim:vulkan-loader@1.4.357; this package binds it and downloads the
+                -- license.
+                revision = 1,
             },
         },
     },
@@ -428,15 +438,14 @@ package = {
         },
 
         windows = {
-            -- Nothing to compile: the artifact is the import library plus the
-            -- .def it came from. The anchor keeps a buildable target, the same
-            -- shape `compat.opengl` uses for a headers-only package.
+            -- Nothing to compile: install() places the loader's import library
+            -- and DLL from xim:vulkan-loader. The anchor keeps a buildable
+            -- target, the same shape `compat.opengl` uses for a headers-only
+            -- package.
             --
-            -- The artifact is packed FLAT — lib/ and bin/ at the archive root, no
-            -- wrap directory — because `-L` is not glob-expanded the way
-            -- include_dirs and sources are. With a wrap layer the relative
-            -- `-Llib` below misses and the link fails with
-            -- "LNK1181: cannot open input file 'vulkan-1.lib'".
+            -- lib/ and bin/ are at the package root, with no wrap directory,
+            -- because `-L` is not glob-expanded the way include_dirs and sources
+            -- are.
             sources = { "mcpp_generated/vulkan_import_anchor.c" },
             runtime = {
                 -- THE IMPORT LIBRARY, SPELLED FOR BOTH LINKERS. This was
@@ -452,7 +461,7 @@ package = {
                 -- executable it builds -- for transitive dependencies too -- and
                 -- `mcpp pack` always searches the executable's own directory, so
                 -- the same file reaches a packed distribution. Versions before
-                -- 1.4.357.3 have no bin/ in their artifact; mcpp skips a declared
+                -- 1.4.357.3 get no bin/ from install(); mcpp skips a declared
                 -- directory that does not exist, so for them this is inert.
                 --
                 -- The ICD is deliberately NOT supplied: on a machine with a GPU
@@ -465,3 +474,37 @@ package = {
         },
     },
 }
+
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.log")
+
+-- Linux and macOS build the loader from the source archive; this hook only keeps the archive's own layout there.
+-- On Windows it places the import library, and from 1.4.357.3 the DLL, of xim:vulkan-loader.
+function install()
+    local prefix = pkginfo.install_dir()
+    if os.host() ~= "windows" then
+        local wrap = "Vulkan-Loader-vulkan-sdk-1.4.357.0"
+        if os.isdir(wrap) then
+            os.mkdir(prefix)
+            os.mv(wrap, path.join(prefix, wrap))
+        end
+        return os.isdir(path.join(prefix, wrap))
+    end
+    local loader = pkginfo.dep_install_dir("xim:vulkan-loader", "1.4.357")
+    if not loader or not os.isfile(path.join(loader, "lib", "vulkan-1.lib")) then
+        log.error("compat.vulkan: the declared xim:vulkan-loader@1.4.357 is not installed (%s)", tostring(loader))
+        return false
+    end
+    os.mkdir(prefix)
+    local names = { "lib" }
+    -- Versions before 1.4.357.3 give a consumer the import library only, as they always have.
+    local version = pkginfo.version()
+    if version ~= "1.4.357.0" and version ~= "1.4.357.1" and version ~= "1.4.357.2" then
+        names[#names + 1] = "bin"
+    end
+    for _, name in ipairs(names) do
+        os.tryrm(path.join(prefix, name))
+        os.cp(path.join(loader, name), path.join(prefix, name))
+    end
+    return os.isfile(path.join(prefix, "lib", "vulkan-1.lib"))
+end

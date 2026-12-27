@@ -1,13 +1,9 @@
--- Official OpenVINO 2026.5.1 runtime SDK.
+-- compat.openvino — OpenVINO, Intel's inference runtime SDK, bound to the ecosystem's xim:openvino.
 --
--- OpenVINO (openvinotoolkit/openvino) is a CMake project that resolves dozens
--- of third-party dependencies through FetchContent and generates its headers
--- and export maps during configure, so it cannot be built from a source glob
--- in this index. This package wraps Intel's official prebuilt toolkit archive
--- for tag 2026.5.1 (commit ab249a03430, the commit recorded in
--- runtime/version.txt): headers plus the C/C++ runtime, the CPU plugin, the
--- frontends and the bundled oneTBB. The binaries carry Intel's OpenVINO
--- Distribution License (docs/licensing/EULA.txt); the headers are Apache-2.0.
+-- This package holds no binaries: xim:openvino is Intel's official toolkit archive for tag 2026.5.1, with the
+-- bundled oneTBB beside libopenvino on Linux and one header made to compile under C++23 on Windows. It is
+-- exposed here under the archive's own directory name. This package's download is the Apache-2.0 license of
+-- the sources; the binaries carry Intel's OpenVINO Distribution License (docs/licensing/EULA.txt).
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -23,25 +19,19 @@ package = {
     -- runs. Add macOS back with a mirror whose chain verifies on macOS.
     platform_versions_diverge = true,
 
-    -- The upstream archive filename embeds the build number and commit
-    -- (2026.5.1.23908.ab249a03430), so there is no per-version URL template
-    -- for extensions.autoupdate; a new release updates this descriptor.
+    -- The upstream archive filename embeds the build number and commit, so a new version is a new xim recipe
+    -- entry first; there is no extensions.autoupdate.
     xpm = {
         linux = {
-            deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3", "xim:patchelf@0.19.3" },
+            deps = { "xim:openvino@2026.5.1" },
             ["2026.5.1"] = {
-                -- No CN mirror yet (no gitcode mcpp-res write access):
-                -- plain upstream url per docs/cn-mirror.md.
-                url = "https://storage.openvinotoolkit.org/repositories/openvino/packages/2026.5.1/linux/openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64.tgz",
-                sha256 = "df010f3d9f592166884921520bc1474400cd921f0a267a3c9e00e4165c52b6cb",
+                url = "https://raw.githubusercontent.com/openvinotoolkit/openvino/2026.5.1/LICENSE",
+                sha256 = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+                -- 1: the binaries moved to xim:openvino@2026.5.1; this package binds it and downloads the license.
+                revision = 1,
             },
         },
-        windows = {
-            ["2026.5.1"] = {
-                url = "https://storage.openvinotoolkit.org/repositories/openvino/packages/2026.5.1/windows/openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64.zip",
-                sha256 = "4a54ac06632cf29b26a9803c287e3a390975c1e6475a3eac94d5ab4e5f3bb6c7",
-            },
-        },
+        windows = { ref = "linux" },
     },
 
     mcpp = {
@@ -76,9 +66,9 @@ static_assert(OPENVINO_VERSION_MAJOR == 2026 && OPENVINO_VERSION_MINOR == 5 &&
         -- gcc/libstdc++, and the C++ API passes std:: types across the
         -- boundary, so a libc++ consumer cannot link it (same as
         -- compat.paddle-inference). The test member pins gcc on Linux.
-        -- Linux block: see the linux runtime notes below; install() puts the
+        -- Linux block: see the linux runtime notes below; xim:openvino puts the
         -- bundled oneTBB libraries beside libopenvino.so and gives every
-        -- shared library an $ORIGIN RUNPATH, so one directory resolves the
+        -- shared library an $ORIGIN search path, so one directory resolves the
         -- whole closure.
         linux = {
             requires = { "mcpp:c++-abi=libstdc++" },
@@ -128,90 +118,40 @@ static_assert(OPENVINO_VERSION_MAJOR == 2026 && OPENVINO_VERSION_MINOR == 5 &&
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
-import("xim.libxpkg.elfpatch")
 
 local function quote(value)
-    return "'" .. value:gsub("'", "'\\''") .. "'"
+    return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+-- One entry of the payload under this package's directory: a link, and a copy on Windows, where a link needs a
+-- privilege that is not granted by default.
+local function place(from, to)
+    if not os.isdir(from) and not os.isfile(from) then
+        log.error("%s: the payload has no %s", pkginfo.name(), from)
+        return false
+    end
+    os.tryrm(to)
+    if os.host() == "windows" then
+        os.cp(from, to)
+    else
+        os.exec("ln -sfn " .. quote(from) .. " " .. quote(to))
+    end
+    return true
 end
 
 function install()
-    local platform = os.host()
-    local wrap = platform == "linux" and "openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64"
-        or "openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64"
+    local sdk = pkginfo.dep_install_dir("xim:openvino", "2026.5.1")
+    if not sdk or not os.isfile(path.join(sdk, "runtime", "include", "openvino", "openvino.hpp")) then
+        log.error("compat.openvino: the declared xim:openvino@2026.5.1 is not installed (%s)", tostring(sdk))
+        return false
+    end
+    local system = os.host() == "windows" and "windows" or "ubuntu22"
     local prefix = pkginfo.install_dir()
     os.mkdir(prefix)
-    os.mv(wrap, path.join(prefix, wrap))
-
-    if platform == "windows" then
-        -- C++23 P2266 (simpler implicit move) turns `return arg;` in a
-        -- lambda whose return type is `decltype(arg)&` into an xvalue when
-        -- `arg` is deduced as a forwarding reference to a prvalue; Clang
-        -- then refuses to bind the non-const lvalue reference (the
-        -- OPENVINO_THROW("...", x, const_char_ptr) overloads). The branch is
-        -- only compiled when std::filesystem::path::string_type is wstring,
-        -- i.e. on Windows. Spell the lvalue cast explicitly.
-        local header = path.join(prefix, wrap, "runtime", "include", "openvino", "core", "except.hpp")
-        if not os.isfile(header) then
-            log.error("compat.openvino: expected header %s is missing", header)
-            return false
-        end
-        local content = io.readfile(header)
-        local old = "                return arg;\n"
-        local new = "                return static_cast<decltype(arg)&>(arg);\n"
-        if not content then
-            log.error("compat.openvino: cannot read %s", header)
-            return false
-        end
-        if content:find(old, 1, true) then
-            local replaced, count = content:gsub(old, new, 1)
-            if count ~= 1 then
-                log.error("compat.openvino: expected one return arg; occurrence in %s, found %d", header, count)
-                return false
-            end
-            io.writefile(header, replaced)
-        elseif not content:find(new, 1, true) then
-            log.error("compat.openvino: %s does not have the expected return arg; line", header)
-            return false
-        end
-    end
-
-    if platform == "linux" then
-        -- The host's automatic ELF pass stamps every library's DT_RUNPATH with
-        -- the glibc ABI directory; a library carrying DT_RUNPATH does not
-        -- consult the executable's path, so libopenvino.so.2651 could not find
-        -- libtbb.so.12 in its sibling directory. libsystemd uses the same
-        -- escape hatch and writes its own search path.
-        if type(elfpatch.skip) == "function" then elfpatch.skip() end
-        -- libopenvino.so.2651 NEEDs libtbb.so.12, which upstream ships in a
-        -- separate directory (runtime/3rdparty/tbb/lib). Put the bundled
-        -- oneTBB libraries beside libopenvino.so and give the directory's ELF
-        -- libraries RPATH=$ORIGIN, the single-directory farm
-        -- compat.paddle-inference uses, so the CPU plugin and the frontends
-        -- load from one directory.
-        local directory = path.join(prefix, wrap, "runtime", "lib", "intel64")
-        local tbb = path.join(prefix, wrap, "runtime", "3rdparty", "tbb", "lib")
-        if os.isdir(tbb) then
-            os.exec("cp -a " .. quote(tbb) .. "/lib*.so* " .. quote(directory) .. "/")
-        end
-        -- The one frontend upstream ships without a name to link against.
-        os.exec("ln -sfn libopenvino_ir_frontend.so.2651 "
-            .. quote(path.join(directory, "libopenvino_ir_frontend.so")))
-        local patchelf_dir = pkginfo.dep_install_dir("xim:patchelf", "0.19.3")
-        if not patchelf_dir then
-            log.error("compat.openvino: declared patchelf@0.19.3 is unavailable")
-            return false
-        end
-        local patchelf = path.join(patchelf_dir, "bin", "patchelf")
-        if not os.isfile(patchelf) then
-            log.error("compat.openvino: missing declared patchelf binary %s", patchelf)
-            return false
-        end
-        -- DT_RPATH (--force-rpath), not DT_RUNPATH: DT_RUNPATH is not
-        -- inherited and suppresses the executable's search path, so the
-        -- libraries would not see the toolchain's libstdc++/libgcc_s. mcpp's
-        -- own executables use DT_RPATH for the same reason.
-        os.exec("for f in " .. quote(directory) .. "/*.so*; do [ -f \"$f\" ] && [ ! -L \"$f\" ] && "
-            .. quote(patchelf) .. " --force-rpath --set-rpath '$ORIGIN' \"$f\"; done")
+    local root = path.join(prefix, "openvino_toolkit_" .. system .. "_2026.5.1.23908.ab249a03430_x86_64")
+    os.mkdir(root)
+    for _, name in ipairs({ "runtime", "docs" }) do
+        if not place(path.join(sdk, name), path.join(root, name)) then return false end
     end
     return true
 end

@@ -306,6 +306,54 @@ protobuf 最经典的坑——在这里**语法上无法表达**。`mcpp build -
 
 ---
 
+## J. 绑定 xim 的二进制(`compat.pdfium` / `compat.slint`)
+
+只有二进制的库(厂商 SDK、带 C API 的 Rust 库、Windows 导入库)由 xim 发布,本索引的包绑定它
+([分发规范](specs/distribution-policy.md) G1、M2)。
+
+```lua
+package = {
+    spec = "1", namespace = "compat", name = "pdfium", ...,
+    -- 下载的是这份构建的许可文件;库本身是声明的载荷。
+    xpm = {
+        linux = {
+            deps = { "xim:pdfium@8165" },
+            ["8165"] = {
+                url    = { GLOBAL = "https://raw.githubusercontent.com/.../LICENSE",
+                           CN     = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-8165-LICENSE" },
+                sha256 = "...",
+            },
+        },
+    },
+    mcpp = {
+        include_dirs  = { "include", "include/cpp" },
+        generated_files = { ["mcpp_generated/pdfium_anchor.c"] = "int mcpp_compat_pdfium_anchor(void) { return 0; }\n" },
+        sources = { "mcpp_generated/pdfium_anchor.c" },
+        linux = { runtime = {
+            libraries = { "pdfium" }, link_library_dirs = { "lib" }, runtime_search_dirs = { "lib" },
+        } },
+    },
+}
+
+import("xim.libxpkg.pkginfo")
+
+function install()
+    local sdk = pkginfo.dep_install_dir("xim:pdfium", "8165")
+    -- 把 sdk/include、sdk/lib、sdk/LICENSE 链接进 pkginfo.install_dir();Windows 上复制
+end
+```
+
+- `mcpp` 块写的是包内路径,所以 `install()` 按这些名字放置载荷。块里写着上游归档的包装目录时
+  (`onnxruntime-linux-x64-1.25.1/lib`、`*/include`),建一个同名的真实目录,把载荷的条目放进去。
+- Windows 上用复制:符号链接需要 Windows 默认不给的权限。
+- 库的运行期需要(`libstdc++`、装载搜索路径)由 xim 配方处理,绑定包只声明这一个 `xim:` 包。
+- 不写 `extensions.autoupdate`:新版本要先有 xim 配方。
+- 按 G3 起名:不要与所绑定的 xim 包同 (namespace, name)。
+
+对应成员:`tests/members/pdfium`、`tests/members/openvino`、`tests/members/paddle-inference`。
+
+---
+
 ## 最小工程(`tests/members/<short>/`)
 
 `mcpp.toml`(短式依赖与长式依赖二选一):

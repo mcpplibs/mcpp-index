@@ -28,6 +28,7 @@ GITHUB_STEP_SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 full() {
   echo "MEMBERS=__ALL__" >> "$GITHUB_ENV"
   echo "pkgs=__ALL__" >> "$GITHUB_OUTPUT"
+  echo "relevant=true" >> "$GITHUB_OUTPUT"
   echo "full run: $1"
   exit 0
 }
@@ -190,6 +191,22 @@ pkgsel=${pkgsel# }
 echo "pkgs=$pkgsel" >> "$GITHUB_OUTPUT"
 echo "changed descriptors: ${pkgsel:-<none>}"
 echo "version_dirs=${version_dirs# }" >> "$GITHUB_OUTPUT"
+echo "base=${base:-}" >> "$GITHUB_OUTPUT"
+# Whether a build reads anything the change touched. A pull request that touches
+# only documents and repository settings runs no build job.
+relevant=true
+if [ "$EVENT_NAME" = pull_request ]; then
+  relevant=false
+  while IFS= read -r f; do
+    case "$f" in
+      pkgs/*.lua|tests/*|tools/ci/*|README.md|README.zh-CN.md|mcpp.toml|index.toml|.github/workflows/validate.yml)
+        relevant=true ;;
+    esac
+  done <<EOF
+$changed
+EOF
+fi
+echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
 echo "template_script=$template_script" >> "$GITHUB_OUTPUT"
 
 # Carried to the run summary, not just the log. A widened reason is

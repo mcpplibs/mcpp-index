@@ -6,21 +6,21 @@
 -- assistive technology — UI Automation on Windows, NSAccessibility on macOS,
 -- AT-SPI on Linux (a screen reader, a magnifier, voice control).
 --
--- THE LIBRARY IS RUST, SO ITS RELEASE IS THE ARTIFACT. Building it here would
--- need a Rust toolchain in the recipe; upstream's release archive carries the
--- header and a static library for every platform it supports, built from the
--- tagged source by its own CI. This descriptor exposes the header and links the
--- static library of the host's platform, with the system libraries upstream's
--- own `accesskit-config.cmake` names for each.
+-- THE LIBRARY IS RUST, SO ITS RELEASE IS THE ARTIFACT, AND A BINARY IS NOT
+-- THIS PACKAGE'S TO CARRY: it binds `xim:accesskit`, upstream's release
+-- archive with the header and a static library for every platform it
+-- supports. This package's download is the license. It exposes the header and
+-- links the static library of the host's platform, with the system libraries
+-- upstream's own `accesskit-config.cmake` names for each.
 --
 -- WHAT IS NOT COVERED: upstream ships no Linux arm64 build, and this version
 -- links macOS arm64 and Windows x86_64 (the x86_64 Mac and arm64 Windows
 -- libraries are in the archive too, but the index states one library path per
 -- platform). A consumer that wants AccessKit there gates its use by platform.
 --
--- One archive for all three platforms (about 64 MB): the paths below reach into
--- its `accesskit-c-0.23.1/` wrap layer; mcpp rewrites a relative `-L` to the
--- package's own directory.
+-- install() places the payload's `include/` and `lib/` under
+-- `accesskit-c-0.23.1/`, the archive's own wrap layer; mcpp rewrites a
+-- relative `-L` to the package's own directory.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -30,19 +30,21 @@ package = {
     repo        = "https://github.com/AccessKit/accesskit-c",
     type        = "package",
 
-    -- A new release is a new pin of mwrap; the library paths
-    -- below name the archive's versioned wrap layer, so its candidate build
-    -- says when they need the new version too.
+    -- A new release is a new pin of mwrap, and a new xim:accesskit entry first;
+    -- the library paths below name the archive's versioned wrap layer, so its
+    -- candidate build says when they need the new version too.
     xpm = {
         linux = {
+            deps = { "xim:accesskit@0.23.1" },
             ["0.23.1"] = {
                 url    = {
-                    GLOBAL = "https://github.com/AccessKit/accesskit-c/releases/download/0.23.1/accesskit-c-0.23.1.zip",
-                    CN = "https://gitcode.com/mcpp-res/accesskit/releases/download/0.23.1/accesskit-0.23.1.zip",
+                    GLOBAL = "https://raw.githubusercontent.com/AccessKit/accesskit-c/0.23.1/LICENSE-MIT",
+                    CN = "https://gitcode.com/mcpp-res/accesskit/releases/download/0.23.1/accesskit-0.23.1-LICENSE-MIT",
                 },
-                sha256 = "35b7ca8a6f1e038b5da35e1e9e5a0adaed9bfcf21e1496d29598fbbadcc7043f",
+                sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: the binaries moved to xim:accesskit@0.23.1; this package binds it and downloads the license.
+                revision = 2,
             },
             ["latest"] = { ref = "0.23.1" },
         },
@@ -77,3 +79,32 @@ package = {
         },
     },
 }
+
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.log")
+
+local function quote(value)
+    return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+function install()
+    local sdk = pkginfo.dep_install_dir("xim:accesskit", "0.23.1")
+    if not sdk or not os.isfile(path.join(sdk, "include", "accesskit.h")) then
+        log.error("compat.accesskit: the declared xim:accesskit@0.23.1 is not installed (%s)", tostring(sdk))
+        return false
+    end
+    local prefix = pkginfo.install_dir()
+    os.mkdir(prefix)
+    local root = path.join(prefix, "accesskit-c-0.23.1")
+    os.mkdir(root)
+    for _, name in ipairs({ "include", "lib" }) do
+        local from, to = path.join(sdk, name), path.join(root, name)
+        os.tryrm(to)
+        if os.host() == "windows" then
+            os.cp(from, to)            -- a symlink needs a privilege Windows does not grant by default
+        else
+            os.exec("ln -sfn " .. quote(from) .. " " .. quote(to))
+        end
+    end
+    return true
+end

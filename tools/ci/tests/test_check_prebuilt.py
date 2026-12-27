@@ -102,9 +102,17 @@ class Xim(Fixture):
 
     def test_a_package_the_index_has_not_and_a_reference_of_another_form_are_refused(self):
         self.write("pkgs/c/compat.zlib.lua", DESCRIPTOR.replace("xim:zlib-dev@1.4", "xim:absent@1.4"))
-        self.assertIn("no package `absent`", c.check_xim(self.lines(), self.root / "xim")[0])
+        self.assertIn("no package `xim:absent`", c.check_xim(self.lines(), self.root / "xim")[0])
         self.write("pkgs/c/compat.zlib.lua", DESCRIPTOR.replace("xim:zlib-dev@1.4", "zlib-dev@1.4"))
-        self.assertIn("is not `xim:<package>@<version>`", c.check_xim(self.lines(), self.root / "xim")[0])
+        self.assertIn("is not `<namespace>:<package>@<version>`", c.check_xim(self.lines(), self.root / "xim")[0])
+
+    def test_a_package_with_a_namespace_is_named_with_it(self):
+        self.write("pkgs/c/compat.zlib.lua", DESCRIPTOR.replace("xim:zlib-dev@1.4", "acme:zlib-dev@1.4"))
+        self.assertIn("no package `acme:zlib-dev`", c.check_xim(self.lines(), self.root / "xim")[0])
+        self.write("xim/pkgs/z/zlib-dev.lua", XIM.replace('name = "zlib-dev",', 'namespace = "acme", name = "zlib-dev",'))
+        self.assertEqual(c.check_xim(self.lines(), self.root / "xim"), [])
+        self.write("pkgs/c/compat.zlib.lua", DESCRIPTOR)
+        self.assertIn("no package `xim:zlib-dev`", c.check_xim(self.lines(), self.root / "xim")[0])
 
 
 def envelope(prebuilt, status="ok"):
