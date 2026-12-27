@@ -17,7 +17,8 @@ import urllib.request
 
 MARKER = "<!-- mcpp-index:pr-comment -->"
 DESCRIPTOR = re.compile(r"^pkgs/[^/]+/[^/]+\.lua$")
-HOOK_SECTION = "## hook 理由"
+# The second heading is that of a description written with the template before it was in English.
+HOOK_SECTIONS = ("## Hook reason", "## hook 理由")
 
 
 def github(method, path, body=None, raw=False):
@@ -92,50 +93,52 @@ def binary_line(api, repo, run_id):
     jobs = pages(api, f"/repos/{repo}/actions/runs/{run_id}/jobs", "jobs")
     job = next((job for job in jobs if job["name"] == "binaries"), None)
     if job is None or job["conclusion"] == "skipped":
-        return "➖ 二进制检查:这次改动没有要检查的描述符。"
+        return "➖ Binary check: this change has no descriptor to check."
     if job["conclusion"] == "success":
-        return f"✅ 二进制检查通过([详情]({job['html_url']}))。"
-    return (f"❌ 二进制检查未通过([详情]({job['html_url']}))。包要链接、部署或运行的二进制由 xim 发布,这里绑定它"
-            "(分发规范 M2、M3);任何构建都不读取的二进制登记到 `tools/ci/binary-exceptions.txt` 并写明原因。")
+        return f"✅ Binary check passed ([details]({job['html_url']}))."
+    return (f"❌ Binary check failed ([details]({job['html_url']})). A binary that a package links, deploys or runs "
+            "is published by xim and bound here (distribution policy M2, M3); a binary no build reads is listed in "
+            "`tools/ci/binary-exceptions.txt` with the reason.")
 
 
 def hook_line(hooks, body):
     if not hooks:
-        return "➖ hook:没有新增或改动 `install()`。"
+        return "➖ Hook: no `install()` is added or changed."
     names = ", ".join(f"`{path.replace('`', '')}`" for path in hooks[:20])
     if len(hooks) > 20:
-        names += f" 等 {len(hooks)} 个"
-    if section_is_filled(body, HOOK_SECTION):
-        return f"✅ hook:{names} 新增或改动了 `install()`,简介里写了理由,由评审判断。"
-    return f"❌ hook:{names} 新增或改动了 `install()`,请在简介的「hook 理由」一节写明原因(分发规范 M4)。"
+        names += f" and others ({len(hooks)} in all)"
+    if any(section_is_filled(body, heading) for heading in HOOK_SECTIONS):
+        return f"✅ Hook: `install()` is added or changed in {names}; the description gives the reason, for review."
+    return (f"❌ Hook: `install()` is added or changed in {names}; give the reason under \"Hook reason\" in the "
+            "description (distribution policy M4).")
 
 
 def fork_line(api, repo, pull):
     head = pull["head"]
     head_repo = (head.get("repo") or {}).get("full_name")
     if head_repo == repo:
-        return "➖ Fork CI:分支在本仓库,不需要。"
+        return "➖ Fork CI: not needed for a branch of this repository."
     if pull["user"]["type"] == "Bot":
-        return "➖ Fork CI:机器人 PR,不需要。"
+        return "➖ Fork CI: not needed for a bot's pull request."
     if not head_repo:
-        return "❓ Fork CI:fork 已删除,读不到运行情况。"
+        return "❓ Fork CI: the fork was deleted, so its runs cannot be read."
     try:
         runs = pages(api, f"/repos/{head_repo}/commits/{head['sha']}/check-runs?check_name=required", "check_runs")
         query = urllib.parse.urlencode({"state": "all", "head": head["label"], "base": "ci-base"})
         forks = api("GET", f"/repos/{head_repo}/pulls?{query}") or []
     except urllib.error.HTTPError as error:
-        return f"❓ Fork CI:读不到 fork 的运行情况(HTTP {error.code})。"
-    link = f"[fork PR]({forks[0]['html_url']})" if forks else "没有找到对 `ci-base` 的 fork PR"
+        return f"❓ Fork CI: the fork's runs cannot be read (HTTP {error.code})."
+    link = f"[fork PR]({forks[0]['html_url']})" if forks else "no fork PR against `ci-base` found"
     sha = head["sha"][:10]
     passed = [run for run in runs if run["conclusion"] == "success"]
     if passed:
-        return f"✅ Fork CI:`{sha}` 的 `required` 在 fork 上通过([运行]({passed[0]['html_url']}),{link})。"
+        return f"✅ Fork CI: `required` passed on the fork for `{sha}` ([run]({passed[0]['html_url']}), {link})."
     if any(run["status"] != "completed" for run in runs):
-        return f"⏳ Fork CI:`{sha}` 的 `required` 在 fork 上还在运行({link})。"
+        return f"⏳ Fork CI: `required` is still running on the fork for `{sha}` ({link})."
     if runs:
-        return f"❌ Fork CI:`{sha}` 的 `required` 在 fork 上没有通过([运行]({runs[0]['html_url']}),{link})。"
-    return (f"❌ Fork CI:`{sha}` 在 fork 上没有 `required` 运行({link})。先在自己的 fork 上开 PR 跑通"
-            "(分发规范 G6,步骤见 `CONTRIBUTING.md`)。")
+        return f"❌ Fork CI: `required` did not pass on the fork for `{sha}` ([run]({runs[0]['html_url']}), {link})."
+    return (f"❌ Fork CI: no `required` run on the fork for `{sha}` ({link}). Open the pull request on your fork "
+            "first and let it pass (distribution policy G6; steps in `CONTRIBUTING.md`).")
 
 
 def compose(api, repo, run_id, pull):
@@ -144,7 +147,7 @@ def compose(api, repo, run_id, pull):
     hooks = changed_hooks(api, repo, head_repo, pull["head"]["sha"], pull["base"]["sha"], files) if head_repo else []
     return "\n".join([
         MARKER,
-        "**分发规范检查**([说明](https://github.com/%s/blob/main/docs/zh/specs/distribution-policy.md))" % repo,
+        "**Distribution policy check** ([policy](https://github.com/%s/blob/main/docs/specs/distribution-policy.md))" % repo,
         "",
         "- " + binary_line(api, repo, run_id),
         "- " + hook_line(hooks, pull.get("body")),

@@ -50,30 +50,39 @@ def api(job="success", checks=(), comments=(), head=HOOK, base=None):
 class Comment(unittest.TestCase):
     def test_a_hook_without_a_reason_and_no_run_on_the_fork(self):
         text = c.compose(api(job="failure"), REPO, "1", pull())
-        self.assertIn("❌ 二进制检查未通过", text)
-        self.assertIn(f"❌ hook:`{PATH}`", text)
-        self.assertIn("在 fork 上没有 `required` 运行", text)
+        self.assertIn("❌ Binary check failed", text)
+        self.assertIn(f"❌ Hook: `install()` is added or changed in `{PATH}`", text)
+        self.assertIn("no `required` run on the fork", text)
         self.assertNotIn(" @", text)
 
     def test_a_reason_and_a_green_fork(self):
-        body = "## hook 理由\n\n链接 xim 的载荷。\n\n## 没有验证什么\n"
+        body = "## Hook reason\n\nLinks the payload of xim.\n\n## Not verified\n"
         green = {"status": "completed", "conclusion": "success", "html_url": "R"}
         text = c.compose(api(checks=[green]), REPO, "1", pull(body=body))
-        self.assertIn("✅ 二进制检查通过", text)
-        self.assertIn("✅ hook", text)
-        self.assertIn("在 fork 上通过([运行](R),[fork PR](F))", text)
+        self.assertIn("✅ Binary check passed", text)
+        self.assertIn("✅ Hook", text)
+        self.assertIn("passed on the fork for `aaaaaaaaaa` ([run](R), [fork PR](F))", text)
 
     def test_the_template_left_empty_is_no_reason(self):
-        for body in ("## hook 理由(改了 install() 时必填)\n<!-- why -->\n\n## 来源\nx\n", "## hook 理由\nN/A\n", ""):
-            self.assertFalse(c.section_is_filled(body, c.HOOK_SECTION), body)
+        for body in ("## Hook reason\n<!-- why -->\n\n## Source\nx\n", "## Hook reason\nN/A\n", "## hook 理由\n无\n", ""):
+            for heading in c.HOOK_SECTIONS:
+                self.assertFalse(c.section_is_filled(body, heading), body)
+
+    def test_a_reason_under_the_earlier_heading_counts(self):
+        self.assertIn("✅ Hook", c.hook_line([PATH], "## hook 理由\n\nLinks the payload of xim.\n"))
+
+    def test_the_comment_is_in_english(self):
+        for job in ("success", "failure", "skipped"):
+            self.assertTrue(c.compose(api(job=job), REPO, "1", pull()).replace("✅", "").replace("❌", "")
+                            .replace("➖", "").isascii(), job)
 
     def test_an_unchanged_hook_is_not_asked_about(self):
         text = c.compose(api(base=HOOK), REPO, "1", pull())
-        self.assertIn("没有新增或改动", text)
+        self.assertIn("no `install()` is added or changed", text)
 
     def test_maintainers_branches_and_bots_need_no_fork_run(self):
-        self.assertIn("分支在本仓库", c.fork_line(api(), REPO, pull(head_repo=REPO)))
-        self.assertIn("机器人", c.fork_line(api(), REPO, pull(user="Bot")))
+        self.assertIn("a branch of this repository", c.fork_line(api(), REPO, pull(head_repo=REPO)))
+        self.assertIn("bot's pull request", c.fork_line(api(), REPO, pull(user="Bot")))
 
     def test_one_comment_is_updated(self):
         old = {"id": 5, "user": {"type": "Bot"}, "body": c.MARKER + "\nold"}
