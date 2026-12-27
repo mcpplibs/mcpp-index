@@ -12,7 +12,7 @@ name = "websocket-tests"
 version = "0.1.0"
 
 [dependencies.compat]
-websocket = "12.0.1"
+websocket = "13.0.0"
 
 # The candidate index: this checkout (compat.*), not the published one.
 [indices]

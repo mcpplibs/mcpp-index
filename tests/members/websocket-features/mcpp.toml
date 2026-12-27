@@ -14,7 +14,7 @@ name = "websocket-features-tests"
 version = "0.1.0"
 
 [dependencies.compat]
-websocket = { version = "12.0.1", features = ["server", "zlib"] }
+websocket = { version = "13.0.0", features = ["server", "zlib"] }
 
 # The candidate index: this checkout (compat.*), not the published one.
 [indices]

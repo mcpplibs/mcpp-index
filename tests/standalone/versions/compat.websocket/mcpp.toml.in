@@ -1,0 +1,13 @@
+# One consumer of compat.websocket, written out per version by the
+# package-versions job of validate.yml (and by hand: replace @VERSION@ and
+# @INDEX@). The members build the newest version; this keeps the 12.x entries
+# building with the same recipe.
+[package]
+name    = "version-consumer"
+version = "0.1.0"
+
+[dependencies.compat]
+websocket = "@VERSION@"
+
+[indices]
+compat = { path = "@INDEX@" }
