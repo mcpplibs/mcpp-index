@@ -21,15 +21,25 @@ Upstream is [openvinotoolkit/openvino](https://github.com/openvinotoolkit/openvi
 
 ## Platform artifacts and SHA-256 (identical to the upstream `.sha256` files)
 
-| Platform | Archive | SHA-256 |
-|---|---|---|
-| Linux x86_64 | `linux/openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64.tgz` | `df010f3d9f592166884921520bc1474400cd921f0a267a3c9e00e4165c52b6cb` |
-| macOS arm64 | `macos/openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64.tgz` | `086451d1944be0b6be07ea3c38569ea90cf57f8b4deaa4ac43ae3c85ca09fda3` |
-| Windows x86_64 | `windows/openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64.zip` | `4a54ac06632cf29b26a9803c287e3a390975c1e6475a3eac94d5ab4e5f3bb6c7` |
+| Platform | Archive | SHA-256 | Status |
+|---|---|---|---|
+| Linux x86_64 | `linux/openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64.tgz` | `df010f3d9f592166884921520bc1474400cd921f0a267a3c9e00e4165c52b6cb` | wired |
+| Windows x86_64 | `windows/openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64.zip` | `4a54ac06632cf29b26a9803c287e3a390975c1e6475a3eac94d5ab4e5f3bb6c7` | wired |
+| macOS arm64 | `macos/openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64.tgz` | `086451d1944be0b6be07ea3c38569ea90cf57f8b4deaa4ac43ae3c85ca09fda3` | withheld |
 
 The archive hosts publish an Ubuntu 22 aarch64 Linux build too, but the `xpm` entry states one archive per system
 and cannot name a per-architecture URL; the Linux artifact is therefore x86_64 only and the anchor TU rejects other
-architectures at compile time (also macOS non-arm64). macOS x86_64 is not published upstream for this release.
+architectures at compile time. macOS x86_64 is not published upstream for this release.
+
+**Why macOS is withheld (PR #1212 run 52096079146).**  The first CI run failed on the macOS leg before `install()`
+ran: `download failed: certificate verification failed: The certificate is not correctly signed by the trusted
+CA`. On macOS `mcpplibs.tinyhttps` reads `/etc/ssl/cert.pem`, which does not carry Sectigo Public Server
+Authentication Root R46 — the root of `storage.openvinotoolkit.org` (certificate issued 2026-11-29, chain
+`Sectigo Public Server Authentication CA OV R36` → `Sectigo Public Server Authentication Root R46`). Linux
+(`ca-certificates.crt`) and Windows (system ROOT store) both verify it. The package therefore lands with
+`platform_versions_diverge = true` for Linux x86_64 and Windows x86_64 only; macOS can be re-added unchanged once
+a CN mirror (gitcode, trusted chain) exists or the macOS trust store/loader carries the root. The test member
+depends on `compat.openvino` only for `cfg(linux)` / `cfg(windows)` and builds a no-op `main` on macOS.
 
 ## Descriptor decisions
 
@@ -51,12 +61,20 @@ architectures at compile time (also macOS non-arm64). macOS x86_64 is not publis
   official build is gcc/libstdc++) and the test member pins `gcc@16.1.0` on Linux, so the LLVM CI leg builds it
   with gcc. `deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3", "xim:patchelf@0.19.3" }` provides the declared
   runtime and the ELF editor; the anchor rejects musl.
-- **macOS runtime.** Dylibs use `@rpath/libopenvino.2651.dylib` and `@rpath/libtbb.12.dylib`; link dirs are
-  `runtime/lib/arm64/Release` and `runtime/3rdparty/tbb/lib`, with `-Wl,-rpath,@loader_path` so `mcpp pack` can
-  place the dylibs beside a relocated executable.
+- **macOS runtime (withheld, see above).** Dylibs use `@rpath/libopenvino.2651.dylib` and
+  `@rpath/libtbb.12.dylib`; link dirs were `runtime/lib/arm64/Release` and `runtime/3rdparty/tbb/lib`, with
+  `-Wl,-rpath,@loader_path` so `mcpp pack` can place the dylibs beside a relocated executable. Kept here for the
+  re-add.
 - **Windows runtime.** `openvino.lib` (Release) imports `openvino.dll` (which imports `tbb12.dll` and the MSVC
   runtime); import libs are under `runtime/lib/intel64/Release` and `runtime/3rdparty/tbb/lib`, DLLs under
   `runtime/bin/intel64/Release` and `runtime/3rdparty/tbb/bin`. The anchor rejects non-MSVC-ABI toolchains.
+  `install()` patches one header for Clang + C++23: `openvino/core/except.hpp` returns `arg` from a lambda whose
+  return type is `decltype(arg)&`; under P2266 (simpler implicit move) an rvalue-reference parameter returned as
+  an id-expression is an xvalue, which Clang rejects for the prvalue `const char*` arguments of `OPENVINO_THROW`
+  (CI Windows error: `non-const lvalue reference to type 'const char *' cannot bind to a temporary`). The branch
+  is only compiled when `std::filesystem::path::string_type` is `wstring`, i.e. on Windows. The patch changes that
+  single line to `return static_cast<decltype(arg)&>(arg);`; the Lua hook fails install if the expected line is
+  not found exactly once.
 - **Features: none.** The archive is prebuilt; optional frontends/plugins are shared objects already in the
   package (CPU executes on any x86_64/arm64 host; GPU and NPU plugins need host OpenCL / Level Zero drivers that
   the package does not and should not vendor). There is no source component to gate.
@@ -86,8 +104,11 @@ outputs `2.5, 4.5`.
   runtime-closure or `dlopen_surface` warnings.
 - Manual smoke build of the Linux x86_64 archive on the host (not a substitute for the mcpp run): compiles and
   runs the same inference, output `2.500000 4.500000`.
-- Windows and macOS were not run locally; their archives were downloaded and their layouts, hashes, install names
-  and DLL imports inspected. Native CI must cover them.
+- Windows was not run locally; its archive was downloaded and its layout, hash and DLL imports inspected. Native
+  CI must cover it. The Windows header patch's pattern was reproduced against the same C++23 lambda shape with
+  clang++ 23 and g++ 16 on Linux (the unpatched line fails, the patched line compiles and returns an lvalue).
+  The OpenVINO headers were also syntax-checked with clang++ 23 on Linux.
+- macOS is withheld for now (see above); its archive was hash- and layout-verified only.
 
 ## Cautions
 
@@ -97,5 +118,5 @@ outputs `2.5, 4.5`.
   should prefer this package's own `libopenvino_paddle_frontend`.
 - **GPU/NPU plugins**: `libopenvino_intel_gpu_plugin.so` needs `libOpenCL.so.1` and the NPU plugin needs
   `libze_loader.so.1` from host drivers/other packages; only the CPU device is verified here.
-- **Unsupported targets**: Linux aarch64 (official archive exists, not wired), Linux musl, macOS x86_64 and
-  Windows arm64 are not supplied; the anchor rejects them.
+- **Unsupported targets**: Linux aarch64 (official archive exists, not wired), Linux musl, macOS (withheld),
+  and Windows arm64 are not supplied; the anchor rejects them.

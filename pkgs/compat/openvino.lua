@@ -16,6 +16,12 @@ package = {
     licenses    = { "Apache-2.0", "LicenseRef-Intel-OpenVINO-Distribution-License" },
     repo        = "https://github.com/openvinotoolkit/openvino",
     type        = "package",
+    -- Linux x86_64 and Windows x86_64 only for this landing. The macOS arm64
+    -- archive is published upstream (sha256 086451d1…), but on macOS mcpp's
+    -- downloader trusts /etc/ssl/cert.pem, which does not carry the Sectigo
+    -- root of storage.openvinotoolkit.org, so install fails before any hook
+    -- runs. Add macOS back with a mirror whose chain verifies on macOS.
+    platform_versions_diverge = true,
 
     -- The upstream archive filename embeds the build number and commit
     -- (2026.5.1.23908.ab249a03430), so there is no per-version URL template
@@ -28,12 +34,6 @@ package = {
                 -- plain upstream url per docs/cn-mirror.md.
                 url = "https://storage.openvinotoolkit.org/repositories/openvino/packages/2026.5.1/linux/openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64.tgz",
                 sha256 = "df010f3d9f592166884921520bc1474400cd921f0a267a3c9e00e4165c52b6cb",
-            },
-        },
-        macosx = {
-            ["2026.5.1"] = {
-                url = "https://storage.openvinotoolkit.org/repositories/openvino/packages/2026.5.1/macos/openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64.tgz",
-                sha256 = "086451d1944be0b6be07ea3c38569ea90cf57f8b4deaa4ac43ae3c85ca09fda3",
             },
         },
         windows = {
@@ -61,12 +61,8 @@ package = {
 static_assert(OPENVINO_VERSION_MAJOR == 2026 && OPENVINO_VERSION_MINOR == 5 &&
               OPENVINO_VERSION_PATCH == 1,
               "OpenVINO SDK headers must match 2026.5.1");
-#if defined(__APPLE__)
-#if !defined(__aarch64__) && !defined(_M_ARM64)
-#error "This OpenVINO SDK package supplies macOS arm64 only"
-#endif
-#elif !defined(__x86_64__) && !defined(_M_X64)
-#error "This OpenVINO SDK package supplies Linux/Windows x86_64 only"
+#if !defined(__x86_64__) && !defined(_M_X64)
+#error "This OpenVINO SDK package supplies Linux and Windows x86_64 only"
 #endif
 #if defined(__linux__) && !defined(__GLIBC__)
 #error "The official OpenVINO Linux SDK requires glibc; musl needs a separate build"
@@ -93,23 +89,6 @@ static_assert(OPENVINO_VERSION_MAJOR == 2026 && OPENVINO_VERSION_MINOR == 5 &&
                 },
                 runtime_search_dirs = {
                     "openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64/runtime/lib/intel64",
-                },
-            },
-        },
-        -- The SDK dylibs use install name @rpath/libopenvino.2651.dylib and
-        -- depend on @rpath/libtbb.12.dylib; consumers also search beside
-        -- their executable so pack can relocate the dylibs.
-        macosx = {
-            ldflags = { "-Wl,-rpath,@loader_path" },
-            runtime = {
-                libraries = { "openvino", "tbb" },
-                link_library_dirs = {
-                    "openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64/runtime/lib/arm64/Release",
-                    "openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64/runtime/3rdparty/tbb/lib",
-                },
-                runtime_search_dirs = {
-                    "openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64/runtime/lib/arm64/Release",
-                    "openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64/runtime/3rdparty/tbb/lib",
                 },
             },
         },
@@ -143,11 +122,43 @@ end
 function install()
     local platform = os.host()
     local wrap = platform == "linux" and "openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64"
-        or platform == "macosx" and "openvino_toolkit_macos_12_6_2026.5.1.23908.ab249a03430_arm64"
         or "openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64"
     local prefix = pkginfo.install_dir()
     os.mkdir(prefix)
     os.mv(wrap, path.join(prefix, wrap))
+
+    if platform == "windows" then
+        -- C++23 P2266 (simpler implicit move) turns `return arg;` in a
+        -- lambda whose return type is `decltype(arg)&` into an xvalue when
+        -- `arg` is deduced as a forwarding reference to a prvalue; Clang
+        -- then refuses to bind the non-const lvalue reference (the
+        -- OPENVINO_THROW("...", x, const_char_ptr) overloads). The branch is
+        -- only compiled when std::filesystem::path::string_type is wstring,
+        -- i.e. on Windows. Spell the lvalue cast explicitly.
+        local header = path.join(prefix, wrap, "runtime", "include", "openvino", "core", "except.hpp")
+        if not os.isfile(header) then
+            log.error("compat.openvino: expected header %s is missing", header)
+            return false
+        end
+        local content = io.readfile(header)
+        local old = "                return arg;\n"
+        local new = "                return static_cast<decltype(arg)&>(arg);\n"
+        if not content then
+            log.error("compat.openvino: cannot read %s", header)
+            return false
+        end
+        if content:find(old, 1, true) then
+            local replaced, count = content:gsub(old, new, 1)
+            if count ~= 1 then
+                log.error("compat.openvino: expected one return arg; occurrence in %s, found %d", header, count)
+                return false
+            end
+            io.writefile(header, replaced)
+        elseif not content:find(new, 1, true) then
+            log.error("compat.openvino: %s does not have the expected return arg; line", header)
+            return false
+        end
+    end
 
     if platform == "linux" then
         -- The host's automatic ELF pass stamps every library's DT_RUNPATH with
