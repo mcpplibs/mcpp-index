@@ -31,8 +31,13 @@ package = {
                 revision = 1,
             },
             ["1.6.43"] = {
-                url = "https://github.com/mcpplibs/libpng-m/releases/download/mwrap-1.6.43/libpng-m-1.6.43.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/libpng-m/releases/download/mwrap-1.6.43/libpng-m-1.6.43.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-libpng/releases/download/1.6.43/mwrap-libpng-1.6.43.tar.gz",
+                },
                 sha256 = "44b62160e99e9febf908da87774447376c847f304674c4e3654c9bc2ab8aeb85",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

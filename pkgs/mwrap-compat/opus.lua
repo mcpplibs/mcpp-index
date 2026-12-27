@@ -151,8 +151,12 @@ package = {
 #define OPUS_BUILD 1
 #define PACKAGE_VERSION "1.6.1"
 
-/* C99 variable-length arrays for the codec's stack buffers. */
+/* C99 variable-length arrays for the codec's stack buffers; cl.exe has none and takes alloca. */
+#if defined(_MSC_VER) && !defined(__clang__)
+#define USE_ALLOCA 1
+#else
 #define VAR_ARRAYS 1
+#endif
 
 #define HAVE_LRINT 1
 #define HAVE_LRINTF 1

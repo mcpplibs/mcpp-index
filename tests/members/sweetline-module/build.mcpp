@@ -1,0 +1,67 @@
+import std;
+import mcpp;
+
+int main() {
+    namespace fs = std::filesystem;
+    const char* raw_dir = mcpp::dep_dir("sweetline");
+    if (!raw_dir || !*raw_dir) {
+        std::cerr << "mcpp::dep_dir(\"sweetline\") is empty\n";
+        return 1;
+    }
+
+    fs::path root(raw_dir);
+    fs::path syntaxes = root / "syntaxes";
+    if (!fs::is_directory(syntaxes)) {
+        std::error_code ec;
+        for (const auto& entry : fs::directory_iterator(root, ec)) {
+            if (entry.is_directory(ec) && fs::is_directory(entry.path() / "syntaxes", ec)) {
+                syntaxes = entry.path() / "syntaxes";
+                break;
+            }
+        }
+    }
+    if (!fs::is_regular_file(syntaxes / "cpp.json") ||
+        !fs::is_regular_file(syntaxes / "python.json") ||
+        !fs::is_regular_file(syntaxes / "rust.json")) {
+        std::cerr << "SweetLine syntaxes/ not found under " << root.string() << "\n";
+        return 1;
+    }
+
+    std::size_t json_count = 0;
+    for (const auto& entry : fs::directory_iterator(syntaxes)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".json") {
+            ++json_count;
+        }
+    }
+    if (json_count < 112) {
+        std::cerr << "Expected >= 112 syntax json files, found " << json_count << "\n";
+        return 1;
+    }
+
+    const fs::path out_dir(mcpp::out_dir());
+    fs::create_directories(out_dir);
+
+    const std::string syn_path = syntaxes.generic_string();
+
+    // Generate a C++23 module for the pure-module test (no textual #include mixing).
+    const fs::path mod_file = out_dir / "sweetline_test_env.cppm";
+    {
+        std::ofstream out(mod_file, std::ios::binary | std::ios::trunc);
+        out << "export module sweetline_test_env;\n"
+            << "export inline constexpr const char* kSweetLineSyntaxesDir = R\"SL(" << syn_path << ")SL\";\n"
+            << "export inline constexpr unsigned kSweetLineSyntaxCount = " << json_count << "U;\n";
+        if (!out) return 1;
+    }
+    mcpp::generated(mod_file.generic_string().c_str());
+
+    // Generate a header for the traditional #include test.
+    const fs::path hdr_file = out_dir / "sweetline_test_env.h";
+    {
+        std::ofstream out(hdr_file, std::ios::binary | std::ios::trunc);
+        out << "#pragma once\n"
+            << "#define SWEETLINE_SYNTAXES_DIR R\"SL(" << syn_path << ")SL\"\n";
+        if (!out) return 1;
+    }
+    mcpp::include_dir(out_dir.generic_string().c_str());
+    return 0;
+}

@@ -67,7 +67,7 @@
 -- same limitation as compat.eigen's `EIGEN_MPL2_ONLY` and toml++'s
 -- `TOML_EXCEPTIONS`).
 --
--- No CN mirror: plain-string upstream URLs, which tests/check_mirror_urls.lua
+-- No CN mirror: plain-string upstream URLs, which tests/lint/check_mirror_urls.lua
 -- accepts as-is. CN users fall back to the GLOBAL source until a maintainer
 -- backfills the gitcode release.
 --

@@ -145,7 +145,11 @@ package = {
         -- never reaches it (the dependency compiles with its own include
         -- path). cxxflags, not cflags -- this package has no C sources and
         -- cflags would not reach a .cpp.
-        cxxflags     = { "-include", "cstdlib" },
+        -- cl.exe spells it /FI: it takes `-include cstdlib` for an unknown switch and a source file named cstdlib.
+        target_cfg   = {
+            ["cfg(not(compiler = \"msvc\"))"] = { cxxflags = { "-include", "cstdlib" } },
+            ["cfg(compiler = \"msvc\")"] = { cxxflags = { "/FIcstdlib", "/Zc:__cplusplus" } },
+        },
         -- A GDExtension IS a shared library, so this static library's objects
         -- are almost always linked into one. Without position-independent code
         -- that link fails outright ("relocation R_X86_64_32 against `.rodata`

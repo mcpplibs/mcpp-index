@@ -23,8 +23,13 @@ package = {
     xpm = {
         linux = {
             ["1.92.0"] = {
-                url = "https://github.com/mcpplibs/boost-m/releases/download/mwrap-1.92.0/boost-m-1.92.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/boost-m/releases/download/mwrap-1.92.0/boost-m-1.92.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-boost/releases/download/1.92.0/mwrap-boost-1.92.0.tar.gz",
+                },
                 sha256 = "02c09eff17ef18ad911194a305d19421c2795335c9333ed936233324a9a0f2d0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -17,8 +17,13 @@ package = {
     xpm = {
         linux = {
             ["13.0.0"] = {
-                url = "https://github.com/odygrd/quill/archive/refs/tags/v13.0.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/odygrd/quill/archive/refs/tags/v13.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/quill/releases/download/13.0.0/quill-13.0.0.tar.gz",
+                },
                 sha256 = "88b4a1542125577a4d51cf444c51e34d63618c422ba6a4fa9bd23894b49d696b",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["13.1.0"] = {
                 url = {

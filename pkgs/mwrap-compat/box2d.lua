@@ -101,6 +101,12 @@ package = {
         -- exactly these two for EMSCRIPTEN). A program running it needs a
         -- browser or node with wasm SIMD (every current one).
         target_cfg = {
+            -- mcpp does not pass c_standard to cl.exe (mcpp#695): _Alignas is C11.
+            ["cfg(compiler = \"msvc\")"] = { cflags = { "/std:c17" } },
+            -- The AVX2 contact solver is one file, and cl.exe compiles its intrinsics only when told the file is AVX2.
+            ["cfg(all(compiler = \"msvc\", arch = \"x86_64\"))"] = {
+                flags = { { glob = "*/src/contact_solver_w8.c", cflags = { "/arch:AVX2" } } },
+            },
             ["cfg(os = \"emscripten\")"] = {
                 cflags = { "-msimd128", "-msse2" },
             },

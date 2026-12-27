@@ -58,8 +58,13 @@ package = {
     xpm = {
         linux = {
             ["12.2.0"] = {
-                url    = "https://github.com/fmtlib/fmt/archive/refs/tags/12.2.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/fmtlib/fmt/archive/refs/tags/12.2.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/fmt/releases/download/12.2.0/fmt-12.2.0.tar.gz",
+                },
                 sha256 = "8b852bb5aa6e7d8564f9e81394055395dd1d1936d38dfd3a17792a02bebd7af0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["12.2.1"] = {
                 url = {

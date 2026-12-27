@@ -31,8 +31,13 @@ package = {
                 revision = 1,
             },
             ["1.5.0"] = {
-                url = "https://github.com/mcpplibs/libwebp-m/releases/download/mwrap-1.5.0/libwebp-m-1.5.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/libwebp-m/releases/download/mwrap-1.5.0/libwebp-m-1.5.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-libwebp/releases/download/1.5.0/mwrap-libwebp-1.5.0.tar.gz",
+                },
                 sha256 = "2a085e5e795f0dbc110f26ae8f423dcd2e517f7f6d7dd6f06e8877dea4dbf6a0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

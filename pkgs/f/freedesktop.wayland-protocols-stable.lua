@@ -50,7 +50,7 @@
 --     'freedesktop.wayland-protocols-staging.49'). Pick one.
 --
 -- So: want staging? name staging, and stable comes with it. Want only stable?
--- name stable. Never both. tests/examples/wayland-protocols takes the first
+-- name stable. Never both. tests/members/wayland-protocols takes the first
 -- form and proves protocols from both tiers link into one program.
 --
 -- ─────────────────────────────────────────────────────────────────────────

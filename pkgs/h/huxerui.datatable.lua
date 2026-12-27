@@ -25,8 +25,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.0"] = {
-                url = "https://github.com/HuxerUI/Lib-DataTable/archive/refs/tags/v0.1.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-DataTable/archive/refs/tags/v0.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-datatable/releases/download/0.1.0/huxerui-datatable-0.1.0.tar.gz",
+                },
                 sha256 = "592214822fd848af181cc076c07cae16634f8e5483fa3bdafef5443cab311351",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

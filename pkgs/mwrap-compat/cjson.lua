@@ -38,7 +38,13 @@ package = {
         language     = "c++23",
         import_std   = false,
         c_standard   = "c99",
-        include_dirs = { "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*" },
+        private_include_dirs = { "*" },
+        generated_files      = {
+            ["mcpp_generated/public/cJSON.h"] = '#include "../../cJSON-1.7.19/cJSON.h"\n',
+            ["mcpp_generated/public/cJSON_Utils.h"] = '#include "../../cJSON-1.7.19/cJSON_Utils.h"\n',
+        },
         sources      = { "*/cJSON.c" },
         targets      = { ["cjson"] = { kind = "lib" } },
         -- cJSON_Utils is an optional extension; excluded by default, pulled in

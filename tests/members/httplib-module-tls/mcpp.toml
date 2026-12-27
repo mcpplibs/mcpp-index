@@ -1,0 +1,10 @@
+# yhirose.httplib, the module `httplib`: tls.
+[indices]
+yhirose = { path = "../../.." }
+
+[package]
+name = "httplib-module-tls-tests"
+version = "0.1.0"
+
+[dependencies.yhirose]
+httplib = { version = "0.72.0", features = ["tls"] }

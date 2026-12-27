@@ -14,8 +14,8 @@ public names, namespaces, type identities, overloads and behavior.
 | Repository | `<upstream-name>-m` | `mcpplibs/opencv-m` |
 | Package namespace (official) | `mcpplibs.mwrap` | official wrappers, hosted under the mcpplibs org |
 | Package namespace (personal) | `<owner>.mwrap` | personal/third-party-style wrappers, hosted under the owner's own account or org |
-| Package short name | upstream library name, one atomic segment | `opencv` |
-| Root module | complete package identity | `mcpplibs.mwrap.opencv` |
+| Package short name | upstream library name, one atomic segment, hyphenated | `opencv`, `mysql-connector-cpp` |
+| Root module | complete package identity, hyphens written as underscores | `mcpplibs.mwrap.opencv`, `mcpplibs.mwrap.mysql_connector_cpp` |
 | Submodule | upstream module grouping | `mcpplibs.mwrap.opencv.core` |
 | Public API | original upstream spelling | `cv::Mat`, `Ort::Session` |
 | Macro mapping module | `<root>.macros` | `mcpplibs.mwrap.opencv.macros` |
@@ -27,7 +27,7 @@ mwrap wrappers come in two hosting classes. The enforced core is the
 mcpplibs-org hosting belong to official wrappers only. A package declaring
 `mcpplibs.mwrap.<lib>` must have its repo and GLOBAL download URLs actually
 under the mcpplibs org (`github.com/mcpplibs/<...>-m`);
-`tests/check_mwrap_repo_identity.lua` rejects violations in lint, so
+`tests/lint/check_mwrap_repo_identity.lua` rejects violations in lint, so
 non-official wrappers cannot squat the official package names, namespaces or
 module names. Personal/third-party-style wrappers isolate themselves by using
 their own prefix `<owner>.mwrap.<lib>` (owner lower-case). Their descriptor
@@ -45,9 +45,19 @@ lint. CN mirrors point at gitcode `mcpp-res` and are exempt:
 | GLOBAL download URLs | `github.com/mcpplibs/<...>-m/…` (enforced) | `github.com/<owner>/<...>-m/…` (recommended) |
 | Root module / C++ namespace | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
 
+- Package names and the files named after them (the descriptor, the module
+  interface source, `include/mwrap/<lib>/`, the licence directory) keep the
+  hyphens of the upstream name. A module name and a C++ namespace are
+  identifiers, so there a hyphen is an underscore. Packages already published
+  with underscores keep their names.
 - The short name and the repo slug may keep legacy variants (`llamacpp` ↔
   `llama.cpp-m`, `basis_universal` ↔ `basis-universal-m`); the check binds
   ownership, not the slug spelling.
+- The CN mirror of an official wrapper's release is
+  `gitcode.com/mcpp-res/mwrap-<slug>`, `<slug>` being the repository name
+  without `-m` (`llama.cpp-m` is mirrored as `mwrap-llamacpp`), and its release
+  tag is the version alone (the GitHub tag is `mwrap-<version>`).
+  `mcpp-res/<lib>` without the prefix is the mirror of the source package.
 - A personal wrapper's repo and release assets stay owned by its author; the
   index only registers the identity and download addresses. Squatting the
   `mcpplibs.` prefix is rejected, and so is an official wrapper pointing
@@ -254,7 +264,7 @@ Templates are data, without execution hooks. With the pinned current mcpp,
 
 Write the selector unquoted, as a dotted key; do not place it under another namespace table.
 A quoted key that needs no quotes is deprecated from mcpp 2026.11.8.1 (`--strict` refuses it) and
-is removed in 2027.2. `tests/mwrap/check_installed_template.py` refuses a template that writes it,
+is removed in 2027.2. `tools/ci/check_installed_template.py` refuses a template that writes it,
 and builds the rendered project with `--strict`.
 Declare required features explicitly and keep the library version tied to
 `{{self.version}}`. Test actual `mcpp new`, then build and run the generated
@@ -278,7 +288,7 @@ or dropping validation gates.
 ## Index and verification
 
 Descriptors live directly in `pkgs/mwrap/<lib>.lua`; consumers live in
-`tests/mwrap/<member>/`. Do not add an extra alphabetic directory level. The
+`tests/members/mwrap/<member>/`. Do not add an extra alphabetic directory level. The
 existing client scans immediate subdirectories of `pkgs` by declared identity,
 and publication copies `pkgs` unchanged: no staging path conversion is needed.
 The category already identifies wrappers: use short filenames such as
@@ -311,15 +321,15 @@ CI check before reporting merge/release readiness.
 
 ## Candidate index tests across namespaces
 
-The pinned client can report duplicate candidates when a workspace mixes full project indices and namespace views. Mwrap workspace members state no `[indices]`, and the workspace root states none for them: each other member states the index it tests through (`compat = { path = "<to the root>" }` for this checkout), since mcpp removes the positional reading of a root's `[indices]` in 2027.1 and `[workspace.indices]` merges with a member's entries. `tests/run_members.sh` prepares one complete unchanged built-in candidate index before their tests; an unset MCPP_HOME uses the task-owned target/mwrap-test-home. CI prepares that candidate after refreshing the published registry.
+The pinned client can report duplicate candidates when a workspace mixes full project indices and namespace views. Mwrap workspace members state no `[indices]`, and the workspace root states none for them: each other member states the index it tests through (`compat = { path = "<to the root>" }` for this checkout), since mcpp removes the positional reading of a root's `[indices]` in 2027.1 and `[workspace.indices]` merges with a member's entries. `tools/ci/run_members.sh` prepares one complete unchanged built-in candidate index before their tests; an unset MCPP_HOME uses the task-owned target/mwrap-test-home. CI prepares that candidate after refreshing the published registry.
 
-Namespace views created by tests/prepare_mwrap_indices.py remain available for isolated single-project consumers. Their descriptors preserve source bytes and SHA256 provenance. A standalone success does not certify a mixed workspace sequence. Views are ignored outputs, not a publication format.
+Namespace views created by tools/ci/prepare_mwrap_indices.py remain available for isolated single-project consumers. Their descriptors preserve source bytes and SHA256 provenance. A standalone success does not certify a mixed workspace sequence. Views are ignored outputs, not a publication format.
 
-Normal installed consumers are tested independently by tests/mwrap/check_installed_template.py: it copies the complete pkgs/index.toml publication layout into one isolated built-in index, downloads the real checksummed source archive, runs mcpp new and builds/runs the generated manifest without a path substitution. Its home downloads from the GLOBAL mirror unless `--mirror CN` names the other (the CN acceptance of a release). The Git and published pkgs/mwrap directory layout remains identical.
+Normal installed consumers are tested independently by tools/ci/check_installed_template.py: it copies the complete pkgs/index.toml publication layout into one isolated built-in index, downloads the real checksummed source archive, runs mcpp new and builds/runs the generated manifest without a path substitution. Its home downloads from the GLOBAL mirror unless `--mirror CN` names the other (the CN acceptance of a release). The Git and published pkgs/mwrap directory layout remains identical.
 
 `--package mcpplibs.mwrap.<lib>` names no version: the check tests the newest numeric version this checkout's `pkgs/mwrap/<lib>.lua` declares, so releasing a wrapper edits its descriptor and consumer, not `validate.yml`. A step that must stay on one release names it (`--package <identity>@<version>`), as the llama.cpp step does for its nonnumeric upstream key.
 
-Coupled runtime/plugin/build-module consumers may require several candidate namespaces at once. Use `python3 tests/prepare_builtin_index.py --home <isolated-test-home>` to install the complete unchanged candidate layout as the test home's single built-in index; the member states no `[indices]`. Updater candidate CI uses this mode too. Do not register the same full checkout through multiple project aliases. This is test-home preparation only: no publication staging, path conversion or mcpp engine change is required.
+Coupled runtime/plugin/build-module consumers may require several candidate namespaces at once. Use `python3 tools/ci/prepare_builtin_index.py --home <isolated-test-home>` to install the complete unchanged candidate layout as the test home's single built-in index; the member states no `[indices]`. Updater candidate CI uses this mode too. Do not register the same full checkout through multiple project aliases. This is test-home preparation only: no publication staging, path conversion or mcpp engine change is required.
 
 For Linux consumers loading a C++ SDK through a C API, verify the C++ runtime contract as well as successful calls. The OpenCV/ORT integration exposed uncaught typed exceptions when a static runtime was embedded alongside the shared SDK runtime; `cxx_runtime = "toolchain-coupled"` fixed the same test. Templates must encode the verified contract and exercise a typed error path.
 

@@ -81,6 +81,55 @@ package = {
 
     xpm = {
         linux = {
+            ["0.32.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.1/openkal-musl-0.32.1.tar.gz",
+                },
+                sha256 = "35064b1d6470aadcb78732472198c7ea1d179a13382db5a1b0a94ef22dd0cf22",
+            },
+            ["0.32.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.0/openkal-musl-0.32.0.tar.gz",
+                },
+                sha256 = "27ef3c16e71e9e1b9f0903da56548f7c0c1d8893f9efdd0ae1b585d3f22a40e6",
+            },
+            ["0.31.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.5/openkal-musl-0.31.5.tar.gz",
+                },
+                sha256 = "eab662a65be359de64487d531661c102a62b4765a240c3d04c53ebd2ad65b327",
+            },
+            ["0.31.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.4/openkal-musl-0.31.4.tar.gz",
+                },
+                sha256 = "df4c24c91332b4133a7fd0d0852764b07cb26c9a7c01d844cc98072ca54b305d",
+            },
+            ["0.31.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.3/openkal-musl-0.31.3.tar.gz",
+                },
+                sha256 = "5b8a9ec7441038716cf7c5ca7738e0650f1d6bd9e58c629b6b4355dda00333ba",
+            },
+            ["0.31.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.2/openkal-musl-0.31.2.tar.gz",
+                },
+                sha256 = "914be52b52b13f312bd3f11c55e86771ec5e4620e6ffef694a506e07ba5cb13c",
+            },
+            ["0.31.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.31.1/openkal-musl-0.31.1.tar.gz",
+                },
+                sha256 = "9cb80dc7dd09db33409f409962636b41c243fd6f27b5941c4d4e4416bcd0f1aa",
+            },
             ["0.31.0"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.31.0.tar.gz",

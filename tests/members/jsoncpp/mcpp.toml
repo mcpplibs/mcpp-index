@@ -1,0 +1,9 @@
+[package]
+name = "jsoncpp-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+jsoncpp = "1.9.8"
+
+[indices]
+compat = { path = "../../.." }

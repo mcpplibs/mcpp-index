@@ -1,6 +1,6 @@
 name: openkal-compat
 
-# Measures the members listed in tests/openkal/members.toml in an openkal graph
+# Measures the members listed in tests/standalone/openkal/members.toml in an openkal graph
 # and records the result the site labels packages by. See docs/openkal-compat.md.
 #
 # It does not gate pull requests that touch other descriptors: openkal is still
@@ -22,22 +22,27 @@ on:
         required: false
         default: ""
       mcpp_ref:
-        description: "Branch of mcpp-community/mcpp to build and measure against (empty = the released pin)"
+        description: "Branch of mcpp-community/mcpp whose newest candidate measures (empty = the released pin)"
         required: false
         default: ""
   pull_request:
     paths:
       - "pkgs/**/*.lua"
-      - "tests/openkal/**"
-      - "tests/examples/**"
+      - "tests/standalone/openkal/**"
+      - "tests/members/**"
       - ".xpkgindex/openkal-compat.json"
       - ".github/workflows/openkal-compat.yml"
+
+# A pull request's new commit replaces its measurement (see validate.yml).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 env:
-  # Moves together with index.toml's `min_mcpp` and tests/openkal/pins.toml's
+  # Moves together with index.toml's `min_mcpp` and tests/standalone/openkal/pins.toml's
   # `mcpp` -- the "The pins agree with this workflow" step below fails the
   # run if this drifts from pins.toml. See the comment beside `mcpp` in
   # pins.toml for why this pin, not just validate.yml's, is gated by the
@@ -47,8 +52,8 @@ env:
   #
   # Empty in an ordinary run, so this measurement keeps using the RELEASED
   # engine the pin above names. Set it -- workflow_dispatch input, or the
-  # repository variable -- and the same measurement runs against mcpp built
-  # from that ref instead.
+  # repository variable -- to a branch of mcpp, and the same measurement runs
+  # against the newest candidate mcpp's CI built from it.
   #
   # THIS EXISTS BECAUSE AN ENGINE CHANGE'S REAL LOAD IS HERE. mcpp's own CI
   # cannot see a defect that appears only in a real dependency graph; this
@@ -90,74 +95,33 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
             files=$(git diff --name-only "$base" HEAD)
-            members=$(python3 tests/openkal/compat.py select --base "$base" $files)
+            members=$(python3 tests/standalone/openkal/compat.py select --base "$base" $files)
           elif [ -n "$UPDATE_PR" ]; then
-            requested_base=$(python3 tests/autoupdate/automation.py verify --pr "$UPDATE_PR")
+            requested_base=$(python3 tools/ci/autoupdate/automation.py verify --pr "$UPDATE_PR")
             base=$(git merge-base "$requested_base" HEAD)
             files=$(git diff --name-only "$base" HEAD)
-            members=$(python3 tests/openkal/compat.py select --base "$base" $files)
+            members=$(python3 tests/standalone/openkal/compat.py select --base "$base" $files)
           else
             members="${{ github.event.inputs.members }}"
-            [ -n "$members" ] || members=$(python3 tests/openkal/compat.py select tests/openkal/)
+            [ -n "$members" ] || members=$(python3 tests/standalone/openkal/compat.py select tests/standalone/openkal/)
           fi
           echo "members=$members" >> "$GITHUB_OUTPUT"
           echo "measuring: ${members:-nothing}"
 
-      - name: Download mcpp
+      # The release the pin names, or the newest candidate mcpp's CI keeps of the
+      # branch MCPP_SOURCE_REF names.
+      - name: Install mcpp
         if: steps.select.outputs.members != ''
-        shell: bash
-        run: |
-          archive="mcpp-${MCPP_VERSION}-linux-x86_64.tar.gz"
-          curl -L -fsS --retry 5 --retry-all-errors --retry-delay 10 -o "$archive" \
-            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/${archive}"
-          tar -xzf "$archive"
-          root="$PWD/mcpp-${MCPP_VERSION}-linux-x86_64"
-          echo "$root/bin" >> "$GITHUB_PATH"
-          echo "MCPP_HOME=$root" >> "$GITHUB_ENV"
-
-          # The released engine above is the BOOTSTRAP when a ref is under
-          # review: mcpp builds itself and there is no other compiler for it
-          # here.
-          #
-          # THE BUILD REPLACES THE BINARY INSIDE THE RELEASED ROOT, rather than
-          # being prepended to PATH beside its own `target/` directory. An
-          # earlier revision did the latter and the measurement stopped at
-          #
-          #     error: xlings binary not found
-          #
-          # because a released archive carries a BUNDLED xlings that mcpp
-          # resolves relative to its own location, and a freshly built binary
-          # has no such neighbour. Overwriting `bin/mcpp` in place keeps that
-          # root --- its bundled xlings, its layout, `MCPP_HOME`, the PATH
-          # entry already exported above --- exactly as the released engine
-          # left it, and changes only the one file under review.
-          if [ -n "${MCPP_SOURCE_REF:-}" ]; then
-            src="$RUNNER_TEMP/mcpp-src"
-            git clone --quiet --depth 1 --branch "$MCPP_SOURCE_REF" \
-              https://github.com/mcpp-community/mcpp.git "$src"
-            # `.xlings.json` at mcpp's root pins the mcpp that compiles mcpp,
-            # and that pin does not move when mcpp is released, so a build
-            # inside the checkout would try to install a version the index may
-            # no longer carry. What is wanted is the source compiled by the
-            # engine installed above, which removing the file leaves.
-            rm -f "$src/.xlings.json"
-            ( cd "$src" && "$root/bin/mcpp" build --release )
-            built=$(find "$src/target" -type f -name mcpp | head -1)
-            [ -n "$built" ] \
-              || { echo "::error::mcpp did not build from $MCPP_SOURCE_REF"; exit 1; }
-            cp "$built" "$root/bin/mcpp"
-            # Reported from the path the measurement will actually run, not
-            # from the build directory: a copy that did not land looks exactly
-            # like one that did until something has been measured with the
-            # wrong engine.
-            echo "under review: $("$root/bin/mcpp" --version)  (from $MCPP_SOURCE_REF)"
-          fi
+        uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ env.MCPP_VERSION }}
+          candidate: ${{ env.MCPP_SOURCE_REF }}
 
       # The Windows cross headers of the host are installed deliberately. A
       # graph that reached them would build differently with them present, so a
       # result that is the same here and on a runner without them is evidence
       # that the graph is closed. Wine runs the Windows members' tests, and
-      # qemu-aarch64 the aarch64-linux-musl members' (tests/openkal/pins.toml).
+      # qemu-aarch64 the aarch64-linux-musl members' (tests/standalone/openkal/pins.toml).
       - name: Host headers the graph must not reach, and runners for Windows and aarch64
         if: steps.select.outputs.members != ''
         shell: bash
@@ -173,9 +137,9 @@ jobs:
         if: steps.select.outputs.members != ''
         shell: bash
         run: |
-          pinned=$(sed -n 's/^mcpp *= *"\(.*\)"/\1/p' tests/openkal/pins.toml)
+          pinned=$(sed -n 's/^mcpp *= *"\(.*\)"/\1/p' tests/standalone/openkal/pins.toml)
           if [ "$pinned" != "$MCPP_VERSION" ]; then
-            echo "::error::tests/openkal/pins.toml names mcpp $pinned and this workflow installs $MCPP_VERSION"
+            echo "::error::tests/standalone/openkal/pins.toml names mcpp $pinned and this workflow installs $MCPP_VERSION"
             exit 1
           fi
 
@@ -186,7 +150,7 @@ jobs:
           mcpp self config --mirror GLOBAL
           args=()
           for m in ${{ steps.select.outputs.members }}; do args+=(--member "$m"); done
-          python3 tests/openkal/compat.py run "${args[@]}" --out openkal-compat.json
+          python3 tests/standalone/openkal/compat.py run "${args[@]}" --out openkal-compat.json
 
       - uses: actions/upload-artifact@v4
         if: steps.select.outputs.members != ''
@@ -199,7 +163,7 @@ jobs:
         shell: bash
         continue-on-error: ${{ vars.OPENKAL_RATCHET != 'on' }}
         run: |
-          python3 tests/openkal/compat.py check \
+          python3 tests/standalone/openkal/compat.py check \
             --results openkal-compat.json --baseline .xpkgindex/openkal-compat.json
 
       - name: Summary

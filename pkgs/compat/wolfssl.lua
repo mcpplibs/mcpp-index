@@ -31,6 +31,12 @@
 -- stay off here; consumers can still load a CA bundle with
 -- wolfSSL_CTX_load_verify_locations().
 --
+-- The opt-in `asio` feature mirrors upstream WOLFSSL_ASIO, including its
+-- OpenSSL compatibility API, OCSP, MD5 and DES3 (DES3 TLS suites stay off).
+-- The compatibility headers are available as <wolfssl/openssl/...>.
+-- mcpp has no feature-gated include_dirs yet; exposing */wolfssl globally
+-- would shadow <openssl/...> for native wolfSSL consumers using OpenSSL too.
+--
 -- wolfSSL's license is GPLv3 with a GPLv2 exception for a listed set of
 -- upstream projects (see LICENSING in the archive); a commercial license is
 -- also available. The SPDX identifier below records the default grant.
@@ -142,6 +148,14 @@ package = {
         features = {
             ["default"]  = { implies = { "configured" } },
             ["configured"] = { defines = { "WOLFSSL_USE_OPTIONS_H" } },
+            ["asio"] = {
+                implies = { "configured" },
+                defines = { "MCPP_WOLFSSL_ASIO" },
+                sources = {
+                    "*/wolfcrypt/src/md5.c",
+                    "*/wolfcrypt/src/des3.c",
+                },
+            },
         },
 
         generated_files = {
@@ -149,7 +163,7 @@ package = {
 /* options.h — wolfSSL 5.9.4 build configuration.
  *
  * wolfSSL's CMake writes this header just before compiling the library. This
- * is a snapshot of the values CMake produces with its default options, with
+ * is a snapshot of CMake's default and WOLFSSL_ASIO configurations, with
  * the probe results expressed as branches so that one file is correct for
  * every target this package is built for. Both the library and its consumers
  * compile this same header (WOLFSSL_USE_OPTIONS_H in settings.h), so a
@@ -157,7 +171,7 @@ package = {
  * availability.
  *
  * Source: CMakeLists.txt + cmake/functions.cmake + cmake/options.h.in at tag
- * v5.9.4-stable. Legacy algorithms CMake disables by default stay disabled.
+ * v5.9.4-stable. MD5 and DES3 are enabled only for the Asio configuration.
  */
 #ifndef WOLFSSL_OPTIONS_H
 #define WOLFSSL_OPTIONS_H
@@ -247,12 +261,39 @@ extern "C" {
 #define WOLFSSL_TLS_NO_MLKEM_STANDALONE
 #define WOLFSSL_ASN_PRINT
 
-/* Upstream's hardened defaults: no legacy TLS or algorithms, no DSA/PSK. */
+/* CMake's WOLFSSL_ASIO also enables OPENSSLALL and OPENSSLEXTRA. */
+#if defined(MCPP_WOLFSSL_ASIO)
+#define WOLFSSL_ASIO
+#define ASIO_USE_WOLFSSL
+#define BOOST_ASIO_USE_WOLFSSL
+#define OPENSSL_ALL
+#define OPENSSL_EXTRA
+#define OPENSSL_NO_SSL2
+#define OPENSSL_NO_SSL3
+#define SSL_TXT_TLSV1_2
+#define HAVE_EX_DATA
+#define HAVE_OCSP
+#define WC_RSA_NO_PADDING
+#define WOLFSSL_CERT_NAME_ALL
+#define WOLFSSL_EITHER_SIDE
+#define WOLFSSL_ENCRYPTED_KEYS
+#define WOLFSSL_ERROR_CODE_OPENSSL
+#define WOLFSSL_KEY_GEN
+#define WOLFSSL_TICKET_HAVE_ID
+/* OCSP enables the HTTP client in wolfio.c, which needs these probes. */
+#define HAVE_UINTPTR_T 1
+#if !defined(_WIN32)
+#define HAVE_NETDB_H 1
+#endif
+#else
 #define NO_DES3
+#define NO_MD5
+#endif
+
+/* Upstream's hardened defaults: no legacy TLS, DES3 TLS suites or DSA/PSK. */
 #define NO_DES3_TLS_SUITES
 #define NO_DSA
 #define NO_MD4
-#define NO_MD5
 #define NO_OLD_TLS
 #define NO_PSK
 #define NO_RC4

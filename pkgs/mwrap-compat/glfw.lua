@@ -42,6 +42,8 @@ package = {
         import_std   = false,
         c_standard   = "c11",
         include_dirs = {"include", "src"},
+        -- Consumers search include/ alone: src/ has GLFW's internal headers (internal.h, platform.h).
+        private_include_dirs = {"src"},
         sources = {
             "src/context.c",
             "src/init.c",

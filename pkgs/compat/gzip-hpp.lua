@@ -96,6 +96,6 @@ package = {
         },
         sources      = { "mcpp_generated/gzip_hpp_anchor.c" },
         targets      = { ["gzip_hpp"] = { kind = "lib" } },
-        deps         = { ["compat.zlib"] = "1.3.2" },
+        deps         = { ["compat.zlib"] = "^1.3.2" },
     },
 }

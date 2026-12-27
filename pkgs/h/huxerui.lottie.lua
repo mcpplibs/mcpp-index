@@ -25,8 +25,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.0"] = {
-                url = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-Lottie/archive/refs/tags/v0.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-lottie/releases/download/0.1.0/huxerui-lottie-0.1.0.tar.gz",
+                },
                 sha256 = "d4c122867e3b002c71012d1d46c84bc1409d571f847d59636bb3808a997457ce",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

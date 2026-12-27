@@ -1,0 +1,115 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
+--
+-- compat.libavif -- libavif 1.4.2, the AVIF image format (BSD-2-Clause), built as a static library from the source
+-- list of CMakeLists.txt, with compat.dav1d as its codec (AVIF_CODEC_DAV1D): it reads AVIF files. No AV1 encoder is
+-- built in, so writing one returns AVIF_RESULT_NO_CODEC_AVAILABLE. Without libyuv and libsharpyuv; scaling uses the
+-- part of libyuv that upstream carries in third_party/libyuv (BSD-3-Clause), whose functions are renamed here with an
+-- avif_ prefix so that a program may link a libyuv of its own.
+package = {
+    spec        = "1",
+    namespace   = "compat",
+    name        = "libavif",
+    description = "libavif: AVIF images, decoding through dav1d (static)",
+    licenses    = { "BSD-2-Clause", "BSD-3-Clause" },
+    repo        = "https://github.com/AOMediaCodec/libavif",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["1.4.2"] = {
+                url    = {
+                    GLOBAL = "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/libavif/releases/download/1.4.2/libavif-1.4.2.tar.gz",
+                },
+                sha256 = "2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx  = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = {
+        language        = "c++23",
+        import_std      = false,
+        c_standard      = "c11",
+        license_files   = { "*/LICENSE" },
+        include_dirs         = { "*/include", "*/third_party/libyuv/include" },
+        private_include_dirs = { "*/third_party/libyuv/include" },
+        cflags          = {
+            "-DAVIF_CODEC_DAV1D=1",
+            "-DCopyPlane=avif_CopyPlane",
+            "-DCopyPlane_16=avif_CopyPlane_16",
+            "-DCopyRow_C=avif_CopyRow_C",
+            "-DFixedDiv1_C=avif_FixedDiv1_C",
+            "-DFixedDiv_C=avif_FixedDiv_C",
+            "-DInterpolateRow_16_C=avif_InterpolateRow_16_C",
+            "-DInterpolateRow_C=avif_InterpolateRow_C",
+            "-DScaleAddRow_16_C=avif_ScaleAddRow_16_C",
+            "-DScaleAddRow_C=avif_ScaleAddRow_C",
+            "-DScaleCols_16_C=avif_ScaleCols_16_C",
+            "-DScaleCols_C=avif_ScaleCols_C",
+            "-DScaleColsUp2_16_C=avif_ScaleColsUp2_16_C",
+            "-DScaleColsUp2_C=avif_ScaleColsUp2_C",
+            "-DScaleFilterCols_16_C=avif_ScaleFilterCols_16_C",
+            "-DScaleFilterCols64_16_C=avif_ScaleFilterCols64_16_C",
+            "-DScaleFilterCols64_C=avif_ScaleFilterCols64_C",
+            "-DScaleFilterCols_C=avif_ScaleFilterCols_C",
+            "-DScaleFilterReduce=avif_ScaleFilterReduce",
+            "-DScalePlane=avif_ScalePlane",
+            "-DScalePlane_12=avif_ScalePlane_12",
+            "-DScalePlane_16=avif_ScalePlane_16",
+            "-DScalePlaneVertical=avif_ScalePlaneVertical",
+            "-DScalePlaneVertical_16=avif_ScalePlaneVertical_16",
+            "-DScaleRowUp2_Bilinear_16_Any_C=avif_ScaleRowUp2_Bilinear_16_Any_C",
+            "-DScaleRowUp2_Bilinear_16_C=avif_ScaleRowUp2_Bilinear_16_C",
+            "-DScaleRowUp2_Bilinear_Any_C=avif_ScaleRowUp2_Bilinear_Any_C",
+            "-DScaleRowUp2_Bilinear_C=avif_ScaleRowUp2_Bilinear_C",
+            "-DScaleRowUp2_Linear_16_Any_C=avif_ScaleRowUp2_Linear_16_Any_C",
+            "-DScaleRowUp2_Linear_16_C=avif_ScaleRowUp2_Linear_16_C",
+            "-DScaleRowUp2_Linear_Any_C=avif_ScaleRowUp2_Linear_Any_C",
+            "-DScaleRowUp2_Linear_C=avif_ScaleRowUp2_Linear_C",
+            "-DScaleSlope=avif_ScaleSlope",
+        },
+        sources         = {
+            "*/src/alpha.c",
+            "*/src/avif.c",
+            "*/src/codec_dav1d.c",
+            "*/src/colr.c",
+            "*/src/colrconvert.c",
+            "*/src/diag.c",
+            "*/src/exif.c",
+            "*/src/gainmap.c",
+            "*/src/io.c",
+            "*/src/mem.c",
+            "*/src/obu.c",
+            "*/src/properties.c",
+            "*/src/rawdata.c",
+            "*/src/read.c",
+            "*/src/reformat.c",
+            "*/src/reformat_libsharpyuv.c",
+            "*/src/reformat_libyuv.c",
+            "*/src/sampletransform.c",
+            "*/src/scale.c",
+            "*/src/stream.c",
+            "*/src/utils.c",
+            "*/src/write.c",
+            "*/third_party/libyuv/source/planar_functions.c",
+            "*/third_party/libyuv/source/row_common.c",
+            "*/third_party/libyuv/source/scale.c",
+            "*/third_party/libyuv/source/scale_any.c",
+            "*/third_party/libyuv/source/scale_common.c",
+        },
+        targets         = { avif = { kind = "lib" } },
+        deps            = { ["compat.dav1d"] = "^1.5.5" },
+        linux           = {
+            cflags  = { "-pthread" },
+            ldflags = { "-pthread", "-lm" },
+        },
+        windows         = { cflags = { "-D_CRT_SECURE_NO_WARNINGS", "-D_CRT_NONSTDC_NO_WARNINGS" } },
+        target_cfg      = { ['cfg(compiler = "msvc")'] = { cflags = { "/std:c17" } } },
+    },
+}

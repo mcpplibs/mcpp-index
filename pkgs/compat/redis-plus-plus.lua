@@ -60,12 +60,22 @@ package = {
     xpm = {
         linux = {
             ["1.3.3"] = {
-                url    = "https://github.com/sewenew/redis-plus-plus/archive/refs/tags/1.3.3.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sewenew/redis-plus-plus/archive/refs/tags/1.3.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/redis-plus-plus/releases/download/1.3.3/redis-plus-plus-1.3.3.tar.gz",
+                },
                 sha256 = "23689059b7ba50fcd8fa673c5dbb7bdb010b896b14abad5aa80a5ec48eb64f26",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.3.13"] = {
-                url    = "https://github.com/sewenew/redis-plus-plus/archive/refs/tags/1.3.13.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/sewenew/redis-plus-plus/archive/refs/tags/1.3.13.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/redis-plus-plus/releases/download/1.3.13/redis-plus-plus-1.3.13.tar.gz",
+                },
                 sha256 = "678a61898ed72f0c692102c7ce103a1bcae1e6ff85a4ad03e6002c1ba8fe1e08",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.3.15"] = {
                 url = {

@@ -22,6 +22,34 @@ package = {
 
     xpm = {
         linux = {
+            ["0.27.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.5/openkal-0.27.5.tar.gz",
+                },
+                sha256 = "d4e0a149c66af7439e7f79dbe855f24b650e3e4bd7a227fa9e700c6504d0bc49",
+            },
+            ["0.27.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.4/openkal-0.27.4.tar.gz",
+                },
+                sha256 = "6a1a582bb02f44becc589b89af9ce2f7cd839c484b87b43081bfaf085b427669",
+            },
+            ["0.27.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.3/openkal-0.27.3.tar.gz",
+                },
+                sha256 = "5569a4da11c19712eeee184e76ffb3ba4dac44051124923cf296ae5b0156643e",
+            },
+            ["0.27.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.2/openkal-0.27.2.tar.gz",
+                },
+                sha256 = "b444ca4be10a49a6f09322f0b72d54cdc3fc55dafcba0274bfa8070c171108e2",
+            },
             ["0.27.1"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.1.tar.gz",

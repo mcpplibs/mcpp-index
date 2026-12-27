@@ -39,6 +39,6 @@ package = {
         sources      = { "*/transcoder/basisu_transcoder.cpp" },
         cxxflags     = { "-ffp-contract=off", "-DBASISD_SUPPORT_ASTC_HIGHER_OPAQUE_QUALITY=1" },
         targets      = { ["basis_universal"] = { kind = "lib" } },
-        deps         = { ["compat.zstd"] = "1.5.7" },
+        deps         = { ["compat.zstd"] = "^1.5.7" },
     },
 }

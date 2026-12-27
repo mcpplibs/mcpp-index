@@ -46,6 +46,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.16.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-emscripten/archive/refs/tags/0.16.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-emscripten/releases/download/0.16.1/openkal-emscripten-0.16.1.tar.gz",
+                },
+                sha256 = "d3446671675673f22d43bdf9627b57e8af1138d96423d38e61a79a0d02c1ffa1",
+            },
             ["0.16.0"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-emscripten/archive/refs/tags/0.16.0.tar.gz",

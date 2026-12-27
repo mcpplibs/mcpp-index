@@ -73,7 +73,9 @@ package = {
         -- `c_api/` is NOT itself an include dir; the two are reachable only
         -- under distinct paths, so the name overlap never turns into a
         -- shadowing hazard.
-        include_dirs = { "*" },
+        -- Consumers see the public headers alone (mcpp_generated/public); the other directories are the build's own.
+        include_dirs         = { "mcpp_generated/public", "*" },
+        private_include_dirs = { "*" },
 
         -- See the header comment: the package's own C++ TUs must not see the
         -- DLL-client default on Windows.
@@ -81,6 +83,10 @@ package = {
 
         -- Header-only: a trivial anchor TU gives mcpp a buildable lib target.
         generated_files = {
+            ["mcpp_generated/public/c_api/concurrentqueue.h"] = '#include "../../../concurrentqueue-1.0.5/c_api/concurrentqueue.h"\n',
+            ["mcpp_generated/public/concurrentqueue.h"] = '#include "../../concurrentqueue-1.0.5/concurrentqueue.h"\n',
+            ["mcpp_generated/public/blockingconcurrentqueue.h"] = '#include "../../concurrentqueue-1.0.5/blockingconcurrentqueue.h"\n',
+            ["mcpp_generated/public/lightweightsemaphore.h"] = '#include "../../concurrentqueue-1.0.5/lightweightsemaphore.h"\n',
             ["mcpp_generated/concurrentqueue_anchor.c"] = "int mcpp_compat_concurrentqueue_anchor(void) { return 0; }\n",
         },
         sources      = { "mcpp_generated/concurrentqueue_anchor.c" },

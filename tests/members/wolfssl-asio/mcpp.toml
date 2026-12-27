@@ -1,0 +1,9 @@
+[package]
+name = "wolfssl-asio-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+wolfssl = { version = "5.9.4", features = ["asio"] }
+
+[indices]
+compat = { path = "../../.." }

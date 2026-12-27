@@ -17,8 +17,13 @@ package = {
     xpm = {
         linux = {
             ["0.3.0"] = {
-                url = "https://github.com/bemanproject/execution/archive/refs/tags/v0.3.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/bemanproject/execution/archive/refs/tags/v0.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/beman-execution/releases/download/0.3.0/beman-execution-0.3.0.tar.gz",
+                },
                 sha256 = "0d39803334acca5177ce5bde306a4260eed5b4d1df8c690d4cd50144e793ac28",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

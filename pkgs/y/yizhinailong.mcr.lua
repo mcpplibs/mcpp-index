@@ -36,12 +36,22 @@ package = {
     xpm = {
         linux = {
             ["0.1.5"] = {
-                url    = "https://github.com/yizhinailong/mcr/archive/refs/tags/v0.1.5.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/yizhinailong/mcr/archive/refs/tags/v0.1.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mcr/releases/download/0.1.5/mcr-0.1.5.tar.gz",
+                },
                 sha256 = "bd55e9dc19b620d7dfb89d20fd4a6b1ab9cf947fe872dc536dee53b4e869f8f5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.3.0"] = {
-                url = "https://github.com/yizhinailong/mcr/archive/refs/tags/v0.3.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/yizhinailong/mcr/archive/refs/tags/v0.3.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mcr/releases/download/0.3.0/mcr-0.3.0.tar.gz",
+                },
                 sha256 = "b78af42daa72c1d12de6677237ddc5a6ee0ab266978109110c3a86b3da83e3f9",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

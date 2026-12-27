@@ -1,0 +1,9 @@
+[package]
+name = "mysql-connector-cpp-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+mysql-connector-cpp = "26.7.0"
+
+[indices]
+compat = { path = "../../.." }

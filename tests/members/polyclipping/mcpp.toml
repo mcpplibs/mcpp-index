@@ -1,0 +1,9 @@
+[package]
+name = "polyclipping-tests"
+version = "0.1.0"
+
+[dependencies.compat]
+polyclipping = "6.4.2"
+
+[indices]
+compat = { path = "../../.." }

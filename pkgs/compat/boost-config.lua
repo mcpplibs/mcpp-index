@@ -19,7 +19,7 @@
 --
 -- Header-only, traditional `#include` consumption only — no module unit here.
 -- Upstream ships none for Config, and this family deliberately stays on the
--- textual path (see compat.jwt-cpp / tests/examples/boost-*).
+-- textual path (see compat.jwt-cpp / tests/members/boost-*).
 --
 -- No CN mirror yet: plain-string upstream URL, like boost-ext.ut. Consumers in
 -- CN fall back to the GLOBAL source until a maintainer backfills gitcode.

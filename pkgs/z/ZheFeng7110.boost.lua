@@ -17,6 +17,8 @@
 -- the mirror.
 package = {
     spec        = "1",
+    status      = "deprecated",
+    successor   = "mcpplibs.mwrap.boost",
     namespace   = "ZheFeng7110",
     name        = "boost",
     description = "[This package is no longer maintained, please migrate to `mcpplibs.mwrap.boost`] Boost as C++23 named modules — import boost.<lib>; or the umbrella import boost;",

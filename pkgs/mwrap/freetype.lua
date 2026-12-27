@@ -31,8 +31,13 @@ package = {
                 revision = 1,
             },
             ["2.13.3"] = {
-                url = "https://github.com/mcpplibs/freetype-m/releases/download/mwrap-2.13.3/freetype-m-2.13.3.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/freetype-m/releases/download/mwrap-2.13.3/freetype-m-2.13.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mwrap-freetype/releases/download/2.13.3/mwrap-freetype-2.13.3.tar.gz",
+                },
                 sha256 = "a9c2d5dc03be08139ceb49d5487346b8130ed2702f5ff464e3584ef7aea16cca",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -93,7 +93,7 @@ int mcpp_compat_slint_anchor() { return 0; }
         -- has no fallback). The capabilities below are the names compat.glx-runtime
         -- provides (`x11.display`, `opengl.glx.driver`); `display` and
         -- `opengl.egl.driver` were declared first and no package provides them
-        -- (tests/check_capability_providers.lua says so), so they are kept for the
+        -- (tests/lint/check_capability_providers.lua says so), so they are kept for the
         -- reading of the packaging logic and are not satisfied by anything.
         -- The Wayland EGL path has no provider yet and is not covered.
         linux = { deps = { ["compat.glx-runtime"] = "2026.09.11" }, runtime = {

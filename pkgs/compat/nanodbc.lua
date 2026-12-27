@@ -55,8 +55,13 @@ package = {
                 -- access from this contributor); lint allows it and CN users
                 -- fall back to the GLOBAL source. Maintainer can add the CN
                 -- mirror later, same as compat.libmysqlclient.
-                url    = "https://github.com/nanodbc/nanodbc/archive/refs/tags/v2.14.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/nanodbc/nanodbc/archive/refs/tags/v2.14.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/nanodbc/releases/download/2.14.0/nanodbc-2.14.0.tar.gz",
+                },
                 sha256 = "56228372042b689beccd96b0ac3476643ea85b3f57b3f23fb11ca4314e68b9a5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.0.8"] = {
                 url = {

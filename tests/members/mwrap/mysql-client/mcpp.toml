@@ -1,0 +1,7 @@
+[package]
+name = "mysql-client"
+version = "8.4.6"
+description = "Consume the MySQL C API wrapper: the handle and statement functions and the macro constants, through the module alone"
+
+[dependencies]
+mcpplibs.mwrap.libmysqlclient = "8.4.6"

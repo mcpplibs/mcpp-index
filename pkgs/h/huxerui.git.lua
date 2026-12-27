@@ -22,8 +22,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.1"] = {
-                url    = "https://github.com/HuxerUI/Lib-Git/archive/refs/tags/v0.1.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-Git/archive/refs/tags/v0.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-git/releases/download/0.1.1/huxerui-git-0.1.1.tar.gz",
+                },
                 sha256 = "43eb826f58d61f6b6788b50615ef3278a4155e1fa4be7917cab55721d2c23778",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

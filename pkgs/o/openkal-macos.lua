@@ -19,6 +19,48 @@ package = {
 
     xpm = {
         linux = {
+            ["0.25.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.8/openkal-macos-0.25.8.tar.gz",
+                },
+                sha256 = "8b4fb0a84667b14fd2fac08bbabfb8c1f0d44ac9b68a4945c0ecbf4954084904",
+            },
+            ["0.25.7"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.7/openkal-macos-0.25.7.tar.gz",
+                },
+                sha256 = "d7076fca280c3b72f62dde272802e59d801a9fe19cfc7b63e9d900045366ad66",
+            },
+            ["0.25.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.6/openkal-macos-0.25.6.tar.gz",
+                },
+                sha256 = "c896081a6fc10c8214f8682c5db2e5c3d193a3709bc8be78f3cdb310429eafe4",
+            },
+            ["0.25.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.4/openkal-macos-0.25.4.tar.gz",
+                },
+                sha256 = "ce910e08616419ee836af835a3a6d28ec275198554fda53dd7b2c64c630b8d0f",
+            },
+            ["0.25.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.3/openkal-macos-0.25.3.tar.gz",
+                },
+                sha256 = "d3d9ea49838c00a97651508ff069e707e37b9bd4e1738b7ef6030e5cd92c8655",
+            },
+            ["0.25.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.2/openkal-macos-0.25.2.tar.gz",
+                },
+                sha256 = "24501605c09ebd7ade61f60b774eed532d922328d865d9dcfcc594ef0adc6739",
+            },
             ["0.25.1"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.1.tar.gz",

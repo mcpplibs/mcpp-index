@@ -27,8 +27,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-qrcode/releases/download/0.1.1/huxerui-qrcode-0.1.1.tar.gz",
+                },
                 sha256 = "14fb81089e30cdd7e782cf7e971c52ace42c2da201632665010989fe6d057692",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

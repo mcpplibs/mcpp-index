@@ -55,9 +55,9 @@
 -- package's five module units had already compiled.
 --
 -- A consumer that stays ON the module surface — `import std;` beside
--- `import ftxui;`, no textual includes, the discipline tests/examples/
+-- `import ftxui;`, no textual includes, the discipline tests/members/
 -- asio-module already documents — builds clean on both compilers. That is
--- what tests/examples/ftxui-module asserts, and it is why that member can run
+-- what tests/members/ftxui-module asserts, and it is why that member can run
 -- on both of CI's linux legs rather than needing a toolchain pin.
 --
 -- Upstream's own module CI is llvm-only (`test_modules` in

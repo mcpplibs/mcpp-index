@@ -65,7 +65,7 @@
 # A floor at 2026.9.18.2 would let a 2026.9.18.2 user be refused builds the
 # next release accepts. Per the rule at the top of this file, this moves in
 # the same commit as validate.yml's `MCPP_VERSION`; openkal-compat.yml's
-# `MCPP_VERSION` moves with tests/openkal/pins.toml's `mcpp`, which that
+# `MCPP_VERSION` moves with tests/standalone/openkal/pins.toml's `mcpp`, which that
 # workflow checks for agreement.
 #
 # openkal-musl 0.15.0 and openkal-llvm-runtime 0.11.0 (plan step 3) -- the two
@@ -163,7 +163,7 @@
 # Moved in the pull request that moves validate.yml's pin to 2026.10.1.1,
 # which runs every member on every platform with it. The release changes no
 # descriptor grammar. Narration moves to standard error, and every check here
-# that reads mcpp's output captures both streams (`tests/run_members.sh`).
+# that reads mcpp's output captures both streams (`tools/ci/run_members.sh`).
 # A host module of an index package is compiled once per key and kept in the
 # global cache, which every member with a build program now exercises.
 # ── 2026-10-01: latest_mcpp -> 2026.10.1.2, min_mcpp unchanged ─────────────

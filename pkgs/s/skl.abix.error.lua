@@ -26,12 +26,24 @@ package = {
     xpm = {
         linux = {
             ["0.7.0"] = {
-                url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/abix/releases/download/0.7.0/abix-0.7.0.tar.gz",
+                },
                 sha256 = "776b24fa67259554213aa898dde6333b0c7f804e952bdd43d79f7a74c47fa893",
                 -- 1: rebuilt tag archive with transitive header dependencies and smaller BMI surfaces.
+                -- 2: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 2,
+            },
+            ["0.7.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/abix/releases/download/0.7.1/abix-0.7.1.tar.gz",
+                },
+                sha256 = "7a0fb4dc27b5d2efa92624c5b4c129bd277c54ebecd0c945ac3eabdca2b4bfb0",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
             },
-            ["0.7.1"] = { url = "https://github.com/Sukanle/ABIX/archive/refs/tags/v0.7.1.tar.gz", sha256 = "7a0fb4dc27b5d2efa92624c5b4c129bd277c54ebecd0c945ac3eabdca2b4bfb0" },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },

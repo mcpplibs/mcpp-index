@@ -32,7 +32,7 @@
 --     而模块消费者不 include Asio 头文件，那个宏在它的 TU 里永远为假。
 --     就本包的配置而言判据是确定的 —— 未开启 io_uring，所以
 --     `ASIO_HAS_FILE` ⇔ Windows。跨平台消费者按 `_WIN32` 分支即可
---     (tests/examples/asio-module/tests/file.cpp 就是这么写的)。
+--     (tests/members/asio-module/tests/file.cpp 就是这么写的)。
 --
 -- 未导出的组件
 --   * SSL/TLS (`asio/ssl/*.hpp`)：需要 OpenSSL/wolfSSL 等外部依赖。
@@ -86,8 +86,13 @@ package = {
                 sha256 = "2827b229972be80cdb14e5497962fa393d1adf036b5869e2b9c99f644daadacc",
             },
             ["1.38.2"] = {
-                url    = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.2/asio-1.38.2.tar.gz",
+                },
                 sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = {
@@ -99,8 +104,13 @@ package = {
                 sha256 = "2827b229972be80cdb14e5497962fa393d1adf036b5869e2b9c99f644daadacc",
             },
             ["1.38.2"] = {
-                url    = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-38-2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.2/asio-1.38.2.tar.gz",
+                },
                 sha256 = "9f2648fa483e58a6bf848d970ee0ea650ca19ed7769dfa520ed4f7b8d27af1db",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         windows = {
@@ -119,8 +129,13 @@ package = {
             -- include/ and src/ files without the two POSIX symlinks present in
             -- GitHub's tag archives, so Windows tar.exe extracts it directly.
             ["1.38.2"] = {
-                url    = "https://downloads.sourceforge.net/project/asio/asio/1.38.2%20%28Stable%29/asio-1.38.2.tar.gz",
+                url    = {
+                    GLOBAL = "https://downloads.sourceforge.net/project/asio/asio/1.38.2%20%28Stable%29/asio-1.38.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/asio/releases/download/1.38.2/asio-1.38.2-sourceforge.tar.gz",
+                },
                 sha256 = "4893ad026013d1f64bf111c606e6abd857bb953823a4744e449969f1063fd9ce",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
     },
@@ -370,7 +385,7 @@ using ::asio::ssl::error::make_error_code;
             },
             ["ssl"] = {
                 defines = { "MCPP_FEATURE_SSL" },
-                deps    = { ["compat.openssl"] = "3.5.9" },
+                deps    = { ["compat.openssl"] = "~3.5.9" },
                 sources = { "*/src/asio_ssl.cpp" },
             },
         },
@@ -380,7 +395,12 @@ using ::asio::ssl::error::make_error_code;
         linux = {
             ldflags = { "-pthread" },
         },
-        -- On the supported desktop MSVC-ABI route, asio autolinks ws2_32.lib
-        -- and mswsock.lib. Do not inject GNU -l flags into native link.exe.
+        -- On the MSVC-ABI route, asio autolinks ws2_32.lib, mswsock.lib and
+        -- bcrypt.lib (`#pragma comment(lib)`); GNU -l flags are not injected into
+        -- link.exe. MinGW reads no such directive, so that route names them
+        -- (mcpp#1138).
+        target_cfg = {
+            ['cfg(all(windows, env = "gnu"))'] = { ldflags = { "-lws2_32", "-lmswsock", "-lbcrypt" } },
+        },
     },
 }

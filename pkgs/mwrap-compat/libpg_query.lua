@@ -1,0 +1,1119 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
+-- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
+--
+-- compat.libpg_query — libpg_query 18.1.0 (BSD-3-Clause), the parser of PostgreSQL 18 as a library: the static
+-- library of upstream's Makefile. It carries the parts of the PostgreSQL server it needs (PostgreSQL licence) and the
+-- upb runtime of protobuf that its parse trees are encoded with; xxHash is compat.xxhash. Linux and macOS.
+--
+-- The public names all start with pg_query_. Every other global name, several hundred of them, gets the prefix
+-- pg_query_x_ (mcpp_generated/rename/), so that compat.libpq, which builds some of the same PostgreSQL files, and
+-- compat.protobuf, which builds upb and utf8_range, can be linked into the same program.
+--
+-- A consumer sees forwarding headers for <pg_query.h>, <pg_query_scan_tokens.h> and <postgres_deparse.h>; the
+-- PostgreSQL headers stay private.
+package = {
+    spec        = "1",
+    namespace   = "compat",
+    name        = "libpg_query",
+    description = "libpg_query: the PostgreSQL parser as a C library (static)",
+    licenses    = { "BSD-3-Clause", "PostgreSQL" },
+    repo        = "https://github.com/pganalyze/libpg_query",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["18.1.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/pganalyze/libpg_query/archive/refs/tags/18.1.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/libpg_query/releases/download/18.1.0/libpg_query-18.1.0.tar.gz",
+                },
+                sha256 = "2d3486cf6a9d3955b53e66235db39d62b54216c820cd392ab66dc842c5b1316d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+        },
+        macosx  = { ref = "linux" },
+    },
+
+    mcpp = {
+        language        = "c++23",
+        import_std      = false,
+        c_standard      = "gnu11",
+        license_files   = { "*/LICENSE", "*/src/postgres/COPYRIGHT", "*/vendor/upb/LICENSE",
+                            "*/vendor/upb/third_party/utf8_range/LICENSE" },
+        include_dirs    = {
+            "mcpp_generated/include",
+            "mcpp_generated/rename",
+            "mcpp_generated/private",
+            "*",
+            "*/vendor/upb",
+            "*/vendor/upb/third_party/utf8_range",
+            "*/src/include",
+            "*/src/postgres/include",
+        },
+        private_include_dirs = {
+            "mcpp_generated/rename",
+            "mcpp_generated/private",
+            "*",
+            "*/vendor/upb",
+            "*/vendor/upb/third_party/utf8_range",
+            "*/src/include",
+            "*/src/postgres/include",
+        },
+        deps            = {
+            ["compat.xxhash"] = "^0.8.3",
+        },
+        generated_files = {
+            ["mcpp_generated/include/pg_query.h"] = [==[
+/* <pg_query.h> as upstream installs it. */
+#include "../../libpg_query-18.1.0/pg_query.h"
+]==],
+            ["mcpp_generated/include/pg_query_scan_tokens.h"] = [==[
+/* <pg_query_scan_tokens.h> as upstream installs it. */
+#include "../../libpg_query-18.1.0/pg_query_scan_tokens.h"
+]==],
+            ["mcpp_generated/include/postgres_deparse.h"] = [==[
+/* <postgres_deparse.h> as upstream installs it. */
+#include "../../libpg_query-18.1.0/postgres_deparse.h"
+]==],
+            ["mcpp_generated/private/xxhash/xxhash.h"] = [==[
+/* pg_query_fingerprint.c includes the copy under vendor/; this is compat.xxhash in its place. */
+#include <xxhash.h>
+]==],
+            ["mcpp_generated/rename/mcpp_pg_query_names.h"] = [==[
+/* The global names of libpg_query that do not start with pg_query_, under the prefix pg_query_x_. */
+#define AlignedAllocFree pg_query_x_AlignedAllocFree
+#define AlignedAllocGetChunkContext pg_query_x_AlignedAllocGetChunkContext
+#define AlignedAllocGetChunkSpace pg_query_x_AlignedAllocGetChunkSpace
+#define AlignedAllocRealloc pg_query_x_AlignedAllocRealloc
+#define AllocSetAlloc pg_query_x_AllocSetAlloc
+#define AllocSetContextCreateInternal pg_query_x_AllocSetContextCreateInternal
+#define AllocSetDelete pg_query_x_AllocSetDelete
+#define AllocSetDeleteFreeList pg_query_x_AllocSetDeleteFreeList
+#define AllocSetFree pg_query_x_AllocSetFree
+#define AllocSetGetChunkContext pg_query_x_AllocSetGetChunkContext
+#define AllocSetGetChunkSpace pg_query_x_AllocSetGetChunkSpace
+#define AllocSetIsEmpty pg_query_x_AllocSetIsEmpty
+#define AllocSetRealloc pg_query_x_AllocSetRealloc
+#define AllocSetReset pg_query_x_AllocSetReset
+#define AllocSetStats pg_query_x_AllocSetStats
+#define ArrayCheckBounds pg_query_x_ArrayCheckBounds
+#define ArrayCheckBoundsSafe pg_query_x_ArrayCheckBoundsSafe
+#define ArrayGetNItems pg_query_x_ArrayGetNItems
+#define ArrayGetNItemsSafe pg_query_x_ArrayGetNItemsSafe
+#define BumpAlloc pg_query_x_BumpAlloc
+#define BumpDelete pg_query_x_BumpDelete
+#define BumpFree pg_query_x_BumpFree
+#define BumpGetChunkContext pg_query_x_BumpGetChunkContext
+#define BumpGetChunkSpace pg_query_x_BumpGetChunkSpace
+#define BumpIsEmpty pg_query_x_BumpIsEmpty
+#define BumpRealloc pg_query_x_BumpRealloc
+#define BumpReset pg_query_x_BumpReset
+#define BumpStats pg_query_x_BumpStats
+#define CacheMemoryContext pg_query_x_CacheMemoryContext
+#define CopyArrayEls pg_query_x_CopyArrayEls
+#define CopyErrorData pg_query_x_CopyErrorData
+#define CreateTemplateTupleDesc pg_query_x_CreateTemplateTupleDesc
+#define CritSectionCount pg_query_x_CritSectionCount
+#define CurrentMemoryContext pg_query_x_CurrentMemoryContext
+#define DatumGetEOHP pg_query_x_DatumGetEOHP
+#define DeconstructQualifiedName pg_query_x_DeconstructQualifiedName
+#define EOH_flatten_into pg_query_x_EOH_flatten_into
+#define EOH_get_flat_size pg_query_x_EOH_get_flat_size
+#define EmitErrorReport pg_query_x_EmitErrorReport
+#define ErrorContext pg_query_x_ErrorContext
+#define ExceptionalCondition pg_query_x_ExceptionalCondition
+#define ExitOnAnyError pg_query_x_ExitOnAnyError
+#define FlushErrorState pg_query_x_FlushErrorState
+#define FunctionCall6Coll pg_query_x_FunctionCall6Coll
+#define GenerationAlloc pg_query_x_GenerationAlloc
+#define GenerationDelete pg_query_x_GenerationDelete
+#define GenerationFree pg_query_x_GenerationFree
+#define GenerationGetChunkContext pg_query_x_GenerationGetChunkContext
+#define GenerationGetChunkSpace pg_query_x_GenerationGetChunkSpace
+#define GenerationIsEmpty pg_query_x_GenerationIsEmpty
+#define GenerationRealloc pg_query_x_GenerationRealloc
+#define GenerationReset pg_query_x_GenerationReset
+#define GenerationStats pg_query_x_GenerationStats
+#define GetDatabaseEncoding pg_query_x_GetDatabaseEncoding
+#define GetDatabaseEncodingName pg_query_x_GetDatabaseEncodingName
+#define GetExtensibleNodeMethods pg_query_x_GetExtensibleNodeMethods
+#define GetMemoryChunkContext pg_query_x_GetMemoryChunkContext
+#define GetMemoryChunkSpace pg_query_x_GetMemoryChunkSpace
+#define GetMessageEncoding pg_query_x_GetMessageEncoding
+#define GetSysCacheOid pg_query_x_GetSysCacheOid
+#define InterruptHoldoffCount pg_query_x_InterruptHoldoffCount
+#define InterruptPending pg_query_x_InterruptPending
+#define IsCatalogNamespace pg_query_x_IsCatalogNamespace
+#define IsCatalogRelationOid pg_query_x_IsCatalogRelationOid
+#define LookupExplicitNamespace pg_query_x_LookupExplicitNamespace
+#define LookupTypeName pg_query_x_LookupTypeName
+#define LookupTypeNameExtended pg_query_x_LookupTypeNameExtended
+#define MemoryContextAlloc pg_query_x_MemoryContextAlloc
+#define MemoryContextAllocAligned pg_query_x_MemoryContextAllocAligned
+#define MemoryContextAllocExtended pg_query_x_MemoryContextAllocExtended
+#define MemoryContextAllocZero pg_query_x_MemoryContextAllocZero
+#define MemoryContextAllocationFailure pg_query_x_MemoryContextAllocationFailure
+#define MemoryContextAllowInCriticalSection pg_query_x_MemoryContextAllowInCriticalSection
+#define MemoryContextCreate pg_query_x_MemoryContextCreate
+#define MemoryContextDelete pg_query_x_MemoryContextDelete
+#define MemoryContextDeleteChildren pg_query_x_MemoryContextDeleteChildren
+#define MemoryContextInit pg_query_x_MemoryContextInit
+#define MemoryContextReset pg_query_x_MemoryContextReset
+#define MemoryContextResetOnly pg_query_x_MemoryContextResetOnly
+#define MemoryContextSetIdentifier pg_query_x_MemoryContextSetIdentifier
+#define MemoryContextSetParent pg_query_x_MemoryContextSetParent
+#define MemoryContextSizeFailure pg_query_x_MemoryContextSizeFailure
+#define MemoryContextStats pg_query_x_MemoryContextStats
+#define MemoryContextStatsDetail pg_query_x_MemoryContextStatsDetail
+#define MemoryContextStrdup pg_query_x_MemoryContextStrdup
+#define NameListToString pg_query_x_NameListToString
+#define PG_exception_stack pg_query_x_PG_exception_stack
+#define ProcessInterrupts pg_query_x_ProcessInterrupts
+#define QueryCancelHoldoffCount pg_query_x_QueryCancelHoldoffCount
+#define ReleaseSysCache pg_query_x_ReleaseSysCache
+#define ScanKeywordCategories pg_query_x_ScanKeywordCategories
+#define ScanKeywordLookup pg_query_x_ScanKeywordLookup
+#define ScanKeywordTokens pg_query_x_ScanKeywordTokens
+#define ScanKeywords pg_query_x_ScanKeywords
+#define SearchSysCache1 pg_query_x_SearchSysCache1
+#define SetDatabaseEncoding pg_query_x_SetDatabaseEncoding
+#define SlabAlloc pg_query_x_SlabAlloc
+#define SlabDelete pg_query_x_SlabDelete
+#define SlabFree pg_query_x_SlabFree
+#define SlabGetChunkContext pg_query_x_SlabGetChunkContext
+#define SlabGetChunkSpace pg_query_x_SlabGetChunkSpace
+#define SlabIsEmpty pg_query_x_SlabIsEmpty
+#define SlabRealloc pg_query_x_SlabRealloc
+#define SlabReset pg_query_x_SlabReset
+#define SlabStats pg_query_x_SlabStats
+#define SysCacheGetAttr pg_query_x_SysCacheGetAttr
+#define SysCacheGetAttrNotNull pg_query_x_SysCacheGetAttrNotNull
+#define SystemFuncName pg_query_x_SystemFuncName
+#define SystemTypeName pg_query_x_SystemTypeName
+#define TopMemoryContext pg_query_x_TopMemoryContext
+#define TupleDescInitEntry pg_query_x_TupleDescInitEntry
+#define TupleDescInitEntryCollation pg_query_x_TupleDescInitEntryCollation
+#define TypeIsVisible pg_query_x_TypeIsVisible
+#define TypeNameToString pg_query_x_TypeNameToString
+#define TypenameGetTypidExtended pg_query_x_TypenameGetTypidExtended
+#define _kUpb_FromBase92 pg_query_x__kUpb_FromBase92
+#define _kUpb_MiniTable_StaticallyTreeShaken_dont_copy_me__upb_internal_use_only pg_query_x__kUpb_MiniTable_StaticallyTreeShaken_dont_copy_me__upb_internal_use_only
+#define _kUpb_ToBase92 pg_query_x__kUpb_ToBase92
+#define _upb_Arena_AddBlock_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_AddBlock_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_AllocBlock_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_AllocBlock_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_FreeBlock_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_FreeBlock_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_NextBlockSize_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_NextBlockSize_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_SlowMalloc_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_SlowMalloc_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_Steal_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_Steal_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_SwapIn_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_SwapIn_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_SwapOut_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_SwapOut_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_UpdateGrowthState_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_UpdateGrowthState_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_UpdateParentTail pg_query_x__upb_Arena_UpdateParentTail
+#define _upb_Arena_UseBlock_dont_copy_me__upb_internal_use_only pg_query_x__upb_Arena_UseBlock_dont_copy_me__upb_internal_use_only
+#define _upb_Arena_WasLastAllocFromPreviousBlock pg_query_x__upb_Arena_WasLastAllocFromPreviousBlock
+#define _upb_Array_Realloc_dont_copy_me__upb_internal_use_only pg_query_x__upb_Array_Realloc_dont_copy_me__upb_internal_use_only
+#define _upb_Decoder_CheckRequired pg_query_x__upb_Decoder_CheckRequired
+#define _upb_Decoder_DecodeMessage pg_query_x__upb_Decoder_DecodeMessage
+#define _upb_Decoder_FindExtensionField pg_query_x__upb_Decoder_FindExtensionField
+#define _upb_Encode pg_query_x__upb_Encode
+#define _upb_Encode_Extension_dont_copy_me__upb_internal_use_only pg_query_x__upb_Encode_Extension_dont_copy_me__upb_internal_use_only
+#define _upb_Encode_Field_dont_copy_me__upb_internal_use_only pg_query_x__upb_Encode_Field_dont_copy_me__upb_internal_use_only
+#define _upb_Encoder_AddMapEntryUnknown pg_query_x__upb_Encoder_AddMapEntryUnknown
+#define _upb_Hash pg_query_x__upb_Hash
+#define _upb_Map_CTypeSizeTable pg_query_x__upb_Map_CTypeSizeTable
+#define _upb_Map_New pg_query_x__upb_Map_New
+#define _upb_Message_AddUnknownSlowPath_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_AddUnknownSlowPath_dont_copy_me__upb_internal_use_only
+#define _upb_Message_AddUnknownV_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_AddUnknownV_dont_copy_me__upb_internal_use_only
+#define _upb_Message_Copy pg_query_x__upb_Message_Copy
+#define _upb_Message_CreateNonCanonicalExtension_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_CreateNonCanonicalExtension_dont_copy_me__upb_internal_use_only
+#define _upb_Message_DiscardUnknown_shallow pg_query_x__upb_Message_DiscardUnknown_shallow
+#define _upb_Message_GetOrCreateExtension_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_GetOrCreateExtension_dont_copy_me__upb_internal_use_only
+#define _upb_Message_Getext_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_Getext_dont_copy_me__upb_internal_use_only
+#define _upb_Message_NextBaseField_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_NextBaseField_dont_copy_me__upb_internal_use_only
+#define _upb_Message_ReserveSlot_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_ReserveSlot_dont_copy_me__upb_internal_use_only
+#define _upb_Message_UnknownFieldsAreEqual_dont_copy_me__upb_internal_use_only pg_query_x__upb_Message_UnknownFieldsAreEqual_dont_copy_me__upb_internal_use_only
+#define _upb_MiniTableExtension_Build pg_query_x__upb_MiniTableExtension_Build
+#define _upb_MiniTableExtension_Init pg_query_x__upb_MiniTableExtension_Init
+#define _upb_MiniTable_Build pg_query_x__upb_MiniTable_Build
+#define _upb_UnreachableFailure pg_query_x__upb_UnreachableFailure
+#define _upb_WireReader_ReadLongSize_dont_copy_me__upb_internal_use_only pg_query_x__upb_WireReader_ReadLongSize_dont_copy_me__upb_internal_use_only
+#define _upb_WireReader_ReadLongTag_dont_copy_me__upb_internal_use_only pg_query_x__upb_WireReader_ReadLongTag_dont_copy_me__upb_internal_use_only
+#define _upb_WireReader_ReadLongVarint_dont_copy_me__upb_internal_use_only pg_query_x__upb_WireReader_ReadLongVarint_dont_copy_me__upb_internal_use_only
+#define _upb_WireReader_SkipGroup_dont_copy_me__upb_internal_use_only pg_query_x__upb_WireReader_SkipGroup_dont_copy_me__upb_internal_use_only
+#define _upb_mapsorter_pushexts pg_query_x__upb_mapsorter_pushexts
+#define _upb_mapsorter_pushmap pg_query_x__upb_mapsorter_pushmap
+#define add_stmt_type_if_needed pg_query_x_add_stmt_type_if_needed
+#define appendBinaryStringInfo pg_query_x_appendBinaryStringInfo
+#define appendStringInfo pg_query_x_appendStringInfo
+#define appendStringInfoChar pg_query_x_appendStringInfoChar
+#define appendStringInfoSpaces pg_query_x_appendStringInfoSpaces
+#define appendStringInfoString pg_query_x_appendStringInfoString
+#define appendStringInfoVA pg_query_x_appendStringInfoVA
+#define assign_expr_collations pg_query_x_assign_expr_collations
+#define assign_max_stack_depth pg_query_x_assign_max_stack_depth
+#define backslash_quote pg_query_x_backslash_quote
+#define backtrace_functions pg_query_x_backtrace_functions
+#define base_yylex pg_query_x_base_yylex
+#define base_yyparse pg_query_x_base_yyparse
+#define bms_add_member pg_query_x_bms_add_member
+#define bms_copy pg_query_x_bms_copy
+#define bms_equal pg_query_x_bms_equal
+#define bms_free pg_query_x_bms_free
+#define bms_is_member pg_query_x_bms_is_member
+#define bms_make_singleton pg_query_x_bms_make_singleton
+#define bms_next_member pg_query_x_bms_next_member
+#define bms_num_members pg_query_x_bms_num_members
+#define buildoidvector pg_query_x_buildoidvector
+#define cancel_parser_errposition_callback pg_query_x_cancel_parser_errposition_callback
+#define cancel_scanner_errposition_callback pg_query_x_cancel_scanner_errposition_callback
+#define cfunc_resolve_polymorphic_argtypes pg_query_x_cfunc_resolve_polymorphic_argtypes
+#define check_function_bodies pg_query_x_check_function_bodies
+#define check_stack_depth pg_query_x_check_stack_depth
+#define coerce_to_specific_type pg_query_x_coerce_to_specific_type
+#define construct_array pg_query_x_construct_array
+#define construct_array_builtin pg_query_x_construct_array_builtin
+#define construct_empty_array pg_query_x_construct_empty_array
+#define construct_md_array pg_query_x_construct_md_array
+#define contain_var_clause pg_query_x_contain_var_clause
+#define copyObjectImpl pg_query_x_copyObjectImpl
+#define core_yy_create_buffer pg_query_x_core_yy_create_buffer
+#define core_yy_flush_buffer pg_query_x_core_yy_flush_buffer
+#define core_yy_scan_buffer pg_query_x_core_yy_scan_buffer
+#define core_yy_switch_to_buffer pg_query_x_core_yy_switch_to_buffer
+#define core_yyalloc pg_query_x_core_yyalloc
+#define core_yylex pg_query_x_core_yylex
+#define core_yylex_init pg_query_x_core_yylex_init
+#define core_yyrealloc pg_query_x_core_yyrealloc
+#define core_yyrestart pg_query_x_core_yyrestart
+#define core_yyset_extra pg_query_x_core_yyset_extra
+#define cstring_to_text pg_query_x_cstring_to_text
+#define cstring_to_text_with_len pg_query_x_cstring_to_text_with_len
+#define datumCopy pg_query_x_datumCopy
+#define datumGetSize pg_query_x_datumGetSize
+#define datumIsEqual pg_query_x_datumIsEqual
+#define debug_query_string pg_query_x_debug_query_string
+#define deconstruct_array pg_query_x_deconstruct_array
+#define deconstruct_array_builtin pg_query_x_deconstruct_array_builtin
+#define defGetInt32 pg_query_x_defGetInt32
+#define deparseRawStmt pg_query_x_deparseRawStmt
+#define deparseRawStmtOpts pg_query_x_deparseRawStmtOpts
+#define destroyStringInfo pg_query_x_destroyStringInfo
+#define downcase_identifier pg_query_x_downcase_identifier
+#define downcase_truncate_identifier pg_query_x_downcase_truncate_identifier
+#define emit_log_hook pg_query_x_emit_log_hook
+#define encode_longlength pg_query_x_encode_longlength
+#define encode_message pg_query_x_encode_message
+#define enlargeStringInfo pg_query_x_enlargeStringInfo
+#define equal pg_query_x_equal
+#define errcode pg_query_x_errcode
+#define errcontext_msg pg_query_x_errcontext_msg
+#define errdetail pg_query_x_errdetail
+#define errfinish pg_query_x_errfinish
+#define errhidecontext pg_query_x_errhidecontext
+#define errhidestmt pg_query_x_errhidestmt
+#define errhint pg_query_x_errhint
+#define errmsg pg_query_x_errmsg
+#define errmsg_internal pg_query_x_errmsg_internal
+#define error_context_stack pg_query_x_error_context_stack
+#define errposition pg_query_x_errposition
+#define errsave_finish pg_query_x_errsave_finish
+#define errsave_start pg_query_x_errsave_start
+#define errstart pg_query_x_errstart
+#define errstart_cold pg_query_x_errstart_cold
+#define escape_string_warning pg_query_x_escape_string_warning
+#define exprLocation pg_query_x_exprLocation
+#define format_procedure pg_query_x_format_procedure
+#define format_type_be pg_query_x_format_type_be
+#define format_type_extended pg_query_x_format_type_extended
+#define function_parse_error_transpose pg_query_x_function_parse_error_transpose
+#define getBaseType pg_query_x_getBaseType
+#define getBaseTypeAndTypmod pg_query_x_getBaseTypeAndTypmod
+#define get_array_type pg_query_x_get_array_type
+#define get_base_element_type pg_query_x_get_base_element_type
+#define get_collation_oid pg_query_x_get_collation_oid
+#define get_element_type pg_query_x_get_element_type
+#define get_fn_expr_rettype pg_query_x_get_fn_expr_rettype
+#define get_func_arg_info pg_query_x_get_func_arg_info
+#define get_namespace_name pg_query_x_get_namespace_name
+#define get_namespace_name_or_temp pg_query_x_get_namespace_name_or_temp
+#define get_typtype pg_query_x_get_typtype
+#define geterrcode pg_query_x_geterrcode
+#define geterrposition pg_query_x_geterrposition
+#define getinternalerrposition pg_query_x_getinternalerrposition
+#define hash_bytes pg_query_x_hash_bytes
+#define in_error_recursion_trouble pg_query_x_in_error_recursion_trouble
+#define initStringInfo pg_query_x_initStringInfo
+#define internalerrposition pg_query_x_internalerrposition
+#define internalerrquery pg_query_x_internalerrquery
+#define interpret_function_parameter_list pg_query_x_interpret_function_parameter_list
+#define isTempNamespace pg_query_x_isTempNamespace
+#define kUpb_FltInfinity pg_query_x_kUpb_FltInfinity
+#define kUpb_Infinity pg_query_x_kUpb_Infinity
+#define kUpb_NaN pg_query_x_kUpb_NaN
+#define kWyhashSalt pg_query_x_kWyhashSalt
+#define lappend pg_query_x_lappend
+#define lappend_oid pg_query_x_lappend_oid
+#define lcons pg_query_x_lcons
+#define list_concat pg_query_x_list_concat
+#define list_copy pg_query_x_list_copy
+#define list_copy_deep pg_query_x_list_copy_deep
+#define list_copy_tail pg_query_x_list_copy_tail
+#define list_delete_last pg_query_x_list_delete_last
+#define list_delete_nth_cell pg_query_x_list_delete_nth_cell
+#define list_free pg_query_x_list_free
+#define list_insert_nth pg_query_x_list_insert_nth
+#define list_make1_impl pg_query_x_list_make1_impl
+#define list_make2_impl pg_query_x_list_make2_impl
+#define list_make3_impl pg_query_x_list_make3_impl
+#define list_make4_impl pg_query_x_list_make4_impl
+#define list_sort pg_query_x_list_sort
+#define list_truncate pg_query_x_list_truncate
+#define log_min_messages pg_query_x_log_min_messages
+#define makeA_Expr pg_query_x_makeA_Expr
+#define makeAlias pg_query_x_makeAlias
+#define makeBitString pg_query_x_makeBitString
+#define makeBoolExpr pg_query_x_makeBoolExpr
+#define makeBoolean pg_query_x_makeBoolean
+#define makeDefElem pg_query_x_makeDefElem
+#define makeDefElemExtended pg_query_x_makeDefElemExtended
+#define makeFloat pg_query_x_makeFloat
+#define makeFuncCall pg_query_x_makeFuncCall
+#define makeGroupingSet pg_query_x_makeGroupingSet
+#define makeInteger pg_query_x_makeInteger
+#define makeJsonBehavior pg_query_x_makeJsonBehavior
+#define makeJsonFormat pg_query_x_makeJsonFormat
+#define makeJsonIsPredicate pg_query_x_makeJsonIsPredicate
+#define makeJsonKeyValue pg_query_x_makeJsonKeyValue
+#define makeJsonTablePathSpec pg_query_x_makeJsonTablePathSpec
+#define makeJsonValueExpr pg_query_x_makeJsonValueExpr
+#define makeRangeVar pg_query_x_makeRangeVar
+#define makeRangeVarFromNameList pg_query_x_makeRangeVarFromNameList
+#define makeSimpleA_Expr pg_query_x_makeSimpleA_Expr
+#define makeString pg_query_x_makeString
+#define makeStringConst pg_query_x_makeStringConst
+#define makeStringInfo pg_query_x_makeStringInfo
+#define makeTypeName pg_query_x_makeTypeName
+#define makeTypeNameFromNameList pg_query_x_makeTypeNameFromNameList
+#define makeVacuumRelation pg_query_x_makeVacuumRelation
+#define max_stack_depth pg_query_x_max_stack_depth
+#define namestrcpy pg_query_x_namestrcpy
+#define optBooleanValue pg_query_x_optBooleanValue
+#define palloc pg_query_x_palloc
+#define palloc0 pg_query_x_palloc0
+#define parser_errposition pg_query_x_parser_errposition
+#define parser_init pg_query_x_parser_init
+#define pfree pg_query_x_pfree
+#define pgStatSessionEndCause pg_query_x_pgStatSessionEndCause
+#define pg_0query__ATAlterConstraint_msg_init pg_query_x_pg_0query__ATAlterConstraint_msg_init
+#define pg_0query__A_0ArrayExpr_msg_init pg_query_x_pg_0query__A_0ArrayExpr_msg_init
+#define pg_0query__A_0Const_msg_init pg_query_x_pg_0query__A_0Const_msg_init
+#define pg_0query__A_0Expr_msg_init pg_query_x_pg_0query__A_0Expr_msg_init
+#define pg_0query__A_0Indices_msg_init pg_query_x_pg_0query__A_0Indices_msg_init
+#define pg_0query__A_0Indirection_msg_init pg_query_x_pg_0query__A_0Indirection_msg_init
+#define pg_0query__A_0Star_msg_init pg_query_x_pg_0query__A_0Star_msg_init
+#define pg_0query__AccessPriv_msg_init pg_query_x_pg_0query__AccessPriv_msg_init
+#define pg_0query__Aggref_msg_init pg_query_x_pg_0query__Aggref_msg_init
+#define pg_0query__Alias_msg_init pg_query_x_pg_0query__Alias_msg_init
+#define pg_0query__AlterCollationStmt_msg_init pg_query_x_pg_0query__AlterCollationStmt_msg_init
+#define pg_0query__AlterDatabaseRefreshCollStmt_msg_init pg_query_x_pg_0query__AlterDatabaseRefreshCollStmt_msg_init
+#define pg_0query__AlterDatabaseSetStmt_msg_init pg_query_x_pg_0query__AlterDatabaseSetStmt_msg_init
+#define pg_0query__AlterDatabaseStmt_msg_init pg_query_x_pg_0query__AlterDatabaseStmt_msg_init
+#define pg_0query__AlterDefaultPrivilegesStmt_msg_init pg_query_x_pg_0query__AlterDefaultPrivilegesStmt_msg_init
+#define pg_0query__AlterDomainStmt_msg_init pg_query_x_pg_0query__AlterDomainStmt_msg_init
+#define pg_0query__AlterEnumStmt_msg_init pg_query_x_pg_0query__AlterEnumStmt_msg_init
+#define pg_0query__AlterEventTrigStmt_msg_init pg_query_x_pg_0query__AlterEventTrigStmt_msg_init
+#define pg_0query__AlterExtensionContentsStmt_msg_init pg_query_x_pg_0query__AlterExtensionContentsStmt_msg_init
+#define pg_0query__AlterExtensionStmt_msg_init pg_query_x_pg_0query__AlterExtensionStmt_msg_init
+#define pg_0query__AlterFdwStmt_msg_init pg_query_x_pg_0query__AlterFdwStmt_msg_init
+#define pg_0query__AlterForeignServerStmt_msg_init pg_query_x_pg_0query__AlterForeignServerStmt_msg_init
+#define pg_0query__AlterFunctionStmt_msg_init pg_query_x_pg_0query__AlterFunctionStmt_msg_init
+#define pg_0query__AlterObjectDependsStmt_msg_init pg_query_x_pg_0query__AlterObjectDependsStmt_msg_init
+#define pg_0query__AlterObjectSchemaStmt_msg_init pg_query_x_pg_0query__AlterObjectSchemaStmt_msg_init
+#define pg_0query__AlterOpFamilyStmt_msg_init pg_query_x_pg_0query__AlterOpFamilyStmt_msg_init
+#define pg_0query__AlterOperatorStmt_msg_init pg_query_x_pg_0query__AlterOperatorStmt_msg_init
+#define pg_0query__AlterOwnerStmt_msg_init pg_query_x_pg_0query__AlterOwnerStmt_msg_init
+#define pg_0query__AlterPolicyStmt_msg_init pg_query_x_pg_0query__AlterPolicyStmt_msg_init
+#define pg_0query__AlterPublicationStmt_msg_init pg_query_x_pg_0query__AlterPublicationStmt_msg_init
+#define pg_0query__AlterRoleSetStmt_msg_init pg_query_x_pg_0query__AlterRoleSetStmt_msg_init
+#define pg_0query__AlterRoleStmt_msg_init pg_query_x_pg_0query__AlterRoleStmt_msg_init
+#define pg_0query__AlterSeqStmt_msg_init pg_query_x_pg_0query__AlterSeqStmt_msg_init
+#define pg_0query__AlterStatsStmt_msg_init pg_query_x_pg_0query__AlterStatsStmt_msg_init
+#define pg_0query__AlterSubscriptionStmt_msg_init pg_query_x_pg_0query__AlterSubscriptionStmt_msg_init
+#define pg_0query__AlterSystemStmt_msg_init pg_query_x_pg_0query__AlterSystemStmt_msg_init
+#define pg_0query__AlterTSConfigurationStmt_msg_init pg_query_x_pg_0query__AlterTSConfigurationStmt_msg_init
+#define pg_0query__AlterTSDictionaryStmt_msg_init pg_query_x_pg_0query__AlterTSDictionaryStmt_msg_init
+#define pg_0query__AlterTableCmd_msg_init pg_query_x_pg_0query__AlterTableCmd_msg_init
+#define pg_0query__AlterTableMoveAllStmt_msg_init pg_query_x_pg_0query__AlterTableMoveAllStmt_msg_init
+#define pg_0query__AlterTableSpaceOptionsStmt_msg_init pg_query_x_pg_0query__AlterTableSpaceOptionsStmt_msg_init
+#define pg_0query__AlterTableStmt_msg_init pg_query_x_pg_0query__AlterTableStmt_msg_init
+#define pg_0query__AlterTypeStmt_msg_init pg_query_x_pg_0query__AlterTypeStmt_msg_init
+#define pg_0query__AlterUserMappingStmt_msg_init pg_query_x_pg_0query__AlterUserMappingStmt_msg_init
+#define pg_0query__AlternativeSubPlan_msg_init pg_query_x_pg_0query__AlternativeSubPlan_msg_init
+#define pg_0query__ArrayCoerceExpr_msg_init pg_query_x_pg_0query__ArrayCoerceExpr_msg_init
+#define pg_0query__ArrayExpr_msg_init pg_query_x_pg_0query__ArrayExpr_msg_init
+#define pg_0query__BitString_msg_init pg_query_x_pg_0query__BitString_msg_init
+#define pg_0query__BoolExpr_msg_init pg_query_x_pg_0query__BoolExpr_msg_init
+#define pg_0query__BooleanTest_msg_init pg_query_x_pg_0query__BooleanTest_msg_init
+#define pg_0query__Boolean_msg_init pg_query_x_pg_0query__Boolean_msg_init
+#define pg_0query__CTECycleClause_msg_init pg_query_x_pg_0query__CTECycleClause_msg_init
+#define pg_0query__CTESearchClause_msg_init pg_query_x_pg_0query__CTESearchClause_msg_init
+#define pg_0query__CallContext_msg_init pg_query_x_pg_0query__CallContext_msg_init
+#define pg_0query__CallStmt_msg_init pg_query_x_pg_0query__CallStmt_msg_init
+#define pg_0query__CaseExpr_msg_init pg_query_x_pg_0query__CaseExpr_msg_init
+#define pg_0query__CaseTestExpr_msg_init pg_query_x_pg_0query__CaseTestExpr_msg_init
+#define pg_0query__CaseWhen_msg_init pg_query_x_pg_0query__CaseWhen_msg_init
+#define pg_0query__CheckPointStmt_msg_init pg_query_x_pg_0query__CheckPointStmt_msg_init
+#define pg_0query__ClosePortalStmt_msg_init pg_query_x_pg_0query__ClosePortalStmt_msg_init
+#define pg_0query__ClusterStmt_msg_init pg_query_x_pg_0query__ClusterStmt_msg_init
+#define pg_0query__CoalesceExpr_msg_init pg_query_x_pg_0query__CoalesceExpr_msg_init
+#define pg_0query__CoerceToDomainValue_msg_init pg_query_x_pg_0query__CoerceToDomainValue_msg_init
+#define pg_0query__CoerceToDomain_msg_init pg_query_x_pg_0query__CoerceToDomain_msg_init
+#define pg_0query__CoerceViaIO_msg_init pg_query_x_pg_0query__CoerceViaIO_msg_init
+#define pg_0query__CollateClause_msg_init pg_query_x_pg_0query__CollateClause_msg_init
+#define pg_0query__CollateExpr_msg_init pg_query_x_pg_0query__CollateExpr_msg_init
+#define pg_0query__ColumnDef_msg_init pg_query_x_pg_0query__ColumnDef_msg_init
+#define pg_0query__ColumnRef_msg_init pg_query_x_pg_0query__ColumnRef_msg_init
+#define pg_0query__CommentStmt_msg_init pg_query_x_pg_0query__CommentStmt_msg_init
+#define pg_0query__CommonTableExpr_msg_init pg_query_x_pg_0query__CommonTableExpr_msg_init
+#define pg_0query__CompositeTypeStmt_msg_init pg_query_x_pg_0query__CompositeTypeStmt_msg_init
+#define pg_0query__Constraint_msg_init pg_query_x_pg_0query__Constraint_msg_init
+#define pg_0query__ConstraintsSetStmt_msg_init pg_query_x_pg_0query__ConstraintsSetStmt_msg_init
+#define pg_0query__ConvertRowtypeExpr_msg_init pg_query_x_pg_0query__ConvertRowtypeExpr_msg_init
+#define pg_0query__CopyStmt_msg_init pg_query_x_pg_0query__CopyStmt_msg_init
+#define pg_0query__CreateAmStmt_msg_init pg_query_x_pg_0query__CreateAmStmt_msg_init
+#define pg_0query__CreateCastStmt_msg_init pg_query_x_pg_0query__CreateCastStmt_msg_init
+#define pg_0query__CreateConversionStmt_msg_init pg_query_x_pg_0query__CreateConversionStmt_msg_init
+#define pg_0query__CreateDomainStmt_msg_init pg_query_x_pg_0query__CreateDomainStmt_msg_init
+#define pg_0query__CreateEnumStmt_msg_init pg_query_x_pg_0query__CreateEnumStmt_msg_init
+#define pg_0query__CreateEventTrigStmt_msg_init pg_query_x_pg_0query__CreateEventTrigStmt_msg_init
+#define pg_0query__CreateExtensionStmt_msg_init pg_query_x_pg_0query__CreateExtensionStmt_msg_init
+#define pg_0query__CreateFdwStmt_msg_init pg_query_x_pg_0query__CreateFdwStmt_msg_init
+#define pg_0query__CreateForeignServerStmt_msg_init pg_query_x_pg_0query__CreateForeignServerStmt_msg_init
+#define pg_0query__CreateForeignTableStmt_msg_init pg_query_x_pg_0query__CreateForeignTableStmt_msg_init
+#define pg_0query__CreateFunctionStmt_msg_init pg_query_x_pg_0query__CreateFunctionStmt_msg_init
+#define pg_0query__CreateOpClassItem_msg_init pg_query_x_pg_0query__CreateOpClassItem_msg_init
+#define pg_0query__CreateOpClassStmt_msg_init pg_query_x_pg_0query__CreateOpClassStmt_msg_init
+#define pg_0query__CreateOpFamilyStmt_msg_init pg_query_x_pg_0query__CreateOpFamilyStmt_msg_init
+#define pg_0query__CreatePLangStmt_msg_init pg_query_x_pg_0query__CreatePLangStmt_msg_init
+#define pg_0query__CreatePolicyStmt_msg_init pg_query_x_pg_0query__CreatePolicyStmt_msg_init
+#define pg_0query__CreatePublicationStmt_msg_init pg_query_x_pg_0query__CreatePublicationStmt_msg_init
+#define pg_0query__CreateRangeStmt_msg_init pg_query_x_pg_0query__CreateRangeStmt_msg_init
+#define pg_0query__CreateRoleStmt_msg_init pg_query_x_pg_0query__CreateRoleStmt_msg_init
+#define pg_0query__CreateSchemaStmt_msg_init pg_query_x_pg_0query__CreateSchemaStmt_msg_init
+#define pg_0query__CreateSeqStmt_msg_init pg_query_x_pg_0query__CreateSeqStmt_msg_init
+#define pg_0query__CreateStatsStmt_msg_init pg_query_x_pg_0query__CreateStatsStmt_msg_init
+#define pg_0query__CreateStmt_msg_init pg_query_x_pg_0query__CreateStmt_msg_init
+#define pg_0query__CreateSubscriptionStmt_msg_init pg_query_x_pg_0query__CreateSubscriptionStmt_msg_init
+#define pg_0query__CreateTableAsStmt_msg_init pg_query_x_pg_0query__CreateTableAsStmt_msg_init
+#define pg_0query__CreateTableSpaceStmt_msg_init pg_query_x_pg_0query__CreateTableSpaceStmt_msg_init
+#define pg_0query__CreateTransformStmt_msg_init pg_query_x_pg_0query__CreateTransformStmt_msg_init
+#define pg_0query__CreateTrigStmt_msg_init pg_query_x_pg_0query__CreateTrigStmt_msg_init
+#define pg_0query__CreateUserMappingStmt_msg_init pg_query_x_pg_0query__CreateUserMappingStmt_msg_init
+#define pg_0query__CreatedbStmt_msg_init pg_query_x_pg_0query__CreatedbStmt_msg_init
+#define pg_0query__CurrentOfExpr_msg_init pg_query_x_pg_0query__CurrentOfExpr_msg_init
+#define pg_0query__DeallocateStmt_msg_init pg_query_x_pg_0query__DeallocateStmt_msg_init
+#define pg_0query__DeclareCursorStmt_msg_init pg_query_x_pg_0query__DeclareCursorStmt_msg_init
+#define pg_0query__DefElem_msg_init pg_query_x_pg_0query__DefElem_msg_init
+#define pg_0query__DefineStmt_msg_init pg_query_x_pg_0query__DefineStmt_msg_init
+#define pg_0query__DeleteStmt_msg_init pg_query_x_pg_0query__DeleteStmt_msg_init
+#define pg_0query__DiscardStmt_msg_init pg_query_x_pg_0query__DiscardStmt_msg_init
+#define pg_0query__DistinctExpr_msg_init pg_query_x_pg_0query__DistinctExpr_msg_init
+#define pg_0query__DoStmt_msg_init pg_query_x_pg_0query__DoStmt_msg_init
+#define pg_0query__DropOwnedStmt_msg_init pg_query_x_pg_0query__DropOwnedStmt_msg_init
+#define pg_0query__DropRoleStmt_msg_init pg_query_x_pg_0query__DropRoleStmt_msg_init
+#define pg_0query__DropStmt_msg_init pg_query_x_pg_0query__DropStmt_msg_init
+#define pg_0query__DropSubscriptionStmt_msg_init pg_query_x_pg_0query__DropSubscriptionStmt_msg_init
+#define pg_0query__DropTableSpaceStmt_msg_init pg_query_x_pg_0query__DropTableSpaceStmt_msg_init
+#define pg_0query__DropUserMappingStmt_msg_init pg_query_x_pg_0query__DropUserMappingStmt_msg_init
+#define pg_0query__DropdbStmt_msg_init pg_query_x_pg_0query__DropdbStmt_msg_init
+#define pg_0query__ExecuteStmt_msg_init pg_query_x_pg_0query__ExecuteStmt_msg_init
+#define pg_0query__ExplainStmt_msg_init pg_query_x_pg_0query__ExplainStmt_msg_init
+#define pg_0query__FetchStmt_msg_init pg_query_x_pg_0query__FetchStmt_msg_init
+#define pg_0query__FieldSelect_msg_init pg_query_x_pg_0query__FieldSelect_msg_init
+#define pg_0query__FieldStore_msg_init pg_query_x_pg_0query__FieldStore_msg_init
+#define pg_0query__Float_msg_init pg_query_x_pg_0query__Float_msg_init
+#define pg_0query__FromExpr_msg_init pg_query_x_pg_0query__FromExpr_msg_init
+#define pg_0query__FuncCall_msg_init pg_query_x_pg_0query__FuncCall_msg_init
+#define pg_0query__FuncExpr_msg_init pg_query_x_pg_0query__FuncExpr_msg_init
+#define pg_0query__FunctionParameter_msg_init pg_query_x_pg_0query__FunctionParameter_msg_init
+#define pg_0query__GrantRoleStmt_msg_init pg_query_x_pg_0query__GrantRoleStmt_msg_init
+#define pg_0query__GrantStmt_msg_init pg_query_x_pg_0query__GrantStmt_msg_init
+#define pg_0query__GroupingFunc_msg_init pg_query_x_pg_0query__GroupingFunc_msg_init
+#define pg_0query__GroupingSet_msg_init pg_query_x_pg_0query__GroupingSet_msg_init
+#define pg_0query__ImportForeignSchemaStmt_msg_init pg_query_x_pg_0query__ImportForeignSchemaStmt_msg_init
+#define pg_0query__IndexElem_msg_init pg_query_x_pg_0query__IndexElem_msg_init
+#define pg_0query__IndexStmt_msg_init pg_query_x_pg_0query__IndexStmt_msg_init
+#define pg_0query__InferClause_msg_init pg_query_x_pg_0query__InferClause_msg_init
+#define pg_0query__InferenceElem_msg_init pg_query_x_pg_0query__InferenceElem_msg_init
+#define pg_0query__InlineCodeBlock_msg_init pg_query_x_pg_0query__InlineCodeBlock_msg_init
+#define pg_0query__InsertStmt_msg_init pg_query_x_pg_0query__InsertStmt_msg_init
+#define pg_0query__IntList_msg_init pg_query_x_pg_0query__IntList_msg_init
+#define pg_0query__Integer_msg_init pg_query_x_pg_0query__Integer_msg_init
+#define pg_0query__IntoClause_msg_init pg_query_x_pg_0query__IntoClause_msg_init
+#define pg_0query__JoinExpr_msg_init pg_query_x_pg_0query__JoinExpr_msg_init
+#define pg_0query__JsonAggConstructor_msg_init pg_query_x_pg_0query__JsonAggConstructor_msg_init
+#define pg_0query__JsonArgument_msg_init pg_query_x_pg_0query__JsonArgument_msg_init
+#define pg_0query__JsonArrayAgg_msg_init pg_query_x_pg_0query__JsonArrayAgg_msg_init
+#define pg_0query__JsonArrayConstructor_msg_init pg_query_x_pg_0query__JsonArrayConstructor_msg_init
+#define pg_0query__JsonArrayQueryConstructor_msg_init pg_query_x_pg_0query__JsonArrayQueryConstructor_msg_init
+#define pg_0query__JsonBehavior_msg_init pg_query_x_pg_0query__JsonBehavior_msg_init
+#define pg_0query__JsonConstructorExpr_msg_init pg_query_x_pg_0query__JsonConstructorExpr_msg_init
+#define pg_0query__JsonExpr_msg_init pg_query_x_pg_0query__JsonExpr_msg_init
+#define pg_0query__JsonFormat_msg_init pg_query_x_pg_0query__JsonFormat_msg_init
+#define pg_0query__JsonFuncExpr_msg_init pg_query_x_pg_0query__JsonFuncExpr_msg_init
+#define pg_0query__JsonIsPredicate_msg_init pg_query_x_pg_0query__JsonIsPredicate_msg_init
+#define pg_0query__JsonKeyValue_msg_init pg_query_x_pg_0query__JsonKeyValue_msg_init
+#define pg_0query__JsonObjectAgg_msg_init pg_query_x_pg_0query__JsonObjectAgg_msg_init
+#define pg_0query__JsonObjectConstructor_msg_init pg_query_x_pg_0query__JsonObjectConstructor_msg_init
+#define pg_0query__JsonOutput_msg_init pg_query_x_pg_0query__JsonOutput_msg_init
+#define pg_0query__JsonParseExpr_msg_init pg_query_x_pg_0query__JsonParseExpr_msg_init
+#define pg_0query__JsonReturning_msg_init pg_query_x_pg_0query__JsonReturning_msg_init
+#define pg_0query__JsonScalarExpr_msg_init pg_query_x_pg_0query__JsonScalarExpr_msg_init
+#define pg_0query__JsonSerializeExpr_msg_init pg_query_x_pg_0query__JsonSerializeExpr_msg_init
+#define pg_0query__JsonTableColumn_msg_init pg_query_x_pg_0query__JsonTableColumn_msg_init
+#define pg_0query__JsonTablePathScan_msg_init pg_query_x_pg_0query__JsonTablePathScan_msg_init
+#define pg_0query__JsonTablePathSpec_msg_init pg_query_x_pg_0query__JsonTablePathSpec_msg_init
+#define pg_0query__JsonTablePath_msg_init pg_query_x_pg_0query__JsonTablePath_msg_init
+#define pg_0query__JsonTableSiblingJoin_msg_init pg_query_x_pg_0query__JsonTableSiblingJoin_msg_init
+#define pg_0query__JsonTable_msg_init pg_query_x_pg_0query__JsonTable_msg_init
+#define pg_0query__JsonValueExpr_msg_init pg_query_x_pg_0query__JsonValueExpr_msg_init
+#define pg_0query__List_msg_init pg_query_x_pg_0query__List_msg_init
+#define pg_0query__ListenStmt_msg_init pg_query_x_pg_0query__ListenStmt_msg_init
+#define pg_0query__LoadStmt_msg_init pg_query_x_pg_0query__LoadStmt_msg_init
+#define pg_0query__LockStmt_msg_init pg_query_x_pg_0query__LockStmt_msg_init
+#define pg_0query__LockingClause_msg_init pg_query_x_pg_0query__LockingClause_msg_init
+#define pg_0query__MergeAction_msg_init pg_query_x_pg_0query__MergeAction_msg_init
+#define pg_0query__MergeStmt_msg_init pg_query_x_pg_0query__MergeStmt_msg_init
+#define pg_0query__MergeSupportFunc_msg_init pg_query_x_pg_0query__MergeSupportFunc_msg_init
+#define pg_0query__MergeWhenClause_msg_init pg_query_x_pg_0query__MergeWhenClause_msg_init
+#define pg_0query__MinMaxExpr_msg_init pg_query_x_pg_0query__MinMaxExpr_msg_init
+#define pg_0query__MultiAssignRef_msg_init pg_query_x_pg_0query__MultiAssignRef_msg_init
+#define pg_0query__NamedArgExpr_msg_init pg_query_x_pg_0query__NamedArgExpr_msg_init
+#define pg_0query__NextValueExpr_msg_init pg_query_x_pg_0query__NextValueExpr_msg_init
+#define pg_0query__Node_msg_init pg_query_x_pg_0query__Node_msg_init
+#define pg_0query__NotifyStmt_msg_init pg_query_x_pg_0query__NotifyStmt_msg_init
+#define pg_0query__NullIfExpr_msg_init pg_query_x_pg_0query__NullIfExpr_msg_init
+#define pg_0query__NullTest_msg_init pg_query_x_pg_0query__NullTest_msg_init
+#define pg_0query__ObjectWithArgs_msg_init pg_query_x_pg_0query__ObjectWithArgs_msg_init
+#define pg_0query__OidList_msg_init pg_query_x_pg_0query__OidList_msg_init
+#define pg_0query__OnConflictClause_msg_init pg_query_x_pg_0query__OnConflictClause_msg_init
+#define pg_0query__OnConflictExpr_msg_init pg_query_x_pg_0query__OnConflictExpr_msg_init
+#define pg_0query__OpExpr_msg_init pg_query_x_pg_0query__OpExpr_msg_init
+#define pg_0query__PLAssignStmt_msg_init pg_query_x_pg_0query__PLAssignStmt_msg_init
+#define pg_0query__ParamRef_msg_init pg_query_x_pg_0query__ParamRef_msg_init
+#define pg_0query__Param_msg_init pg_query_x_pg_0query__Param_msg_init
+#define pg_0query__ParseResult_msg_init pg_query_x_pg_0query__ParseResult_msg_init
+#define pg_0query__PartitionBoundSpec_msg_init pg_query_x_pg_0query__PartitionBoundSpec_msg_init
+#define pg_0query__PartitionCmd_msg_init pg_query_x_pg_0query__PartitionCmd_msg_init
+#define pg_0query__PartitionElem_msg_init pg_query_x_pg_0query__PartitionElem_msg_init
+#define pg_0query__PartitionRangeDatum_msg_init pg_query_x_pg_0query__PartitionRangeDatum_msg_init
+#define pg_0query__PartitionSpec_msg_init pg_query_x_pg_0query__PartitionSpec_msg_init
+#define pg_0query__PrepareStmt_msg_init pg_query_x_pg_0query__PrepareStmt_msg_init
+#define pg_0query__PublicationObjSpec_msg_init pg_query_x_pg_0query__PublicationObjSpec_msg_init
+#define pg_0query__PublicationTable_msg_init pg_query_x_pg_0query__PublicationTable_msg_init
+#define pg_0query__Query_msg_init pg_query_x_pg_0query__Query_msg_init
+#define pg_0query__RTEPermissionInfo_msg_init pg_query_x_pg_0query__RTEPermissionInfo_msg_init
+#define pg_0query__RangeFunction_msg_init pg_query_x_pg_0query__RangeFunction_msg_init
+#define pg_0query__RangeSubselect_msg_init pg_query_x_pg_0query__RangeSubselect_msg_init
+#define pg_0query__RangeTableFuncCol_msg_init pg_query_x_pg_0query__RangeTableFuncCol_msg_init
+#define pg_0query__RangeTableFunc_msg_init pg_query_x_pg_0query__RangeTableFunc_msg_init
+#define pg_0query__RangeTableSample_msg_init pg_query_x_pg_0query__RangeTableSample_msg_init
+#define pg_0query__RangeTblEntry_msg_init pg_query_x_pg_0query__RangeTblEntry_msg_init
+#define pg_0query__RangeTblFunction_msg_init pg_query_x_pg_0query__RangeTblFunction_msg_init
+#define pg_0query__RangeTblRef_msg_init pg_query_x_pg_0query__RangeTblRef_msg_init
+#define pg_0query__RangeVar_msg_init pg_query_x_pg_0query__RangeVar_msg_init
+#define pg_0query__RawStmt_msg_init pg_query_x_pg_0query__RawStmt_msg_init
+#define pg_0query__ReassignOwnedStmt_msg_init pg_query_x_pg_0query__ReassignOwnedStmt_msg_init
+#define pg_0query__RefreshMatViewStmt_msg_init pg_query_x_pg_0query__RefreshMatViewStmt_msg_init
+#define pg_0query__ReindexStmt_msg_init pg_query_x_pg_0query__ReindexStmt_msg_init
+#define pg_0query__RelabelType_msg_init pg_query_x_pg_0query__RelabelType_msg_init
+#define pg_0query__RenameStmt_msg_init pg_query_x_pg_0query__RenameStmt_msg_init
+#define pg_0query__ReplicaIdentityStmt_msg_init pg_query_x_pg_0query__ReplicaIdentityStmt_msg_init
+#define pg_0query__ResTarget_msg_init pg_query_x_pg_0query__ResTarget_msg_init
+#define pg_0query__ReturnStmt_msg_init pg_query_x_pg_0query__ReturnStmt_msg_init
+#define pg_0query__ReturningClause_msg_init pg_query_x_pg_0query__ReturningClause_msg_init
+#define pg_0query__ReturningExpr_msg_init pg_query_x_pg_0query__ReturningExpr_msg_init
+#define pg_0query__ReturningOption_msg_init pg_query_x_pg_0query__ReturningOption_msg_init
+#define pg_0query__RoleSpec_msg_init pg_query_x_pg_0query__RoleSpec_msg_init
+#define pg_0query__RowCompareExpr_msg_init pg_query_x_pg_0query__RowCompareExpr_msg_init
+#define pg_0query__RowExpr_msg_init pg_query_x_pg_0query__RowExpr_msg_init
+#define pg_0query__RowMarkClause_msg_init pg_query_x_pg_0query__RowMarkClause_msg_init
+#define pg_0query__RuleStmt_msg_init pg_query_x_pg_0query__RuleStmt_msg_init
+#define pg_0query__SQLValueFunction_msg_init pg_query_x_pg_0query__SQLValueFunction_msg_init
+#define pg_0query__ScalarArrayOpExpr_msg_init pg_query_x_pg_0query__ScalarArrayOpExpr_msg_init
+#define pg_0query__ScanResult_msg_init pg_query_x_pg_0query__ScanResult_msg_init
+#define pg_0query__ScanToken_msg_init pg_query_x_pg_0query__ScanToken_msg_init
+#define pg_0query__SecLabelStmt_msg_init pg_query_x_pg_0query__SecLabelStmt_msg_init
+#define pg_0query__SelectStmt_msg_init pg_query_x_pg_0query__SelectStmt_msg_init
+#define pg_0query__SetOperationStmt_msg_init pg_query_x_pg_0query__SetOperationStmt_msg_init
+#define pg_0query__SetToDefault_msg_init pg_query_x_pg_0query__SetToDefault_msg_init
+#define pg_0query__SortBy_msg_init pg_query_x_pg_0query__SortBy_msg_init
+#define pg_0query__SortGroupClause_msg_init pg_query_x_pg_0query__SortGroupClause_msg_init
+#define pg_0query__StatsElem_msg_init pg_query_x_pg_0query__StatsElem_msg_init
+#define pg_0query__String_msg_init pg_query_x_pg_0query__String_msg_init
+#define pg_0query__SubLink_msg_init pg_query_x_pg_0query__SubLink_msg_init
+#define pg_0query__SubPlan_msg_init pg_query_x_pg_0query__SubPlan_msg_init
+#define pg_0query__SubscriptingRef_msg_init pg_query_x_pg_0query__SubscriptingRef_msg_init
+#define pg_0query__SummaryResult__AliasesEntry_msg_init pg_query_x_pg_0query__SummaryResult__AliasesEntry_msg_init
+#define pg_0query__SummaryResult__FilterColumn_msg_init pg_query_x_pg_0query__SummaryResult__FilterColumn_msg_init
+#define pg_0query__SummaryResult__Function_msg_init pg_query_x_pg_0query__SummaryResult__Function_msg_init
+#define pg_0query__SummaryResult__Table_msg_init pg_query_x_pg_0query__SummaryResult__Table_msg_init
+#define pg_0query__SummaryResult_msg_init pg_query_x_pg_0query__SummaryResult_msg_init
+#define pg_0query__TableFunc_msg_init pg_query_x_pg_0query__TableFunc_msg_init
+#define pg_0query__TableLikeClause_msg_init pg_query_x_pg_0query__TableLikeClause_msg_init
+#define pg_0query__TableSampleClause_msg_init pg_query_x_pg_0query__TableSampleClause_msg_init
+#define pg_0query__TargetEntry_msg_init pg_query_x_pg_0query__TargetEntry_msg_init
+#define pg_0query__TransactionStmt_msg_init pg_query_x_pg_0query__TransactionStmt_msg_init
+#define pg_0query__TriggerTransition_msg_init pg_query_x_pg_0query__TriggerTransition_msg_init
+#define pg_0query__TruncateStmt_msg_init pg_query_x_pg_0query__TruncateStmt_msg_init
+#define pg_0query__TypeCast_msg_init pg_query_x_pg_0query__TypeCast_msg_init
+#define pg_0query__TypeName_msg_init pg_query_x_pg_0query__TypeName_msg_init
+#define pg_0query__UnlistenStmt_msg_init pg_query_x_pg_0query__UnlistenStmt_msg_init
+#define pg_0query__UpdateStmt_msg_init pg_query_x_pg_0query__UpdateStmt_msg_init
+#define pg_0query__VacuumRelation_msg_init pg_query_x_pg_0query__VacuumRelation_msg_init
+#define pg_0query__VacuumStmt_msg_init pg_query_x_pg_0query__VacuumStmt_msg_init
+#define pg_0query__Var_msg_init pg_query_x_pg_0query__Var_msg_init
+#define pg_0query__VariableSetStmt_msg_init pg_query_x_pg_0query__VariableSetStmt_msg_init
+#define pg_0query__VariableShowStmt_msg_init pg_query_x_pg_0query__VariableShowStmt_msg_init
+#define pg_0query__ViewStmt_msg_init pg_query_x_pg_0query__ViewStmt_msg_init
+#define pg_0query__WindowClause_msg_init pg_query_x_pg_0query__WindowClause_msg_init
+#define pg_0query__WindowDef_msg_init pg_query_x_pg_0query__WindowDef_msg_init
+#define pg_0query__WindowFuncRunCondition_msg_init pg_query_x_pg_0query__WindowFuncRunCondition_msg_init
+#define pg_0query__WindowFunc_msg_init pg_query_x_pg_0query__WindowFunc_msg_init
+#define pg_0query__WithCheckOption_msg_init pg_query_x_pg_0query__WithCheckOption_msg_init
+#define pg_0query__WithClause_msg_init pg_query_x_pg_0query__WithClause_msg_init
+#define pg_0query__XmlExpr_msg_init pg_query_x_pg_0query__XmlExpr_msg_init
+#define pg_0query__XmlSerialize_msg_init pg_query_x_pg_0query__XmlSerialize_msg_init
+#define pg_database_encoding_max_length pg_query_x_pg_database_encoding_max_length
+#define pg_detoast_datum pg_query_x_pg_detoast_datum
+#define pg_detoast_datum_packed pg_query_x_pg_detoast_datum_packed
+#define pg_enc2name_tbl pg_query_x_pg_enc2name_tbl
+#define pg_encoding_max_length pg_query_x_pg_encoding_max_length
+#define pg_encoding_mbcliplen pg_query_x_pg_encoding_mbcliplen
+#define pg_encoding_mblen pg_query_x_pg_encoding_mblen
+#define pg_encoding_mblen_or_incomplete pg_query_x_pg_encoding_mblen_or_incomplete
+#define pg_fprintf pg_query_x_pg_fprintf
+#define pg_get_client_encoding pg_query_x_pg_get_client_encoding
+#define pg_leftmost_one_pos pg_query_x_pg_leftmost_one_pos
+#define pg_mbcharcliplen pg_query_x_pg_mbcharcliplen
+#define pg_mbcliplen pg_query_x_pg_mbcliplen
+#define pg_mblen_cstr pg_query_x_pg_mblen_cstr
+#define pg_mblen_range pg_query_x_pg_mblen_range
+#define pg_mblen_with_len pg_query_x_pg_mblen_with_len
+#define pg_mbstrlen pg_query_x_pg_mbstrlen
+#define pg_mbstrlen_with_len pg_query_x_pg_mbstrlen_with_len
+#define pg_mule_mblen pg_query_x_pg_mule_mblen
+#define pg_number_of_ones pg_query_x_pg_number_of_ones
+#define pg_popcount32 pg_query_x_pg_popcount32
+#define pg_popcount64 pg_query_x_pg_popcount64
+#define pg_popcount_aarch64_dummy_variable pg_query_x_pg_popcount_aarch64_dummy_variable
+#define pg_popcount_masked_optimized pg_query_x_pg_popcount_masked_optimized
+#define pg_popcount_optimized pg_query_x_pg_popcount_optimized
+#define pg_printf pg_query_x_pg_printf
+#define pg_qsort pg_query_x_pg_qsort
+#define pg_qsort_strcmp pg_query_x_pg_qsort_strcmp
+#define pg_re_throw pg_query_x_pg_re_throw
+#define pg_rightmost_one_pos pg_query_x_pg_rightmost_one_pos
+#define pg_snprintf pg_query_x_pg_snprintf
+#define pg_sprintf pg_query_x_pg_sprintf
+#define pg_strcasecmp pg_query_x_pg_strcasecmp
+#define pg_strerror_r pg_query_x_pg_strerror_r
+#define pg_strncasecmp pg_query_x_pg_strncasecmp
+#define pg_strtoint32_safe pg_query_x_pg_strtoint32_safe
+#define pg_toupper pg_query_x_pg_toupper
+#define pg_unicode_to_server pg_query_x_pg_unicode_to_server
+#define pg_utf8_islegal pg_query_x_pg_utf8_islegal
+#define pg_utf_mblen_private pg_query_x_pg_utf_mblen_private
+#define pg_verify_mbstr pg_query_x_pg_verify_mbstr
+#define pg_verifymbstr pg_query_x_pg_verifymbstr
+#define pg_vfprintf pg_query_x_pg_vfprintf
+#define pg_vsnprintf pg_query_x_pg_vsnprintf
+#define pg_vsprintf pg_query_x_pg_vsprintf
+#define pg_wchar_table pg_query_x_pg_wchar_table
+#define plpgsqlToJSON pg_query_x_plpgsqlToJSON
+#define plpgsql_Datums pg_query_x_plpgsql_Datums
+#define plpgsql_DumpExecTree pg_query_x_plpgsql_DumpExecTree
+#define plpgsql_IdentifierLookup pg_query_x_plpgsql_IdentifierLookup
+#define plpgsql_add_initdatums pg_query_x_plpgsql_add_initdatums
+#define plpgsql_adddatum pg_query_x_plpgsql_adddatum
+#define plpgsql_append_source_text pg_query_x_plpgsql_append_source_text
+#define plpgsql_build_datatype pg_query_x_plpgsql_build_datatype
+#define plpgsql_build_datatype_arrayof pg_query_x_plpgsql_build_datatype_arrayof
+#define plpgsql_build_recfield pg_query_x_plpgsql_build_recfield
+#define plpgsql_build_record pg_query_x_plpgsql_build_record
+#define plpgsql_build_variable pg_query_x_plpgsql_build_variable
+#define plpgsql_check_syntax pg_query_x_plpgsql_check_syntax
+#define plpgsql_compile_callback pg_query_x_plpgsql_compile_callback
+#define plpgsql_compile_inline pg_query_x_plpgsql_compile_inline
+#define plpgsql_compile_tmp_cxt pg_query_x_plpgsql_compile_tmp_cxt
+#define plpgsql_curr_compile pg_query_x_plpgsql_curr_compile
+#define plpgsql_dumptree pg_query_x_plpgsql_dumptree
+#define plpgsql_error_funcname pg_query_x_plpgsql_error_funcname
+#define plpgsql_extra_errors pg_query_x_plpgsql_extra_errors
+#define plpgsql_extra_warnings pg_query_x_plpgsql_extra_warnings
+#define plpgsql_finish_datums pg_query_x_plpgsql_finish_datums
+#define plpgsql_free_function_memory pg_query_x_plpgsql_free_function_memory
+#define plpgsql_getdiag_kindname pg_query_x_plpgsql_getdiag_kindname
+#define plpgsql_latest_lineno pg_query_x_plpgsql_latest_lineno
+#define plpgsql_location_to_lineno pg_query_x_plpgsql_location_to_lineno
+#define plpgsql_mark_local_assignment_targets pg_query_x_plpgsql_mark_local_assignment_targets
+#define plpgsql_nDatums pg_query_x_plpgsql_nDatums
+#define plpgsql_ns_additem pg_query_x_plpgsql_ns_additem
+#define plpgsql_ns_find_nearest_loop pg_query_x_plpgsql_ns_find_nearest_loop
+#define plpgsql_ns_init pg_query_x_plpgsql_ns_init
+#define plpgsql_ns_lookup pg_query_x_plpgsql_ns_lookup
+#define plpgsql_ns_lookup_label pg_query_x_plpgsql_ns_lookup_label
+#define plpgsql_ns_pop pg_query_x_plpgsql_ns_pop
+#define plpgsql_ns_push pg_query_x_plpgsql_ns_push
+#define plpgsql_ns_top pg_query_x_plpgsql_ns_top
+#define plpgsql_parse_cwordrowtype pg_query_x_plpgsql_parse_cwordrowtype
+#define plpgsql_parse_cwordtype pg_query_x_plpgsql_parse_cwordtype
+#define plpgsql_parse_dblword pg_query_x_plpgsql_parse_dblword
+#define plpgsql_parse_err_condition pg_query_x_plpgsql_parse_err_condition
+#define plpgsql_parse_tripword pg_query_x_plpgsql_parse_tripword
+#define plpgsql_parse_word pg_query_x_plpgsql_parse_word
+#define plpgsql_parse_wordrowtype pg_query_x_plpgsql_parse_wordrowtype
+#define plpgsql_parse_wordtype pg_query_x_plpgsql_parse_wordtype
+#define plpgsql_peek pg_query_x_plpgsql_peek
+#define plpgsql_peek2 pg_query_x_plpgsql_peek2
+#define plpgsql_print_strict_params pg_query_x_plpgsql_print_strict_params
+#define plpgsql_push_back_token pg_query_x_plpgsql_push_back_token
+#define plpgsql_recognize_err_condition pg_query_x_plpgsql_recognize_err_condition
+#define plpgsql_scanner_errposition pg_query_x_plpgsql_scanner_errposition
+#define plpgsql_scanner_finish pg_query_x_plpgsql_scanner_finish
+#define plpgsql_scanner_init pg_query_x_plpgsql_scanner_init
+#define plpgsql_start_datums pg_query_x_plpgsql_start_datums
+#define plpgsql_token_is_unreserved_keyword pg_query_x_plpgsql_token_is_unreserved_keyword
+#define plpgsql_token_length pg_query_x_plpgsql_token_length
+#define plpgsql_variable_conflict pg_query_x_plpgsql_variable_conflict
+#define plpgsql_yyerror pg_query_x_plpgsql_yyerror
+#define plpgsql_yylex pg_query_x_plpgsql_yylex
+#define plpgsql_yyparse pg_query_x_plpgsql_yyparse
+#define populate_compact_attribute pg_query_x_populate_compact_attribute
+#define proc_exit pg_query_x_proc_exit
+#define proc_exit_inprogress pg_query_x_proc_exit_inprogress
+#define progname pg_query_x_progname
+#define protobuf_pg_query_proto_upb_file_layout pg_query_x_protobuf_pg_query_proto_upb_file_layout
+#define psprintf pg_query_x_psprintf
+#define pstrdup pg_query_x_pstrdup
+#define pvsnprintf pg_query_x_pvsnprintf
+#define quote_all_identifiers pg_query_x_quote_all_identifiers
+#define quote_identifier pg_query_x_quote_identifier
+#define quote_qualified_identifier pg_query_x_quote_qualified_identifier
+#define raw_expression_tree_walker_impl pg_query_x_raw_expression_tree_walker_impl
+#define raw_parser pg_query_x_raw_parser
+#define repalloc pg_query_x_repalloc
+#define report_invalid_encoding pg_query_x_report_invalid_encoding
+#define resetStringInfo pg_query_x_resetStringInfo
+#define restore_stack_base pg_query_x_restore_stack_base
+#define scanner_errposition pg_query_x_scanner_errposition
+#define scanner_finish pg_query_x_scanner_finish
+#define scanner_init pg_query_x_scanner_init
+#define scanner_isspace pg_query_x_scanner_isspace
+#define scanner_yyerror pg_query_x_scanner_yyerror
+#define set_errcontext_domain pg_query_x_set_errcontext_domain
+#define set_stack_base pg_query_x_set_stack_base
+#define setup_parser_errposition_callback pg_query_x_setup_parser_errposition_callback
+#define setup_scanner_errposition_callback pg_query_x_setup_scanner_errposition_callback
+#define stack_is_too_deep pg_query_x_stack_is_too_deep
+#define standard_conforming_strings pg_query_x_standard_conforming_strings
+#define text_to_cstring pg_query_x_text_to_cstring
+#define transformExpr pg_query_x_transformExpr
+#define truncate_identifier pg_query_x_truncate_identifier
+#define typeStringToTypeName pg_query_x_typeStringToTypeName
+#define typeTypeId pg_query_x_typeTypeId
+#define type_is_rowtype pg_query_x_type_is_rowtype
+#define typenameType pg_query_x_typenameType
+#define typenameTypeIdAndMod pg_query_x_typenameTypeIdAndMod
+#define upb_Arena_DebugRefCount pg_query_x_upb_Arena_DebugRefCount
+#define upb_Arena_DecRefFor pg_query_x_upb_Arena_DecRefFor
+#define upb_Arena_Free pg_query_x_upb_Arena_Free
+#define upb_Arena_Fuse pg_query_x_upb_Arena_Fuse
+#define upb_Arena_GetUpbAlloc pg_query_x_upb_Arena_GetUpbAlloc
+#define upb_Arena_HasRef pg_query_x_upb_Arena_HasRef
+#define upb_Arena_IncRefFor pg_query_x_upb_Arena_IncRefFor
+#define upb_Arena_Init pg_query_x_upb_Arena_Init
+#define upb_Arena_IsFused pg_query_x_upb_Arena_IsFused
+#define upb_Arena_RefArena pg_query_x_upb_Arena_RefArena
+#define upb_Arena_SetAllocCleanup pg_query_x_upb_Arena_SetAllocCleanup
+#define upb_Arena_SetMaxBlockSize pg_query_x_upb_Arena_SetMaxBlockSize
+#define upb_Arena_SpaceAllocated pg_query_x_upb_Arena_SpaceAllocated
+#define upb_Array_Append pg_query_x_upb_Array_Append
+#define upb_Array_AppendAll pg_query_x_upb_Array_AppendAll
+#define upb_Array_Copy pg_query_x_upb_Array_Copy
+#define upb_Array_DeepClone pg_query_x_upb_Array_DeepClone
+#define upb_Array_Delete pg_query_x_upb_Array_Delete
+#define upb_Array_Freeze pg_query_x_upb_Array_Freeze
+#define upb_Array_Get pg_query_x_upb_Array_Get
+#define upb_Array_GetMutable pg_query_x_upb_Array_GetMutable
+#define upb_Array_Insert pg_query_x_upb_Array_Insert
+#define upb_Array_Move pg_query_x_upb_Array_Move
+#define upb_Array_New pg_query_x_upb_Array_New
+#define upb_Array_Resize pg_query_x_upb_Array_Resize
+#define upb_Array_Set pg_query_x_upb_Array_Set
+#define upb_BackAlloc_Grow pg_query_x_upb_BackAlloc_Grow
+#define upb_BackAlloc_sentinel pg_query_x_upb_BackAlloc_sentinel
+#define upb_ByteSize pg_query_x_upb_ByteSize
+#define upb_Decode pg_query_x_upb_Decode
+#define upb_DecodeLengthPrefixed pg_query_x_upb_DecodeLengthPrefixed
+#define upb_DecodeOptions_GetEffectiveMaxDepth pg_query_x_upb_DecodeOptions_GetEffectiveMaxDepth
+#define upb_DecodeStatus_String pg_query_x_upb_DecodeStatus_String
+#define upb_DecodeWithTrace pg_query_x_upb_DecodeWithTrace
+#define upb_Encode pg_query_x_upb_Encode
+#define upb_EncodeLengthPrefixed pg_query_x_upb_EncodeLengthPrefixed
+#define upb_EncodeStatus_String pg_query_x_upb_EncodeStatus_String
+#define upb_EpsCopyInputStream_IsDoneFallback_dont_copy_me__upb_internal_use_only pg_query_x_upb_EpsCopyInputStream_IsDoneFallback_dont_copy_me__upb_internal_use_only
+#define upb_EpsCopyInputStream_ThrowMalformed_dont_copy_me__upb_internal_use_only pg_query_x_upb_EpsCopyInputStream_ThrowMalformed_dont_copy_me__upb_internal_use_only
+#define upb_ExtensionRegistry_Add pg_query_x_upb_ExtensionRegistry_Add
+#define upb_ExtensionRegistry_AddArray pg_query_x_upb_ExtensionRegistry_AddArray
+#define upb_ExtensionRegistry_Lookup pg_query_x_upb_ExtensionRegistry_Lookup
+#define upb_ExtensionRegistry_New pg_query_x_upb_ExtensionRegistry_New
+#define upb_ExtensionRegistry_Size pg_query_x_upb_ExtensionRegistry_Size
+#define upb_FindUnknownStatus_String pg_query_x_upb_FindUnknownStatus_String
+#define upb_GeneratedRegistry_Get pg_query_x_upb_GeneratedRegistry_Get
+#define upb_GeneratedRegistry_Load pg_query_x_upb_GeneratedRegistry_Load
+#define upb_GeneratedRegistry_Release pg_query_x_upb_GeneratedRegistry_Release
+#define upb_MapIterator_Done pg_query_x_upb_MapIterator_Done
+#define upb_MapIterator_Key pg_query_x_upb_MapIterator_Key
+#define upb_MapIterator_Next pg_query_x_upb_MapIterator_Next
+#define upb_MapIterator_Value pg_query_x_upb_MapIterator_Value
+#define upb_Map_Clear pg_query_x_upb_Map_Clear
+#define upb_Map_DeepClone pg_query_x_upb_Map_DeepClone
+#define upb_Map_Delete pg_query_x_upb_Map_Delete
+#define upb_Map_Freeze pg_query_x_upb_Map_Freeze
+#define upb_Map_Get pg_query_x_upb_Map_Get
+#define upb_Map_GetMutable pg_query_x_upb_Map_GetMutable
+#define upb_Map_Insert pg_query_x_upb_Map_Insert
+#define upb_Map_New pg_query_x_upb_Map_New
+#define upb_Map_Next pg_query_x_upb_Map_Next
+#define upb_Map_SetEntryValue pg_query_x_upb_Map_SetEntryValue
+#define upb_Map_Size pg_query_x_upb_Map_Size
+#define upb_Message_Convert pg_query_x_upb_Message_Convert
+#define upb_Message_DeepClone pg_query_x_upb_Message_DeepClone
+#define upb_Message_DeepCopy pg_query_x_upb_Message_DeepCopy
+#define upb_Message_DeleteUnknown pg_query_x_upb_Message_DeleteUnknown
+#define upb_Message_DeleteUnknown2 pg_query_x_upb_Message_DeleteUnknown2
+#define upb_Message_ExtensionCount pg_query_x_upb_Message_ExtensionCount
+#define upb_Message_FindExtensionByNumber pg_query_x_upb_Message_FindExtensionByNumber
+#define upb_Message_FindUnknown pg_query_x_upb_Message_FindUnknown
+#define upb_Message_FindUnknown2 pg_query_x_upb_Message_FindUnknown2
+#define upb_Message_Freeze pg_query_x_upb_Message_Freeze
+#define upb_Message_GetOrPromoteExtension pg_query_x_upb_Message_GetOrPromoteExtension
+#define upb_Message_IsEmpty pg_query_x_upb_Message_IsEmpty
+#define upb_Message_IsEqual pg_query_x_upb_Message_IsEqual
+#define upb_Message_MergeFrom pg_query_x_upb_Message_MergeFrom
+#define upb_Message_New pg_query_x_upb_Message_New
+#define upb_Message_NextExtensionReverse pg_query_x_upb_Message_NextExtensionReverse
+#define upb_Message_SetMapEntry pg_query_x_upb_Message_SetMapEntry
+#define upb_Message_ShallowClone pg_query_x_upb_Message_ShallowClone
+#define upb_Message_ShallowCopy pg_query_x_upb_Message_ShallowCopy
+#define upb_MiniTableEnum_Build pg_query_x_upb_MiniTableEnum_Build
+#define upb_MiniTable_BuildWithBuf pg_query_x_upb_MiniTable_BuildWithBuf
+#define upb_MiniTable_Compatible pg_query_x_upb_MiniTable_Compatible
+#define upb_MiniTable_DebugString pg_query_x_upb_MiniTable_DebugString
+#define upb_MiniTable_Equals pg_query_x_upb_MiniTable_Equals
+#define upb_MiniTable_GetOneof pg_query_x_upb_MiniTable_GetOneof
+#define upb_MiniTable_GetSubList pg_query_x_upb_MiniTable_GetSubList
+#define upb_MiniTable_Link pg_query_x_upb_MiniTable_Link
+#define upb_MiniTable_NextOneofField pg_query_x_upb_MiniTable_NextOneofField
+#define upb_MiniTable_PromoteUnknownToMap pg_query_x_upb_MiniTable_PromoteUnknownToMap
+#define upb_MiniTable_PromoteUnknownToMessage pg_query_x_upb_MiniTable_PromoteUnknownToMessage
+#define upb_MiniTable_PromoteUnknownToMessageArray pg_query_x_upb_MiniTable_PromoteUnknownToMessageArray
+#define upb_MiniTable_SetSubEnum pg_query_x_upb_MiniTable_SetSubEnum
+#define upb_MiniTable_SetSubMessage pg_query_x_upb_MiniTable_SetSubMessage
+#define upb_MtDataEncoder_EncodeExtension pg_query_x_upb_MtDataEncoder_EncodeExtension
+#define upb_MtDataEncoder_EncodeMap pg_query_x_upb_MtDataEncoder_EncodeMap
+#define upb_MtDataEncoder_EncodeMessageSet pg_query_x_upb_MtDataEncoder_EncodeMessageSet
+#define upb_MtDataEncoder_EndEnum pg_query_x_upb_MtDataEncoder_EndEnum
+#define upb_MtDataEncoder_PutEnumValue pg_query_x_upb_MtDataEncoder_PutEnumValue
+#define upb_MtDataEncoder_PutField pg_query_x_upb_MtDataEncoder_PutField
+#define upb_MtDataEncoder_PutModifier pg_query_x_upb_MtDataEncoder_PutModifier
+#define upb_MtDataEncoder_PutOneofField pg_query_x_upb_MtDataEncoder_PutOneofField
+#define upb_MtDataEncoder_StartEnum pg_query_x_upb_MtDataEncoder_StartEnum
+#define upb_MtDataEncoder_StartMessage pg_query_x_upb_MtDataEncoder_StartMessage
+#define upb_MtDataEncoder_StartOneof pg_query_x_upb_MtDataEncoder_StartOneof
+#define upb_MtDecoder_PtrSize pg_query_x_upb_MtDecoder_PtrSize
+#define upb_Status_Clear pg_query_x_upb_Status_Clear
+#define upb_Status_ErrorMessage pg_query_x_upb_Status_ErrorMessage
+#define upb_Status_IsOk pg_query_x_upb_Status_IsOk
+#define upb_Status_SetErrorFormat pg_query_x_upb_Status_SetErrorFormat
+#define upb_Status_SetErrorMessage pg_query_x_upb_Status_SetErrorMessage
+#define upb_Status_VAppendErrorFormat pg_query_x_upb_Status_VAppendErrorFormat
+#define upb_Status_VSetErrorFormat pg_query_x_upb_Status_VSetErrorFormat
+#define upb_alloc_global pg_query_x_upb_alloc_global
+#define upb_exttable_clear pg_query_x_upb_exttable_clear
+#define upb_exttable_init pg_query_x_upb_exttable_init
+#define upb_exttable_insert pg_query_x_upb_exttable_insert
+#define upb_exttable_lookup pg_query_x_upb_exttable_lookup
+#define upb_exttable_remove pg_query_x_upb_exttable_remove
+#define upb_exttable_resize pg_query_x_upb_exttable_resize
+#define upb_exttable_size pg_query_x_upb_exttable_size
+#define upb_generated_extension_list_dont_copy_me__upb_internal_use_only pg_query_x_upb_generated_extension_list_dont_copy_me__upb_internal_use_only
+#define upb_inttable_clear pg_query_x_upb_inttable_clear
+#define upb_inttable_count pg_query_x_upb_inttable_count
+#define upb_inttable_done pg_query_x_upb_inttable_done
+#define upb_inttable_init pg_query_x_upb_inttable_init
+#define upb_inttable_insert pg_query_x_upb_inttable_insert
+#define upb_inttable_iter_key pg_query_x_upb_inttable_iter_key
+#define upb_inttable_iter_value pg_query_x_upb_inttable_iter_value
+#define upb_inttable_lookup pg_query_x_upb_inttable_lookup
+#define upb_inttable_next pg_query_x_upb_inttable_next
+#define upb_inttable_remove pg_query_x_upb_inttable_remove
+#define upb_inttable_removeiter pg_query_x_upb_inttable_removeiter
+#define upb_inttable_replace pg_query_x_upb_inttable_replace
+#define upb_inttable_setentryvalue pg_query_x_upb_inttable_setentryvalue
+#define upb_strtable_begin pg_query_x_upb_strtable_begin
+#define upb_strtable_clear pg_query_x_upb_strtable_clear
+#define upb_strtable_done pg_query_x_upb_strtable_done
+#define upb_strtable_init pg_query_x_upb_strtable_init
+#define upb_strtable_insert pg_query_x_upb_strtable_insert
+#define upb_strtable_iter_isequal pg_query_x_upb_strtable_iter_isequal
+#define upb_strtable_iter_key pg_query_x_upb_strtable_iter_key
+#define upb_strtable_iter_setdone pg_query_x_upb_strtable_iter_setdone
+#define upb_strtable_iter_value pg_query_x_upb_strtable_iter_value
+#define upb_strtable_lookup2 pg_query_x_upb_strtable_lookup2
+#define upb_strtable_next pg_query_x_upb_strtable_next
+#define upb_strtable_next2 pg_query_x_upb_strtable_next2
+#define upb_strtable_remove2 pg_query_x_upb_strtable_remove2
+#define upb_strtable_removeiter pg_query_x_upb_strtable_removeiter
+#define upb_strtable_resize pg_query_x_upb_strtable_resize
+#define upb_strtable_setentryvalue pg_query_x_upb_strtable_setentryvalue
+#define utf8_range_IsValid pg_query_x_utf8_range_IsValid
+#define utf8_range_ValidPrefix pg_query_x_utf8_range_ValidPrefix
+#define varstr_levenshtein pg_query_x_varstr_levenshtein
+#define varstr_levenshtein_less_equal pg_query_x_varstr_levenshtein_less_equal
+#define whereToSendOutput pg_query_x_whereToSendOutput
+#define write_stderr pg_query_x_write_stderr
+#if defined(__linux__)
+#define strlcpy pg_query_x_strlcpy
+#endif
+]==],
+            ["mcpp_generated/pg_query_strlcpy.c"] = [==[
+/* strlcpy for Linux, under the name mcpp_pg_query_names.h gives it. */
+#if defined(__linux__)
+#include <stddef.h>
+
+size_t strlcpy(char *dst, const char *src, size_t siz);
+
+size_t strlcpy(char *dst, const char *src, size_t siz) {
+    size_t length = 0;
+    while (src[length] != '\0') {
+        ++length;
+    }
+    if (siz != 0) {
+        size_t copied = length < siz - 1 ? length : siz - 1;
+        for (size_t i = 0; i < copied; ++i) {
+            dst[i] = src[i];
+        }
+        dst[copied] = '\0';
+    }
+    return length;
+}
+#else
+typedef int pg_query_x_no_strlcpy;
+#endif
+]==],
+        },
+        cflags          = { "-fno-strict-aliasing", "-fwrapv", "-include", "mcpp_pg_query_names.h" },
+        sources         = {
+            "*/src/pg_query.c",
+            "*/src/pg_query_deparse.c",
+            "*/src/pg_query_fingerprint.c",
+            "*/src/pg_query_is_utility_stmt.c",
+            "*/src/pg_query_json_plpgsql.c",
+            "*/src/pg_query_normalize.c",
+            "*/src/pg_query_outfuncs_json.c",
+            "*/src/pg_query_outfuncs_protobuf.c",
+            "*/src/pg_query_parse.c",
+            "*/src/pg_query_parse_plpgsql.c",
+            "*/src/pg_query_raw_tree_walker_supports.c",
+            "*/src/pg_query_readfuncs_protobuf.c",
+            "*/src/pg_query_scan.c",
+            "*/src/pg_query_split.c",
+            "*/src/pg_query_summary.c",
+            "*/src/pg_query_summary_statement_type.c",
+            "*/src/pg_query_summary_truncate.c",
+            "*/src/postgres_deparse.c",
+            "*/src/postgres/src_backend_access_common_tupdesc.c",
+            "*/src/postgres/src_backend_catalog_catalog.c",
+            "*/src/postgres/src_backend_catalog_namespace.c",
+            "*/src/postgres/src_backend_catalog_pg_proc.c",
+            "*/src/postgres/src_backend_commands_define.c",
+            "*/src/postgres/src_backend_commands_functioncmds.c",
+            "*/src/postgres/src_backend_nodes_bitmapset.c",
+            "*/src/postgres/src_backend_nodes_copyfuncs.c",
+            "*/src/postgres/src_backend_nodes_equalfuncs.c",
+            "*/src/postgres/src_backend_nodes_extensible.c",
+            "*/src/postgres/src_backend_nodes_list.c",
+            "*/src/postgres/src_backend_nodes_makefuncs.c",
+            "*/src/postgres/src_backend_nodes_nodeFuncs.c",
+            "*/src/postgres/src_backend_nodes_value.c",
+            "*/src/postgres/src_backend_optimizer_util_var.c",
+            "*/src/postgres/src_backend_parser_gram.c",
+            "*/src/postgres/src_backend_parser_parse_coerce.c",
+            "*/src/postgres/src_backend_parser_parse_collate.c",
+            "*/src/postgres/src_backend_parser_parse_expr.c",
+            "*/src/postgres/src_backend_parser_parse_node.c",
+            "*/src/postgres/src_backend_parser_parse_type.c",
+            "*/src/postgres/src_backend_parser_parser.c",
+            "*/src/postgres/src_backend_parser_scan.c",
+            "*/src/postgres/src_backend_parser_scansup.c",
+            "*/src/postgres/src_backend_storage_ipc_ipc.c",
+            "*/src/postgres/src_backend_tcop_postgres.c",
+            "*/src/postgres/src_backend_utils_activity_pgstat_database.c",
+            "*/src/postgres/src_backend_utils_adt_arrayfuncs.c",
+            "*/src/postgres/src_backend_utils_adt_arrayutils.c",
+            "*/src/postgres/src_backend_utils_adt_datum.c",
+            "*/src/postgres/src_backend_utils_adt_expandeddatum.c",
+            "*/src/postgres/src_backend_utils_adt_format_type.c",
+            "*/src/postgres/src_backend_utils_adt_name.c",
+            "*/src/postgres/src_backend_utils_adt_numutils.c",
+            "*/src/postgres/src_backend_utils_adt_oid.c",
+            "*/src/postgres/src_backend_utils_adt_regproc.c",
+            "*/src/postgres/src_backend_utils_adt_ruleutils.c",
+            "*/src/postgres/src_backend_utils_adt_varlena.c",
+            "*/src/postgres/src_backend_utils_cache_funccache.c",
+            "*/src/postgres/src_backend_utils_cache_lsyscache.c",
+            "*/src/postgres/src_backend_utils_cache_syscache.c",
+            "*/src/postgres/src_backend_utils_error_assert.c",
+            "*/src/postgres/src_backend_utils_error_elog.c",
+            "*/src/postgres/src_backend_utils_fmgr_fmgr.c",
+            "*/src/postgres/src_backend_utils_fmgr_funcapi.c",
+            "*/src/postgres/src_backend_utils_init_globals.c",
+            "*/src/postgres/src_backend_utils_mb_mbutils.c",
+            "*/src/postgres/src_backend_utils_misc_guc_tables.c",
+            "*/src/postgres/src_backend_utils_misc_stack_depth.c",
+            "*/src/postgres/src_backend_utils_mmgr_alignedalloc.c",
+            "*/src/postgres/src_backend_utils_mmgr_aset.c",
+            "*/src/postgres/src_backend_utils_mmgr_bump.c",
+            "*/src/postgres/src_backend_utils_mmgr_generation.c",
+            "*/src/postgres/src_backend_utils_mmgr_mcxt.c",
+            "*/src/postgres/src_backend_utils_mmgr_slab.c",
+            "*/src/postgres/src_common_encnames.c",
+            "*/src/postgres/src_common_hashfn.c",
+            "*/src/postgres/src_common_keywords.c",
+            "*/src/postgres/src_common_kwlookup.c",
+            "*/src/postgres/src_common_psprintf.c",
+            "*/src/postgres/src_common_stringinfo.c",
+            "*/src/postgres/src_common_wchar.c",
+            "*/src/postgres/src_pl_plpgsql_src_pl_comp.c",
+            "*/src/postgres/src_pl_plpgsql_src_pl_funcs.c",
+            "*/src/postgres/src_pl_plpgsql_src_pl_gram.c",
+            "*/src/postgres/src_pl_plpgsql_src_pl_handler.c",
+            "*/src/postgres/src_pl_plpgsql_src_pl_scanner.c",
+            "*/src/postgres/src_port_pg_bitutils.c",
+            "*/src/postgres/src_port_pg_popcount_aarch64.c",
+            "*/src/postgres/src_port_pgstrcasecmp.c",
+            "*/src/postgres/src_port_qsort.c",
+            "*/src/postgres/src_port_snprintf.c",
+            "*/src/postgres/src_port_strerror.c",
+            "*/vendor/upb/upb.c",
+            "*/vendor/upb/third_party/utf8_range/utf8_range.c",
+            "*/protobuf/pg_query.upb_minitable.c",
+            "mcpp_generated/pg_query_strlcpy.c",
+        },
+        targets         = { pg_query = { kind = "lib" } },
+    },
+}

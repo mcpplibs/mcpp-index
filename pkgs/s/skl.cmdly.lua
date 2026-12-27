@@ -29,8 +29,24 @@ package = {
 
     xpm = {
         linux   = {
-            ["2.0.0"] = { url = "https://github.com/Sukanle/cmdly/releases/download/v2.0.0/cmdly-v2.0.0.tar.gz", sha256 = "86f2f4dfe75315f73caafdea47700d5a91a548181bd0745cb7c85c8281efc32d" },
-            ["2.0.1"] = { url = "https://github.com/Sukanle/cmdly/releases/download/v2.0.1/cmdly-v2.0.1.tar.gz", sha256 = "fe2780711d40ca22526a0c7d52b1f6a3339941845f5d0beacf2e0620e6eb2f78" },
+            ["2.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/cmdly/releases/download/v2.0.0/cmdly-v2.0.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/cmdly/releases/download/2.0.0/cmdly-2.0.0.tar.gz",
+                },
+                sha256 = "86f2f4dfe75315f73caafdea47700d5a91a548181bd0745cb7c85c8281efc32d",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+            ["2.0.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/cmdly/releases/download/v2.0.1/cmdly-v2.0.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/cmdly/releases/download/2.0.1/cmdly-2.0.1.tar.gz",
+                },
+                sha256 = "fe2780711d40ca22526a0c7d52b1f6a3339941845f5d0beacf2e0620e6eb2f78",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },

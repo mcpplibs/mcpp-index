@@ -10,12 +10,8 @@ package = {
     namespace  = "aimol",
     maintainers = {"Aimol-l"},
 
-    extensions = {
-        autoupdate = {
-            tag = "v${version}",
-            url = "https://github.com/Aimol-l/Tensorvia-cpu/releases/download/${tag}/tensorvia-cpu-${version}.tar.gz",
-        },
-    },
+    -- No `extensions.autoupdate`: the repository answers 404, so there is no newer version to look for
+    -- (tests/data/versions-not-installing.tsv).
 
     xpm = {
         linux   = {

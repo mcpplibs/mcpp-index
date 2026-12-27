@@ -1,0 +1,10 @@
+# tests/members/drogon/mcpp.toml
+[package]
+name = "drogon-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+drogon = "1.9.14"
+
+[indices]
+compat = { path = "../../.." }

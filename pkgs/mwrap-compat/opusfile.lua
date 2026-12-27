@@ -68,8 +68,8 @@ package = {
 
         targets = { opusfile = { kind = "lib" } },
         deps    = {
-            ["compat.ogg"]  = "1.3.6",
-            ["compat.opus"] = "1.6.1",
+            ["compat.ogg"]  = "^1.3.6",
+            ["compat.opus"] = "^1.6.1",
         },
     },
 }

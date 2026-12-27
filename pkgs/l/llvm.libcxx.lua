@@ -28,7 +28,7 @@
 -- release/23.x): the 23.1.3 source keeps upstream's duplicate `using
 -- std::remove` in llvm/libcxx/modules/std/cstdio.inc. This descriptor does not
 -- patch it; a project that hits the std-module hang adds a dependency-edge
--- `patches` entry on llvm.libcxx (see tests/examples/llvm-libcxx-patch and
+-- `patches` entry on llvm.libcxx (see tests/members/llvm-libcxx-patch and
 -- .agents/docs/2026-12-16-add-llvm-2313-source-packages.md).
 package = {
     spec        = "1",

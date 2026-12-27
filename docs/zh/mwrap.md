@@ -12,8 +12,8 @@
 | 仓库 | `<上游库名>-m` | mcpplibs/opencv-m |
 | 包命名空间（官方） | mcpplibs.mwrap | 官方封装：仓库托管在 mcpplibs 组织 |
 | 包命名空间（个人） | `<owner>.mwrap` | 个人/第三方风格封装：仓库托管在 owner 自己的账号或组织 |
-| 包短名 | 上游库名，单个原子段 | opencv |
-| 根模块 | 完整包身份 | mcpplibs.mwrap.opencv |
+| 包短名 | 上游库名，单个原子段，用连字符 | opencv、mysql-connector-cpp |
+| 根模块 | 完整包身份，连字符写作下划线 | mcpplibs.mwrap.opencv、mcpplibs.mwrap.mysql_connector_cpp |
 | 子模块 | 沿用上游功能分组 | mcpplibs.mwrap.opencv.core |
 | API | 保留上游 | cv::Mat、Ort::Session |
 | 宏映射模块 | `<根模块>.macros` | mcpplibs.mwrap.opencv.macros |
@@ -23,7 +23,7 @@
 mwrap 封装按托管归属分两类。**强制的是官方关键字边界**：`mcpplibs.mwrap` 命名空间与
 mcpplibs 组织托管专属于官方封装——声明 `mcpplibs.mwrap` 的包，其仓库与 GLOBAL 下载
 URL 必须真的在 mcpplibs 组织下（`github.com/mcpplibs/<...>-m`），由
-`tests/check_mwrap_repo_identity.lua` 在 lint 中硬性拦截，防止非官方包冒用官方的包名、
+`tests/lint/check_mwrap_repo_identity.lua` 在 lint 中硬性拦截，防止非官方包冒用官方的包名、
 命名空间与模块名。个人/第三方风格封装使用自己的前缀 `<owner>.mwrap.<lib>`（owner 全小写）
 即可与官方关键字完全隔离；描述符文件名必须带 owner 前缀（`<owner>.<lib>.lua`，强制——
 这是平铺目录中非官方包的可见标识），其余个人形态（仓库 `<owner>/<...>-m`、URL 归属）
@@ -38,8 +38,14 @@ CN 镜像指向 gitcode `mcpp-res`，不受此约束：
 | GLOBAL 下载 URL | `github.com/mcpplibs/<...>-m/…`（强制） | `github.com/<owner>/<...>-m/…`（推荐） |
 | 根模块 / C++ 命名空间 | `mcpplibs.mwrap.<lib>` / `mcpplibs::mwrap::<lib>` | `<owner>.mwrap.<lib>` / `<owner>::mwrap::<lib>` |
 
+- 包名以及以包名命名的文件（描述符、模块接口源文件、`include/mwrap/<lib>/`、许可证目录）
+  沿用上游名称的连字符。模块名与 C++ 命名空间是标识符，连字符在那里写作下划线。
+  已用下划线发布的包保持原名。
 - 包短名与仓库 slug 允许既有变体（`llamacpp` ↔ `llama.cpp-m`、`basis_universal` ↔
   `basis-universal-m`），检查按归属而非 slug 逐字匹配。
+- 官方封装发布的 CN 镜像是 `gitcode.com/mcpp-res/mwrap-<slug>`，`<slug>` 为去掉
+  `-m` 的仓库名（`llama.cpp-m` 的镜像为 `mwrap-llamacpp`），其 release tag 只含版本号
+  （GitHub 上的 tag 是 `mwrap-<version>`）。不带前缀的 `mcpp-res/<lib>` 是源码包的镜像。
 - 个人封装的仓库与发布资产归作者所有，索引只登记身份与下载地址；不得冒用 `mcpplibs.`
   前缀，官方封装也不得把 repo 指向个人仓库（两者都被 lint 拒绝）。
 - 两种身份不可互迁：已发布身份、版本与内容保持不可变；归属错误的包只能在收敛窗口内
@@ -176,7 +182,7 @@ mcpp new viewer --template mcpplibs.mwrap.opencv@5.0.0:window
 ```
 
 模板是纯数据，不执行 hook。当前 mcpp 的 self.name 为完整包选择器，写成不加引号的点分 key（不需要引号的 key 带引号自
-mcpp 2026.11.8.1 起弃用，`--strict` 下被拒绝，2027.2 移除；`tests/mwrap/check_installed_template.py` 拒绝写成引号键的模板，
+mcpp 2026.11.8.1 起弃用，`--strict` 下被拒绝，2027.2 移除；`tools/ci/check_installed_template.py` 拒绝写成引号键的模板，
 并以 `--strict` 构建渲染出的工程）：
 
 ```toml
@@ -200,7 +206,7 @@ Linux 可使用任务专属 cgroup/systemd slice 设置 CPU/内存共享上限�
 
 ## 索引与验收
 
-描述符平铺于 pkgs/mwrap/<lib>.lua，消费者置于 tests/mwrap/<成员>/，不再增加字母子目录。
+描述符平铺于 pkgs/mwrap/<lib>.lua，消费者置于 tests/members/mwrap/<成员>/，不再增加字母子目录。
 客户端按声明身份扫描 pkgs 的一级分类目录，发布原样复制，无需 staging 转换。
 分类已表达封装含义，文件采用短名，如 `pkgs/mwrap/ffmpeg.lua`，文件内仍声明
 `namespace = "mcpplibs.mwrap"`、`name = "ffmpeg"`。文件名不决定身份。
@@ -221,14 +227,14 @@ vendored 静态实现同样需要显式部署，不能依赖共享库扫描发�
 ## 候选索引的跨 namespace 测试
 
 固定客户端在同一 workspace 混用完整项目索引与 namespace 视图时可能报告候选歧义。
-mwrap 成员保留显式空 `[indices]` 表，`tests/run_members.sh` 先将完整且字节不变的候选索引放进测试 home 的唯一内置索引。
+mwrap 成员保留显式空 `[indices]` 表，`tools/ci/run_members.sh` 先将完整且字节不变的候选索引放进测试 home 的唯一内置索引。
 未设置 MCPP_HOME 时使用任务自有的 target/mwrap-test-home；CI 在刷新已发布索引后准备候选。
 保留旧 workspace 重定向的语义；`[workspace.indices]` 会合并条目，不能仅视为同义语法替换。
 
-tests/prepare_mwrap_indices.py 的 namespace 视图仅供隔离的单项目消费者，描述符保留字节及源 SHA256。
+tools/ci/prepare_mwrap_indices.py 的 namespace 视图仅供隔离的单项目消费者，描述符保留字节及源 SHA256。
 不能以独立项目通过证明混合 workspace 顺序可用。视图是不提交、不发布的输出，不是新的发布格式。
 
-正常安装由 tests/mwrap/check_installed_template.py 独立验证：把完整 pkgs/index.toml 发布布局放进独立 MCPP_HOME 的单一内置索引，
+正常安装由 tools/ci/check_installed_template.py 独立验证：把完整 pkgs/index.toml 发布布局放进独立 MCPP_HOME 的单一内置索引，
 下载真实且带校验的源码归档，执行 mcpp new，再原样构建/运行生成清单，不替换为 path 依赖。该 home 默认从 GLOBAL 镜像下载，`--mirror CN` 改用 CN（发布时的 CN 验收）。
 Git 与发布的 pkgs/mwrap 目录始终一致。
 
@@ -236,7 +242,7 @@ Git 与发布的 pkgs/mwrap 目录始终一致。
 因此发布 wrapper 只需改描述符和消费者，不必改 `validate.yml`。必须固定某个发布的步骤才写版本
 （`--package <identity>@<version>`），如 llama.cpp 因上游非数字键而显式指定。
 
-运行库、插件、构建模块耦合的测试可能同时依赖多个候选 namespace。使用 `python3 tests/prepare_builtin_index.py --home <独立测试目录>`，将完整且字节不变的候选布局放入该测试 home 的唯一内置索引；成员用空 `[indices]` 覆盖旧 workspace 路由。自动更新候选 CI 同样使用此模式。不要将同一个完整 checkout 注册为多个项目别名。这只是测试 home 准备，不需要发布 staging、路径转换或修改 mcpp 引擎。
+运行库、插件、构建模块耦合的测试可能同时依赖多个候选 namespace。使用 `python3 tools/ci/prepare_builtin_index.py --home <独立测试目录>`，将完整且字节不变的候选布局放入该测试 home 的唯一内置索引；成员用空 `[indices]` 覆盖旧 workspace 路由。自动更新候选 CI 同样使用此模式。不要将同一个完整 checkout 注册为多个项目别名。这只是测试 home 准备，不需要发布 staging、路径转换或修改 mcpp 引擎。
 
 Linux 消费方即使通过 C API 加载 C++ SDK，也要验证 C++ 运行时契约及异常路径。OpenCV/ORT 组合实测中，静态运行时与共享 SDK 运行时混用会使 typed catch 终止；选择 `cxx_runtime = "toolchain-coupled"` 后同一测试通过。模板必须声明已验证的契约，并执行一次类型化错误路径。
 

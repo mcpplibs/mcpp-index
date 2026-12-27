@@ -33,6 +33,7 @@ package = {
     xpm = {
         linux = {
             ["20250512.1"] = {
+                mcpp_prebuilt = "xim:abseil@20250512.1",
                 url = {
                     GLOBAL = "https://github.com/abseil/abseil-cpp/releases/download/20250512.1/abseil-cpp-20250512.1.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/abseil/releases/download/20250512.1/abseil-20250512.1.tar.gz",
@@ -159,7 +160,7 @@ package = {
             cxxflags = { "-DNOMINMAX", "-DWIN32_LEAN_AND_MEAN", "-D_CRT_SECURE_NO_WARNINGS" },
             -- absl/base/CMakeLists.txt links -ladvapi32 for the Windows
             -- entropy/thread-identity paths.
-            ldflags  = { "-ladvapi32" },
+            runtime  = { libraries = { "advapi32" } },
         },
     },
 }

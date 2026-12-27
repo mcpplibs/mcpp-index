@@ -43,11 +43,17 @@ package = {
             "*/lib/compress",
             "*/lib/decompress",
         },
-        cflags = { "-D_GNU_SOURCE", "-DZSTD_DISABLE_ASM=1" },
+        cflags = { "-DZSTD_DISABLE_ASM=1" },
+        -- _GNU_SOURCE not on Windows: with it dictBuilder/cover.c calls qsort_r, which the Microsoft runtime
+        -- does not have (it has qsort_s, which cover.c takes without the macro).
+        linux  = { cflags = { "-D_GNU_SOURCE" } },
+        macosx = { cflags = { "-D_GNU_SOURCE" } },
         sources = {
             "*/lib/common/*.c",
             "*/lib/compress/*.c",
             "*/lib/decompress/*.c",
+            -- zdict.h is one of the public headers: the trainer it declares is part of libzstd.
+            "*/lib/dictBuilder/*.c",
             "!*/lib/common/zstd_trace.c",
         },
         targets = { ["zstd"] = { kind = "lib" } },

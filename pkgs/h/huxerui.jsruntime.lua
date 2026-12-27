@@ -30,8 +30,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.1"] = {
-                url = "https://github.com/HuxerUI/Lib-JSRuntime/archive/refs/tags/v0.1.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-JSRuntime/archive/refs/tags/v0.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-jsruntime/releases/download/0.1.1/huxerui-jsruntime-0.1.1.tar.gz",
+                },
                 sha256 = "eda639d834d2ce369887851da758ff1281b520f9db04077a06686123463c6f5f",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

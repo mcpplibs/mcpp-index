@@ -2,11 +2,19 @@
 -- each member selected by a feature.
 --
 --   [dependencies.mcpp]
---   plugins = { version = "0.28.0", features = ["rules-spirv"], host-module = true }
+--   plugins = { version = "0.31.0", features = ["rules-spirv"], host-module = true }
 --
 --   // build.mcpp
 --   import mcpp;
 --   import mcpp.rules.spirv;
+--
+-- 0.31.0 (package floor mcpp 2026.10.30.1; a library package needs mcpp
+-- 2026.12.18.1): dist-deb and dist-rpm package a library. `mcpp pack
+-- --pkg-format deb|rpm` on a library hands its staged tree to the format, which
+-- installs the headers, the libraries, the pkg-config and CPS metadata and the
+-- licenses in the distribution's layout, with the run-time dependencies the
+-- package states (the C++ runtime without a version, glibc with its bound); a
+-- program package is unchanged (mcpp-community/mcpp-plugins#78).
 --
 -- 0.30.1 (package floor mcpp 2026.10.30.1): deps-cmake keeps a CMake
 -- subproject on mcpp's resolved C++ toolset: the Linux GCC row is named with
@@ -725,6 +733,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.31.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.31.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.31.0/mcpp-plugins-0.31.0.tar.gz",
+                },
+                sha256 = "594a3802f15a3eab183e23afa22d7bb28ad25cee2e841f48819961197a4421d4",
+            },
             ["0.30.1"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.30.1.tar.gz",
@@ -1096,7 +1111,7 @@ package = {
                 },
                 sha256 = "adf1f9d6691a5d05a8a4a94e83c733ea39caee1510ce2c9af4cb23bebabea9f5",
             },
-            ["latest"] = { ref = "0.30.1" },
+            ["latest"] = { ref = "0.31.0" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

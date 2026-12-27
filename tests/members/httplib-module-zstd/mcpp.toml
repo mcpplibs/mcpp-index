@@ -1,0 +1,10 @@
+# yhirose.httplib, the module `httplib`: zstd.
+[indices]
+yhirose = { path = "../../.." }
+
+[package]
+name = "httplib-module-zstd-tests"
+version = "0.1.0"
+
+[dependencies.yhirose]
+httplib = { version = "0.72.0", features = ["zstd"] }

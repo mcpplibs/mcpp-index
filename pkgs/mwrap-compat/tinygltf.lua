@@ -23,8 +23,13 @@ package = {
     xpm = {
         linux = {
             ["3.0.1"] = {
-                url    = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.0.1.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/syoyo/tinygltf/archive/refs/tags/v3.0.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/tinygltf/releases/download/3.0.1/tinygltf-3.0.1.tar.gz",
+                },
                 sha256 = "b7e953f13a30d7b6fd677e484de35febde954143a265da15dacd92ed171c73e6",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["3.1.0"] = {
                 url    = {

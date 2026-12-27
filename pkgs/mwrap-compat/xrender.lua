@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["0.9.12"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libXrender-0.9.12.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libXrender-0.9.12.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libXrender/releases/download/0.9.12-src/libXrender-0.9.12.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xrender/releases/download/0.9.12/xrender-0.9.12.tar.gz",
                 },
                 sha256 = "0fff64125819c02d1102b6236f3d7d861a07b5216d8eea336c3811d31494ecf7",

@@ -1,0 +1,10 @@
+# tests/members/trantor/mcpp.toml
+[package]
+name = "trantor-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+trantor = "1.5.29"
+
+[indices]
+compat = { path = "../../.." }

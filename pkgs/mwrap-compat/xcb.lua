@@ -16,8 +16,12 @@ package = {
                 "xim:python@latest",
             },
             ["1.17.0"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libxcb-1.17.0.tar.xz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libxcb-1.17.0.tar.xz",
+                    GLOBAL = "https://github.com/xlings-res/libxcb/releases/download/1.17.0-src/libxcb-1.17.0.tar.xz",
                     CN     = "https://gitcode.com/mcpp-res/xcb/releases/download/1.17.0/xcb-1.17.0.tar.xz",
                 },
                 sha256 = "599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55",
@@ -30,6 +34,8 @@ package = {
         import_std   = false,
         c_standard   = "c11",
         include_dirs = {"src", "include"},
+        -- Consumers search include/ alone (<xcb/xcb.h>): src/ is the build's own, with its config.h.
+        private_include_dirs = {"src"},
         cflags = {
             "-D_GNU_SOURCE",
             "-D_DEFAULT_SOURCE",

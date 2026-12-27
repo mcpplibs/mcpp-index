@@ -1,0 +1,20 @@
+# FFmpeg test project. compat.ffmpeg compiles all of FFmpeg 8.1.2 from source with mcpp itself, over the frozen
+# configuration of each system and architecture that the descriptor holds: NASM on x86_64 Linux and Windows, NEON on
+# aarch64 Linux, macOS and Windows. The test asserts the component surface, that the processor's own code is in use,
+# and a picture through an encoder and a decoder.
+[package]
+name    = "ffmpeg-tests"
+version = "0.1.0"
+
+[target.'cfg(linux)'.dependencies.compat]
+ffmpeg = "8.1.2"
+
+[target.'cfg(macos)'.dependencies.compat]
+ffmpeg = "8.1.2"
+
+[target.'cfg(windows)'.dependencies.compat]
+ffmpeg = "8.1.2"
+
+# The candidate index: this checkout (compat.*), not the published one.
+[indices]
+compat = { path = "../../.." }

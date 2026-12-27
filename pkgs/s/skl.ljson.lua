@@ -26,7 +26,15 @@ package = {
 
     xpm = {
         linux   = {
-            ["5.0.6"] = { url = "https://github.com/Sukanle/LJSON/releases/download/v5.0.6/skl.ljson-5.0.6.tar.gz", sha256 = "a082fb604e51ed38cf8057d7915ee3fee2a0cc0a9450b6eee6ecc095e0ee9ee9" },
+            ["5.0.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/Sukanle/LJSON/releases/download/v5.0.6/skl.ljson-5.0.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/ljson/releases/download/5.0.6/ljson-5.0.6.tar.gz",
+                },
+                sha256 = "a082fb604e51ed38cf8057d7915ee3fee2a0cc0a9450b6eee6ecc095e0ee9ee9",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },

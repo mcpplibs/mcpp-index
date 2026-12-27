@@ -23,8 +23,13 @@ package = {
     xpm = {
         linux = {
             ["0.1.0"] = {
-                url    = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui-terminal/releases/download/0.1.0/huxerui-terminal-0.1.0.tar.gz",
+                },
                 sha256 = "f9723074d6908ed33a510a0a060f5b98c40e390ad5388488aa4f8c830349a1e7",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

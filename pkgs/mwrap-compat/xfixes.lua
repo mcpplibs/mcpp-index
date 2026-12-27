@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["6.0.2"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libXfixes-6.0.2.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libXfixes-6.0.2.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libXfixes/releases/download/6.0.2-src/libXfixes-6.0.2.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xfixes/releases/download/6.0.2/xfixes-6.0.2.tar.gz",
                 },
                 sha256 = "041331b8e6e36038b3bf836785b6b175ec8515f964c9e4e3316b3bfed0f53ac7",

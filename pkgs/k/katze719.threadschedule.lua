@@ -17,7 +17,15 @@ package = {
 
     xpm = {
         linux   = {
-        ['4.1.0'] = { url = "https://github.com/Katze719/ThreadSchedule/releases/download/v4.1.0/threadschedule-4.1.0.tar.gz", sha256 = "f35790f50ea1543a61ffdf96821f6814e31955902114b99bcc145c014422654b" },
+        ['4.1.0'] = {
+            url = {
+                GLOBAL = "https://github.com/Katze719/ThreadSchedule/releases/download/v4.1.0/threadschedule-4.1.0.tar.gz",
+                CN = "https://gitcode.com/mcpp-res/threadschedule/releases/download/4.1.0/threadschedule-4.1.0.tar.gz",
+            },
+            sha256 = "f35790f50ea1543a61ffdf96821f6814e31955902114b99bcc145c014422654b",
+            -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+            revision = 1,
+        },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },

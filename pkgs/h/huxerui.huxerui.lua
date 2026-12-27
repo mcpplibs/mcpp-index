@@ -35,18 +35,26 @@
 -- `xlings.workspace`). Like 0.4.0, 0.5.5 uses the plain GitHub URL without a
 -- CN mirror yet.
 --
--- ── 0.7.0 / 0.7.1 ─────────────────────────────────────────────────────────
+-- ── 0.7.0 / 0.7.1 / 0.8.0 / 0.9.0 / 0.9.5 / 0.9.6 / 0.9.7 ─────────────────
 --
 -- This descriptor skips 0.6.0/0.6.1 (which lacked `mcpp::runtime_search_dir()`
 -- after moving the 36 Linux `xlings.workspace` entries to `provision =
 -- "on-request"`). Upstream fixes that in `build.mcpp` for 0.7.0 by emitting
 -- `mcpp::runtime_search_dir()` for resolved xlings payload directories in
 -- non-host-sysroot mode. `standard = "c++23"`, the `modules/huxerui.cppm` Form A
--- layout, and the 36-entry Linux GTK/epoxy/glib/libsoup/font pin set remain
--- unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.7.0 and
--- 0.7.1 (macOS title-bar double-click fix and Linux AppImage/doc updates;
--- `mcpp.toml` only bumps `version`) use the plain GitHub URL without a CN
--- mirror yet.
+-- layout, and the four direct Linux GTK/epoxy/glib/libsoup pkg-config pins
+-- remain unchanged from 0.5.5, so Linux `xpm.linux.deps` is unchanged. 0.9.0
+-- makes Huxer Design (`HuxerLightThemeSpec` / `HuxerDarkThemeSpec`) the default
+-- theme, adds optional `testing` and `windows-installer` modules, and requests
+-- `xim:graphics` on demand via `mcpp::xpkg_request()` in `build.mcpp`. 0.9.5
+-- adds text line height, span capsules, text geometry, and borders, and fixes
+-- library `resource_namespace` propagation in `huxerui.rules`. 0.9.6 refactors
+-- `huxerui.rules` while keeping dependency watches local and module interfaces
+-- read-only, shortens Windows CMake library build paths, and batches Web Canvas
+-- paint commands. 0.9.7 fixes Menu item alignment, Windows frame-wakeup recovery
+-- and running-app installer checks, and Android keyboard viewport resize and R8
+-- JNI preservation. Like earlier new tags, 0.9.0+ use the plain GitHub URL until
+-- a CN mirror is uploaded.
 --
 -- ── Two fields deliberately DISAGREE with `mcpp emit xpkg` ────────────────
 --
@@ -155,8 +163,13 @@ package = {
                 sha256 = "8b326d95015e92925229fdc1ababe4fdf32515e75764472591645622c1cfbb08",
             },
             ["0.4.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.4.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.4.0/huxerui-0.4.0.tar.gz",
+                },
                 sha256 = "46631651105b4da2fa6651c842ce4d276334b3e06b27f93bb9c26167ec16fc38",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.5.5"] = {
                 url = {
@@ -168,12 +181,47 @@ package = {
                 revision = 1,
             },
             ["0.7.0"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.0.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.7.0/huxerui-0.7.0.tar.gz",
+                },
                 sha256 = "0497e60aff5f6f2f323732c76da7d58f1d6a322b5f436e7bb2c4ecfd9323b309",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["0.7.1"] = {
-                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.1.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.7.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.7.1/huxerui-0.7.1.tar.gz",
+                },
                 sha256 = "675cdc082f8944a0b87e1414593df0cf0120a3c77fdc267267df514fe3020699",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+            ["0.8.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.8.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/huxerui/releases/download/0.8.0/huxerui-0.8.0.tar.gz",
+                },
+                sha256 = "050f367fa52955b1143b61318893fbe7869a381cb169b6fdf733e292161089b5",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
+            },
+            ["0.9.0"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.0.tar.gz",
+                sha256 = "3bff520a91fc26f1d63f9e3ce000e12088bce34bc6a3809f2c9723c65d4bfc2e",
+            },
+            ["0.9.5"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.5.tar.gz",
+                sha256 = "86c2ce2a5d8622fb6bcb4f50da0ce00508554b07ae6b0df8da709f369a843f88",
+            },
+            ["0.9.6"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.6.tar.gz",
+                sha256 = "ef7342876f61683bd6002fdad1eed6447ead05489311888f5b2b37ef7da978de",
+            },
+            ["0.9.7"] = {
+                url = "https://github.com/HuxerUI/HuxerUI/archive/refs/tags/v0.9.7.tar.gz",
+                sha256 = "aa5eeb879c157029d02b60b6abbd678952cbfdd3e5642597daf0f6598d4ea3e3",
             },
         },
         macosx = { ref = "linux", deps = {} },

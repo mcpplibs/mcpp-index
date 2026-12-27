@@ -29,6 +29,111 @@ package = {
 
     xpm = {
         linux = {
+            ["0.34.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.34.2.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.34.2/openkal-platform-0.34.2.tar.gz",
+                },
+                sha256 = "6e8321febd704254cb78ce6e16aa468962f3f674570a8445464c72a6ba24dd83",
+            },
+            ["0.34.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.34.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.34.1/openkal-platform-0.34.1.tar.gz",
+                },
+                sha256 = "2ceeab62d5092f8d334a6d0cc0a00789230fbe62414670e02e6079af44742343",
+            },
+            ["0.34.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.34.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.34.0/openkal-platform-0.34.0.tar.gz",
+                },
+                sha256 = "f6f8e5823d57373d1fe86fc64205cb401888c0896109b757d8f7bf0d675809d8",
+            },
+            ["0.33.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.14.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.14/openkal-platform-0.33.14.tar.gz",
+                },
+                sha256 = "15369805793ece3822ce17045aeeef8ec55e0c8e80917c5211a1b62bde238e11",
+            },
+            ["0.33.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.13.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.13/openkal-platform-0.33.13.tar.gz",
+                },
+                sha256 = "fb60f4f7c5f7c06dc42f9950b8599a25a91eef1eb1c56a08e0958ce5598bf8eb",
+            },
+            ["0.33.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.12/openkal-platform-0.33.12.tar.gz",
+                },
+                sha256 = "a5ca2ff56bced3570a1fbfddd9df4ffe01f415f84dc73bc5cb66c05080024bf0",
+            },
+            ["0.33.11"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.11.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.11/openkal-platform-0.33.11.tar.gz",
+                },
+                sha256 = "369c708b1a982ad0229804f680a12f675118aae1e3f9c4e54603a32c59e469c1",
+            },
+            ["0.33.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.10.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.10/openkal-platform-0.33.10.tar.gz",
+                },
+                sha256 = "1700a158bf08799beaa695f1d0b60586174d9e40d9dd2ad0978952ba789705db",
+            },
+            ["0.33.9"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.9/openkal-platform-0.33.9.tar.gz",
+                },
+                sha256 = "e0501e663bb0188d38a4fa3cb58736108140d7635a537914af7cd6b41ce85a38",
+            },
+            ["0.33.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.8/openkal-platform-0.33.8.tar.gz",
+                },
+                sha256 = "b462227e5fe747a942a2295d7acd483f74332b13f1ddadd207ce7268f3616646",
+            },
+            ["0.33.7"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.7/openkal-platform-0.33.7.tar.gz",
+                },
+                sha256 = "bed7e7545f17764ad02c7845f5da3107e65b7a638219cca4f58760e3a3c5df12",
+            },
+            ["0.33.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.6/openkal-platform-0.33.6.tar.gz",
+                },
+                sha256 = "2e10f6f728d5e4e8eab24467131bf4fa4c61a05c10258b491baaf69698123e4b",
+            },
+            ["0.33.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.5/openkal-platform-0.33.5.tar.gz",
+                },
+                sha256 = "df1b195b8cf362a4ac684815ce9944ef160f8198f494bd086c315b11548c11c9",
+            },
+            ["0.33.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.4/openkal-platform-0.33.4.tar.gz",
+                },
+                sha256 = "af05b7a31f219699ead616582e482943ab70103a3848eddfaf4a9a00c60732f3",
+            },
+            ["0.33.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.33.3/openkal-platform-0.33.3.tar.gz",
+                },
+                sha256 = "744354ed453568484807b8d2867449d81d3d966d627357aa79218ad0bd59feaf",
+            },
             ["0.33.2"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.33.2.tar.gz",

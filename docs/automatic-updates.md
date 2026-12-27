@@ -99,9 +99,6 @@ cannot pass. Its link leads to the proposal report containing the CI run links.
 Native PR approval requests can be left untouched: validation uses the explicit
 dispatches and this aggregate status.
 
-The temporary `wellwei/libmysqlclient` outage exception retains its scan error;
-its affected consumers are reported as **NOT TESTED**, not successful builds.
-
 ## Contribution scope
 
 A normal package PR changes its descriptor, consumer test and workspace entry

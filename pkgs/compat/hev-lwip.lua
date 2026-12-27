@@ -17,8 +17,13 @@ package = {
     xpm = {
         linux = {
             ["2.2.1.12"] = {
-                url = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
+                url = {
+                    GLOBAL = "https://github.com/heiher/lwip/archive/refs/tags/2.2.1.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/hev-lwip/releases/download/2.2.1.12/hev-lwip-2.2.1.12.tar.gz",
+                },
                 sha256 = "6b6f44cc2a0d01832352bfcd66b007a220d7e5440eb2f18ba86db532a74d3a01",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

@@ -23,8 +23,13 @@ package = {
     xpm = {
         linux = {
             ["9.1.0"] = {
-                url    = "https://github.com/stephenberry/glaze/archive/refs/tags/v9.1.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/stephenberry/glaze/archive/refs/tags/v9.1.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/glaze/releases/download/9.1.0/glaze-9.1.0.tar.gz",
+                },
                 sha256 = "55f8a675397c505f9bee6c160e1c26b0085868f185d04d7a7727531fdbff4bd4",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
         },
         macosx = { ref = "linux" },

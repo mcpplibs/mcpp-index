@@ -25,7 +25,7 @@ The manifest is read from the GLOBAL archive of the newest version, at the entry
 `mcpp` path; archives are kept under $PLATFORM_ROWS_CACHE (default
 ~/.cache/mcpp-index-platform-rows), keyed by sha256.
 """
-import fnmatch, hashlib, io, os, re, sys, tarfile, tomllib, urllib.request
+import fnmatch, hashlib, io, os, re, sys, tarfile, time, tomllib, urllib.error, urllib.request
 from pathlib import Path
 
 CACHE = Path(os.environ.get("PLATFORM_ROWS_CACHE", Path.home() / ".cache" / "mcpp-index-platform-rows"))
@@ -41,13 +41,27 @@ def mcpp_version() -> str:
     return m.group(1)
 
 
+def fetch(url: str) -> bytes:
+    """What `url` holds; asked again where the server or the connection fails for a moment."""
+    for wait in (2, 8, 30):
+        try:
+            return urllib.request.urlopen(url, timeout=120).read()
+        except urllib.error.HTTPError as error:
+            if error.code < 500 and error.code != 429:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            pass
+        time.sleep(wait)
+    return urllib.request.urlopen(url, timeout=120).read()
+
+
 def engine_rows() -> dict[str, str]:
     """The rows of mcpp's built-in table and their tiers, at the release the index pins."""
     version = mcpp_version()
     path = CACHE / f"builtin-{version}.toml"
     if not path.is_file():
         CACHE.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(urllib.request.urlopen(ENGINE_ROWS.format(version), timeout=60).read())
+        path.write_bytes(fetch(ENGINE_ROWS.format(version)))
     doc = tomllib.loads(path.read_text())
     return {d["triple"]: d.get("tier", "") for d in doc.get("platform", {}).get("define", []) if "triple" in d}
 ROWS_LINE = re.compile(r'^(\s*)platform_rows\s*=\s*\{([^}]*)\},?\s*$', re.M)
@@ -79,7 +93,7 @@ def archive(url: str, sha: str) -> bytes:
     path = CACHE / sha
     if path.is_file():
         return path.read_bytes()
-    data = urllib.request.urlopen(url, timeout=120).read()
+    data = fetch(url)
     if hashlib.sha256(data).hexdigest() != sha:
         raise SystemExit(f"{url}: sha256 differs from the entry's")
     CACHE.mkdir(parents=True, exist_ok=True)

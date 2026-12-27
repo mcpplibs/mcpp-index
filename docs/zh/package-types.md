@@ -15,7 +15,7 @@ A–D 是四种**基础**形态,先按它们判定;E–G 是在基础形态之�
 | 形态 | 特征 | 样例 | 关键字段 |
 |---|---|---|---|
 | **A. C 源码 compat** | 纯 C 或少量源码,用户 `#include <foo.h>` | `pkgs/mwrap-compat/cjson.lua`、`compat.zlib.lua`、`compat.gtest.lua` | `sources` 与 `c_standard` |
-| **B. header-only** | 纯头文件,无需编译 | `pkgs/compat/eigen.lua`、`compat.opengl.lua`、`compat.khrplatform.lua` | `include_dirs` 与 anchor 源 |
+| **B. header-only** | 纯头文件,无需编译 | `pkgs/mwrap-compat/eigen.lua`、`compat.opengl.lua`、`compat.khrplatform.lua` | `include_dirs` 与 anchor 源 |
 | **C. C++23 module** | 暴露 `import x.y;` | `pkgs/n/nlohmann.json.lua`(合成包装体)、`pkgs/k/khronos.vulkan-hpp.lua`(上游自带 `.cppm`) | `modules` 与 `generated_files` 或源 `.cppm` |
 | **D. 外部 Form-A 模块仓** | 上游自带 mcpp 描述符的独立仓库,或者构建需要内联描述符表达不了的东西(`build.mcpp`、workspace、必须先编译出来才能跑的代码生成器) | `pkgs/i/imgui.lua`、`pkgs/m/mcpplibs.*`、`pkgs/f/freedesktop.wayland*.lua`(一个 fork 出四个条目) | `mcpp = "<repo 路径>"`(Form A) |
 | **E. 生成 config 的全源码直编** | 上游用 configure/CMake 生成配置头,此处以 `generated_files` 落一份快照 | `pkgs/mwrap-compat/libpng.lua`、`compat.curl.lua`、`compat.sdl2.lua`、`compat.ffmpeg.lua` | `generated_files` + `include_dirs` |
@@ -272,9 +272,9 @@ protobuf 最经典的坑——在这里**语法上无法表达**。`mcpp build -
 - **`main` 和 `sources` 一样需要 `*/` 那层 wrap glob**,展开方式相同。
 - **运行期还要读数据文件的生成器,仍然需要一个路径**。protoc 并不内嵌 well-known types:
   `import "google/protobuf/timestamp.proto"` 是从磁盘读的。消费者用 `mcpp::dep_dir("protobuf")` 推出那个
-  目录——见 `tests/examples/protobuf-protoc/build.mcpp`。
+  目录——见 `tests/members/protobuf-protoc/build.mcpp`。
 
-对应的成员是 `tests/examples/protobuf-protoc`,它与 `tests/examples/protobuf` 互为补集:那个刻意**不用**
+对应的成员是 `tests/members/protobuf-protoc`,它与 `tests/members/protobuf` 互为补集:那个刻意**不用**
 任何生成代码,这个从头到尾都是生成代码。
 
 ## I. 构建插件包(`mcpp.plugins`)
@@ -286,7 +286,7 @@ protobuf 最经典的坑——在这里**语法上无法表达**。`mcpp build -
 - **模块名。** 插件以自身命名空间为其构建程序模块命名:`mcpp.<namespace>.*`(例如
   `mcpp.acme.protobuf`)。第二段 `core`、`plugins`、`deps`、`rules`、`dist`、`tools` 属于 mcpp
   项目。其他包使用它们时引擎给出警告(mcpp SPEC-007 §9);构建输出含该警告的成员在
-  `tests/run_members.sh` 中失败,lint 拒绝与之同名的命名空间(`tests/check_reserved_namespace.lua`)。
+  `tools/ci/run_members.sh` 中失败,lint 拒绝与之同名的命名空间(`tests/lint/check_reserved_namespace.lua`)。
   包同时提供给程序的模块遵循库的规则 `<namespace>.<name>.*`(mcpp SPEC-008 I3)。
 - **清单。** 官方通用库经 feature `plugins-core` 提供。插件自身模块导入的东西写在它的
   `[dependencies]` 中:基于该库的插件以 `features = ["plugins-core"]` 依赖 `mcpp.plugins`;其消费方
@@ -302,11 +302,11 @@ protobuf 最经典的坑——在这里**语法上无法表达**。`mcpp build -
 - **引擎下限。** 包以 `[package] mcpp = ">=<release>"` 写明所需的最早 mcpp 版本;更旧的引擎停止并
   写出升级方式。读取构建信息(解析出的工具、`mcpp::report`)的插件需要 2026.9.28.3。
 
-对应的成员是 `tests/examples/mcpp-plugins`。
+对应的成员是 `tests/members/mcpp-plugins`。
 
 ---
 
-## 最小工程(`tests/examples/<short>/`)
+## 最小工程(`tests/members/<short>/`)
 
 `mcpp.toml`(短式依赖与长式依赖二选一):
 

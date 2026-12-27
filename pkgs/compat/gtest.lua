@@ -22,12 +22,22 @@ package = {
     xpm = {
         linux = {
             ["1.17.0"] = {
-                url    = "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/gtest/releases/download/1.17.0/gtest-1.17.0.tar.gz",
+                },
                 sha256 = "65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.16.0"] = {
-                url    = "https://github.com/google/googletest/archive/refs/tags/v1.16.0.tar.gz",
+                url    = {
+                    GLOBAL = "https://github.com/google/googletest/archive/refs/tags/v1.16.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/gtest/releases/download/1.16.0/gtest-1.16.0.tar.gz",
+                },
                 sha256 = "78c676fc63881529bf97bf9d45948d905a66833fbfa5318ea2cd7478cb98f399",
+                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
+                revision = 1,
             },
             ["1.15.2"] = {
                 url    = {

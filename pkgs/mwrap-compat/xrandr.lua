@@ -13,8 +13,12 @@ package = {
     xpm = {
         linux = {
             ["1.5.5"] = {
+                -- 1: GLOBAL is a copy of the upstream archive on xlings-res (downloads from xorg.freedesktop.org stall on
+                -- CI runners); sha256 unchanged. Upstream:
+                -- https://xorg.freedesktop.org/releases/individual/lib/libXrandr-1.5.5.tar.gz
+                revision = 1,
                 url    = {
-                    GLOBAL = "https://xorg.freedesktop.org/releases/individual/lib/libXrandr-1.5.5.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/libXrandr/releases/download/1.5.5-src/libXrandr-1.5.5.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/xrandr/releases/download/1.5.5/xrandr-1.5.5.tar.gz",
                 },
                 sha256 = "23faedab4675890ba579b8103399132a139527306b18b500c6fe28e090e2a056",

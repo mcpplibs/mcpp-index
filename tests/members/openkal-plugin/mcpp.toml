@@ -1,0 +1,20 @@
+# openkal-plugin test project: a program that opens no plugin links, and is told which file could not be opened.
+# The interface it names is a package of its own (interface/).
+[package]
+name    = "openkal-plugin-tests"
+version = "0.1.0"
+
+[targets.openkal-plugin-tests]
+kind = "lib"
+
+[build]
+sources = []
+
+[dependencies]
+probe = { path = "interface" }
+
+[dependencies.mcpplibs]
+openkal-plugin = "0.10.2"
+
+[indices]
+mcpplibs = { path = "../../.." }
