@@ -1,25 +1,34 @@
-# Add twelve HuxerUI service libraries
+# Add HuxerUI service libraries
 
 ## Packages
 
 Each library has an independent 0.1.0 release in the `huxerui` namespace.
-All twelve use the published HuxerUI SDK 0.9.7. None depends on another
+All use the published HuxerUI SDK 0.9.7. None depends on another
 new entry in this change.
 
 | Package | Consumer behavior |
 | --- | --- |
 | inapppurchase | Query a mock catalog for a known product and a missing product |
-| location | Reject a missing callback and a negative watch interval |
 | push | Complete an incoming message exactly once when no host is attached |
 | remoterender | Exercise a closed session and reject an invalid viewport scale |
-| sensors | Reject invalid accelerometer and heading subscriptions |
 | speech | Check readiness under different combinations of access grants |
-| systemcalendar | Export a leap day with an exclusive end date and an escaped title |
-| systemcontacts | Check default field projection and opt into notes |
-| systemshare | Preserve an in-memory attachment's filename and MIME type |
-| systemstatus | Distinguish local connectivity from internet access and release an empty guard |
 | webauth | Decode a successful callback and a provider error |
 | websocket | Preserve text and binary payloads, including embedded zero bytes |
+
+## Held back
+
+Six of the twelve planned libraries are not registered: their 0.1.0 releases do not
+build on every platform their descriptor would declare. A published version is not
+withdrawn, so each comes with its next release.
+
+| Package | Fails on | First error in CI |
+|---|---|---|
+| location | Linux (gcc), macOS | `conflicting declaration 'enum std::errc'` in `build.mcpp`; `duplicate case value` in `location_macos.mm` |
+| sensors | Linux (gcc) | `build.mcpp` does not compile |
+| systemstatus | Linux (gcc, llvm) | `gio/gio.h` not found |
+| systemcalendar | macOS | undeclared `EKErrorRecurrenceIntervalGreaterThanZero` |
+| systemcontacts | macOS | `no template named 'id'` |
+| systemshare | macOS | no matching constructor for `CallbackCompletion` |
 
 ## Packaging and dependencies
 
@@ -28,7 +37,6 @@ The upstream repositories provide native mcpp libraries (Form A), with
 The descriptors point at `*/mcpp.toml`. Platform source selection and
 link flags remain in the upstream packages. The libraries expose no optional
 mcpp features. WebSocket selects `compat.mbedtls` 3.6.8 on Linux and Android.
-Location, Sensors and SystemStatus use the SDK's GLib package on Linux.
 
 ## Archives and updates
 
