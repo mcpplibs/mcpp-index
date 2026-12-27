@@ -62,6 +62,15 @@ widen() {
 # Two-dot for push, three-dot for pull_request, deliberately: a PR
 # wants its own commits against the merge base, while a push wants
 # what actually landed on this branch.
+# `proposed`: the run judges a change offered to main, so it is selected by what the branch changes. A
+# pull request a workflow opens with its own token starts no `pull_request` run; the workflow dispatches
+# this one on its `bot/` branch instead, and it has to answer `required` the same way.
+proposed=false
+case "$EVENT_NAME" in
+  pull_request) proposed=true ;;
+  workflow_dispatch)
+    case "${GITHUB_REF_NAME:-}" in bot/*) [ -n "${UPDATE_PR:-}" ] || proposed=true ;; esac ;;
+esac
 case "$EVENT_NAME" in
   pull_request)
     base="origin/$BASE_REF"; range="$base...HEAD" ;;
@@ -93,6 +102,8 @@ case "$EVENT_NAME" in
     if [ -n "$UPDATE_PR" ]; then
       base=$(python3 tools/ci/autoupdate/automation.py verify --pr "$UPDATE_PR")
       range="$base...HEAD"
+    elif [ "$proposed" = true ]; then
+      base="origin/$DEFAULT_BRANCH"; range="$base...HEAD"
     else
       full "event=workflow_dispatch"
     fi ;;
@@ -166,7 +177,8 @@ while IFS= read -r f; do
       case " $version_dirs " in *" $d "*) ;; *) version_dirs="$version_dirs $d" ;; esac ;;
     # The lint job reads these on every run, and openkal-compat.yml owns its own.
     tests/lint/*|tests/data/*|tests/standalone/openkal/*) : ;;
-    *.md|docs/*|.agents/*|.github/*|tools/*) : ;;
+    # `.xpkgindex/` is what the site is rendered from; no build reads it.
+    *.md|docs/*|.agents/*|.github/*|.xpkgindex/*|tools/*) : ;;
     *) widen "unclassified change: $f" ;;
   esac
 done <<EOF
@@ -192,10 +204,10 @@ echo "pkgs=$pkgsel" >> "$GITHUB_OUTPUT"
 echo "changed descriptors: ${pkgsel:-<none>}"
 echo "version_dirs=${version_dirs# }" >> "$GITHUB_OUTPUT"
 echo "base=${base:-}" >> "$GITHUB_OUTPUT"
-# Whether a build reads anything the change touched. A pull request that touches
+# Whether a build reads anything the change touched. A proposed change that touches
 # only documents and repository settings runs no build job.
 relevant=true
-if [ "$EVENT_NAME" = pull_request ]; then
+if [ "$proposed" = true ]; then
   relevant=false
   while IFS= read -r f; do
     case "$f" in
