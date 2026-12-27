@@ -20,3 +20,5 @@ linux	mcpplibs.openkal-platform@0.32.4	measured 2026-12-12 (mcpp 2026.12.12.1): 
 linux	huxerui.map@0.1.0	its upstream repository (HuxerUI/Lib-Map) answers 404 (measured 2026-12-22), and the index lists no mirror of the archive (#1137)
 linux	huxerui.interaction@0.2.0	its upstream repository (HuxerUI/Lib-Interaction) answers 404 (measured 2026-12-22), and the index lists no mirror of the archive (#1137)
 linux	aimol.tensorvia-cpu@0.2.3	its upstream repository (Aimol-l/Tensorvia-cpu) answers 404 (measured 2026-12-23), and the index lists no mirror of the archive; the CPU backend is part of aimol.tensorvia (#781)
+linux	compat.rknn@2.5.0	its runtime, xim airockchip:rknn-runtime, has Linux aarch64 artifacts only and this job runs on x86_64 (E_UNSUPPORTED_TARGET); both versions were built and run on an aarch64 runner when the package landed (#1213)
+linux	compat.rknn@2.3.2	its runtime, xim airockchip:rknn-runtime, has Linux aarch64 artifacts only and this job runs on x86_64 (E_UNSUPPORTED_TARGET); both versions were built and run on an aarch64 runner when the package landed (#1213)

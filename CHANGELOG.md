@@ -38,6 +38,7 @@
 
 ### Added
 
+- **`compat.rknn` 2.5.0 与 2.3.2:Rockchip RKNN NPU 运行时 C API(Linux aarch64)。** 绑定 `airockchip:rknn-runtime`,即瑞芯微仓库里的原文件,本索引与镜像都不转存;许可为 `LicenseRef-Rockchip-RKNN-License`。
 - **`compat.openvino` 2026.5.1：OpenVINO 官方 C/C++ 推理运行时 SDK。** 封装 Intel 从 openvinotoolkit/openvino 2026.5.1 标签（提交 ab249a03430）构建的官方预构建包：头文件、C/C++ 运行时、CPU 插件、IR/ONNX/Paddle/PyTorch/TensorFlow 前端与内置 oneTBB；目前提供 Linux x86_64 与 Windows x86_64。二进制按 Intel OpenVINO Distribution License 发布，头文件为 Apache-2.0，许可文件随包部署。Linux 要求 `mcpp:c++-abi=libstdc++`（官方按 gcc/libstdc++ 构建），合并内置 oneTBB 并设 `DT_RPATH=$ORIGIN`。Windows 上 `install()` 修补 `openvino/core/except.hpp` 一处 `return arg;` 为显式左值转换，避免 C++23 隐式移动（P2266）在 Clang 下编译失败。macOS arm64 归档已核对 sha256，但下载器在 macOS 不信任 storage.openvinotoolkit.org 的 Sectigo 根证书，暂缓接入。测试成员 `openvino` 校验版本、CPU 设备并用 CPU 执行一次 Add 推理。暂无 CN 镜像与自动更新：归档文件名含构建号与提交哈希，没有按版本替换的固定模板。
 - **openkal-image 0.10.3：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface、openkal-plugin。** 没有类、只有函数的库以映像发布时也有接口，此前其他系统的程序用不了它。映像的基址与 build-id 取自它被装入的字节，不再含符号表：在 x86-64 与 AArch64 主机上构建的同一程序是同一个映像。openkal-org/openkal-image#20。
 - **首批预构建包：10 个版本条目写明 `mcpp_prebuilt`。** 本仓库的 protobuf 35.1、gRPC 1.83.0、OpenCV 5.0.0，以及来自 mwrap 的 abseil、c-ares、OpenSSL 3.5.1、re2、sqlite3、SQLiteCpp、zlib。依赖上写 `try-prebuilt = true` 的项目在适用时链接已发布的库，不适用时从源码构建并说明原因；不写的项目与旧版 mcpp 不受影响。系统为 Linux(x86_64、aarch64)、macOS 与 Windows(x86_64、aarch64)：gRPC 不含 Windows，OpenCV 为 Linux x86_64、macOS 与 Windows x86_64。

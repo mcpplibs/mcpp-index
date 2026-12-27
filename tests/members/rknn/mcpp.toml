@@ -1,0 +1,11 @@
+[package]
+name = "rknn-tests"
+version = "0.1.0"
+
+# compat.rknn supplies the Linux aarch64 RKNN runtime only. Other targets build
+# the no-op main in tests/rknn_test.cpp; there is no dependency to resolve.
+[target.'cfg(all(linux, arch = "aarch64"))'.dependencies.compat]
+rknn = "2.5.0"
+
+[indices]
+compat = { path = "../../.." }
