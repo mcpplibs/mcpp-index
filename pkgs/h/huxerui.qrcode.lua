@@ -8,6 +8,7 @@
 -- 0.1.1 includes `#include <cstdlib>` in `third_party/zxing/core/src/librscpp/poly.h`
 -- for libc++ 23 (`std::abs`) compatibility. Plain upstream GitHub URLs are used
 -- across all platforms (no CN mcpp-res mirror yet).
+-- 0.1.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -26,6 +27,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.2.tar.gz",
+                sha256 = "56ad37e8a492f6a26d3262a48e3f445d68f00d75a5a51e673498648c000312ea",
+            },
             ["0.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-QRCode/archive/refs/tags/v0.1.1.tar.gz",

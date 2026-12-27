@@ -4,6 +4,7 @@
 -- `build.mcpp` (`huxerui.rules`), and hand-maintained `modules/terminal.cppm`
 -- (`export module huxerui.terminal;`) with vendored scrollback-patched `libvterm 0.3.3`,
 -- depending on `huxerui.huxerui = "0.5.5"` and `compat.utf8proc = "2.10.0"`.
+-- 0.1.1 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -22,6 +23,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.1"] = {
+                url    = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.1.tar.gz",
+                sha256 = "eacf108fc1ae094fc0956ea09c33fa949eac35b735dff7349320d7488023325d",
+            },
             ["0.1.0"] = {
                 url    = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-Terminal/archive/refs/tags/v0.1.0.tar.gz",

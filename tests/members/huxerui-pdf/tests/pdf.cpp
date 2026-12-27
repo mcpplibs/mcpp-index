@@ -35,7 +35,7 @@ int main() {
 
         // 1. Version check
         const auto ver = Version();
-        Require(ver == "0.2.1", "expected huxerui::pdf::Version() == \"0.2.1\"");
+        Require(ver == "0.2.2", "expected huxerui::pdf::Version() == \"0.2.2\"");
         std::cout << "PASS version: " << ver << '\n';
 
         // 2. Load valid minimal 1-page PDF 1.4 buffer
