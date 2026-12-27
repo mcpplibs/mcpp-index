@@ -80,3 +80,14 @@
   - 消费测试成员默认使用 2.5.0；x86_64 门控空 `main` 路径通过，aarch64 测试源已分别用 2.5.0 与 2.3.2 头文件/库交叉编译链接成功（未运行）。
 - 潜在风险及注意事项：
   - 2.3.2 仍带旧头文件保密声明、Copyright Statement；2.5.0 为 RKNN SDK License，再分发条款均需维护者确认。
+
+## 2026-12-27 20:40
+
+- 修改目的：记录双版本提交的本地与 CI 验证结果；重新触发因 GitHub 下载 503 导致失败的 `lint` 作业。
+- 涉及文件：`AI_CHANGELOG.md`。
+- 具体修改内容：补充本节记录；代码与描述符无改动。
+- 修改原因：提交 `b31b3b0` 的 CI 中 `scan`、`every-listed-version`、`mirror-cn-reachable`、`select` 及 Linux/LLVM/Windows workspace、graphics 检查均通过；`lint` 在 `setup-mcpp` 安装 pinned mcpp 时遇到 GitHub Releases 503（重试 2 次后失败），并与 OpenCV 已安装模板检查同时因同一网络故障退出 1，与本包改动无关。
+- 编译及测试结果：
+  - `b31b3b0`：`every-listed-version` 成功（已安装 2.5.0 与 2.3.2 两个版本）；本地 parse/lint/audit、双版本 `mcpp fetch` 与成员测试均通过。
+- 潜在风险及注意事项：
+  - 若新一次运行的 `lint` 仍出现 OpenCV 已安装模板检查失败，需要维护者重跑或确认是否上游基础设施问题。
