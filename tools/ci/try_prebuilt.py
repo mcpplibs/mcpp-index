@@ -66,7 +66,7 @@ MADE_WITH = {
     "linux-aarch64": ("llvm@23.1.3",),
     "macos-aarch64": ("llvm@20.1.7",),
     "windows-x86_64": ("default",),
-    # Visual Studio's own compiler: clang 23.1.3 does not precompile the std module of its library for ARM64.
+    # Visual Studio's own compiler; a library whose assembly it does not take states llvm@23.1.3 (`made_with`).
     "windows-aarch64": ("default",),
 }
 

@@ -50,32 +50,27 @@ package = {
         deps            = { ["compat.openssl"] = "~3.5.9" },
         generated_files = {
             ["mcpp_generated/win/int128.c"] = [==[
-/* SQIsign divides 128-bit integers. Clang calls __udivti3 and __umodti3 for that, which are in its own runtime
-   library; a program for Windows is not linked with it. Binary long division, for this target only. */
 #if defined(_WIN32) && defined(__clang__) && defined(__SIZEOF_INT128__)
 typedef unsigned __int128 mcpp_u128;
-
 static mcpp_u128 mcpp_udivmod128(mcpp_u128 value, mcpp_u128 divisor, mcpp_u128 *remainder) {
-    mcpp_u128 quotient = 0;
-    mcpp_u128 rest = 0;
-    int bit;
-    for (bit = 127; bit >= 0; --bit) {
-        rest = (rest << 1) | ((value >> bit) & 1);
-        if (rest >= divisor) {
-            rest -= divisor;
-            quotient |= (mcpp_u128)1 << bit;
-        }
-    }
-    if (remainder) *remainder = rest;
-    return quotient;
+mcpp_u128 quotient = 0;
+mcpp_u128 rest = 0;
+int bit;
+for (bit = 127; bit >= 0; --bit) {
+rest = (rest << 1) | ((value >> bit) & 1);
+if (rest >= divisor) {
+rest -= divisor;
+quotient |= (mcpp_u128)1 << bit;
 }
-
+}
+if (remainder) *remainder = rest;
+return quotient;
+}
 mcpp_u128 __udivti3(mcpp_u128 value, mcpp_u128 divisor) { return mcpp_udivmod128(value, divisor, 0); }
-
 mcpp_u128 __umodti3(mcpp_u128 value, mcpp_u128 divisor) {
-    mcpp_u128 rest = 0;
-    mcpp_udivmod128(value, divisor, &rest);
-    return rest;
+mcpp_u128 rest = 0;
+mcpp_udivmod128(value, divisor, &rest);
+return rest;
 }
 #else
 typedef int mcpp_int128_is_not_needed;
@@ -200,7 +195,6 @@ typedef int mcpp_int128_is_not_needed;
  * OQS_VERSION_PRE_RELEASE is defined if this is a pre-release version of liboqs, otherwise it is undefined.
  * Examples: "-dev" or "-rc1".
  */
-/* #undef OQS_VERSION_PRE_RELEASE */
 
 #if defined(_WIN32)
 #define OQS_COMPILE_BUILD_TARGET "generic-Windows"
@@ -209,72 +203,33 @@ typedef int mcpp_int128_is_not_needed;
 #else
 #define OQS_COMPILE_BUILD_TARGET "generic-Linux"
 #endif
-/* #undef OQS_DIST_BUILD */
-/* #undef OQS_DIST_X86_64_BUILD */
-/* #undef OQS_DIST_X86_BUILD */
-/* #undef OQS_DIST_ARM64_V8_BUILD */
-/* #undef OQS_DIST_ARM32_V7_BUILD */
-/* #undef OQS_DIST_PPC64LE_BUILD */
-/* #undef OQS_DEBUG_BUILD */
+
 #if defined(__x86_64__) || defined(_M_X64)
 #define ARCH_X86_64 1
 #endif
 #if defined(__aarch64__) || defined(_M_ARM64)
 #define ARCH_ARM64v8 1
 #endif
-/* #undef ARCH_ARM32v7 */
-/* #undef BUILD_SHARED_LIBS */
+
 #define OQS_BUILD_ONLY_LIB 1
 #define OQS_OPT_TARGET "generic"
-/* #undef USE_COVERAGE */
-/* #undef USE_SANITIZER */
+
 #define CMAKE_BUILD_TYPE "Release"
 
 #define OQS_USE_OPENSSL 1
 #define OQS_USE_AES_OPENSSL 1
 #define OQS_USE_SHA2_OPENSSL 1
-/* #undef OQS_USE_SHA3_OPENSSL */
-/* #undef OQS_DLOPEN_OPENSSL */
-/* #undef OQS_OPENSSL_CRYPTO_SONAME */
-
-/* #undef OQS_EMBEDDED_BUILD */
-/* #undef OQS_MEMOPT_BUILD */
 
 #if !defined(_WIN32)
 #define OQS_USE_PTHREADS 1
 #endif
 
-/* #undef OQS_USE_ADX_INSTRUCTIONS */
-/* #undef OQS_USE_AES_INSTRUCTIONS */
-/* #undef OQS_USE_AVX_INSTRUCTIONS */
-/* #undef OQS_USE_AVX2_INSTRUCTIONS */
-/* #undef OQS_USE_AVX512_INSTRUCTIONS */
-/* #undef OQS_USE_BMI1_INSTRUCTIONS */
-/* #undef OQS_USE_BMI2_INSTRUCTIONS */
-/* #undef OQS_USE_PCLMULQDQ_INSTRUCTIONS */
-/* #undef OQS_USE_VPCLMULQDQ_INSTRUCTIONS */
-/* #undef OQS_USE_POPCNT_INSTRUCTIONS */
 #if defined(__x86_64__) || defined(_M_X64)
 #define OQS_USE_SSE_INSTRUCTIONS 1
 #endif
 #if defined(__x86_64__) || defined(_M_X64)
 #define OQS_USE_SSE2_INSTRUCTIONS 1
 #endif
-/* #undef OQS_USE_SSE3_INSTRUCTIONS */
-
-/* #undef OQS_USE_ARM_AES_INSTRUCTIONS */
-/* #undef OQS_USE_ARM_SHA2_INSTRUCTIONS */
-/* #undef OQS_USE_ARM_SHA3_INSTRUCTIONS */
-/* #undef OQS_USE_ARM_NEON_INSTRUCTIONS */
-
-/* #undef OQS_SPEED_USE_ARM_PMU */
-
-/* #undef OQS_ENABLE_TEST_CONSTANT_TIME_VALGRIND */
-/* #undef OQS_ENABLE_TEST_CONSTANT_TIME_MEMSAN */
-/* #undef OQS_ENABLE_TEST_CONSTANT_TIME */
-
-/* #undef OQS_ENABLE_SHA3_xkcp_low_avx2 */
-/* #undef OQS_USE_SHA3_AVX512VL */
 
 #define OQS_USE_CUPQC 0
 #define OQS_USE_ICICLE 0
@@ -311,439 +266,266 @@ typedef int mcpp_int128_is_not_needed;
 
 #define OQS_ENABLE_KEM_NTRU 1
 #define OQS_ENABLE_KEM_ntru_hps2048509 1
-/* #undef OQS_ENABLE_KEM_ntru_hps2048509_avx2 */
+
 #define OQS_ENABLE_KEM_ntru_hps2048677 1
-/* #undef OQS_ENABLE_KEM_ntru_hps2048677_avx2 */
+
 #define OQS_ENABLE_KEM_ntru_hps4096821 1
-/* #undef OQS_ENABLE_KEM_ntru_hps4096821_avx2 */
+
 #define OQS_ENABLE_KEM_ntru_hps40961229 1
 #define OQS_ENABLE_KEM_ntru_hrss701 1
-/* #undef OQS_ENABLE_KEM_ntru_hrss701_avx2 */
+
 #define OQS_ENABLE_KEM_ntru_hrss1373 1
 
 ///// OQS_COPY_FROM_UPSTREAM_FRAGMENT_ADD_ALG_ENABLE_DEFINES_START
 
-/* #undef OQS_ENABLE_KEM_CLASSIC_MCELIECE */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_348864 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_348864_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_348864f */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_348864f_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_460896 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_460896_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_460896f */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_460896f_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6688128 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6688128_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6688128f */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6688128f_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6960119 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6960119_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6960119f */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_6960119f_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_8192128 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_8192128_avx2 */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_8192128f */
-/* #undef OQS_ENABLE_KEM_classic_mceliece_8192128f_avx2 */
-
 #define OQS_ENABLE_KEM_HQC 1
 #define OQS_ENABLE_KEM_hqc_1 1
-/* #undef OQS_ENABLE_KEM_hqc_1_x86_64 */
+
 #define OQS_ENABLE_KEM_hqc_3 1
-/* #undef OQS_ENABLE_KEM_hqc_3_x86_64 */
+
 #define OQS_ENABLE_KEM_hqc_5 1
-/* #undef OQS_ENABLE_KEM_hqc_5_x86_64 */
 
 #define OQS_ENABLE_KEM_KYBER 1
 #define OQS_ENABLE_KEM_kyber_512 1
-/* #undef OQS_ENABLE_KEM_kyber_512_avx2 */
-/* #undef OQS_ENABLE_KEM_kyber_512_aarch64 */
+
 #define OQS_ENABLE_KEM_kyber_768 1
-/* #undef OQS_ENABLE_KEM_kyber_768_avx2 */
-/* #undef OQS_ENABLE_KEM_kyber_768_aarch64 */
+
 #define OQS_ENABLE_KEM_kyber_1024 1
-/* #undef OQS_ENABLE_KEM_kyber_1024_avx2 */
-/* #undef OQS_ENABLE_KEM_kyber_1024_aarch64 */
 
 #define OQS_ENABLE_KEM_ML_KEM 1
 #define OQS_ENABLE_KEM_ml_kem_512 1
-/* #undef OQS_ENABLE_KEM_ml_kem_512_x86_64 */
-/* #undef OQS_ENABLE_KEM_ml_kem_512_aarch64 */
-/* #undef OQS_ENABLE_KEM_ml_kem_512_cuda */
-/* #undef OQS_ENABLE_KEM_ml_kem_512_icicle_cuda */
+
 #define OQS_ENABLE_KEM_ml_kem_768 1
-/* #undef OQS_ENABLE_KEM_ml_kem_768_x86_64 */
-/* #undef OQS_ENABLE_KEM_ml_kem_768_aarch64 */
-/* #undef OQS_ENABLE_KEM_ml_kem_768_cuda */
-/* #undef OQS_ENABLE_KEM_ml_kem_768_icicle_cuda */
+
 #define OQS_ENABLE_KEM_ml_kem_1024 1
-/* #undef OQS_ENABLE_KEM_ml_kem_1024_x86_64 */
-/* #undef OQS_ENABLE_KEM_ml_kem_1024_aarch64 */
-/* #undef OQS_ENABLE_KEM_ml_kem_1024_cuda */
-/* #undef OQS_ENABLE_KEM_ml_kem_1024_icicle_cuda */
 
 #define OQS_ENABLE_SIG_ML_DSA 1
 #define OQS_ENABLE_SIG_ml_dsa_44 1
-/* #undef OQS_ENABLE_SIG_ml_dsa_44_x86_64 */
-/* #undef OQS_ENABLE_SIG_ml_dsa_44_aarch64 */
+
 #define OQS_ENABLE_SIG_ml_dsa_65 1
-/* #undef OQS_ENABLE_SIG_ml_dsa_65_x86_64 */
-/* #undef OQS_ENABLE_SIG_ml_dsa_65_aarch64 */
+
 #define OQS_ENABLE_SIG_ml_dsa_87 1
-/* #undef OQS_ENABLE_SIG_ml_dsa_87_x86_64 */
-/* #undef OQS_ENABLE_SIG_ml_dsa_87_aarch64 */
+
 #define OQS_ENABLE_SIG_ml_dsa_44_extmu 1
-/* #undef OQS_ENABLE_SIG_ml_dsa_44_extmu_x86_64 */
-/* #undef OQS_ENABLE_SIG_ml_dsa_44_extmu_aarch64 */
+
 #define OQS_ENABLE_SIG_ml_dsa_65_extmu 1
-/* #undef OQS_ENABLE_SIG_ml_dsa_65_extmu_x86_64 */
-/* #undef OQS_ENABLE_SIG_ml_dsa_65_extmu_aarch64 */
+
 #define OQS_ENABLE_SIG_ml_dsa_87_extmu 1
-/* #undef OQS_ENABLE_SIG_ml_dsa_87_extmu_x86_64 */
-/* #undef OQS_ENABLE_SIG_ml_dsa_87_extmu_aarch64 */
 
 #define OQS_ENABLE_SIG_FALCON 1
 #define OQS_ENABLE_SIG_falcon_512 1
-/* #undef OQS_ENABLE_SIG_falcon_512_avx2 */
-/* #undef OQS_ENABLE_SIG_falcon_512_aarch64 */
+
 #define OQS_ENABLE_SIG_falcon_1024 1
-/* #undef OQS_ENABLE_SIG_falcon_1024_avx2 */
-/* #undef OQS_ENABLE_SIG_falcon_1024_aarch64 */
+
 #define OQS_ENABLE_SIG_falcon_padded_512 1
-/* #undef OQS_ENABLE_SIG_falcon_padded_512_avx2 */
-/* #undef OQS_ENABLE_SIG_falcon_padded_512_aarch64 */
+
 #define OQS_ENABLE_SIG_falcon_padded_1024 1
-/* #undef OQS_ENABLE_SIG_falcon_padded_1024_avx2 */
-/* #undef OQS_ENABLE_SIG_falcon_padded_1024_aarch64 */
 
 #define OQS_ENABLE_SIG_MAYO 1
 #define OQS_ENABLE_SIG_mayo_1 1
-/* #undef OQS_ENABLE_SIG_mayo_1_avx2 */
-/* #undef OQS_ENABLE_SIG_mayo_1_neon */
+
 #define OQS_ENABLE_SIG_mayo_2 1
-/* #undef OQS_ENABLE_SIG_mayo_2_avx2 */
-/* #undef OQS_ENABLE_SIG_mayo_2_neon */
+
 #define OQS_ENABLE_SIG_mayo_3 1
-/* #undef OQS_ENABLE_SIG_mayo_3_avx2 */
-/* #undef OQS_ENABLE_SIG_mayo_3_neon */
+
 #define OQS_ENABLE_SIG_mayo_5 1
-/* #undef OQS_ENABLE_SIG_mayo_5_avx2 */
-/* #undef OQS_ENABLE_SIG_mayo_5_neon */
 
 #define OQS_ENABLE_SIG_CROSS 1
 #define OQS_ENABLE_SIG_cross_rsdp_128_balanced 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_128_balanced_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_128_fast 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_128_fast_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_128_small 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_128_small_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_192_balanced 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_192_balanced_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_192_fast 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_192_fast_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_192_small 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_192_small_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_256_balanced 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_256_balanced_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_256_fast 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_256_fast_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdp_256_small 1
-/* #undef OQS_ENABLE_SIG_cross_rsdp_256_small_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_128_balanced 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_128_balanced_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_128_fast 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_128_fast_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_128_small 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_128_small_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_192_balanced 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_192_balanced_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_192_fast 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_192_fast_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_192_small 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_192_small_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_256_balanced 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_256_balanced_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_256_fast 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_256_fast_avx2 */
+
 #define OQS_ENABLE_SIG_cross_rsdpg_256_small 1
-/* #undef OQS_ENABLE_SIG_cross_rsdpg_256_small_avx2 */
 
 #define OQS_ENABLE_SIG_QRUOV 1
 #define OQS_ENABLE_SIG_qruov_1q7L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_1q7L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q7L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q7L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_1q7L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q7L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q31L3aes 1
-/* #undef OQS_ENABLE_SIG_qruov_1q31L3aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q31L3aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q31L3shake 1
-/* #undef OQS_ENABLE_SIG_qruov_1q31L3shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q31L3shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q31L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_1q31L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q31L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q31L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_1q31L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q31L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q127L3aes 1
-/* #undef OQS_ENABLE_SIG_qruov_1q127L3aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q127L3aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q127L3shake 1
-/* #undef OQS_ENABLE_SIG_qruov_1q127L3shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q127L3shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q127L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_1q127L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q127L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_1q127L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_1q127L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_1q127L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q7L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_3q7L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q7L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q7L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_3q7L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q7L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q31L3aes 1
-/* #undef OQS_ENABLE_SIG_qruov_3q31L3aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q31L3aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q31L3shake 1
-/* #undef OQS_ENABLE_SIG_qruov_3q31L3shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q31L3shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q31L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_3q31L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q31L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q31L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_3q31L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q31L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q127L3aes 1
-/* #undef OQS_ENABLE_SIG_qruov_3q127L3aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q127L3aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q127L3shake 1
-/* #undef OQS_ENABLE_SIG_qruov_3q127L3shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q127L3shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q127L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_3q127L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q127L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_3q127L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_3q127L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_3q127L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q7L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_5q7L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q7L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q7L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_5q7L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q7L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q31L3aes 1
-/* #undef OQS_ENABLE_SIG_qruov_5q31L3aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q31L3aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q31L3shake 1
-/* #undef OQS_ENABLE_SIG_qruov_5q31L3shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q31L3shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q31L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_5q31L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q31L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q31L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_5q31L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q31L10shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q127L3aes 1
-/* #undef OQS_ENABLE_SIG_qruov_5q127L3aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q127L3aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q127L3shake 1
-/* #undef OQS_ENABLE_SIG_qruov_5q127L3shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q127L3shake_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q127L10aes 1
-/* #undef OQS_ENABLE_SIG_qruov_5q127L10aes_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q127L10aes_avx2 */
+
 #define OQS_ENABLE_SIG_qruov_5q127L10shake 1
-/* #undef OQS_ENABLE_SIG_qruov_5q127L10shake_opt */
-/* #undef OQS_ENABLE_SIG_qruov_5q127L10shake_avx2 */
 
 #define OQS_ENABLE_SIG_UOV 1
 #define OQS_ENABLE_SIG_uov_ov_Is 1
-/* #undef OQS_ENABLE_SIG_uov_ov_Is_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_Is_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_Ip 1
-/* #undef OQS_ENABLE_SIG_uov_ov_Ip_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_Ip_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_III 1
-/* #undef OQS_ENABLE_SIG_uov_ov_III_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_III_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_V 1
-/* #undef OQS_ENABLE_SIG_uov_ov_V_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_V_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_Is_pkc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_Is_pkc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_Is_pkc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_Ip_pkc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_Ip_pkc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_Ip_pkc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_III_pkc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_III_pkc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_III_pkc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_V_pkc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_V_pkc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_V_pkc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_Is_pkc_skc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_Is_pkc_skc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_Is_pkc_skc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_Ip_pkc_skc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_Ip_pkc_skc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_Ip_pkc_skc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_III_pkc_skc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_III_pkc_skc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_III_pkc_skc_avx2 */
+
 #define OQS_ENABLE_SIG_uov_ov_V_pkc_skc 1
-/* #undef OQS_ENABLE_SIG_uov_ov_V_pkc_skc_neon */
-/* #undef OQS_ENABLE_SIG_uov_ov_V_pkc_skc_avx2 */
 
 #define OQS_ENABLE_SIG_SNOVA 1
 #define OQS_ENABLE_SIG_snova_SNOVA_I_K 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_K_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_K_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_K_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_I_K_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_K_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_K_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_K_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_I_B 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_B_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_B_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_B_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_I_B_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_B_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_B_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_B_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_I_S 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_S_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_S_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_S_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_I_S_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_S_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_S_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_I_S_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_III_K 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_K_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_K_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_K_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_III_K_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_K_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_K_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_K_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_III_B 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_B_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_B_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_B_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_III_B_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_B_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_B_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_B_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_III_S 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_S_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_S_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_S_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_III_S_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_S_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_S_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_III_S_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_V_K 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_K_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_K_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_K_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_V_K_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_K_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_K_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_K_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_V_B 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_B_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_B_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_B_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_V_B_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_B_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_B_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_B_AES_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_V_S 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_S_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_S_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_S_neon */
+
 #define OQS_ENABLE_SIG_snova_SNOVA_V_S_AES 1
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_S_AES_memopt */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_S_AES_avx2 */
-/* #undef OQS_ENABLE_SIG_snova_SNOVA_V_S_AES_neon */
 
 #define OQS_ENABLE_SIG_MQOM 1
 #define OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_fast_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf16_short_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat1_gf2_shorter_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_fast_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf16_short_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat3_gf2_shorter_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_fast_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf16_short_ot_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ct 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ct_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ct_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ct_neon */
+
 #define OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ot 1
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ot_memopt */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ot_avx2 */
-/* #undef OQS_ENABLE_SIG_mqom_mqom3_cat5_gf2_shorter_ot_neon */
 
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_SDITH 1
@@ -751,62 +533,57 @@ typedef int mcpp_int128_is_not_needed;
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l1_gf2_short 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l1_gf2_short_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l1_gf2_short_cipherpow 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l1_gf2_short_cipherpow_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l1_gf2_fast 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l1_gf2_fast_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l1_gf2_fast_cipherpow 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l1_gf2_fast_cipherpow_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l3_gf2_short 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l3_gf2_short_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l3_gf2_short_cipherpow 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l3_gf2_short_cipherpow_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l3_gf2_fast 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l3_gf2_fast_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l3_gf2_fast_cipherpow 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l3_gf2_fast_cipherpow_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l5_gf2_short 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l5_gf2_short_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l5_gf2_short_cipherpow 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l5_gf2_short_cipherpow_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l5_gf2_fast 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l5_gf2_fast_avx2 */
+
 #if !defined(_WIN32)
 #define OQS_ENABLE_SIG_sdith_l5_gf2_fast_cipherpow 1
 #endif
-/* #undef OQS_ENABLE_SIG_sdith_l5_gf2_fast_cipherpow_avx2 */
 
 #define OQS_ENABLE_SIG_SQISIGN 1
 #define OQS_ENABLE_SIG_sqisign_p324_3 1
-/* #undef OQS_ENABLE_SIG_sqisign_p324_3_broadwell */
-/* #undef OQS_ENABLE_SIG_sqisign_p324_3_arm64 */
+
 #define OQS_ENABLE_SIG_sqisign_p500_27 1
-/* #undef OQS_ENABLE_SIG_sqisign_p500_27_broadwell */
-/* #undef OQS_ENABLE_SIG_sqisign_p500_27_arm64 */
+
 #define OQS_ENABLE_SIG_sqisign_p664_17 1
-/* #undef OQS_ENABLE_SIG_sqisign_p664_17_broadwell */
-/* #undef OQS_ENABLE_SIG_sqisign_p664_17_arm64 */
 
 #define OQS_ENABLE_SIG_FAEST 1
 #define OQS_ENABLE_SIG_faest_128s 1
@@ -982,87 +759,6 @@ typedef int mcpp_int128_is_not_needed;
 #define OQS_ENABLE_SIG_slh_dsa_shake_256_prehash_shake_256f 1
 ///// OQS_COPY_FROM_SLH_DSA_FRAGMENT_ADD_ALG_ENABLE_DEFINES_END
 
-/* #undef OQS_ENABLE_SIG_STFL_XMSS */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha256_h10 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha256_h16 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha256_h20 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake128_h10 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake128_h16 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake128_h20 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha512_h10 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha512_h16 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha512_h20 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h10 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h16 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h20 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha256_h10_192 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha256_h16_192 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_sha256_h20_192 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h10_192 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h16_192 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h20_192 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h10_256 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h16_256 */
-/* #undef OQS_ENABLE_SIG_STFL_xmss_shake256_h20_256 */
-
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h20_2 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h20_4 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h40_2 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h40_4 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h40_8 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h60_3 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h60_6 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_sha256_h60_12 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h20_2 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h20_4 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h40_2 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h40_4 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h40_8 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h60_3 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h60_6 */
-/* #undef OQS_ENABLE_SIG_STFL_xmssmt_shake128_h60_12 */
-
-
-/* #undef OQS_ENABLE_SIG_STFL_LMS */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h5_w1 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h5_w2 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h5_w4 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h5_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w1 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w2 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w4 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w1 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w2 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w4 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w1 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w2 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w4 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h25_w1 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h25_w2 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h25_w4 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h25_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h5_w8_h5_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w4_h5_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w8_h5_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w2_h10_w2 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w4_h10_w4 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h10_w8_h10_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w8_h5_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w8_h10_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h15_w8_h15_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w8_h5_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w8_h10_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w8_h15_w8 */
-/* #undef OQS_ENABLE_SIG_STFL_lms_sha256_h20_w8_h20_w8 */
-
-
-/* #undef OQS_HAZARDOUS_EXPERIMENTAL_ENABLE_SIG_STFL_KEY_SIG_GEN */
-/* #undef OQS_ALLOW_STFL_KEY_AND_SIG_GEN */
-/* #undef OQS_ALLOW_XMSS_KEY_AND_SIG_GEN */
-/* #undef OQS_ALLOW_LMS_KEY_AND_SIG_GEN */
 ]==],
             ["mcpp_generated/rename/mcpp_liboqs_names.h"] = [==[
 #define aes_default_callbacks oqs_x_aes_default_callbacks
