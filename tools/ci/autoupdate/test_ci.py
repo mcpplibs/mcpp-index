@@ -239,6 +239,37 @@ sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 with self.assertRaisesRegex(RuntimeError, "without a revision bump"):
                     ci.audit("HEAD", report)
 
+    def test_where_prebuilt_libraries_of_a_version_are_is_no_change_of_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "pkgs/c/compat.shared.lua"
+            path.parent.mkdir(parents=True)
+            text = ('package = { spec = "1", namespace = "compat", name = "shared",\n'
+                    ' extensions = { autoupdate = { tag = "v${version}" } },\n'
+                    ' xpm = { linux = { ["1.0.0"] = {\n'
+                    '                url = "https://github.com/acme/shared/archive/refs/tags/v1.0.0.tar.gz",\n'
+                    '                sha256 = "%s",%s\n'
+                    '            } } } }\n')
+            line = '\n                mcpp_prebuilt = "xim:shared@1.0.0",'
+            path.write_text(text % ("a" * 64, ""))
+            commit = (("add", "."), ("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "baseline"))
+            for args in (("init",), *commit):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            with patch.object(ci, "ROOT", root):
+                report = root / "coverage.json"
+                path.write_text(text % ("a" * 64, line))
+                ci.audit("HEAD", report)
+                path.write_text(text % ("b" * 64, line))
+                with self.assertRaisesRegex(RuntimeError, "without a revision bump"):
+                    ci.audit("HEAD", report)
+                # Changed and taken away again.
+                path.write_text(text % ("a" * 64, line))
+                for args in commit:
+                    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+                for now in (line.replace("1.0.0", "1.0.0.1"), ""):
+                    path.write_text(text % ("a" * 64, now))
+                    ci.audit("HEAD", report)
+
     def test_versions_written_once_and_referred_to_are_not_a_change(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

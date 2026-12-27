@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **openkal-platform 0.34.1：映像如何结束，初始化函数得到什么，以及没有控制台的启动者。** 平台取 libokrt 1.0.1、openkal-musl 0.32.1 与 openkal-windows 0.24.11：有线程存活的映像在 okrun 0.10 之前的运行器下能够结束；由快照启动的映像按程序的方式结束，尚未开始的线程不再失去它的栈；初始化函数得到自己这次启动的回答；没有控制台的程序所启动的程序仍有输出。需要 mcpp 2026.12.26.1。
 - **openkal-windows 0.24.11：由没有控制台的程序启动的程序仍有启动者的流。** 自 0.24.7 起，服务、桌面程序或 wine 下的程序启动另一个程序且未写明流时，其输出丢失。
 - **openkal-musl 0.32.1：映像如何结束，以及初始化函数得到什么回答。** 有线程存活的映像在 okrun 0.10 之前的运行器下能够结束；由快照启动的映像(除第一次以外的每次启动)按程序的方式结束；初始化函数读文件、询问当前目录或写出一行时，得到的是本次启动的回答，此前第二次启动起得到的是空表的回答。
 - **`compat.lua`：只在系统有共享库的目标上启用 C 模块的动态装入。** 此前除 Windows 与 macOS 以外一律定义 `LUA_USE_LINUX`；以 openkal、Web 与裸机为目标时改为 `LUA_USE_POSIX`，`package.loadlib` 答以没有启用动态库。openkal 的映像因引用 `dlopen` 而要求 okrun 0.10.0，持有 Lua 而从不装入 C 模块的程序（xlings、mcpp）没有这一需要。
@@ -16,11 +17,18 @@
 
 ### Changed
 
+- **openkal-platform 0.34.2：openkal-image 0.10.3。** 同一程序在 x86-64 与 AArch64 主机上构建得到同一个映像；只有函数的库以映像发布时有接口。其余成员同 0.34.1。
+- **携带生成代码的描述只写编译器读取的内容，构建结果不变。** `compat.ffmpeg` 的源文件按目录以模式列出，配置只保留源码读取的定义，348 KB 降为 146 KB(`tools/compat-ffmpeg/gen_multiplatform.py`)。来自 mwrap 的 ncurses、libpcap、libnl、liboqs、tinycc 与 libidn2 去掉生成代码的注释与排版，许可声明与 `#line` 保留(mwrap 的 `tools/compact_descriptor.py`)。新旧描述的每个目标文件比较相同：FFmpeg 在 Linux、Windows(x86_64、aarch64，Clang 与 cl.exe)与 macOS 上，其余在 Linux x86_64 上。
+- **`opencv.opencv` 5.0.0.1：增加 aarch64 的 Linux 与 Windows，并带 NEON。** API、模块与特性不变。Linux 上按处理器选用点积与半精度的实现；Windows ARM64 以 Clang 按 Visual Studio 的 ABI 构建，项目写明 `llvm`。
+- **`compat.ffmpeg` 与 `opencv.opencv` 5.0.0.1 写明预构建包，各有五个系统。** 写 `try-prebuilt = true` 的工程直接链接 `xim:ffmpeg-dev@8.1.2` 与 `xim:opencv@5.0.0.1`；FFmpeg 的 Linux 归档要求 glibc 2.33。Windows ARM64 上两者由 Clang 制作，工程以 `llvm` 构建时取用。
+- **`prebuilt.yml` 增加输入 `sysroot`：** Linux 的库以所写的 C 库制作，例如 `xim:glibc@2.34`；不写时为工具链自带的 glibc。
+- **`compat.ffmpeg` 支持 aarch64 的 Linux 与 Windows，并各带 NEON 汇编。** 每个系统的配置头按架构分支，架构自己的源文件在 `target_cfg` 中。Windows ARM64 与发行的做法一致：由 Clang 按 MSVC ABI(或 MinGW)汇编 FFmpeg 的 `.S`；cl.exe 不读 GNU 汇编，自动取不含汇编的配置，只编译 C。Windows 的系统库改以名称写在 `runtime.libraries`，cl.exe 因而也能链接。x86_64 与 macOS 的配置和源文件集合不变(逐项核对)。测试增加处理器指令集已启用的断言，以及一次 MPEG-4 编码再解码。生成步骤为 `tools/compat-ffmpeg/gen_config.sh`(每个目标一份快照)与 `gen_multiplatform.py`；只写单一平台的 `gen_descriptor.py` 删去。
+- **版本条目中写明、改动或去掉 `mcpp_prebuilt` 不需要 `revision`。** 这一行指明预构建包在哪里，不是该版本归档的一部分；`xpkgindex-update` 比较已有版本时不计它，其余字段的改动仍须提升 `revision`。
 - **`prebuilt.yml`：库为每种 C++ 标准库各做一份，试用的步骤与使用者的相同。** 一条腿供制作它的标准库及其后续版本使用，因此每种标准库以最低的工具链制作（`made_with` 可另行指定），并以各自允许的最旧与最新的工具链试用。试用有自己的 mcpp 主目录：包按将来的条目写入一份 xim 索引，由 mcpp 从本地的服务取得，机器的 xlings 与主目录不受影响。
 - **`compat.sqlite3` 写明以 openkal 映像发布时的接口。** 头文件、可变参数的字数与本构建不定义的名称写在 `openkal` 块的 `metadata`，只供制作接口的程序读取；其他目标的构建不变。`compat.libgit2` 与 `compat.trantor` 随 mwrap 同步。
 - **openkal-macos 0.25.6：有图形设备的程序可以在沙箱里启动另一个程序。** 沙箱规则此前在为启动而复制出的进程里编译，编译器写系统日志，而程序加载图形设备后，日志的记录不在复制出的进程里：每次受限启动都被 SIGSEGV 结束。现在规则在调用者中编译，复制出的进程只应用它。0.25.5 未发布。CN 是 mcpp-res/openkal-macos 的同一字节（sha256 c896081a…，已读回）。openkal-org/openkal-macos#10。
 - **给没有 CN 备份的版本补上 gitcode 镜像（189 条版本记录，110 个描述符）。** 镜像与 GLOBAL 逐字节一致（上传后匿名下载核对 sha256）。`url` 改为 `{ GLOBAL, CN }`，`sha256` 不变，`revision` 加一。`pkgs/mwrap-compat/` 的四条（`libuv` 1.48.0、`opencl-runtime` 三个旧版本）归档已传到 `mcpp-res`，描述符随 mwrap 下一次同步更新。三个上游地址已经 404、取不到归档，保持原样：`huxerui.interaction` 0.2.0、`huxerui.map` 0.1.0、`aimol.tensorvia-cpu` 0.2.3。
-- **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.24.1**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle。**各作业一律以 `mcpp-community/setup-mcpp` 安装 mcpp**，`tools/ci/install_mcpp.sh` 与 openkal-compat 中手写的下载删去；工作流写明 builtin 提供者，登记处仍在缓存所覆盖的 `~/.mcpp`。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
+- **CI 的 mcpp 由 2026.12.13.2 改为 2026.12.27.1**（validate、xpkgindex-update）。从 2026.12.20.1 起发布不再有分平台的归档，只有一个跨平台的 openkal bundle。**各作业一律以 `mcpp-community/setup-mcpp` 安装 mcpp**，`tools/ci/install_mcpp.sh` 与 openkal-compat 中手写的下载删去；工作流写明 builtin 提供者，登记处仍在缓存所覆盖的 `~/.mcpp`。`mcpp_version` 输入以另一个发布，或以 mcpp 的一次 CI 运行所构建的候选（`run:<编号>`）清扫工作区。xlings 成为引擎的库：Windows 上升级自带 xlings、安装 `xim:curl@8.21.0` 的步骤删去；LLVM 工具集的三个消费者回到 macOS 分片，`llvm-native` 作业删去。该版打出的程序保留可执行位（mcpp-community/mcpp#1113），引擎不依赖机器上的 xlings 启动（mcpp-community/mcpp#1114）。
 - **`compat.gsl` 只在声明了 `xim:make` 的 linux 行查找它。** 从 mcpp 2026.12.20.1 起，询问没有声明的依赖是错误，此前回答 nil。
 - **`compat.openssl`、`wellwei.libmysqlclient`、`compat.mysql-connector-cpp` 改为源码包，三个安装钩子删掉。** 归档由 mcpplibs/openssl、mcpplibs/libmysqlclient、mcpplibs/mysql-connector-cpp 发布，随使用者的工具链一起编译；使用者的 `mcpp.toml` 与代码不变。OpenSSL 四个版本都带汇编（x86_64 / aarch64 的 Linux 与 macOS），默认特性 `optimized`。已发布版本换了归档，`revision` 加一，已装过的机器重装一次。MySQL 两个包在 Linux 上需要 glibc：aarch64 的默认 gcc 是 musl 目标，用 llvm。
 - **`tests/` 按类别整理，CI 脚本移到 `tools/ci/`。** `tests/examples/` 改为 `tests/members/`，`tests/mwrap/` 改为 `tests/members/mwrap/`；逐版本工程在 `tests/standalone/versions/`，openkal 测量在 `tests/standalone/openkal/`，静态检查在 `tests/lint/`，数据表在 `tests/data/`。约定见 `tests/README.md`。在途分支需要 rebase。
@@ -28,6 +36,9 @@
 
 ### Added
 
+- **openkal-image 0.10.3：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface、openkal-plugin。** 没有类、只有函数的库以映像发布时也有接口，此前其他系统的程序用不了它。映像的基址与 build-id 取自它被装入的字节，不再含符号表：在 x86-64 与 AArch64 主机上构建的同一程序是同一个映像。openkal-org/openkal-image#20。
+- **首批预构建包：10 个版本条目写明 `mcpp_prebuilt`。** 本仓库的 protobuf 35.1、gRPC 1.83.0、OpenCV 5.0.0，以及来自 mwrap 的 abseil、c-ares、OpenSSL 3.5.1、re2、sqlite3、SQLiteCpp、zlib。依赖上写 `try-prebuilt = true` 的项目在适用时链接已发布的库，不适用时从源码构建并说明原因；不写的项目与旧版 mcpp 不受影响。系统为 Linux(x86_64、aarch64)、macOS 与 Windows(x86_64、aarch64)：gRPC 不含 Windows，OpenCV 为 Linux x86_64、macOS 与 Windows x86_64。
+- **`prebuilt.yml` 按所在分支的描述制作一个包**，可带依赖者要求的特性(`features`)，并可从尚未合入的 xim-pkgindex 分支读取依赖的条目(`xim_ref`)，因此一组相互依赖的包在每个索引各用一个 PR。增加 Windows ARM64，以 Visual Studio 的编译器制作；映像在该系统上暂不试用(mcpp-community/mcpp#1152)。`docs/prebuilt.md` 写明各系统以什么工具链制作以及原因。
 - **openkal-platform 0.34.0：镜像的标准库是 libokrt，只构建一次。** C 库、C++ 运行时与编译器的运行时由 `xim:libokrt-dev@1.0.0` 供给，项目只编译自己的源文件；`sysroot = "source"` 仍从源码构建这些层。以镜像发布的库带有供 Linux、macOS 与 Windows 程序使用的接口（`openkal-interface`），插件的包在平台的版本组里。包内的运行器在 Windows 上给镜像的主线程 8 MiB 的栈，此前是 1 MiB，用尽时程序没有任何输出就结束。需要 mcpp >= 2026.12.26.1；0.33 的各版本不变。
 - **openkal-image 0.10.2：受限的程序得到映像旁经链接给出的运行时。** xlings 只安装一份 `libokrt.okso`，由各包旁的 `lib/<架构>/` 链接过去；插件以 `confined` 打开时，或映像以受限方式启动自己时，此前报告找不到它。只含映像的目录才会被授予，链接因而不能把其他文件交给插件。CN 是 mcpp-res/openkal-image 的同一字节。openkal-org/openkal-image#18。
 - **openkal-plugin 0.10.1：C 与 C++ 程序的插件（模块 `openkal.plugin`）。** openkal-image 的成员包，与它同一标签、同一归档。插件是提供 openidl 所描述接口的 ok 映像，宿主在本进程、另一进程或受限进程中打开它。需要 mcpp >= 2026.12.26.1。

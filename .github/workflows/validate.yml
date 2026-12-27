@@ -502,7 +502,13 @@ env:
   # that did are gone) and the LLVM kit consumers build in the macOS shards
   # again. A packed program keeps its execute bit (mcpp-community/mcpp#1113),
   # and the engine starts without the machine's xlings (mcpp-community/mcpp#1114).
-  MCPP_VERSION: "2026.12.24.1"
+  #
+  # 2026.12.26.1: reads `mcpp_prebuilt` and `try-prebuilt`, and `[distribution]`
+  # of a library package; openkal-platform 0.34 requires it.
+  #
+  # 2026.12.27.1: Clang builds `import std` on Windows on ARM64, and what a
+  # descriptor writes (`generated_files`) is compiled again when it changes.
+  MCPP_VERSION: "2026.12.27.1"
   # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
   # PATH; a step that runs another program of it states MCPP itself.
   MCPP: mcpp

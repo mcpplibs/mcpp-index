@@ -123,21 +123,25 @@ def check_xim(lines, xim):
 # ---------------------------------------------------------------------------- mcpp is asked
 
 def member_features(root=ROOT):
-    """{identity: features} that the index's own test members ask of each package."""
+    """{identity: [features, ...]}: each set of features that a test member of the index asks of each package."""
     asked = {}
+
+    def ask(name, features):
+        sets = asked.setdefault(name, [])
+        if features not in sets:
+            sets.append(features)
 
     def walk(table, prefix):
         for key, value in table.items():
             name = f"{prefix}{key}"
             if isinstance(value, dict) and not ({"version", "path", "git", "features"} & value.keys()):
                 walk(value, name + ".")
-            elif isinstance(value, dict):
-                asked.setdefault(name, set()).update(value.get("features", []))
+            else:
+                ask(name, set(value.get("features", [])) if isinstance(value, dict) else set())
 
     for manifest in sorted(root.glob("tests/members/**/mcpp.toml")):
         data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-        tables = [data] + list(data.get("target", {}).values())
-        for table in tables:
+        for table in [data] + list(data.get("target", {}).values()):
             for key in ("dependencies", "dev-dependencies"):
                 walk(table.get(key, {}), "")
     return asked
@@ -147,20 +151,30 @@ def toml_string(text):
     return json.dumps(text)
 
 
-def consumer(directory, line, features, root=ROOT):
-    """A project whose one dependency is the package, asked prebuilt."""
-    index = toml_string(root.as_posix())
-    namespaces = ["compat"] if line.namespace in ("", "compat") else ["compat", line.namespace]
-    indices = "".join(f"{ns} = {{ path = {index} }}\n" for ns in namespaces)
+def make_home(home, index, xim=None):
+    """An mcpp home whose index is the checkout `index` (of this repository), and whose xim index is the checkout `xim`
+    where one is given; only a registry of mcpp's own takes another xim index (docs/25 of mcpp)."""
+    home.mkdir(parents=True, exist_ok=True)
+    repos = {"mcpplibs": index, **({"xim": xim} if xim else {})}
+    (home / "config.toml").write_text('[xlings]\nprovider = "builtin"\n' + "".join(
+        f"\n[index.repos.{name}]\nurl = {json.dumps(path.as_posix(), ensure_ascii=False)}\n" for name, path in repos.items()),
+        encoding="utf-8")
+
+
+def consumer(directory, line, features, prebuilt=True):
+    """A project whose one dependency is the package, asked prebuilt or from source."""
     table = f"dependencies.{line.namespace}" if line.namespace else "dependencies"
-    spec = f'version = {toml_string(line.version)}, try-prebuilt = true'
+    spec = f"version = {toml_string(line.version)}" + (", try-prebuilt = true" if prebuilt else "")
     if features:
         spec += f", features = [{', '.join(toml_string(f) for f in sorted(features))}]"
     (directory / "src").mkdir(parents=True, exist_ok=True)
     (directory / "mcpp.toml").write_text(
-        f'[package]\nname = "prebuilt-check"\nversion = "0.1.0"\n\n[indices]\n{indices}\n'
+        f'[package]\nname = "prebuilt-check"\nversion = "0.1.0"\n\n'
         f'[{table}]\n{line.name} = {{ {spec} }}\n', encoding="utf-8")
     (directory / "src" / "main.cpp").write_text("int main() {}\n", encoding="utf-8")
+
+
+REFUSED = "mcpp refused the project: "
 
 
 def answer(envelope, line):
@@ -168,7 +182,7 @@ def answer(envelope, line):
     data = envelope.get("data", {})
     if data.get("status") != "ok":
         messages = [d.get("message", "") for d in envelope.get("diagnostics", [])]
-        return "mcpp refused the project: " + "; ".join(messages)
+        return REFUSED + "; ".join(messages)
     for package in data.get("packages", []):
         described = package.get("package", {})
         if package.get("root") or described.get("name") not in (line.name, identity(line)):
@@ -182,33 +196,51 @@ def answer(envelope, line):
     return "the package is not in the graph of this system"
 
 
+def ask(line, mcpp, arguments, features, env, prebuilt=True):
+    """Why mcpp does not give a project the package; None where it does."""
+    with tempfile.TemporaryDirectory(prefix="prebuilt-", ignore_cleanup_errors=True) as directory:
+        project = Path(directory)
+        consumer(project, line, features, prebuilt)
+        run = subprocess.run([str(mcpp), "why", "features", "--format", "json", *arguments], cwd=project, env=env,
+                             capture_output=True, text=True)
+    try:
+        return answer(json.loads(run.stdout), line)
+    except json.JSONDecodeError:
+        return f"mcpp answered no JSON (status {run.returncode}): {run.stderr.strip()[-2000:]}"
+
+
 def serve(lines, mcpp, toolchain=None, target=None, system=None, root=ROOT):
     system = system or SYSTEM[platform.system()]
-    features = member_features(root)
-    problems, asked = [], 0
-    for line in lines:
-        if line.system != system:
-            continue
-        asked += 1
-        with tempfile.TemporaryDirectory(prefix="prebuilt-") as directory:
-            project = Path(directory)
-            consumer(project, line, features.get(identity(line), set()), root)
-            command = [str(mcpp), "why", "features", "--format", "json"]
-            if toolchain:
-                command += ["--toolchain", toolchain]
-            if target:
-                command += ["--target", target]
-            run = subprocess.run(command, cwd=project, capture_output=True, text=True)
-            try:
-                why = answer(json.loads(run.stdout), line)
-            except json.JSONDecodeError:
-                why = f"mcpp answered no JSON (status {run.returncode}): {run.stderr.strip()[-2000:]}"
-        where = f"{identity(line)} {line.version} <- {line.reference}" + (f" for {target}" if target else "")
-        if why:
-            problems.append(f"{line.path.name}: {where}: {why}")
-        else:
-            print(f"served: {where}")
-    print(f"asked mcpp about {asked} line(s) on {system}")
+    lines = [line for line in lines if line.system == system]
+    asked = member_features(root)
+    arguments = [*(["--toolchain", toolchain] if toolchain else []), *(["--target", target] if target else [])]
+    problems = []
+    # A package is taken with those it needs, whose lines are in this index as well: the home's index is this checkout,
+    # as every home's is once the change is merged.
+    with tempfile.TemporaryDirectory(prefix="prebuilt-home-", ignore_cleanup_errors=True) as directory:
+        make_home(Path(directory), root)
+        env = {**os.environ, "MCPP_HOME": directory}
+        if lines:
+            subprocess.run([str(mcpp), "index", "update"], cwd=directory, env=env, stdout=subprocess.DEVNULL, check=True)
+        for line in lines:
+            where = f"{identity(line)} {line.version} <- {line.reference}" + (f" for {target}" if target else "")
+            # A feature the package was not made with, or one it was made with that changes how it is built, has the
+            # project build from source. One of the sets of features the members ask is served; the others are told.
+            reasons = []
+            for features in sorted(asked.get(identity(line)) or [set()], key=len):
+                said = f" with {', '.join(sorted(features))}" if features else ""
+                why = ask(line, mcpp, arguments, features, env)
+                # Refused without the line as well: the version is not for this machine, by its own sources, and the
+                # line has no build to serve.
+                if (why or "").startswith(REFUSED) and \
+                        (ask(line, mcpp, arguments, features, env, prebuilt=False) or "").startswith(REFUSED):
+                    print(f"not for this machine: {where}{said}: {why}", flush=True)
+                    continue
+                print(f"built from source: {where}{said}: {why}" if why else f"served: {where}{said}", flush=True)
+                reasons.append(why)
+            if reasons and all(reasons):
+                problems.append(f"{line.path.name}: {where}: {reasons[0]}")
+    print(f"asked mcpp about {len(lines)} line(s) on {system}")
     return problems
 
 
