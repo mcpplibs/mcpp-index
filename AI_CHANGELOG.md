@@ -64,3 +64,19 @@
 - 潜在风险及注意事项：
   - 仍未在 Linux aarch64 / Rockchip NPU 板卡上实际运行。
   - 上游 v2.5.0 LICENSE 为完整 RKNN SDK License，再分发条款需维护者确认。
+
+## 2026-12-27 20:35
+
+- 修改目的：按用户要求保留 RKNN 2.5.0 与 2.3.2 两个版本，均可供用户选择使用。
+- 涉及文件：`pkgs/compat/rknn.lua`、`.agents/docs/2026-12-27-add-compat-rknn-plan.md`、`CHANGELOG.md`、`AI_CHANGELOG.md`。
+- 具体修改内容：
+  - `xpm.linux` 同时列出 `["2.5.0"]` 与 `["2.3.2"]`，分别指向 `tz12323/rknpu2` 的提交归档 `9db9227b…`（sha256 `7d9a250a…`）与 `4bf13255…`（sha256 `c7af64af…`）。
+  - 描述改为 “2.5.0 / 2.3.2”，锚点 static_assert 提示改为通用文案；`install()` 已版本无关（固定 `rknn/` 目录，`librknnmrt.so` 存在时才设置 RPATH）。
+  - 设计说明与 CHANGELOG 补充双版本表与说明。
+- 修改原因：用户指示两个版本均应当保留。
+- 编译及测试结果：
+  - `mcpp 2026.12.27.1 xpkg parse pkgs/compat/rknn.lua` -> `parse OK`（versions: linux 2.5.0, 2.3.2）；lint 通过；固定版本 updater `ci.py audit --base main` 通过。
+  - 临时项目 `mcpp fetch` 分别安装 `compat.rknn@2.5.0` 与 `compat.rknn@2.3.2` 成功：`rknn/` 下包含对应版本头文件、LICENSE、aarch64 库及符号链接，`librknnrt.so` 的 `DT_RPATH=$ORIGIN`（2.5.0 的 `librknnmrt.so` 同为 `$ORIGIN`）。
+  - 消费测试成员默认使用 2.5.0；x86_64 门控空 `main` 路径通过，aarch64 测试源已分别用 2.5.0 与 2.3.2 头文件/库交叉编译链接成功（未运行）。
+- 潜在风险及注意事项：
+  - 2.3.2 仍带旧头文件保密声明、Copyright Statement；2.5.0 为 RKNN SDK License，再分发条款均需维护者确认。

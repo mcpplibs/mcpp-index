@@ -1,19 +1,25 @@
--- Rockchip RKNN runtime 2.5.0 (Linux aarch64).
+-- Rockchip RKNN runtime (Linux aarch64): 2.5.0 and 2.3.2.
 --
 -- The upstream repository airockchip/rknn-toolkit2 publishes no standalone
--- runtime release: at tag v2.5.0 its working tree is ~2.2 GB (examples, Python
+-- runtime release: at those tags its working tree is ~2.2 GB (examples, Python
 -- packages, documents) while the C runtime is three headers and the shared
 -- libraries. The files packaged here are byte-identical to
--- rknpu2/runtime/Linux/librknn_api/{include,aarch64/{librknnrt,librknnmrt}.so}
--- at that tag (plus the unchanged Float16.h from rknpu2/examples/3rdparty/fp16)
--- and are served from a runtime-only public repository, tz12323/rknpu2 (tag
--- v2.5.0, commit 9db9227b4b15865afa0090dd26f7dcd9bdd38bb1), together with the
--- upstream LICENSE. librknnrt.so reports "2.5.0 (74ea630ce8@2026-09-30T09:41:17)".
+-- rknpu2/runtime/Linux/librknn_api/{include,aarch64/...} at each tag (plus
+-- the unchanged Float16.h from rknpu2/examples/3rdparty/fp16) and are served
+-- from a runtime-only public repository, tz12323/rknpu2, together with each
+-- tag's upstream LICENSE:
+--   2.5.0: tag v2.5.0, commit 9db9227b4b15865afa0090dd26f7dcd9bdd38bb1,
+--          aarch64 librknnrt.so + librknnmrt.so; librknnrt reports
+--          "2.5.0 (74ea630ce8@2026-09-30T09:41:17)".
+--   2.3.2: tag v2.3.2, commit 4bf13255ebb2db4d0342f07a53f383ae506622ac,
+--          aarch64 librknnrt.so only; librknnrt reports
+--          "2.3.2 (429f97ae6b@2025-04-09)".
 --
--- Licensing: the upstream repository's LICENSE at v2.5.0 is the RKNN SDK
--- License (not an SPDX licence); the packaged headers carry Rockchip's normal
--- copyright notice. The descriptor states LicenseRef-Rockchip-RKNN-License and
--- deploys LICENSE with the package.
+-- Licensing: v2.5.0 LICENSE is the RKNN SDK License and its headers carry
+-- Rockchip's ordinary copyright notice; v2.3.2 LICENSE is Rockchip's Copyright
+-- Statement and its headers carry the older proprietary notice. Neither is an
+-- SPDX licence; the descriptor states LicenseRef-Rockchip-RKNN-License and
+-- deploys each archive's LICENSE with the package.
 --
 -- Platform: Linux aarch64 only. xpm has one entry per system, so the anchor
 -- translation unit rejects every other architecture and libc.
@@ -21,7 +27,7 @@ package = {
     spec        = "1",
     namespace   = "compat",
     name        = "rknn",
-    description = "Rockchip RKNN runtime 2.5.0 C API SDK (Linux aarch64)",
+    description = "Rockchip RKNN runtime 2.5.0 / 2.3.2 C API SDK (Linux aarch64)",
     licenses    = { "LicenseRef-Rockchip-RKNN-License" },
     repo        = "https://github.com/tz12323/rknpu2",
     type        = "package",
@@ -32,14 +38,18 @@ package = {
             -- install() links libstdc++/libgcc_s and the glibc compatibility
             -- stubs beside librknnrt.so and sets its RPATH to $ORIGIN.
             deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3", "xim:patchelf@0.19.3" },
+            -- Both versions stay available. Full commit archive URLs: the
+            -- bytes are immutable and the updater audit accepts them as manual
+            -- snapshots (the runtime-only repository's tags are published by
+            -- hand, and no autoupdate is declared). Each archive was downloaded
+            -- twice with the same sha256. No gitcode mcpp-res mirror yet.
             ["2.5.0"] = {
-                -- Plain url: no gitcode mcpp-res mirror yet. A full commit
-                -- archive URL: the bytes are immutable and the updater audit
-                -- accepts it as a manual snapshot (the runtime-only mirror
-                -- repository's tags are published by hand, and no autoupdate
-                -- is declared). Downloaded twice with the same sha256.
                 url = "https://github.com/tz12323/rknpu2/archive/9db9227b4b15865afa0090dd26f7dcd9bdd38bb1.tar.gz",
                 sha256 = "7d9a250abca4368ebf3f87c7d797ac087c3592caa5da5d87b9e77d1ecbd17bb0",
+            },
+            ["2.3.2"] = {
+                url = "https://github.com/tz12323/rknpu2/archive/4bf13255ebb2db4d0342f07a53f383ae506622ac.tar.gz",
+                sha256 = "c7af64af8d2894528d9564194ee0f78bb5843a15e0a9e57d148ee9e78534a02d",
             },
         },
     },
@@ -55,7 +65,7 @@ package = {
 #include <rknn_custom_op.h>
 #include <rknn_matmul_api.h>
 static_assert(RKNN_QUERY_SDK_VERSION == 5,
-              "RKNN API headers must match runtime 2.5.0");
+              "RKNN API headers must match the packaged runtime");
 #if !defined(__linux__) || !defined(__aarch64__)
 #error "compat.rknn supplies the Linux aarch64 RKNN runtime only"
 #endif

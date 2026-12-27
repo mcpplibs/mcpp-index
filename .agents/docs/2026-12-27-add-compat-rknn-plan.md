@@ -1,36 +1,41 @@
-# Add compat.rknn 2.5.0 (Rockchip RKNN runtime, Linux aarch64)
+# Add compat.rknn 2.5.0 and 2.3.2 (Rockchip RKNN runtime, Linux aarch64)
 
 ## Source and packaging
 
-- Upstream: `airockchip/rknn-toolkit2` tag `v2.5.0` (2026-10-13). The C runtime lives at
+Both versions are retained and selectable by consumers (`compat.rknn = "2.5.0"` or `"2.3.2"`).
+
+| Version | Upstream tag | Runtime-repo commit | Runtime-repo tag | Archive sha256 | Aarch64 libraries |
+|---|---|---|---|---|---|
+| `2.5.0` | `airockchip/rknn-toolkit2` `v2.5.0` | `9db9227b4b15865afa0090dd26f7dcd9bdd38bb1` | `v2.5.0` | `7d9a250abca4368ebf3f87c7d797ac087c3592caa5da5d87b9e77d1ecbd17bb0` | `librknnrt.so`, `librknnmrt.so` |
+| `2.3.2` | `airockchip/rknn-toolkit2` `v2.3.2` | `4bf13255ebb2db4d0342f07a53f383ae506622ac` | `v2.3.2` | `c7af64af8d2894528d9564194ee0f78bb5843a15e0a9e57d148ee9e78534a02d` | `librknnrt.so` |
+
+- Upstream `airockchip/rknn-toolkit2` publishes no standalone runtime release: at these tags its
+  working tree is ~2.2 GB unpacked (examples, Python packages, docs) while the C runtime lives at
   `rknpu2/runtime/Linux/librknn_api/` (headers `rknn_api.h`, `rknn_custom_op.h`,
-  `rknn_matmul_api.h`; `aarch64/librknnrt.so`, `aarch64/librknnmrt.so`). The source tree of that
-  tag is ~2.2 GB unpacked (examples, Python packages, docs); upstream publishes no standalone
-  runtime release asset.
-- The downloaded runtime at `/home/tz/下载/rknnrt` matches the upstream `v2.5.0` files
-  byte-for-byte (`librknnrt.so` reports `librknnrt version: 2.5.0 (74ea630ce8@2026-09-30T09:41:17)`;
-  sha256 `rknn_api.h` `2d4160cd…`, `rknn_custom_op.h` `af5983da…`, `rknn_matmul_api.h`
-  `aaadd9a7…`, `aarch64/librknnrt.so` `4b6cc575…`, `aarch64/librknnmrt.so` `6283d5b9…`).
-  The armhf / armhf-uclibc libraries in that download are not packaged (this package is Linux
-  aarch64 only).
-- Runtime-only public repository: `https://github.com/tz12323/rknpu2`, commit
-  `9db9227b4b15865afa0090dd26f7dcd9bdd38bb1`, tag `v2.5.0`, holding only:
-  - `include/{rknn_api.h,rknn_custom_op.h,rknn_matmul_api.h,Float16.h}` (`Float16.h` is the
-    unchanged `rknpu2/examples/3rdparty/fp16/Float16.h`, sha256 `b394d317…`)
-  - `Linux/aarch64/{librknnrt.so,librknnmrt.so}`
-  - `LICENSE` (the upstream v2.5.0 RKNN SDK License; required as the licence notice)
-- Download URL (immutable commit archive):
-  `https://github.com/tz12323/rknpu2/archive/9db9227b4b15865afa0090dd26f7dcd9bdd38bb1.tar.gz`,
-  sha256 `7d9a250abca4368ebf3f87c7d797ac087c3592caa5da5d87b9e77d1ecbd17bb0`
-  (downloaded twice with identical digest; top-level directory
-  `rknpu2-9db9227b4b15865afa0090dd26f7dcd9bdd38bb1/`).
-- The full commit archive URL lets the updater scan audit (`tools/ci/autoupdate/ci.py`) classify
-  the descriptor as a manual snapshot without `extensions.autoupdate`; an earlier PR commit with
-  the tag URL failed `scan` with `missing autoupdate: compat:rknn`.
-- History: the repository first carried `v2.3.2` (commit `4bf13255…`, archive sha256
-  `c7af64af…`); that tag remains in `tz12323/rknpu2`, and the package was moved to `v2.5.0`
-  before merging (v2.5.0 headers carry Rockchip's ordinary copyright notice instead of the
-  older "confidential" header notice).
+  `rknn_matmul_api.h`; Linux aarch64 shared libraries). Upstream publishes no runtime release
+  asset.
+- The files are byte-identical to the upstream runtime subtree at each tag, plus the unchanged
+  `Float16.h` from `rknpu2/examples/3rdparty/fp16/Float16.h` (sha256 `b394d317…`), and each
+  tag's upstream `LICENSE`:
+  - `2.5.0` was checked against the downloaded `/home/tz/下载/rknnrt` (`librknnrt.so` reports
+    `librknnrt version: 2.5.0 (74ea630ce8@2026-09-30T09:41:17)`; sha256 `rknn_api.h`
+    `2d4160cd…`, `rknn_custom_op.h` `af5983da…`, `rknn_matmul_api.h` `aaadd9a7…`,
+    `aarch64/librknnrt.so` `4b6cc575…`, `aarch64/librknnmrt.so` `6283d5b9…`). The
+    armhf / armhf-uclibc libraries in that download are not packaged (Linux aarch64 only).
+  - `2.3.2` was checked against the original `/home/tz/car_fighter/3rdparty/rknpu2` folder
+    (`librknnrt.so` reports `2.3.2 (429f97ae6b@2025-04-09)`; `rknn_api.h` `c48e11a6…`,
+    `rknn_custom_op.h` `af5983da…`, `rknn_matmul_api.h` `aaadd9a7…`,
+    `aarch64/librknnrt.so` `d31fc19c…`).
+- Runtime-only public repository: `https://github.com/tz12323/rknpu2` has tags `v2.3.2` and
+  `v2.5.0`; each holds `include/{rknn_api.h,rknn_custom_op.h,rknn_matmul_api.h,Float16.h}`,
+  `Linux/aarch64/...` and that tag's `LICENSE` (v2.3.2: Copyright Statement with the old
+  proprietary header notice; v2.5.0: RKNN SDK License with ordinary header copyright).
+- Download URLs are immutable full-commit archives:
+  `https://github.com/tz12323/rknpu2/archive/<commit>.tar.gz` (downloaded twice with identical
+  digests, top-level directories `rknpu2-<commit>/`). The full commit URL lets the updater scan
+  audit (`tools/ci/autoupdate/ci.py`) classify the descriptor as a manual snapshot without
+  `extensions.autoupdate`; an earlier PR commit with the tag URL failed `scan` with
+  `missing autoupdate: compat:rknn`.
 
 ## Descriptor (`pkgs/compat/rknn.lua`)
 
@@ -52,10 +57,11 @@
   libraries, and sets `DT_RPATH=$ORIGIN` on both `.so` files with `patchelf --force-rpath` so
   one directory resolves the closure. `libraries = { "rknnrt" }`, link and runtime search dirs
   point at `rknn/Linux/aarch64`.
-- **Licence**: upstream `v2.5.0` `LICENSE` is the RKNN SDK License (not SPDX);
-  `licenses = { "LicenseRef-Rockchip-RKNN-License" }` and `license_files = { "rknn/LICENSE" }`.
-  Redistribution/repackaging was requested by the repository owner; maintainers should confirm
-  the licence before mirroring.
+- **Licence**: neither version's `LICENSE` is an SPDX licence (v2.5.0: RKNN SDK License;
+  v2.3.2: Copyright Statement); `licenses = { "LicenseRef-Rockchip-RKNN-License" }` and
+  `license_files = { "rknn/LICENSE" }` deploy each archive's file. Redistribution/repackaging
+  was requested by the repository owner; maintainers should confirm the licence before
+  mirroring.
 - **No autoupdate** (the repackaged runtime archive is versioned by hand in `tz12323/rknpu2` and a
   new version needs a new archive + hash); the full commit archive URL makes the updater audit
   classify the descriptor as a manual snapshot. **No CN mirror** yet (plain upstream url).
@@ -77,7 +83,9 @@ non-zero error code (no model supplied); other targets build a no-op `main`.
   (the gated no-op path; the aarch64 branch is not built by this host).
 - Install hook exercised through `mcpp fetch` in a temporary project with the local index:
   `compat.rknn@2.5.0` downloaded (sha256 checked), `install()` created `rknn/` with `LICENSE`,
-  `include/`, `Linux/aarch64/`, the symlinks, and both libraries show `DT_RPATH=$ORIGIN`.
+  `include/`, `Linux/aarch64/`, the symlinks, and both libraries show `DT_RPATH=$ORIGIN`;
+  the `2.3.2` entry is verified the same way and by the CI `every-listed-version` job, which
+  installs every listed version.
 - Cross-compilation (not execution): `aarch64-linux-gnu-g++ -std=c++23
   tests/members/rknn/tests/rknn_test.cpp -I /home/tz/下载/rknnrt/include -L
   /home/tz/下载/rknnrt/aarch64 -lrknnrt` (or the earlier 2.3.2 copy) succeeds and the binary
@@ -89,8 +97,10 @@ non-zero error code (no model supplied); other targets build a no-op `main`.
 
 ## Cautions
 
-- The upstream v2.5.0 `LICENSE` is the full RKNN SDK License (limited, non-exclusive licence to
-  use, reproduce, modify and create derivative works and to redistribute your modifications or
+- v2.3.2 headers carry Rockchip's "confidential / no part may be … copied … without express
+  written permission" notice; v2.5.0 headers carry the ordinary copyright notice and its
+  repository LICENSE is the full RKNN SDK License (limited, non-exclusive licence to use,
+  reproduce, modify and create derivative works and to redistribute your modifications or
   derivative works solely for Rockchip-compatible products; redistribution of the unmodified
   binary is not stated explicitly). Confirm terms with maintainers before mirroring.
 - `librknnrt.so` is compiled against libstdc++ (GCC/libstdc++ ABI), while mcpp's Linux aarch64
