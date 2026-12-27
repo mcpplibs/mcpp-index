@@ -505,7 +505,10 @@ env:
   #
   # 2026.12.26.1: reads `mcpp_prebuilt` and `try-prebuilt`, and `[distribution]`
   # of a library package; openkal-platform 0.34 requires it.
-  MCPP_VERSION: "2026.12.26.1"
+  #
+  # 2026.12.27.1: Clang builds `import std` on Windows on ARM64, and what a
+  # descriptor writes (`generated_files`) is compiled again when it changes.
+  MCPP_VERSION: "2026.12.27.1"
   # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
   # PATH; a step that runs another program of it states MCPP itself.
   MCPP: mcpp
