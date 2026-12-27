@@ -7,6 +7,7 @@
 -- transitive SDK and platform dependencies.
 --
 -- 0.1.1 uses plain upstream GitHub URLs (no CN mcpp-res mirror yet).
+-- 0.1.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -25,6 +26,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-SQLite/archive/refs/tags/v0.1.2.tar.gz",
+                sha256 = "53767dbb6be8880902d555fbfc9b5bdb2c85ba69886e2f99fc62c2fd14b967be",
+            },
             ["0.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-SQLite/archive/refs/tags/v0.1.1.tar.gz",

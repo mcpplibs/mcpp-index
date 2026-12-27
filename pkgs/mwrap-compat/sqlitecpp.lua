@@ -37,6 +37,7 @@ package = {
     xpm = {
         linux = {
             ["3.3.3"] = {
+                mcpp_prebuilt = "xim:sqlitecpp@3.3.3",
                 url = {
                     GLOBAL = "https://github.com/SRombauts/SQLiteCpp/archive/refs/tags/3.3.3.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3.tar.gz",

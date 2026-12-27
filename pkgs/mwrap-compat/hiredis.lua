@@ -22,8 +22,10 @@
 --
 -- VERSION. 1.2.0 is the classic, widely-shipped release (Debian 12 / Ubuntu
 -- 24.04 stable carry 1.2.0; it was vcpkg's long-standing default). Every
--- hiredis 1.x release shares this exact source list and layout, so adding
--- 1.3.x/1.4.x later is just one more xpm row — the mcpp block never changes.
+-- hiredis 1.x release shares this exact source list and layout. The one thing
+-- in the mcpp block that depends on the version is the public headers'
+-- forwarding path (see mcpp_generated/public): a new version needs its xpm row
+-- AND its directory named there.
 --
 -- No CN mirror yet: `url` is a plain string (upstream GitHub release only),
 -- the documented fallback when there is no mcpp-res write access
@@ -46,7 +48,9 @@ package = {
                 },
                 sha256 = "82ad632d31ee05da13b537c124f819eb88e18851d9cb0c30ae0552084811588c",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: the public headers forward into this version's own directory (1.2.0 and
+                --    1.5.0 did not compile: they named 1.5.1's); sha256 unchanged.
+                revision = 2,
             },
             ["1.5.0"] = {
                 url = {
@@ -55,7 +59,9 @@ package = {
                 },
                 sha256 = "eec7ef8641d221e144a58d5ef8d733c8c75c7fd487097a233aacb4fa33981cfb",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: the public headers forward into this version's own directory (1.2.0 and
+                --    1.5.0 did not compile: they named 1.5.1's); sha256 unchanged.
+                revision = 2,
             },
             ["1.5.1"] = {
                 url    = {
@@ -64,7 +70,9 @@ package = {
                 },
                 sha256 = "f5ec19151c0f4f15ca018c22b17b6f6739a672a4fc0c085b692aef69a154ebef",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: the public headers forward into this version's own directory (1.2.0 and
+                --    1.5.0 did not compile: they named 1.5.1's); sha256 unchanged.
+                revision = 2,
             },
         },
         macosx = { ref = "linux" },
@@ -99,23 +107,164 @@ package = {
         -- skip the wrapper's own directory and land on the real headers via
         -- the `*` include dir (the flat `"..."` form would self-include).
         generated_files = {
-            ["mcpp_generated/public/hiredis.h"] = '#include "../../hiredis-1.5.1/hiredis.h"\n',
-            ["mcpp_generated/public/async.h"] = '#include "../../hiredis-1.5.1/async.h"\n',
-            ["mcpp_generated/public/read.h"] = '#include "../../hiredis-1.5.1/read.h"\n',
-            ["mcpp_generated/public/sds.h"] = '#include "../../hiredis-1.5.1/sds.h"\n',
-            ["mcpp_generated/public/alloc.h"] = '#include "../../hiredis-1.5.1/alloc.h"\n',
-            ["mcpp_generated/public/adapters/ae.h"] = '#include "../../../hiredis-1.5.1/adapters/ae.h"\n',
-            ["mcpp_generated/public/adapters/glib.h"] = '#include "../../../hiredis-1.5.1/adapters/glib.h"\n',
-            ["mcpp_generated/public/adapters/ivykis.h"] = '#include "../../../hiredis-1.5.1/adapters/ivykis.h"\n',
-            ["mcpp_generated/public/adapters/libev.h"] = '#include "../../../hiredis-1.5.1/adapters/libev.h"\n',
-            ["mcpp_generated/public/adapters/libevent.h"] = '#include "../../../hiredis-1.5.1/adapters/libevent.h"\n',
-            ["mcpp_generated/public/adapters/libhv.h"] = '#include "../../../hiredis-1.5.1/adapters/libhv.h"\n',
-            ["mcpp_generated/public/adapters/libsdevent.h"] = '#include "../../../hiredis-1.5.1/adapters/libsdevent.h"\n',
-            ["mcpp_generated/public/adapters/libuv.h"] = '#include "../../../hiredis-1.5.1/adapters/libuv.h"\n',
-            ["mcpp_generated/public/adapters/macosx.h"] = '#include "../../../hiredis-1.5.1/adapters/macosx.h"\n',
-            ["mcpp_generated/public/adapters/poll.h"] = '#include "../../../hiredis-1.5.1/adapters/poll.h"\n',
-            ["mcpp_generated/public/adapters/qt.h"] = '#include "../../../hiredis-1.5.1/adapters/qt.h"\n',
-            ["mcpp_generated/public/adapters/redismoduleapi.h"] = '#include "../../../hiredis-1.5.1/adapters/redismoduleapi.h"\n',
+            -- The public headers forward into the archive's wrapper directory,
+            -- `hiredis-<version>`, and one mcpp block serves every version: each
+            -- header asks which of the listed versions is unpacked. A new xpm
+            -- row adds its directory to these chains, or it does not build
+            -- (mcpp-index: tests/standalone/versions/compat.hiredis).
+            ["mcpp_generated/public/hiredis.h"] = [==[
+#if __has_include("../../hiredis-1.5.1/hiredis.h")
+#include "../../hiredis-1.5.1/hiredis.h"
+#elif __has_include("../../hiredis-1.5.0/hiredis.h")
+#include "../../hiredis-1.5.0/hiredis.h"
+#else
+#include "../../hiredis-1.2.0/hiredis.h"
+#endif
+]==],
+            ["mcpp_generated/public/async.h"] = [==[
+#if __has_include("../../hiredis-1.5.1/async.h")
+#include "../../hiredis-1.5.1/async.h"
+#elif __has_include("../../hiredis-1.5.0/async.h")
+#include "../../hiredis-1.5.0/async.h"
+#else
+#include "../../hiredis-1.2.0/async.h"
+#endif
+]==],
+            ["mcpp_generated/public/read.h"] = [==[
+#if __has_include("../../hiredis-1.5.1/read.h")
+#include "../../hiredis-1.5.1/read.h"
+#elif __has_include("../../hiredis-1.5.0/read.h")
+#include "../../hiredis-1.5.0/read.h"
+#else
+#include "../../hiredis-1.2.0/read.h"
+#endif
+]==],
+            ["mcpp_generated/public/sds.h"] = [==[
+#if __has_include("../../hiredis-1.5.1/sds.h")
+#include "../../hiredis-1.5.1/sds.h"
+#elif __has_include("../../hiredis-1.5.0/sds.h")
+#include "../../hiredis-1.5.0/sds.h"
+#else
+#include "../../hiredis-1.2.0/sds.h"
+#endif
+]==],
+            ["mcpp_generated/public/alloc.h"] = [==[
+#if __has_include("../../hiredis-1.5.1/alloc.h")
+#include "../../hiredis-1.5.1/alloc.h"
+#elif __has_include("../../hiredis-1.5.0/alloc.h")
+#include "../../hiredis-1.5.0/alloc.h"
+#else
+#include "../../hiredis-1.2.0/alloc.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/ae.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/ae.h")
+#include "../../../hiredis-1.5.1/adapters/ae.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/ae.h")
+#include "../../../hiredis-1.5.0/adapters/ae.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/ae.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/glib.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/glib.h")
+#include "../../../hiredis-1.5.1/adapters/glib.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/glib.h")
+#include "../../../hiredis-1.5.0/adapters/glib.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/glib.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/ivykis.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/ivykis.h")
+#include "../../../hiredis-1.5.1/adapters/ivykis.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/ivykis.h")
+#include "../../../hiredis-1.5.0/adapters/ivykis.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/ivykis.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/libev.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/libev.h")
+#include "../../../hiredis-1.5.1/adapters/libev.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/libev.h")
+#include "../../../hiredis-1.5.0/adapters/libev.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/libev.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/libevent.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/libevent.h")
+#include "../../../hiredis-1.5.1/adapters/libevent.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/libevent.h")
+#include "../../../hiredis-1.5.0/adapters/libevent.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/libevent.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/libhv.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/libhv.h")
+#include "../../../hiredis-1.5.1/adapters/libhv.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/libhv.h")
+#include "../../../hiredis-1.5.0/adapters/libhv.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/libhv.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/libsdevent.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/libsdevent.h")
+#include "../../../hiredis-1.5.1/adapters/libsdevent.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/libsdevent.h")
+#include "../../../hiredis-1.5.0/adapters/libsdevent.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/libsdevent.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/libuv.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/libuv.h")
+#include "../../../hiredis-1.5.1/adapters/libuv.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/libuv.h")
+#include "../../../hiredis-1.5.0/adapters/libuv.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/libuv.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/macosx.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/macosx.h")
+#include "../../../hiredis-1.5.1/adapters/macosx.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/macosx.h")
+#include "../../../hiredis-1.5.0/adapters/macosx.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/macosx.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/poll.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/poll.h")
+#include "../../../hiredis-1.5.1/adapters/poll.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/poll.h")
+#include "../../../hiredis-1.5.0/adapters/poll.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/poll.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/qt.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/qt.h")
+#include "../../../hiredis-1.5.1/adapters/qt.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/qt.h")
+#include "../../../hiredis-1.5.0/adapters/qt.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/qt.h"
+#endif
+]==],
+            ["mcpp_generated/public/adapters/redismoduleapi.h"] = [==[
+#if __has_include("../../../hiredis-1.5.1/adapters/redismoduleapi.h")
+#include "../../../hiredis-1.5.1/adapters/redismoduleapi.h"
+#elif __has_include("../../../hiredis-1.5.0/adapters/redismoduleapi.h")
+#include "../../../hiredis-1.5.0/adapters/redismoduleapi.h"
+#else
+#include "../../../hiredis-1.2.0/adapters/redismoduleapi.h"
+#endif
+]==],
             ["mcpp_generated/src/alloc.c"]      = "#include <alloc.c>\n",
             ["mcpp_generated/src/async.c"]      = "#include <async.c>\n",
             ["mcpp_generated/src/hiredis.c"]    = "#include <hiredis.c>\n",

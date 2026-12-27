@@ -6,6 +6,7 @@
 -- `huxerui.huxerui = "0.5.5"` for transitive SDK and platform dependencies.
 --
 -- 0.3.1 uses plain upstream GitHub URLs (no CN mcpp-res mirror yet).
+-- 0.3.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -24,6 +25,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.3.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-Markdown/archive/refs/tags/v0.3.2.tar.gz",
+                sha256 = "11d48bfede0a1443a23f35c352b157352767acad8cd8f356cf04b0d88818dee6",
+            },
             ["0.3.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-Markdown/archive/refs/tags/v0.3.1.tar.gz",

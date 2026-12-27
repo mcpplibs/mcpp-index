@@ -1,0 +1,47 @@
+# Binaries found in what a descriptor downloads, and why they are allowed (rule M2 of
+# docs/specs/distribution-policy.md). tools/ci/check_binaries.py fails on any other.
+#
+# One entry a line:  package | path | reason
+# `path` is a file or a directory of the download, without the archive's one top directory; `*` matches within one
+# segment, and `.` is the whole download.
+
+# Used by the package today. This section only shrinks: publish the binary with xim and bind it.
+[to-migrate]
+weiwei201906.lume | thirdparty/_install*/lib | prebuilt static libraries the package links on Linux and Windows
+
+# Read by no build of the package.
+[unused]
+compat.yara | tests/data | test fixtures
+compat.yara | tests/oss-fuzz | fuzzer corpora
+compat.polyclipping | C#/ConsoleDemo/ConsoleDemo/bin | a .NET demo's build output
+compat.polyclipping | C#/GuiDemo/GuiDemo/bin | a .NET demo's build output
+compat.polyclipping | Delphi/main demo | a Delphi demo's build output
+compat.polyclipping | cpp/cpp_agg | a demo's library
+compat.polyclipping | cpp/cpp_cairo | a demo's library
+compat.polyclipping | cpp/cpp_console | a demo's build output
+compat.polyclipping | cpp/cpp_opengl | a demo's library
+compat.sdl3-image | VisualC/external/optional | DLLs for upstream's Visual Studio projects
+compat.sdl3-mixer | VisualC/external/optional | DLLs for upstream's Visual Studio projects
+compat.mimalloc | bin | the Windows override redirection DLLs, not linked by this package
+scave.sweetline | prebuilt | upstream's prebuilt libraries; the package compiles the sources
+compat.basis_universal | OpenCL/lib | import libraries for upstream's own Windows build
+compat.basis_universal | python/basisu_py | upstream's Python package
+huxerui.huxerui | tools/prebuilt | upstream's prebuilt tools
+compat.imgui | examples/libs | a GLFW import library for the Visual Studio examples
+compat.openmp | */test | test inputs of the llvm-project tree
+compat.openmp | */unittests | test inputs of the llvm-project tree
+mcpplibs.openkal-musl | port/lib | empty archives that answer -lc, -lm and the like
+compat.vulkan-memory-allocator | bin | upstream's sample program
+compat.vulkan | tests/framework/data/binaries | test fixtures of the loader
+compat.lvgl | examples/assets | upstream committed the compiled generator of img_skew_strip.c under a font name
+compat.lvgl | libs/nema_gfx/lib | a vendor's Cortex-M libraries of an optional back end this package does not build
+compat.libelf | tests/debuginfod-debs | .deb test fixtures
+compat.stb | tests/oversample | a test program's build output
+compat.tinyobjloader | tools/windows | premake
+compat.boringssl | util/ar/testdata | test inputs
+compat.boringssl | util/fipstools/inject_hash/testdata | test inputs
+compat.raylib | examples/others/external/lib | a GLFW library for one example
+compat.libsystemd | test/fuzz | fuzzer inputs
+taskflow.taskflow | 3rd-party/tbb/src/test | test inputs of a vendored tree
+compat.libwebsockets | minimal-examples/embedded | an example's build output
+compat.libintl | gettext-tools/m4 | a test program of the build system

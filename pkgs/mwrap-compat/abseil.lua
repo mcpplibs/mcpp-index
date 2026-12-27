@@ -33,6 +33,7 @@ package = {
     xpm = {
         linux = {
             ["20250512.1"] = {
+                mcpp_prebuilt = "xim:abseil@20250512.1",
                 url = {
                     GLOBAL = "https://github.com/abseil/abseil-cpp/releases/download/20250512.1/abseil-cpp-20250512.1.tar.gz",
                     CN     = "https://gitcode.com/mcpp-res/abseil/releases/download/20250512.1/abseil-20250512.1.tar.gz",

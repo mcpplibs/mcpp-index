@@ -1,11 +1,9 @@
 name: validate
 
 on:
+  # No path filter: `required` is the check `main` requires, so every pull request
+  # has to get it. What a change cannot reach is skipped by the `select` job.
   pull_request:
-    # mcpp.toml and index.toml carry the workspace member list, the inherited
-    # [indices] redirect and the client version floor — a change to any of them
-    # can break every member, so they gate the run like the descriptors do.
-    paths: ["pkgs/**/*.lua", "tests/**", "tools/ci/**", "README.md", "README.zh-CN.md", "mcpp.toml", "index.toml", ".github/workflows/validate.yml"]
   push:
     branches: [main]
   schedule:
@@ -502,7 +500,13 @@ env:
   # that did are gone) and the LLVM kit consumers build in the macOS shards
   # again. A packed program keeps its execute bit (mcpp-community/mcpp#1113),
   # and the engine starts without the machine's xlings (mcpp-community/mcpp#1114).
-  MCPP_VERSION: "2026.12.24.1"
+  #
+  # 2026.12.26.1: reads `mcpp_prebuilt` and `try-prebuilt`, and `[distribution]`
+  # of a library package; openkal-platform 0.34 requires it.
+  #
+  # 2026.12.27.1: Clang builds `import std` on Windows on ARM64, and what a
+  # descriptor writes (`generated_files`) is compiled again when it changes.
+  MCPP_VERSION: "2026.12.27.1"
   # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
   # PATH; a step that runs another program of it states MCPP itself.
   MCPP: mcpp
@@ -523,6 +527,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install lua
         run: sudo apt-get install -y --no-install-recommends lua5.4
+      # docs/specs/distribution-policy.md: every package has a namespace, references are
+      # written in full (M1, G3, G4), and the list of binaries is well formed, its
+      # [to-migrate] section no longer than the base's.
+      - name: Distribution rules (namespaces, references, the binary list)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 tools/ci/tests/test_check_references.py
+          python3 tools/ci/tests/test_check_binaries.py
+          python3 tools/ci/tests/test_pr_comment.py
+          python3 tools/ci/tests/test_required_job.py
+          base=""
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && git fetch --no-tags --quiet --depth=1 origin "$BASE"; then
+            base="$BASE"
+          fi
+          python3 tests/lint/check_references.py ${base:+--base "$base"}
+          python3 tools/ci/check_binaries.py exceptions ${base:+--base "$base"}
       - name: Build-plugin lints (tests of tests/lint/check_mplugin_layout.lua and check_reserved_namespace.lua)
         run: python3 tools/ci/tests/test_check_mplugin.py
 
@@ -666,9 +687,9 @@ jobs:
       #
       # Selective on pull_request: every rule is visible in one descriptor and
       # its path, so scanning only the descriptors the PR touches preserves
-      # full protection where it matters and skips unrelated PRs. PRs that
-      # touch no descriptor already skip the whole workflow via the `paths:`
-      # filter. push/main, schedule and workflow_dispatch still full-scan:
+      # full protection where it matters and skips unrelated PRs (a PR that
+      # touches no descriptor scans none). push/main, schedule and
+      # workflow_dispatch still full-scan:
       # they are the post-merge net for interactions a per-PR diff cannot
       # see (same reasoning as the weekly full regression).
       - name: Lint mwrap repo identity (owner prefix ↔ repo/url/file)
@@ -1012,6 +1033,10 @@ jobs:
       # The matrix of `package-versions`, empty when no project is selected.
       versions: ${{ steps.versions.outputs.matrix }}
       template_script: ${{ steps.plan.outputs.template_script }}
+      # The revision the change is compared with, and whether the change reaches
+      # anything a build reads (for the jobs no other output gates).
+      base:     ${{ steps.plan.outputs.base }}
+      relevant: ${{ steps.plan.outputs.relevant }}
       # The `mcpp_prebuilt` lines of the changed descriptors (JSON), for `prebuilt`.
       prebuilt: ${{ steps.prebuilt.outputs.lines }}
     steps:
@@ -1109,6 +1134,27 @@ jobs:
           echo "plan=$(cat /tmp/plan.json)" >> "$GITHUB_OUTPUT"
           jq . /tmp/plan.json
 
+  # Rule M2 of docs/specs/distribution-policy.md: every download of a changed
+  # descriptor is read, and an ELF, PE, Mach-O or ar file that
+  # tools/ci/binary-exceptions.txt does not name fails. A download whose sha256
+  # the base revision already states is not read again.
+  binaries:
+    needs: select
+    if: needs.select.outputs.pkgs != '' && needs.select.outputs.pkgs != '__ALL__'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install lua and zstd
+        run: sudo apt-get install -y --no-install-recommends lua5.4 zstd
+      - name: Read the downloads of the changed descriptors
+        env:
+          PKGS: ${{ needs.select.outputs.pkgs }}
+          BASE: ${{ needs.select.outputs.base }}
+        run: python3 tools/ci/check_binaries.py scan --pkgs "$PKGS" ${BASE:+--base "$BASE"}
+
   # Installing the graphics stack must not change what UNRELATED members link
   # against. This is the check #179 did not have: every test in this repo asks
   # about its own package, so nothing asked whether installing one changes
@@ -1120,6 +1166,8 @@ jobs:
   # green whenever its preconditions do not hold; see the script.
   graphics-side-effects:
     name: "graphics install: no side effects on unrelated members"
+    needs: select
+    if: needs.select.outputs.relevant == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -1779,3 +1827,31 @@ jobs:
           else
             gh issue create --title "$TITLE" --body "$BODY"
           fi
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # The one check `main` requires (rule M5). Every job of a pull request is listed:
+  # one that failed or was cancelled fails it, a skipped one (nothing for it in the
+  # change) passes. tools/ci/tests/test_required_job.py holds the list complete.
+  required:
+    if: always()
+    needs:
+      - lint
+      - select
+      - binaries
+      - mirror-cn-reachable
+      - package-versions
+      - prebuilt
+      - every-listed-version
+      - graphics-side-effects
+      - grpc-installed-template
+      - workspace
+      - timings
+      - red-members
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job succeeded or had nothing to do
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null
