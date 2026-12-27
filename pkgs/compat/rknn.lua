@@ -17,13 +17,15 @@ package = {
 
     xpm = {
         linux = {
-            -- `deps` is per platform: both payloads are declared, and install() takes this version's.
-            deps = { "airockchip:rknn-runtime@2.5.0", "airockchip:rknn-runtime@2.3.2" },
             ["2.5.0"] = {
+                deps = { "airockchip:rknn-runtime@2.5.0" },
+                min_client = "2026.12.14.1",
                 url    = "https://raw.githubusercontent.com/airockchip/rknn-toolkit2/2c723177a94fac65cbc036d722907ddbc91980cf/LICENSE",
                 sha256 = "d005b4a9a787ac1023fc7d353d9f263047e892b4edb9207303915e4a29b93c8e",
             },
             ["2.3.2"] = {
+                deps = { "airockchip:rknn-runtime@2.3.2" },
+                min_client = "2026.12.14.1",
                 url    = "https://raw.githubusercontent.com/airockchip/rknn-toolkit2/42aa1d426c0a9e0869b6374edba009f7208a1926/LICENSE",
                 sha256 = "d846f57d942c7dfdca7b8b54f9e8bb39e1e226790dc4f5ee205d6fd678961720",
             },
