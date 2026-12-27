@@ -33,7 +33,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 XPM = ROOT / "tools" / "ci" / "xpm.lua"
-REFERENCE = re.compile(r"^xim:([A-Za-z0-9][A-Za-z0-9._+-]*)@([^@\s:]+)$")
+# A package of the xim index in full: `xim:<name>@<version>` for an official one, `<namespace>:<name>@<version>`
+# for one that has a namespace of its own (docs/specs/distribution-policy.md, G4).
+REFERENCE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*):([A-Za-z0-9][A-Za-z0-9._+-]*)@([^@\s:]+)$")
 SYSTEM = {"Linux": "linux", "Darwin": "macosx", "Windows": "windows"}
 
 Line = namedtuple("Line", "path namespace name system version reference sha256")
@@ -85,10 +87,19 @@ def submit_command(line):
 
 # ---------------------------------------------------------------------------- the xim index
 
-def xim_versions(xim, name):
-    """{system: {version, ...}} of the xim entry `name`, or None when the index has no such package."""
-    path = xim / "pkgs" / name[0] / f"{name}.lua"
-    if not path.is_file():
+def xim_recipe(xim, namespace, name):
+    """The recipe of `<namespace>:<name>` in the xim index, or None. A recipe that states no namespace is `xim`'s."""
+    first = xim / "pkgs" / name[0] / f"{name}.lua"
+    for path in [first, *sorted(set(xim.glob(f"pkgs/*/{name}.lua")) - {first})]:
+        if path.is_file() and (lua("references", path)[0][1] or "xim") == namespace:
+            return path
+    return None
+
+
+def xim_versions(xim, namespace, name):
+    """{system: {version, ...}} of the xim entry, or None when the index has no such package."""
+    path = xim_recipe(xim, namespace, name)
+    if path is None:
         return None
     out = {}
     for system, version, _arch, _sha256 in lua("archives", path):
@@ -102,14 +113,15 @@ def check_xim(lines, xim):
         where = f"{line.path.name}: {identity(line)} {line.version} ({line.system})"
         match = REFERENCE.match(line.reference)
         if not match:
-            problems.append(f"{where}: `{line.reference}` is not `xim:<package>@<version>`")
+            problems.append(f"{where}: `{line.reference}` is not `<namespace>:<package>@<version>` "
+                            "(`xim:` for an official package)")
             continue
-        name, version = match.groups()
-        listed = xim_versions(xim, name)
+        namespace, name, version = match.groups()
+        listed = xim_versions(xim, namespace, name)
         if listed and version in listed.get(line.system, ()):
             continue
         if listed is None:
-            what = f"the xim index has no package `{name}`"
+            what = f"the xim index has no package `{namespace}:{name}`"
         else:
             have = ", ".join(sorted(listed.get(line.system, ()))) or "none"
             what = f"the xim index lists no {version} of `{name}` for {line.system} (it lists {have})"

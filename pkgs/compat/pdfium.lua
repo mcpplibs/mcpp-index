@@ -1,65 +1,36 @@
--- compat.pdfium — Chromium PDFium C library (prebuilt binaries from bblanchon/pdfium-binaries).
--- Upstream PDFium has no standalone source release outside the Chromium GN / depot_tools
--- checkout; bblanchon/pdfium-binaries builds tagged Chromium milestones cleanly across
--- Linux x86_64, macOS arm64, and Windows x64.
+-- compat.pdfium — PDFium, Chromium's PDF rendering library (C API), bound to the ecosystem's xim:pdfium.
 --
--- Archives extract flat at the verdir root (include/, lib/, bin/, LICENSE, licenses/).
--- The CN mirror is added by a maintainer with mcpp-res access; until then CN
--- users fall back to the GitHub release (docs/cn-mirror.md).
+-- Upstream PDFium publishes no release archive: it builds only inside a Chromium checkout (GN, depot_tools).
+-- xim:pdfium is bblanchon/pdfium-binaries' build of a tagged Chromium milestone — Linux x86_64, macOS arm64,
+-- Windows x64. This package holds no binaries: it declares that payload and exposes it from its own directory
+-- (include/, lib/, bin/, LICENSE, licenses/). Its own download is the license of that build.
+--
+-- A new version needs the xim recipe first, so there is no extensions.autoupdate.
 package = {
     spec        = "1",
     namespace   = "compat",
     name        = "pdfium",
-    description = "PDFium — Chromium PDF rendering and manipulation C library (prebuilt binaries from pdfium-binaries, Chromium 160.0.8165.0)",
+    description = "PDFium — Chromium PDF rendering and manipulation C library, Chromium 160.0.8165.0 (binds xim:pdfium)",
     licenses    = { "BSD-3-Clause", "Apache-2.0" },
     repo        = "https://pdfium.googlesource.com/pdfium/",
     type        = "package",
 
-    extensions = {
-        autoupdate = {
-            tag = "chromium/${version}",
-            url = {
-                linux   = "https://github.com/bblanchon/pdfium-binaries/releases/download/${tag}/pdfium-linux-x64.tgz",
-                macosx  = "https://github.com/bblanchon/pdfium-binaries/releases/download/${tag}/pdfium-mac-arm64.tgz",
-                windows = "https://github.com/bblanchon/pdfium-binaries/releases/download/${tag}/pdfium-win-x64.tgz",
-            },
-        },
-    },
-
     xpm = {
         linux = {
+            deps = { "xim:pdfium@8165" },
             ["8165"] = {
-                url    = {
-                    GLOBAL = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-linux-x64.tgz",
-                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-linux-8165.tgz",
+                url = {
+                    GLOBAL = "https://raw.githubusercontent.com/bblanchon/pdfium-binaries/chromium/8165/LICENSE",
+                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-8165-LICENSE",
                 },
-                sha256 = "ba7865e16c0271daab75256790be06c26272190afe6e2a70eae0bb39bb99089c",
+                sha256 = "493abc10084b58f97dce3fac1654624e1a25788f17180fe8925786c266cd2416",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: the binaries moved to xim:pdfium@8165; this package binds it and downloads the license.
+                revision = 2,
             },
         },
-        macosx = {
-            ["8165"] = {
-                url    = {
-                    GLOBAL = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-mac-arm64.tgz",
-                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-macosx-8165.tgz",
-                },
-                sha256 = "112e74d717f3e0310273b70f3c8780e8a61ff11b34834124465c8305c841d350",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
-        windows = {
-            ["8165"] = {
-                url    = {
-                    GLOBAL = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-win-x64.tgz",
-                    CN = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-windows-8165.tgz",
-                },
-                sha256 = "ca7338ae7779b8b1b82f4580305c4d762d214f8df1d54b47647fe3cc75989ded",
-                -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
 
     mcpp = {
@@ -119,3 +90,42 @@ int mcpp_compat_pdfium_anchor(void) { return 0; }
         },
     },
 }
+
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.log")
+
+local function quote(value)
+    return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+-- One entry of the payload under this package's directory: a link, and a copy on Windows, where a link needs a
+-- privilege that is not granted by default.
+local function place(from, to)
+    if not os.isdir(from) and not os.isfile(from) then
+        log.error("%s: the payload has no %s", pkginfo.name(), from)
+        return false
+    end
+    os.tryrm(to)
+    if os.host() == "windows" then
+        os.cp(from, to)
+    else
+        os.exec("ln -sfn " .. quote(from) .. " " .. quote(to))
+    end
+    return true
+end
+
+function install()
+    local sdk = pkginfo.dep_install_dir("xim:pdfium", "8165")
+    if not sdk or not os.isfile(path.join(sdk, "include", "fpdfview.h")) then
+        log.error("compat.pdfium: the declared xim:pdfium@8165 is not installed (%s)", tostring(sdk))
+        return false
+    end
+    local prefix = pkginfo.install_dir()
+    os.mkdir(prefix)
+    local names = { "include", "lib", "LICENSE", "licenses" }
+    if os.host() == "windows" then names[#names + 1] = "bin" end
+    for _, name in ipairs(names) do
+        if not place(path.join(sdk, name), path.join(prefix, name)) then return false end
+    end
+    return true
+end

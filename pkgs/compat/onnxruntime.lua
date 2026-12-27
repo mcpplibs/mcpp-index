@@ -1,5 +1,9 @@
--- Official ONNX Runtime CPU SDK. The module interface is owned by
--- mcpplibs.mwrap.onnxruntime; this package owns the headers and shared runtime.
+-- compat.onnxruntime — ONNX Runtime, the CPU C/C++ SDK, bound to the ecosystem's xim:onnxruntime. The module
+-- interface is owned by mcpplibs.mwrap.onnxruntime; this package owns the headers and the shared runtime.
+--
+-- This package holds no binaries: xim:onnxruntime is Microsoft's official release, and on Linux it already
+-- carries the gcc-runtime libraries beside libonnxruntime.so. It is exposed here under the archive's own
+-- directory name. This package's download is the license.
 package = {
     spec = "1",
     namespace = "compat",
@@ -10,34 +14,21 @@ package = {
     type = "package",
     xpm = {
         linux = {
-            deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3" },
+            deps = { "xim:onnxruntime@1.25.1" },
             ["1.25.1"] = {
                 url = {
-                    GLOBAL = "https://github.com/microsoft/onnxruntime/releases/download/v1.25.1/onnxruntime-linux-x64-1.25.1.tgz",
-                    CN = "https://gitcode.com/mcpp-res/onnxruntime-cpu-sdk/releases/download/1.25.1/onnxruntime-linux-x64-1.25.1.tgz",
+                    GLOBAL = "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.25.1/LICENSE",
+                    CN = "https://gitcode.com/mcpp-res/onnxruntime-cpu-sdk/releases/download/1.25.1/onnxruntime-1.25.1-LICENSE",
                 },
-                sha256 = "eb566a49cfc49ef0642f809b69340b5bb656c7c4905ba873526d226f2c005816",
+                sha256 = "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+                -- 1: the binaries moved to xim:onnxruntime@1.25.1; this package binds it and downloads the license.
+                revision = 1,
             },
         },
-        macosx = {
-            ["1.25.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/microsoft/onnxruntime/releases/download/v1.25.1/onnxruntime-osx-arm64-1.25.1.tgz",
-                    CN = "https://gitcode.com/mcpp-res/onnxruntime-cpu-sdk/releases/download/1.25.1/onnxruntime-osx-arm64-1.25.1.tgz",
-                },
-                sha256 = "18987ec3187b5f29ba798109750f6135060560ad4e0a52678fcc753ee8fb3091",
-            },
-        },
-        windows = {
-            ["1.25.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/microsoft/onnxruntime/releases/download/v1.25.1/onnxruntime-win-x64-1.25.1.zip",
-                    CN = "https://gitcode.com/mcpp-res/onnxruntime-cpu-sdk/releases/download/1.25.1/onnxruntime-win-x64-1.25.1.zip",
-                },
-                sha256 = "33f2e8a63774811f99a5fc224cac32f4eed8c27643d46c6cc685319fa8f18019",
-            },
-        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
     },
+
     mcpp = {
         language = "c++23",
         import_std = false,
@@ -89,53 +80,41 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
 
 local function quote(value)
-    return "'" .. value:gsub("'", "'\\''") .. "'"
+    return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+-- One entry of the payload under this package's directory: a link, and a copy on Windows, where a link needs a
+-- privilege that is not granted by default.
+local function place(from, to)
+    if not os.isdir(from) and not os.isfile(from) then
+        log.error("%s: the payload has no %s", pkginfo.name(), from)
+        return false
+    end
+    os.tryrm(to)
+    if os.host() == "windows" then
+        os.cp(from, to)
+    else
+        os.exec("ln -sfn " .. quote(from) .. " " .. quote(to))
+    end
+    return true
 end
 
 function install()
-    local platform = os.host()
-    local wrap = platform == "linux" and "onnxruntime-linux-x64-1.25.1"
-        or platform == "macosx" and "onnxruntime-osx-arm64-1.25.1"
+    local sdk = pkginfo.dep_install_dir("xim:onnxruntime", "1.25.1")
+    if not sdk or not os.isfile(path.join(sdk, "include", "onnxruntime_c_api.h")) then
+        log.error("compat.onnxruntime: the declared xim:onnxruntime@1.25.1 is not installed (%s)", tostring(sdk))
+        return false
+    end
+    local host = os.host()
+    local wrap = host == "linux" and "onnxruntime-linux-x64-1.25.1"
+        or host == "macosx" and "onnxruntime-osx-arm64-1.25.1"
         or "onnxruntime-win-x64-1.25.1"
     local prefix = pkginfo.install_dir()
     os.mkdir(prefix)
-    os.mv(wrap, path.join(prefix, wrap))
-    if platform == "linux" then
-        -- ORT carries RUNPATH=$ORIGIN: inherited executable RPATH cannot
-        -- supply its libstdc++ dependency. Use the declared SDK runtime,
-        -- never an undeclared host library or a scan of arbitrary stores.
-        local runtime = pkginfo.dep_install_dir("xim:gcc-runtime", "15.1.0")
-        if not runtime then
-            log.error("compat.onnxruntime: declared gcc-runtime@15.1.0 is unavailable")
-            return false
-        end
-        local directory = path.join(prefix, wrap, "lib")
-        for _, name in ipairs({ "libstdc++.so.6", "libgcc_s.so.1" }) do
-            local source = path.join(runtime, "lib64", name)
-            if not os.isfile(source) then
-                log.error("compat.onnxruntime: missing declared runtime file %s", source)
-                return false
-            end
-            os.exec("ln -sfn " .. quote(source) .. " " .. quote(path.join(directory, name)))
-        end
-        -- Explicitly link this shared standard library before the driver's
-        -- implicit static one, so GCC consumers load one implementation.
-        os.exec("ln -sfn libstdc++.so.6 " .. quote(path.join(directory, "libstdc++.so")))
-        -- These are the empty compatibility stubs merged into libc since
-        -- glibc 2.34. Do not copy libc, libm or a second ELF loader.
-        local libc = pkginfo.dep_install_dir("xim:glibc", "2.44.3")
-        if not libc then
-            log.error("compat.onnxruntime: declared glibc compatibility stubs are unavailable")
-            return false
-        end
-        for _, name in ipairs({ "libdl.so.2", "librt.so.1", "libpthread.so.0" }) do
-            local source = path.join(libc, "lib64", name)
-            if not os.isfile(source) then
-                log.error("compat.onnxruntime: missing compatibility stub %s", source)
-                return false
-            end
-            os.exec("ln -sfn " .. quote(source) .. " " .. quote(path.join(directory, name)))
-        end
+    local root = path.join(prefix, wrap)
+    os.mkdir(root)
+    for _, name in ipairs({ "include", "lib", "LICENSE", "ThirdPartyNotices.txt" }) do
+        if not place(path.join(sdk, name), path.join(root, name)) then return false end
     end
     return true
 end

@@ -13,6 +13,13 @@ the xim index.
 },
 ```
 
+The reference names the xim package in full. One with a namespace of its own is written with it
+(`mcpp_prebuilt = "acme:zlib-dev@1.4"`), not as `xim:acme:zlib-dev`
+([distribution policy](specs/distribution-policy.md)).
+
+A library that exists only as a binary has no sources to fall back to: it is a binding package instead
+([Package types, J](package-types.md#j-binding-a-binary-of-xim-compatpdfium--compatslint)).
+
 A project that writes `try-prebuilt = true` on a dependency (mcpp SPEC-004 §21) then links the published library where
 it serves the build, and compiles the source where it does not, with the reason in the build output. A project that
 does not write it, and an mcpp that does not know the key, build from source as before. The rules that decide are the

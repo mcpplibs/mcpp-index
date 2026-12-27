@@ -11,6 +11,7 @@
 --
 -- 0.1.1 uses plain upstream GitHub URLs across all platforms (no CN mcpp-res
 -- mirror yet).
+-- 0.1.2 uses HuxerUI 0.9.7. Earlier releases retain their original dependencies.
 package = {
     spec        = "1",
     namespace   = "huxerui",
@@ -29,6 +30,10 @@ package = {
 
     xpm = {
         linux = {
+            ["0.1.2"] = {
+                url    = "https://github.com/HuxerUI/Lib-JSRuntime/archive/refs/tags/v0.1.2.tar.gz",
+                sha256 = "a4b64563371743b8859a0221a29c21e8121db246c98c5411b5e88f039bdcc66e",
+            },
             ["0.1.1"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/Lib-JSRuntime/archive/refs/tags/v0.1.1.tar.gz",

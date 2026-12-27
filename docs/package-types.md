@@ -339,6 +339,59 @@ The matching member is `tests/members/mcpp-plugins`.
 
 ---
 
+## J. Binding a binary of xim (`compat.pdfium` / `compat.slint`)
+
+A library that exists only as a binary — a vendor SDK, a Rust library with a C API, a
+Windows import library — is published by xim, and the package here binds it
+([distribution policy](specs/distribution-policy.md), G1 and M2).
+
+```lua
+package = {
+    spec = "1", namespace = "compat", name = "pdfium", ...,
+    -- The download is the licence of that build; the library is the declared payload.
+    xpm = {
+        linux = {
+            deps = { "xim:pdfium@8165" },
+            ["8165"] = {
+                url    = { GLOBAL = "https://raw.githubusercontent.com/.../LICENSE",
+                           CN     = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-8165-LICENSE" },
+                sha256 = "...",
+            },
+        },
+    },
+    mcpp = {
+        include_dirs  = { "include", "include/cpp" },
+        generated_files = { ["mcpp_generated/pdfium_anchor.c"] = "int mcpp_compat_pdfium_anchor(void) { return 0; }\n" },
+        sources = { "mcpp_generated/pdfium_anchor.c" },
+        linux = { runtime = {
+            libraries = { "pdfium" }, link_library_dirs = { "lib" }, runtime_search_dirs = { "lib" },
+        } },
+    },
+}
+
+import("xim.libxpkg.pkginfo")
+
+function install()
+    local sdk = pkginfo.dep_install_dir("xim:pdfium", "8165")
+    -- link sdk/include, sdk/lib, sdk/LICENSE into pkginfo.install_dir(); copy them on Windows
+end
+```
+
+- The `mcpp` block names paths inside the package, so `install()` places the payload under
+  those names. Where the block names the upstream archive's wrapper directory
+  (`onnxruntime-linux-x64-1.25.1/lib`, `*/include`), make a real directory of that name and
+  place the payload's entries in it.
+- On Windows copy instead of linking: a symlink needs a privilege Windows does not grant by
+  default.
+- The library's runtime needs (`libstdc++`, a loader search path) are the xim recipe's
+  work, so the binding declares the one `xim:` package and nothing else.
+- No `extensions.autoupdate`: a new version needs the xim recipe first.
+- Choose the name by G3: not the (namespace, name) of the xim package it binds.
+
+Members: `tests/members/pdfium`, `tests/members/openvino`, `tests/members/paddle-inference`.
+
+---
+
 ## The minimal project (`tests/members/<short>/`)
 
 `mcpp.toml` (pick either the short or the long dependency form):

@@ -12,6 +12,11 @@
 },
 ```
 
+引用写 xim 包的全名。带自己 namespace 的包写上它(`mcpp_prebuilt = "acme:zlib-dev@1.4"`),不要写
+`xim:acme:zlib-dev`([分发规范](specs/distribution-policy.md))。
+
+只有二进制的库没有可退回的源码:写成绑定包([包形态 J](package-types.md#j-绑定-xim-的二进制compatpdfium--compatslint))。
+
 在依赖上写 `try-prebuilt = true`(mcpp SPEC-004 §21)的项目,在预构建的库可以服务本次构建时链接它,否则从源码编译,
 构建输出写出原因。不写该键的项目、以及不认识这个键的 mcpp,一如以往从源码构建。决定取舍的规则在引擎里
 (mcpp SPEC-014 §4.11),本索引不另写一份。使用这一行需要 mcpp 2026.12.26.1 或更新;本索引的 mcpp 下限不因此提高。
