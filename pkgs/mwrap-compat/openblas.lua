@@ -25,14 +25,16 @@
 --   * linux/macosx — build a fully static libopenblas.a from source via Make
 --     (no runtime artifact; install() emits the anchor → triggers the build).
 --   * windows — no upstream Make path with the MSVC-ABI Clang mcpp links with, so
---     use OpenBLAS's prebuilt x64 zip: link the MSVC import lib (lib/libopenblas.lib)
+--     use OpenBLAS's prebuilt x64 build: link the MSVC import lib (lib/libopenblas.lib)
 --     and ship the runtime DLL (bin/libopenblas.dll) beside the consumer's .exe.
+--     Those are binaries, so they are `xim:openblas`'s: this package's Windows
+--     download is the license, and install() places the payload here.
 --     mcpp >= 0.0.73 deploys a dependency's [runtime] library_dirs *.dll next to
 --     the executable (PE has no RPATH); see
 --     mcpp/.agents/docs/2026-06-29-windows-runtime-dll-deployment-and-openblas.md.
---     The Windows anchor is a generated_files TU (no Make build), so install()
---     returns immediately on windows. The asymmetry is intentional: only Windows
---     declares a [runtime] library_dir because only Windows ships a runtime DLL.
+--     The Windows anchor is a generated_files TU (no Make build). The asymmetry
+--     is intentional: only Windows declares a [runtime] library_dir because only
+--     Windows ships a runtime DLL.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -64,15 +66,16 @@ package = {
             },
         },
         windows = {
-            -- Prebuilt x64 zip (no Make build). Unpacks to bin/ lib/ include/ with
-            -- no wrapper dir: bin/libopenblas.dll, lib/libopenblas.lib (MSVC import
-            -- lib), include/cblas.h.
+            -- The library is xim:openblas (bin/ lib/ include/); the download is its license.
+            deps = { "xim:openblas@0.3.33" },
             ["0.3.33"] = {
                 url = {
-                    GLOBAL = "https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.33/OpenBLAS-0.3.33-x64.zip",
-                    CN     = "https://gitcode.com/mcpp-res/openblas/releases/download/0.3.33/OpenBLAS-0.3.33-x64.zip",
+                    GLOBAL = "https://raw.githubusercontent.com/OpenMathLib/OpenBLAS/v0.3.33/LICENSE",
+                    CN     = "https://gitcode.com/mcpp-res/openblas/releases/download/0.3.33/OpenBLAS-0.3.33-LICENSE",
                 },
-                sha256 = "7ad797ef0c9a5c42e28903bf726eaaaade307dafe187ff0e923d90cd4002780c",
+                sha256 = "190b5a9c8d9723fe958ad33916bd7346d96fab3c5ea90832bb02d854f620fcff",
+                -- 1: the binaries moved to xim:openblas@0.3.33; this package binds it and downloads the license.
+                revision = 1,
             },
         },
     },
@@ -203,12 +206,26 @@ local function _install_impl()
     return true
 end
 
+-- Windows: nothing to build. The import library, the DLL and the headers are
+-- xim:openblas's; the anchor TU comes from mcpp `generated_files`.
+local function _install_windows()
+    local sdk = pkginfo.dep_install_dir("xim:openblas", "0.3.33")
+    if not sdk or not os.isfile(path.join(sdk, "lib", "libopenblas.lib")) then
+        log.error("compat.openblas: the declared xim:openblas@0.3.33 is not installed (%s)", tostring(sdk))
+        return false
+    end
+    local prefix = pkginfo.install_dir()
+    os.mkdir(prefix)
+    for _, name in ipairs({ "include", "lib", "bin" }) do
+        os.tryrm(path.join(prefix, name))
+        os.cp(path.join(sdk, name), path.join(prefix, name))
+    end
+    return os.isfile(path.join(prefix, "bin", "libopenblas.dll"))
+end
+
 function install()
-    -- Windows ships a prebuilt zip (import lib + DLL); nothing to build. The
-    -- anchor TU comes from mcpp `generated_files`, so mcpp never needs install()
-    -- to produce a source here — this is a no-op success.
     if os.host() == "windows" then
-        return true
+        return _install_windows()
     end
     local ok, err = pcall(_install_impl)
     if not ok then

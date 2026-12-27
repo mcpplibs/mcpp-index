@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   refresh:
@@ -43,14 +44,23 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: xpkgindex generate . --output /tmp/site --refresh
 
-      - name: Commit if anything changed
+      # `main` takes changes through pull requests only. One opened with the workflow's token starts no CI by
+      # itself, so its description says how to start it.
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REASON: ${{ inputs.reason }}
         run: |
           if git diff --quiet -- .xpkgindex/cache; then
             echo "cache unchanged"
             exit 0
           fi
+          branch="bot/site-cache-${{ github.run_id }}"
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
           git add .xpkgindex/cache
-          git commit -m "chore(site): refresh upstream cache (${{ inputs.reason }})"
-          git push
+          git commit -m "chore(site): refresh upstream cache ($REASON)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "chore(site): refresh upstream cache" \
+            --body "Run ${{ github.run_id }} of refresh-site-cache. A pull request opened by a workflow starts no CI: close it and reopen it to run \`required\`."

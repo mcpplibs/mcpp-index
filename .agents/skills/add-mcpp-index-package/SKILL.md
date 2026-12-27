@@ -38,6 +38,28 @@ Use this procedure to add a new library, or a new version of one, to mcpp-index.
 
 It does not cover changes to mcpp itself, to the xlings engine, or documentation-only changes; those are outside this repository.
 
+## First: source or binary
+
+Decide this before anything else ([distribution policy](../../../docs/specs/distribution-policy.md), M2 and M3).
+
+| The upstream offers | Write | Where the binary comes from |
+|---|---|---|
+| sources mcpp can build | a source descriptor (the shapes of step 2) | none |
+| sources, and a prebuilt package worth offering | the same, plus `mcpp_prebuilt = "xim:<pkg>@<ver>"` on the version | xim ([prebuilt packages](../../../docs/prebuilt.md)) |
+| only a binary: a vendor SDK, a Rust library with a C API, a Windows import library | a **binding** ([package types, J](../../../docs/package-types.md#j-binding-a-binary-of-xim-compatpdfium--compatslint)) | xim, published **first** |
+
+A package of this index never downloads a library or a program it links, deploys or runs: not as its archive, not in
+`install()`, not in a build script. When xim has no package yet, add it to
+[xim-pkgindex](https://github.com/openxlings/xim-pkgindex) (its skill `xpkg-creater`; a third-party or community package
+carries a `namespace`), wait for it to be merged and published, then bind it. A binding is accepted when
+
+- the member test of the library passes unchanged against the binding, and
+- the program of `mcpp pack` still runs after the package store has been moved away.
+
+A download that holds binaries no build of the package reads (test data, examples, tools) is kept, and listed under
+`[unused]` in [`tools/ci/binary-exceptions.txt`](../../../tools/ci/binary-exceptions.txt) with the reason; the
+`binaries` job fails until it is.
+
 ## The twelve steps
 
 Do them in order; each step's details are in the reference document it names. Track them with a todo list.
@@ -102,11 +124,12 @@ Do them in order; each step's details are in the reference document it names. Tr
    verification, and the cautions.
 10. **Lint locally**: reproduce the lint checks of `validate.yml` (syntax, required fields, no leading `v`, the mirror table check).
     See [docs/repository-and-schema.md](../../../docs/repository-and-schema.md).
-11. **Commit**: branch from `main`, then commit, push and open a PR (never push `main`). The PR description states the shape, the
-    mirror, the features and the verification.
+11. **Commit and open the pull request**: branch from `main`, commit, and open it on your fork first, then on the index from the
+    same branch (never push `main`): the skill [`pr-workflow`](../pr-workflow/SKILL.md). The description follows the template and
+    states the shape, the mirror, the features, the verification, and the reason for any `install()`.
 12. **Confirm CI is green.** The selective `workspace (linux|macos|windows)` jobs should select only this library's member and pass
-    (`selected members: <member>` in the log); `lint` (including `mcpp xpkg parse`) and `mirror-cn-reachable` cover the new
-    descriptor and its CN url. A maintainer merges.
+    (`selected members: <member>` in the log); `lint` (including `mcpp xpkg parse`), `binaries` and `mirror-cn-reachable` cover the
+    new descriptor, its download and its CN url; `required` sums them up. A maintainer merges.
 
 A Linux consumer that loads a C++ SDK must verify the runtime and the typed-catch contract, even when the interface is a C API.
 A verified SDK scenario declares `cxx_runtime = "toolchain-coupled"` in its template; a successful inference alone must not hide an
@@ -220,6 +243,9 @@ bash tools/ci/run_members.sh <member>
 |---------|-----------------|
 | Putting mwrap in first-letter buckets, or adding `pkgs/mwrap/o` levels | mwrap is flat in `pkgs/mwrap`; a `compat.*` package is `pkgs/compat/<name>.lua`; other namespaces use the first letter of the full name |
 | Editing `pkgs/mwrap-compat/` here | It is a mirror of mcpplibs/mwrap (`mcpp/index`): change it there |
+| A url that downloads a prebuilt `.so`, `.dll`, `.a`, `.lib` or SDK archive | Publish it with xim and bind it (package types, J) |
+| An `install()` that downloads, builds with another build system, or patches a vendor's binary | That work belongs to the xim recipe; the hook only links or copies the payload, and the PR says why |
+| A reference without its version (`xim:foo`) | `<namespace>:<name>@<version>` |
 | A version written `"v1.2.3"` | A bare `"1.2.3"`; lint rejects a leading v |
 | Uploading a modified package to the CN mirror (not the same as GLOBAL) | Upload the same tarball as GLOBAL, same sha, so that GLOBAL and CN agree |
 | A CN table (or url) that does not exist or that you cannot maintain | A plain-string upstream url; a maintainer adds the mirror |

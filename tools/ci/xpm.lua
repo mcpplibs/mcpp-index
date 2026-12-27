@@ -16,6 +16,8 @@
 --                                              (a version, `deps`, ...)
 --   lua5.4 tools/ci/xpm.lua prebuilts <file.lua>  the versions that name a library package (`mcpp_prebuilt`)
 --   lua5.4 tools/ci/xpm.lua archives <file.lua>   the archives of each version, by platform and architecture
+--   lua5.4 tools/ci/xpm.lua downloads <file.lua>  what each version downloads (tools/ci/check_binaries.py)
+--   lua5.4 tools/ci/xpm.lua references <file.lua> the package's identity and the references it states
 --   lua5.4 tools/ci/xpm.lua outside <file.lua>    the code (comments dropped) with the xpm table cut out
 
 local M = {}
@@ -266,6 +268,65 @@ if arg and arg[0] and arg[0]:match("xpm%.lua$") then
         end
         table.sort(lines)
         for _, line in ipairs(lines) do io.write(line, "\n") end
+    elseif mode == "downloads" then
+        -- What this index downloads for each version, one line a platform and architecture:
+        -- `<namespace>\t<name>\t<platform>\t<version>\t<arch or *>\t<sha256>\t<url>\t<CN url>`.
+        local package, err = M.evaluate(path)
+        if not package then
+            io.stderr:write(tostring(err), "\n")
+            os.exit(1)
+        end
+        local lines = {}
+        local function add(plat, version, arch, entry)
+            local url, cn = entry.url, ""
+            if type(url) == "table" then url, cn = url.GLOBAL, url.CN or "" end
+            if type(url) ~= "string" then return false end
+            local sha256 = type(entry.sha256) == "table" and entry.sha256[arch] or entry.sha256
+            lines[#lines + 1] = table.concat({ package.namespace or "", package.name or "", plat, version, arch,
+                type(sha256) == "string" and sha256 or "", url, cn }, "\t")
+            return true
+        end
+        for plat, block in pairs(M.resolve(package.xpm or {})) do
+            for version, entry in pairs(M.own_versions(block)) do
+                if type(entry) == "table" and entry.ref == nil and not add(plat, version, "*", entry) then
+                    for arch, per_arch in pairs(entry) do
+                        if type(per_arch) == "table" then add(plat, version, arch, per_arch) end
+                    end
+                end
+            end
+        end
+        table.sort(lines)
+        for _, line in ipairs(lines) do io.write(line, "\n") end
+    elseif mode == "references" then
+        -- `package\t<namespace>\t<name>`, then every package the descriptor names in another index or in this
+        -- one: `deps\t<platform>\t<reference>` and `mcpp_prebuilt\t<platform> <version>\t<reference>`.
+        local package, err = M.evaluate(path)
+        if not package then
+            io.stderr:write(tostring(err), "\n")
+            os.exit(1)
+        end
+        local lines = {}
+        local function walk(plat, value)
+            if type(value) == "string" then
+                lines[#lines + 1] = "deps\t" .. plat .. "\t" .. value
+            elseif type(value) == "table" then
+                for _, v in pairs(value) do walk(plat, v) end
+            end
+        end
+        for plat, block in pairs(M.resolve(package.xpm or {})) do
+            if type(block) == "table" then
+                walk(plat, block.deps)
+                for version, entry in pairs(M.own_versions(block)) do
+                    if type(entry) == "table" and entry.mcpp_prebuilt ~= nil then
+                        lines[#lines + 1] = "mcpp_prebuilt\t" .. plat .. " " .. version .. "\t"
+                            .. tostring(entry.mcpp_prebuilt)
+                    end
+                end
+            end
+        end
+        table.sort(lines)
+        io.write("package\t", package.namespace or "", "\t", package.name or "", "\n")
+        for _, line in ipairs(lines) do io.write(line, "\n") end
     elseif mode == "outside" then
         local handle = assert(io.open(path, "r"))
         local text = M.code(handle:read("a"))
@@ -273,7 +334,7 @@ if arg and arg[0] and arg[0]:match("xpm%.lua$") then
         local start, close = M.xpm_span(M.without_comments(text))
         io.write(start and (text:sub(1, start - 1) .. text:sub(close + 1)) or text)
     else
-        io.stderr:write("usage: xpm.lua values|prebuilts|archives|outside <file.lua>\n")
+        io.stderr:write("usage: xpm.lua values|prebuilts|archives|downloads|references|outside <file.lua>\n")
         os.exit(2)
     end
 end
