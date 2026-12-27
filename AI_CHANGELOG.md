@@ -1,0 +1,28 @@
+# AI 修改记录
+
+## 2026-12-27 20:05
+
+- 修改目的：按用户要求仅打包 RKNN 运行时动态库与头文件，推送到用户 GitHub 仓库，并据此将 `compat.rknn` 2.3.2 加入 mcpp-index。
+- 涉及文件 / 资源：
+  - GitHub 新仓库 `tz12323/rknpu2`（分支 `main`，标签 `v2.3.2`）：`include/{rknn_api.h,rknn_custom_op.h,rknn_matmul_api.h,Float16.h}`、`Linux/aarch64/librknnrt.so`、`LICENSE`。
+  - `pkgs/compat/rknn.lua`（新增）：`compat.rknn` 2.3.2 描述符。
+  - `tests/members/rknn/mcpp.toml`、`tests/members/rknn/tests/rknn_test.cpp`（新增）：消费测试成员，仅 Linux aarch64 声明依赖，其余平台空 `main`。
+  - `mcpp.toml`：注册 `tests/members/rknn`。
+  - `.agents/docs/2026-12-27-add-compat-rknn-plan.md`（新增）：设计说明与验证记录。
+  - `CHANGELOG.md`：`[Unreleased] / Added` 新增条目。
+  - `AI_CHANGELOG.md`（新增）：本记录文件。
+- 具体修改内容：
+  - 从本地 `rknpu2/`（与 airockchip/rknn-toolkit2 v2.3.2 的 `rknpu2/runtime/Linux/librknn_api` 逐字节一致，另含示例 `Float16.h`）打包头文件与 `librknnrt.so`，并附带上游 v2.3.2 `LICENSE`，推送到 `https://github.com/tz12323/rknpu2` 标签 `v2.3.2`。
+  - xpm 版本 `2.3.2` 使用 GitHub 标签归档 `https://github.com/tz12323/rknpu2/archive/refs/tags/v2.3.2.tar.gz`，两次下载 sha256 一致：`8417755ae74bccf84b51752bb07ca4a7515f4e397da2a77037f9746bae88b038`。
+  - `compat.rknn` 仅 Linux（`platform_versions_diverge = true`），锚点 TU 拒绝非 aarch64/非 glibc；`install()` 从 `xim:gcc-runtime@15.1.0` 与 `xim:glibc@2.44.3` 链接 libstdc++/libgcc_s 及 glibc 兼容桩到库目录，并 `elfpatch.skip()` + `patchelf --force-rpath` 设 `DT_RPATH=$ORIGIN`。
+  - 许可声明 `LicenseRef-Rockchip-RKNN-License`，`license_files = { "*/LICENSE" }` 部署上游 LICENSE；无自动更新、无 CN 镜像。
+- 修改原因：用户要求仅打包动态链接库和头文件并利用其仓库推送，以便加入 mcpp-index。
+- 编译及测试结果：
+  - `mcpp 2026.12.27.1 xpkg parse pkgs/compat/rknn.lua` -> `parse OK`；描述符各 lint 脚本通过。
+  - `bash tools/ci/run_members.sh rknn`（x86_64 Linux，空 `main` 路径）：`test result ok. 1 passed; 0 failed`。
+  - 临时项目 `mcpp fetch`：`compat.rknn@2.3.2` 下载并执行 `install()`，符号链接与 `DT_RPATH=$ORIGIN` 已核对。
+  - `aarch64-linux-gnu-g++` 交叉编译 `tests/members/rknn/tests/rknn_test.cpp` 并链接 `librknnrt.so` 成功（未运行）。
+- 潜在风险及注意事项：
+  - 未在 Linux aarch64 或 Rockchip NPU 板卡上运行真实 `rknn_init`/推理；CI 当前无 Linux aarch64 workspace 腿，aarch64 路径未被 CI 执行。
+  - 上游 v2.3.2 头文件含 Rockchip 保密声明、仓库 LICENSE 为 Copyright Statement，非 SPDX；后续可考虑升级到 v2.5.0 并重新确认许可。
+  - 尚未把 `add-compat-rknn` 分支推送到 mcpp-index fork，也未创建 PR。

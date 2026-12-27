@@ -237,6 +237,7 @@ members = [
     "tests/members/redis-plus-plus",
     "tests/members/redis-plus-plus-v133",
     "tests/members/redis-plus-plus-async",
+    "tests/members/rknn",
     "tests/members/robin-map",
     "tests/members/safeint",
     "tests/members/safeint-c-api",
