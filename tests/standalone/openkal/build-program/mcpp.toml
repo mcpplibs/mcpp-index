@@ -11,10 +11,10 @@ name    = "openkal-target"
 version = "0.1.0"
 
 [dependencies]
-mcpplibs.os = "0.4.24"
+mcpplibs.os = "0.4.25"
 
 [build-dependencies]
-mcpplibs.os = "0.4.24"
+mcpplibs.os = "0.4.25"
 
 [indices]
 mcpplibs = { path = "../../../.." }

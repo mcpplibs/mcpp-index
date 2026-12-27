@@ -11,19 +11,19 @@ name    = "websocket-tls-tests"
 version = "0.1.0"
 
 [target.'cfg(linux)'.dependencies.compat]
-websocket = { version = "12.0.1", features = ["tls", "server"] }
+websocket = { version = "13.0.0", features = ["tls", "server"] }
 
 [target.'cfg(linux)'.build]
 cxxflags = ["-DHAVE_WEBSOCKET_TLS=1"]
 
 [target.'cfg(macos)'.dependencies.compat]
-websocket = { version = "12.0.1", features = ["tls", "server"] }
+websocket = { version = "13.0.0", features = ["tls", "server"] }
 
 [target.'cfg(macos)'.build]
 cxxflags = ["-DHAVE_WEBSOCKET_TLS=1"]
 
 [target.'cfg(windows)'.dependencies.compat]
-websocket = { version = "12.0.1", features = ["tls", "server"] }
+websocket = { version = "13.0.0", features = ["tls", "server"] }
 
 [target.'cfg(windows)'.build]
 cxxflags = ["-DHAVE_WEBSOCKET_TLS=1"]

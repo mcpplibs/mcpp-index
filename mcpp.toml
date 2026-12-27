@@ -220,6 +220,7 @@ members = [
     "tests/members/openblas",
     "tests/members/openmp",
     "tests/members/oatpp",
+    "tests/members/openvino",
     "tests/members/openssl",
     "tests/members/opus",
     "tests/members/recastnavigation",
