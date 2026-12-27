@@ -17,7 +17,7 @@ In one line: **xim publishes binaries; this index holds source or glue, and refe
 | G1 | A binary — an executable, a shared or static library, an import library — is distributed by xim only. | `binaries` job here; review in xim |
 | G2 | A change that adds or updates a binary states where it comes from, who produced it, the licence that permits redistributing it, and its sha256. | pull request description; review |
 | G3 | A binding package here does not carry the same (namespace, name) as the xim package it binds: a lookup by name could not tell them apart. | `lint` job |
-| G4 | A reference is written in full: `<namespace>:<name>@<version>`. | `lint` job |
+| G4 | A reference is written in full: `<namespace>:<name>@<version>`. Older references without a version are left as they are; a change adds none. | `lint` job |
 | G5 | When a bare name is answered by several packages, the one with no namespace, or `xim`, takes precedence. There is no field for it. The client does not implement this yet, which is one more reason for G4. | client |
 | G6 | A pull request is verified on a pull request in the contributor's fork first, and links it. | pull request comment; review |
 | G7 | What is published carries no local path, user name, e-mail address or token. | review |
@@ -62,8 +62,8 @@ A namespaced xim package is named with its namespace: `acme:foo@1.0` in `deps`, 
 
 The rule is about what a package uses. An archive that carries test data, examples or a
 tool directory with binaries in it may stay; it is listed. CI reads the first bytes of
-every file of each changed descriptor's downloads (ELF, PE, Mach-O, `ar`) and fails on one
-that is not in [`tools/ci/binary-exceptions.txt`](../../tools/ci/binary-exceptions.txt). The
+every file of each changed descriptor's downloads (ELF, PE, Mach-O, `ar`; a download whose
+sha256 the base already states is not read again) and fails on one that is not in [`tools/ci/binary-exceptions.txt`](../../tools/ci/binary-exceptions.txt). The
 list has two sections:
 
 - **to migrate**: binaries a package still uses. It only shrinks.
