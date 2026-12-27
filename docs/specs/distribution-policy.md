@@ -46,7 +46,8 @@ A project takes it with `try-prebuilt`, and builds from source otherwise.
 **It exists only as a binary** (a vendor SDK, a Rust library with a C API, an import
 library). The package binds the xim payload ([Package types](../package-types.md#j-binding-a-binary-of-xim-compatpdfium--compatslint)):
 
-- each version's platform declares `deps = { "xim:<name>@<version>" }`;
+- each version entry declares its own `deps = { "xim:<name>@<version>" }` and states `min_client = "2026.12.14.1"`
+  or newer, the first client that reads an entry's `deps`;
 - its own download is the licence of that build;
 - `install()` places the payload's directories in the package (links; copies on Windows),
   under the names the `mcpp` block uses;

@@ -317,8 +317,9 @@ package = {
     -- 下载的是这份构建的许可文件;库本身是声明的载荷。
     xpm = {
         linux = {
-            deps = { "xim:pdfium@8165" },
             ["8165"] = {
+                deps = { "xim:pdfium@8165" },
+                min_client = "2026.12.14.1",
                 url    = { GLOBAL = "https://raw.githubusercontent.com/.../LICENSE",
                            CN     = "https://gitcode.com/mcpp-res/pdfium/releases/download/8165/pdfium-8165-LICENSE" },
                 sha256 = "...",

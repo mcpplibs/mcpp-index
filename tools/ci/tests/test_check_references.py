@@ -43,6 +43,15 @@ class References(unittest.TestCase):
         self.write("pkgs/c/thing.lua", descriptor(deps='deps = { "glibc@2.44" }, '))
         self.assertIn("G4", c.check(self.root)[0])
 
+    def test_a_version_entrys_own_deps_are_read(self):
+        def entry(deps):
+            return ('package = { spec = "1", namespace = "xim", name = "thing", xpm = { linux = { ["1.0"] = { '
+                    f'url = "https://example.invalid/a.tar.gz", sha256 = "aa", deps = {deps} }} }} }} }}\n')
+        self.write("pkgs/c/thing.lua", entry('{ "glibc@2.44" }'))
+        self.assertIn("G4: deps (linux 1.0)", c.check(self.root)[0])
+        self.write("pkgs/c/thing.lua", entry('{ runtime = { "xim:thing@1.0" } }'))
+        self.assertIn("G3", c.check(self.root)[0])
+
     def test_a_binding_is_not_named_as_what_it_binds(self):
         self.write("pkgs/c/thing.lua", descriptor(namespace="xim", deps='deps = { "xim:thing@1.0" }, '))
         self.assertIn("G3", c.check(self.root)[0])

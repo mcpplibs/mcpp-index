@@ -299,7 +299,7 @@ if arg and arg[0] and arg[0]:match("xpm%.lua$") then
         for _, line in ipairs(lines) do io.write(line, "\n") end
     elseif mode == "references" then
         -- `package\t<namespace>\t<name>`, then every package the descriptor names in another index or in this
-        -- one: `deps\t<platform>\t<reference>` and `mcpp_prebuilt\t<platform> <version>\t<reference>`.
+        -- one: `deps\t<platform>[ <version>]\t<reference>` (a platform's `deps` or a version entry's own) and `mcpp_prebuilt\t<platform> <version>\t<reference>`.
         local package, err = M.evaluate(path)
         if not package then
             io.stderr:write(tostring(err), "\n")
@@ -317,9 +317,12 @@ if arg and arg[0] and arg[0]:match("xpm%.lua$") then
             if type(block) == "table" then
                 walk(plat, block.deps)
                 for version, entry in pairs(M.own_versions(block)) do
-                    if type(entry) == "table" and entry.mcpp_prebuilt ~= nil then
-                        lines[#lines + 1] = "mcpp_prebuilt\t" .. plat .. " " .. version .. "\t"
-                            .. tostring(entry.mcpp_prebuilt)
+                    if type(entry) == "table" then
+                        walk(plat .. " " .. version, entry.deps)
+                        if entry.mcpp_prebuilt ~= nil then
+                            lines[#lines + 1] = "mcpp_prebuilt\t" .. plat .. " " .. version .. "\t"
+                                .. tostring(entry.mcpp_prebuilt)
+                        end
                     end
                 end
             end
