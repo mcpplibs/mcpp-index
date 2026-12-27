@@ -36,6 +36,7 @@
 
 ### Added
 
+- **`compat.openvino` 2026.5.1：OpenVINO 官方 C/C++ 推理运行时 SDK。** 封装 Intel 从 openvinotoolkit/openvino 2026.5.1 标签（提交 ab249a03430）构建的官方预构建包：头文件、C/C++ 运行时、CPU 插件、IR/ONNX/Paddle/PyTorch/TensorFlow 前端与内置 oneTBB；系统为 Linux x86_64、macOS arm64 与 Windows x86_64。二进制按 Intel OpenVINO Distribution License 发布，头文件为 Apache-2.0，许可文件随包部署。Linux 要求 `mcpp:c++-abi=libstdc++`（官方按 gcc/libstdc++ 构建）。测试成员 `openvino` 校验版本、CPU 设备并用 CPU 执行一次 Add 推理。暂无 CN 镜像与自动更新：归档文件名含构建号与提交哈希，没有按版本替换的固定模板。
 - **openkal-image 0.10.3：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface、openkal-plugin。** 没有类、只有函数的库以映像发布时也有接口，此前其他系统的程序用不了它。映像的基址与 build-id 取自它被装入的字节，不再含符号表：在 x86-64 与 AArch64 主机上构建的同一程序是同一个映像。openkal-org/openkal-image#20。
 - **首批预构建包：10 个版本条目写明 `mcpp_prebuilt`。** 本仓库的 protobuf 35.1、gRPC 1.83.0、OpenCV 5.0.0，以及来自 mwrap 的 abseil、c-ares、OpenSSL 3.5.1、re2、sqlite3、SQLiteCpp、zlib。依赖上写 `try-prebuilt = true` 的项目在适用时链接已发布的库，不适用时从源码构建并说明原因；不写的项目与旧版 mcpp 不受影响。系统为 Linux(x86_64、aarch64)、macOS 与 Windows(x86_64、aarch64)：gRPC 不含 Windows，OpenCV 为 Linux x86_64、macOS 与 Windows x86_64。
 - **`prebuilt.yml` 按所在分支的描述制作一个包**，可带依赖者要求的特性(`features`)，并可从尚未合入的 xim-pkgindex 分支读取依赖的条目(`xim_ref`)，因此一组相互依赖的包在每个索引各用一个 PR。增加 Windows ARM64，以 Visual Studio 的编译器制作；映像在该系统上暂不试用(mcpp-community/mcpp#1152)。`docs/prebuilt.md` 写明各系统以什么工具链制作以及原因。

@@ -1,0 +1,14 @@
+[package]
+name = "openvino-tests"
+version = "0.1.0"
+
+# ONE C++ RUNTIME PER PROCESS: the official SDK requires libstdc++, so on Linux
+# the member states gcc, whichever leg runs it (same as paddle-inference).
+[toolchain]
+linux = "gcc@16.1.0"
+
+[dependencies.compat]
+openvino = "2026.5.1"
+
+[indices]
+compat = { path = "../../.." }
