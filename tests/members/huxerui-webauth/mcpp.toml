@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-webauth-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+webauth = "0.1.0"
