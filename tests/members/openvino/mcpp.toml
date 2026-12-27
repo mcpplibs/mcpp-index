@@ -9,10 +9,10 @@ linux = "gcc@16.1.0"
 
 # compat.openvino lands for Linux x86_64 and Windows x86_64 only; the macOS
 # leg builds the no-op main in tests/openvino_test.cpp.
-[target.'cfg(linux)'.dependencies.compat]
+[target.'cfg(all(linux, arch = "x86_64"))'.dependencies.compat]
 openvino = "2026.5.1"
 
-[target.'cfg(windows)'.dependencies.compat]
+[target.'cfg(all(windows, arch = "x86_64"))'.dependencies.compat]
 openvino = "2026.5.1"
 
 [indices]

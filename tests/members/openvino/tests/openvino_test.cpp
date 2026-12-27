@@ -1,7 +1,9 @@
-#if defined(__linux__) || defined(_WIN32)
+#if (defined(__linux__) && defined(__x86_64__)) || (defined(_WIN32) && defined(_M_X64))
 #include <openvino/openvino.hpp>
+#include <openvino/c/openvino.h>
 #include <openvino/opsets/opset1.hpp>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <string>
 
@@ -17,6 +19,13 @@ int main() {
                      version.buildNumber ? version.buildNumber : "<null>");
         return 1;
     }
+
+    // The C API is a library of its own (openvino_c) beside the C++ one.
+    ov_version_t c_version{};
+    if (ov_get_openvino_version(&c_version) != OK) return 4;
+    const bool c_matches = std::string(c_version.buildNumber) == version.buildNumber;
+    ov_version_free(&c_version);
+    if (!c_matches) return 5;
 
     ov::Core core;
     bool cpu = false;
@@ -45,6 +54,20 @@ int main() {
     const float* values = output.data<const float>();
     std::printf("result: %f %f\n", values[0], values[1]);
     if (values[0] != 2.5f || values[1] != 4.5f) return 3;
+
+    // The IR frontend is one of the libraries loaded by name.
+    const auto ir = std::filesystem::temp_directory_path() / "compat_openvino_test.xml";
+    ov::save_model(model, ir.string());
+    if (core.read_model(ir.string())->inputs().size() != 1) return 7;
+
+    // An exception thrown inside the SDK is caught here by its type: the
+    // program and the SDK use one C++ runtime.
+    try {
+        core.compile_model(model, "NO_SUCH_DEVICE");
+        return 6;
+    } catch (const ov::Exception& error) {
+        std::printf("caught: %s\n", error.what());
+    }
     return 0;
 }
 #else

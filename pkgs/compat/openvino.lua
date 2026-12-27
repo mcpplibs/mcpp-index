@@ -83,7 +83,22 @@ static_assert(OPENVINO_VERSION_MAJOR == 2026 && OPENVINO_VERSION_MINOR == 5 &&
         linux = {
             requires = { "mcpp:c++-abi=libstdc++" },
             runtime = {
-                libraries = { "openvino", "tbb", "stdc++" },
+                -- The plugins and the frontends are loaded by name at run
+                -- time, from the directory libopenvino.so is in. Naming them
+                -- here puts them in the program's DT_NEEDED closure, so `mcpp
+                -- pack` places them beside libopenvino.so; a packed program
+                -- otherwise has no CPU device. The GPU and NPU plugins need
+                -- the machine's own drivers and are not named.
+                libraries = {
+                    "openvino", "openvino_c",
+                    "openvino_intel_cpu_plugin", "openvino_auto_plugin",
+                    "openvino_auto_batch_plugin", "openvino_hetero_plugin",
+                    "openvino_ir_frontend", "openvino_onnx_frontend",
+                    "openvino_paddle_frontend", "openvino_pytorch_frontend",
+                    "openvino_tensorflow_frontend", "openvino_tensorflow_lite_frontend",
+                    "openvino_gguf_frontend",
+                    "tbb", "stdc++",
+                },
                 link_library_dirs = {
                     "openvino_toolkit_ubuntu22_2026.5.1.23908.ab249a03430_x86_64/runtime/lib/intel64",
                 },
@@ -97,7 +112,7 @@ static_assert(OPENVINO_VERSION_MAJOR == 2026 && OPENVINO_VERSION_MINOR == 5 &&
         -- (and tbb's bin beside its lib).
         windows = {
             runtime = {
-                libraries = { "openvino", "tbb12" },
+                libraries = { "openvino", "openvino_c", "tbb12" },
                 link_library_dirs = {
                     "openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64/runtime/lib/intel64/Release",
                     "openvino_toolkit_windows_2026.5.1.23908.ab249a03430_x86_64/runtime/3rdparty/tbb/lib",
@@ -178,6 +193,9 @@ function install()
         if os.isdir(tbb) then
             os.exec("cp -a " .. quote(tbb) .. "/lib*.so* " .. quote(directory) .. "/")
         end
+        -- The one frontend upstream ships without a name to link against.
+        os.exec("ln -sfn libopenvino_ir_frontend.so.2651 "
+            .. quote(path.join(directory, "libopenvino_ir_frontend.so")))
         local patchelf_dir = pkginfo.dep_install_dir("xim:patchelf", "0.19.3")
         if not patchelf_dir then
             log.error("compat.openvino: declared patchelf@0.19.3 is unavailable")

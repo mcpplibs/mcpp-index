@@ -75,6 +75,13 @@ depends on `compat.openvino` only for `cfg(linux)` / `cfg(windows)` and builds a
   is only compiled when `std::filesystem::path::string_type` is `wstring`, i.e. on Windows. The patch changes that
   single line to `return static_cast<decltype(arg)&>(arg);`; the Lua hook fails install if the expected line is
   not found exactly once.
+- **Plugins and frontends are named in `runtime.libraries` (Linux).** OpenVINO loads them by name from the
+  directory `libopenvino.so` is in. `mcpp pack` carries only the `DT_NEEDED` closure and `runtime.deploy`, which
+  places below `bin/`, so a packed program had no CPU device (`CPU device not available`, measured with mcpp
+  2026.12.22.1). Naming the CPU, AUTO, AUTO_BATCH and HETERO plugins and the frontends puts them in `lib/`; the
+  packed program then runs with the SDK install hidden. `install()` adds `libopenvino_ir_frontend.so`, the one
+  frontend without a name to link against. No binary is edited. Windows packing was not measured.
+- **The C API** is the separate library `openvino_c`, linked on both platforms.
 - **Features: none.** The archive is prebuilt; optional frontends/plugins are shared objects already in the
   package (CPU executes on any x86_64/arm64 host; GPU and NPU plugins need host OpenCL / Level Zero drivers that
   the package does not and should not vendor). There is no source component to gate.
@@ -91,7 +98,8 @@ depends on `compat.openvino` only for `cfg(linux)` / `cfg(windows)` and builds a
 `tests/members/openvino/` (`openvino-tests`, registered in the root `mcpp.toml`): asserts
 `ov::get_openvino_version().buildNumber` starts with `2026.5.1-`, that `ov::Core::get_available_devices()` contains
 `CPU`, and compiles/infers a two-element `Add(Parameter, Constant)` model on the CPU plugin, checking exact
-outputs `2.5, 4.5`.
+outputs `2.5, 4.5`. It also asks the C API for the version (`openvino_c`), saves the model as IR and reads it back
+(IR frontend), and catches an `ov::Exception` by its type. The dependency is stated for x86_64 only.
 
 ## Verification
 
