@@ -16,9 +16,18 @@
   - `include/{rknn_api.h,rknn_custom_op.h,rknn_matmul_api.h,Float16.h}`
   - `Linux/aarch64/librknnrt.so`
   - `LICENSE` (the upstream v2.3.2 file; required as the licence notice)
-- Download URL: `https://github.com/tz12323/rknpu2/archive/refs/tags/v2.3.2.tar.gz`,
-  sha256 `8417755ae74bccf84b51752bb07ca4a7515f4e397da2a77037f9746bae88b038`
-  (downloaded twice with identical digest; top-level directory `rknpu2-2.3.2/`).
+- Download URL (immutable commit archive of the pushed commit
+  `4bf13255ebb2db4d0342f07a53f383ae506622ac`):
+  `https://github.com/tz12323/rknpu2/archive/4bf13255ebb2db4d0342f07a53f383ae506622ac.tar.gz`,
+  sha256 `c7af64af8d2894528d9564194ee0f78bb5843a15e0a9e57d148ee9e78534a02d`
+  (downloaded twice with identical digest; top-level directory
+  `rknpu2-4bf13255ebb2db4d0342f07a53f383ae506622ac/`).
+- The tag archive `https://github.com/tz12323/rknpu2/archive/refs/tags/v2.3.2.tar.gz`
+  (sha256 `8417755ae74bccf84b51752bb07ca4a7515f4e397da2a77037f9746bae88b038`) is the
+  same content; the descriptor uses the full commit archive because the updater scan audit
+  (`tools/ci/autoupdate/ci.py`) accepts full 40/64-char commit archive URLs as manual snapshots
+  when no `extensions.autoupdate` is declared. The first PR run failed with
+  `missing autoupdate: compat:rknn` on the tag URL.
 
 ## Descriptor (`pkgs/compat/rknn.lua`)
 
@@ -28,6 +37,10 @@
   per-architecture entry, so the anchor TU rejects non-aarch64 and non-glibc targets with
   `#error`, and `linux.requires = { "mcpp:c-abi=glibc" }`. The consumer member declares the
   dependency only under `[target.'cfg(all(linux, arch = "aarch64"))'.dependencies.compat]`.
+- **Install layout**: the archive's top-level directory (`rknpu2-<version>` for tags,
+  `rknpu2-<commit>` for commit archives) is discovered with `fs.list` and moved to a fixed
+  `rknn/` directory in the package prefix, so the descriptor paths (`rknn/include`,
+  `rknn/LICENSE`, `rknn/Linux/aarch64`) do not depend on the archive's name.
 - **Linux runtime**: `librknnrt.so` has SONAME `librknnrt.so`, no RUNPATH, NEEDED
   `libstdc++.so.6`, `libgcc_s.so.1`, `libpthread.so.0`, `libdl.so.2`, `libm.so.6`, `libc.so.6`
   (symbol versions need only `GLIBC_2.17`, `GLIBCXX_3.4.22`). `install()` calls
@@ -43,7 +56,8 @@
   Redistribution/repackaging was requested by the repository owner; maintainers should confirm
   the licence before mirroring.
 - **No autoupdate** (the repackaged runtime archive is versioned by hand in `tz12323/rknpu2`
-  and a new version needs a new archive + hash) and **no CN mirror** yet (plain upstream url).
+  and a new version needs a new archive + hash); the full commit archive URL makes the updater
+  audit classify the descriptor as a manual snapshot. **No CN mirror** yet (plain upstream url).
 
 ## Consumer test
 
@@ -60,8 +74,8 @@ non-zero error code (no model supplied); other targets build a no-op `main`.
 - `bash tools/ci/run_members.sh rknn` on x86_64 Linux -> `test result ok. 1 passed; 0 failed`
   (the gated no-op path; the aarch64 branch is not built by this host).
 - Install hook exercised through `mcpp fetch` in a temporary project with the local index:
-  `compat.rknn@2.3.2` downloaded (sha256 checked), `install()` created the symlinks and
-  `librknnrt.so` shows `DT_RPATH=$ORIGIN`.
+  `compat.rknn@2.3.2` downloaded (sha256 checked), `install()` created `rknn/` with `LICENSE`,
+  `include/`, `Linux/aarch64/`, the symlinks, and `librknnrt.so` shows `DT_RPATH=$ORIGIN`.
 - Cross-compilation (not execution): `aarch64-linux-gnu-g++ -std=c++23
   tests/members/rknn/tests/rknn_test.cpp -I rknpu2/include -L rknpu2/Linux/aarch64 -lrknnrt`
   succeeds and the binary NEEDs `librknnrt.so`.

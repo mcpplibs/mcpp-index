@@ -26,3 +26,20 @@
   - 未在 Linux aarch64 或 Rockchip NPU 板卡上运行真实 `rknn_init`/推理；CI 当前无 Linux aarch64 workspace 腿，aarch64 路径未被 CI 执行。
   - 上游 v2.3.2 头文件含 Rockchip 保密声明、仓库 LICENSE 为 Copyright Statement，非 SPDX；后续可考虑升级到 v2.5.0 并重新确认许可。
   - 尚未把 `add-compat-rknn` 分支推送到 mcpp-index fork，也未创建 PR。
+
+## 2026-12-27 20:18
+
+- 修改目的：修复 PR #1213 的 `scan` 作业失败（`missing autoupdate: compat:rknn`）。
+- 涉及文件：`pkgs/compat/rknn.lua`、`.agents/docs/2026-12-27-add-compat-rknn-plan.md`、`CHANGELOG.md`、`AI_CHANGELOG.md`。
+- 具体修改内容：
+  - 将 xpm 版本 `2.3.2` 的 url 从标签归档 `.../archive/refs/tags/v2.3.2.tar.gz`（sha256 `8417755a…`）改为不可变提交归档 `https://github.com/tz12323/rknpu2/archive/4bf13255ebb2db4d0342f07a53f383ae506622ac.tar.gz`（两次下载 sha256 均为 `c7af64af8d2894528d9564194ee0f78bb5843a15e0a9e57d148ee9e78534a02d`）。完整 40 位提交归档 URL 会被 `tools/ci/autoupdate/ci.py` 识别为手动快照，无需 `extensions.autoupdate`。
+  - 归档顶层目录随 URL 形式变化（`rknpu2-<version>` 或 `rknpu2-<commit>`）：`install()` 改为 `import("xim.libxpkg.fs")` 并用 `fs.list(".")` 查找 `rknpu2-*` 目录，移动到固定目录 `rknn/`；描述符路径相应改为 `rknn/include`、`rknn/LICENSE`、`rknn/Linux/aarch64`。
+  - 同步更新设计说明与 CHANGELOG。
+- 修改原因：PR #1213 CI 的 `scan` 失败，日志为 `missing autoupdate: compat:rknn`；其余检查（lint、every-listed-version、linux/llvm/windows workspace 等）均通过。
+- 编译及测试结果：
+  - `mcpp 2026.12.27.1 xpkg parse pkgs/compat/rknn.lua` -> `parse OK`；mirror/xpm_form/platform_parity lint 通过。
+  - 临时项目 `mcpp fetch` 重新下载提交归档并执行 `install()` 成功：安装目录为 `rknn/{LICENSE,include,Linux/aarch64}`，符号链接与 `DT_RPATH=$ORIGIN` 已核对。
+  - 本地 x86_64 `run_members.sh rknn` 为门控空 `main` 路径，待复跑确认。
+- 潜在风险及注意事项：
+  - 仍未在 Linux aarch64/NPU 板上实际运行；CI 的 aarch64 路径不执行。
+  - 首次校验时发现 `fs` 不是兼容层全局变量，需 `import("xim.libxpkg.fs")`（已修复）。

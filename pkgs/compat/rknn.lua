@@ -6,8 +6,9 @@
 -- shared library. The files packaged here are byte-identical to
 -- rknpu2/runtime/Linux/librknn_api/{include,aarch64/librknnrt.so} at that tag
 -- (plus Float16.h from rknpu2/examples/3rdparty/fp16) and are served from a
--- runtime-only public repository, tz12323/rknpu2 (tag v2.3.2), together with
--- the upstream LICENSE. librknnrt.so reports "2.3.2 (429f97ae6b@2025-04-09)".
+-- runtime-only public repository, tz12323/rknpu2 (tag v2.3.2, commit
+-- 4bf13255ebb2db4d0342f07a53f383ae506622ac), together with the upstream
+-- LICENSE. librknnrt.so reports "2.3.2 (429f97ae6b@2025-04-09)".
 --
 -- Licensing: the upstream repository's LICENSE at v2.3.2 is Rockchip's
 -- Copyright Statement (not an SPDX licence), and the packaged headers carry
@@ -32,10 +33,13 @@ package = {
             -- stubs beside librknnrt.so and sets its RPATH to $ORIGIN.
             deps = { "xim:gcc-runtime@15.1.0", "xim:glibc@2.44.3", "xim:patchelf@0.19.3" },
             ["2.3.2"] = {
-                -- Plain url: no gitcode mcpp-res mirror yet. The tag archive
-                -- was downloaded twice with the same sha256.
-                url = "https://github.com/tz12323/rknpu2/archive/refs/tags/v2.3.2.tar.gz",
-                sha256 = "8417755ae74bccf84b51752bb07ca4a7515f4e397da2a77037f9746bae88b038",
+                -- Plain url: no gitcode mcpp-res mirror yet. A full commit
+                -- archive URL: the bytes are immutable and the updater audit
+                -- accepts it as a manual snapshot (the runtime-only mirror
+                -- repository's tags are published by hand, and no autoupdate
+                -- is declared). Downloaded twice with the same sha256.
+                url = "https://github.com/tz12323/rknpu2/archive/4bf13255ebb2db4d0342f07a53f383ae506622ac.tar.gz",
+                sha256 = "c7af64af8d2894528d9564194ee0f78bb5843a15e0a9e57d148ee9e78534a02d",
             },
         },
     },
@@ -43,8 +47,8 @@ package = {
     mcpp = {
         language      = "c++23",
         import_std    = false,
-        include_dirs  = { "*/include" },
-        license_files = { "*/LICENSE" },
+        include_dirs  = { "rknn/include" },
+        license_files = { "rknn/LICENSE" },
         sources       = { "mcpp_generated/sdk.cpp" },
         generated_files = { ["mcpp_generated/sdk.cpp"] = [=[
 #include <rknn_api.h>
@@ -68,12 +72,8 @@ static_assert(RKNN_QUERY_SDK_VERSION == 5,
             requires = { "mcpp:c-abi=glibc" },
             runtime = {
                 libraries = { "rknnrt" },
-                link_library_dirs = {
-                    "rknpu2-2.3.2/Linux/aarch64",
-                },
-                runtime_search_dirs = {
-                    "rknpu2-2.3.2/Linux/aarch64",
-                },
+                link_library_dirs = { "rknn/Linux/aarch64" },
+                runtime_search_dirs = { "rknn/Linux/aarch64" },
             },
         },
     },
@@ -82,6 +82,7 @@ static_assert(RKNN_QUERY_SDK_VERSION == 5,
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
 import("xim.libxpkg.elfpatch")
+import("xim.libxpkg.fs")
 
 local function quote(value)
     return "'" .. value:gsub("'", "'\\''") .. "'"
@@ -90,14 +91,29 @@ end
 function install()
     local platform = os.host()
     local prefix = pkginfo.install_dir()
+
+    -- The archive's top-level directory is rknpu2-<version> (tags) or
+    -- rknpu2-<commit> (commit archives); install it under a fixed name so the
+    -- descriptor paths do not depend on how the archive was named.
+    local root
+    for _, entry in ipairs(fs.list(".")) do
+        if os.isdir(entry.name) and entry.name:match("^rknpu2%-.+") then
+            root = entry.name
+            break
+        end
+    end
+    if not root then
+        log.error("compat.rknn: extracted rknpu2-* directory is missing")
+        return false
+    end
     os.mkdir(prefix)
-    os.mv("rknpu2-2.3.2", path.join(prefix, "rknpu2-2.3.2"))
+    os.mv(root, path.join(prefix, "rknn"))
 
     if platform == "linux" then
         -- Keep the RPATH written below: the host's automatic ELF pass would
         -- stamp the glibc ABI directory onto the library instead.
         if type(elfpatch.skip) == "function" then elfpatch.skip() end
-        local directory = path.join(prefix, "rknpu2-2.3.2", "Linux", "aarch64")
+        local directory = path.join(prefix, "rknn", "Linux", "aarch64")
         local runtime = pkginfo.dep_install_dir("xim:gcc-runtime", "15.1.0")
         if not runtime then
             log.error("compat.rknn: declared gcc-runtime@15.1.0 is unavailable")
