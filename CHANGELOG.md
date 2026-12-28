@@ -16,6 +16,7 @@
 ### Fixed
 
 - **`compat.hiredis` 1.2.0 与 1.5.0 可以编译。** 公开头文件（`mcpp_generated/public`）写死了 1.5.1 归档的目录名，而所有版本共用一个 `mcpp` 段，使用 1.2.0（`compat.redis-plus-plus` 依赖的版本）或 1.5.0 的工程以 `hiredis-1.5.1/hiredis.h: No such file or directory` 失败。现在头文件按解开的版本转发；三个版本的 `revision` 升为 2，归档不变。新增 `tests/standalone/versions/compat.hiredis`，逐版本构建并运行。
+- **openkal-platform 0.34.4：libokrt 1.0.2。** openkal 映像的标准库取自 libokrt 的头文件，0.34.3 提升的运行时版本只用于 `sysroot = "source"` 与本机目标；libokrt 1.0.2 以 openkal-llvm-runtime 0.23.1 构建，由各段拼接出的名字在映像中也保留它的卷。其余与 0.34.3 相同。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 02a40540…，已读回）。openkal-org/openkal-platform#21。
 - **openkal-platform 0.34.3：openkal-llvm-runtime 0.23.1。** 由各段拼接出的名字保留它的卷；其余与 0.34.2 相同。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 801867ab…，已读回）。openkal-org/openkal-platform#20。
 - **openkal-llvm-runtime 0.23.1：由各段拼接出的名字保留它的卷。** `fs::path("C:") / "/"` 的结果是 `/`：把 `C:/Users/x` 拆成各段再依次拼接得到 `/Users/x`，在 Windows 上是当前盘上的名字，家目录在 `C:`、工作目录在 `D:` 时因此找不到它。现在 `X:` 之后接以任一分隔符开头的名字，结果是该卷上的名字。CN 是 mcpp-res/openkal-llvm-runtime 的同一字节（sha256 988367e6…，已读回）。openkal-org/openkal-llvm-runtime#7。
 - **mcpplibs.os 0.4.26：盘根中可以启动程序。** `fs::locate` 在名字成为绝对名字之前就去掉末尾的分隔符：`C:/` 成为 `C:`，随后被当作工作目录中的名字，因此在盘根中启动任何程序、以及工作目录为盘根的程序启动任何程序都以失败告终。现在末尾的分隔符在名字成为绝对名字之后才去掉。CN 是 mcpp-res/os 的 0.4.26，与 GitHub 的归档逐字节相同（sha256 24fb82cd…，已读回）。mcpplibs/os#51。
