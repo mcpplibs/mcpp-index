@@ -1,0 +1,11 @@
+# openlifa.opendesk test project: its operations read as data, and openlifa.opendesk-conformance built.
+[package]
+name    = "openlifa-opendesk-tests"
+version = "0.1.0"
+
+[dependencies]
+openlifa.opendesk             = "0.1.0"
+openlifa.opendesk-conformance = "0.1.0"
+
+[indices]
+openlifa = { path = "../../.." }

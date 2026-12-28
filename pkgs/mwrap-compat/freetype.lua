@@ -135,6 +135,14 @@ package = {
             -- on Windows at all.
             cflags   = { "-include", "fcntl.h", "-Wno-implicit-function-declaration" },
         },
+        -- An ok image names no system library at its link: its C library supplies
+        -- mathematics and threads. `openkal` is read in place of `linux`,
+        -- so its sources are written again.
+        openkal = {
+            ldflags  = {},
+            sources  = { "*/builds/unix/ftsystem.c", "*/src/base/ftdebug.c" },
+            cflags   = { "-include", "fcntl.h", "-Wno-implicit-function-declaration" },
+        },
         macosx = {
             ldflags  = { "-lm" },
             sources  = { "*/builds/unix/ftsystem.c", "*/src/base/ftdebug.c" },

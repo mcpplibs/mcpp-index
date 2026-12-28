@@ -49,6 +49,8 @@ package = {
             -- 模块编译选项须与消费者一致，线程依赖在最终链接时满足
             ldflags = { "-pthread" },
         },
+        -- ok 映像的链接不指名系统库：线程由它的 C 库提供。`openkal` 块取代 `linux` 块
+        openkal = { ldflags = {} },
     },
 }
 
