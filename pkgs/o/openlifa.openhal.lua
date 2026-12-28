@@ -1,0 +1,31 @@
+-- openlifa.openhal --- the openhal specification, an OpenLifa standard, and the C++ modules that declare it.
+--
+-- One model for every device, a class each for displays, input, sound, GPUs, terminals and disks, and the processors and
+-- devices of a virtual machine. It opens no device; an implementation is a package of its own.
+--
+-- No `deps'. Standard library only.
+package = {
+    spec        = "1",
+    namespace   = "openlifa",
+    name        = "openhal",
+    description = "openhal: the devices a system and a desktop use --- an OpenLifa specification and its C++ modules",
+    licenses    = {"Apache-2.0", "CC-BY-SA-4.0"},
+    repo        = "https://github.com/openlifa/openhal",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["0.7.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openhal/archive/refs/tags/0.7.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/openhal/releases/download/0.7.0/openhal-0.7.0.tar.gz",
+                },
+                sha256 = "b619902ede6c5d600818fdadea27c210d4626d8ca6205ff51fdeeb826da44cb5",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/mcpp.toml",
+}

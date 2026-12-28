@@ -1,0 +1,13 @@
+# openlifa.openanet test project: the states of a commitment and the vectors that come with the package, and the interfaces
+# of its two plugins, openlifa.openanet-criterion and openlifa.openanet-conversion.
+[package]
+name    = "openlifa-openanet-tests"
+version = "0.1.0"
+
+[dependencies]
+openlifa.openanet            = "0.1.0"
+openlifa.openanet-criterion  = "0.1.0"
+openlifa.openanet-conversion = "0.1.0"
+
+[indices]
+openlifa = { path = "../../.." }
