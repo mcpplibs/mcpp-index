@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **mcpplibs.cmdline 0.8.0：`agent_skills::options::topics` 与 `App::answer_words`。** 仅增加接口，0.7.0 的使用者不受影响；mcpp 2026.12.28.1 需要它。CN 是 mcpp-res/cmdline 的同一字节（sha256 9c9c7bb4…，已读回）。mcpplibs/cmdline v0.8.0。
+
 ### Fixed
 
 - **`compat.hiredis` 1.2.0 与 1.5.0 可以编译。** 公开头文件（`mcpp_generated/public`）写死了 1.5.1 归档的目录名，而所有版本共用一个 `mcpp` 段，使用 1.2.0（`compat.redis-plus-plus` 依赖的版本）或 1.5.0 的工程以 `hiredis-1.5.1/hiredis.h: No such file or directory` 失败。现在头文件按解开的版本转发；三个版本的 `revision` 升为 2，归档不变。新增 `tests/standalone/versions/compat.hiredis`，逐版本构建并运行。
