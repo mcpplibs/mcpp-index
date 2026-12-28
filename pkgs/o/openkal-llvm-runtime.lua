@@ -78,6 +78,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.23.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.23.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-llvm-runtime/releases/download/0.23.1/openkal-llvm-runtime-0.23.1.tar.gz",
+                },
+                sha256 = "988367e607ce6976e9db53d588a37052c74ab622cfd0b53b90523d28bd1d6db8",
+            },
             ["0.23.0"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-llvm-runtime/archive/refs/tags/0.23.0.tar.gz",
