@@ -7,9 +7,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **mcpplibs.cmdline 0.8.0：`agent_skills::options::topics` 与 `App::answer_words`。** 仅增加接口，0.7.0 的使用者不受影响；mcpp 2026.12.28.1 需要它。CN 是 mcpp-res/cmdline 的同一字节（sha256 9c9c7bb4…，已读回）。mcpplibs/cmdline v0.8.0。
+
 ### Fixed
 
 - **`compat.hiredis` 1.2.0 与 1.5.0 可以编译。** 公开头文件（`mcpp_generated/public`）写死了 1.5.1 归档的目录名，而所有版本共用一个 `mcpp` 段，使用 1.2.0（`compat.redis-plus-plus` 依赖的版本）或 1.5.0 的工程以 `hiredis-1.5.1/hiredis.h: No such file or directory` 失败。现在头文件按解开的版本转发；三个版本的 `revision` 升为 2，归档不变。新增 `tests/standalone/versions/compat.hiredis`，逐版本构建并运行。
+- **openkal-platform 0.34.3：openkal-llvm-runtime 0.23.1。** 由各段拼接出的名字保留它的卷；其余与 0.34.2 相同。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 801867ab…，已读回）。openkal-org/openkal-platform#20。
 - **openkal-llvm-runtime 0.23.1：由各段拼接出的名字保留它的卷。** `fs::path("C:") / "/"` 的结果是 `/`：把 `C:/Users/x` 拆成各段再依次拼接得到 `/Users/x`，在 Windows 上是当前盘上的名字，家目录在 `C:`、工作目录在 `D:` 时因此找不到它。现在 `X:` 之后接以任一分隔符开头的名字，结果是该卷上的名字。CN 是 mcpp-res/openkal-llvm-runtime 的同一字节（sha256 988367e6…，已读回）。openkal-org/openkal-llvm-runtime#7。
 - **mcpplibs.os 0.4.26：盘根中可以启动程序。** `fs::locate` 在名字成为绝对名字之前就去掉末尾的分隔符：`C:/` 成为 `C:`，随后被当作工作目录中的名字，因此在盘根中启动任何程序、以及工作目录为盘根的程序启动任何程序都以失败告终。现在末尾的分隔符在名字成为绝对名字之后才去掉。CN 是 mcpp-res/os 的 0.4.26，与 GitHub 的归档逐字节相同（sha256 24fb82cd…，已读回）。mcpplibs/os#51。
 - **mcpplibs.os 0.4.25：含有无目标链接的目录可以复制。** `fs::copy_tree` 询问链接指向什么，以便在 Windows 上建立正确种类的链接，并把“没有目标”当作复制失败：目录复制到该链接为止，调用返回 `io`。现在链接原样建立。工具链含有这种链接，例如 `musl-gcc` 与 `libglvnd` 的装入器路径。CN 是 mcpp-res/os 的 0.4.25，与 GitHub 的归档逐字节相同（sha256 9305325c…，已读回）。mcpplibs/os#48。
