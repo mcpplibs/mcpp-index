@@ -1,13 +1,13 @@
 # mcpplibs.os test project: the library over this system's openkal
 # implementation, on every runner --- a program started and read, a file
 # published, a list of directories split, the platform the build is for, and a
-# program's two outputs on one pipe.
+# program's two outputs on one pipe; and (0.4.27) a file and a directory flushed.
 [package]
 name    = "os-tests"
 version = "0.1.0"
 
 [dependencies.mcpplibs]
-os = "0.4.1"
+os = "0.4.27"
 
 [indices]
 mcpplibs = { path = "../../.." }

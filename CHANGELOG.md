@@ -9,6 +9,9 @@
 
 ### Added
 
+- **openkal-image 0.10.4：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface、openkal-plugin。** 绑定 openkal 0.27.6 新增的操作，运行器建立在 openkal-linux 0.28.12、openkal-macos 0.25.9 与 openkal-windows 0.24.12 之上。使用这些操作的映像在较早的 okrun 上也能运行，得到的回答是不支持；已发布的映像照常运行。文件格式与 libokrt 不变。CN 是 mcpp-res/openkal-image 的同一字节（sha256 fd770f47…，已匿名读回）。openkal-org/openkal-image#17、#22。
+- **mcpplibs.os 0.4.27：在 openkal 映像中 `fs::sync` 使文件与名字持久。** 此前它报告成功而什么也不做：`write_atomic` 先落盘再改名，断电后名字可能仍指向旧文件。在 ext4 上于调用返回后立即断电，改名在 15 次中丢失 15 次，现在 15 次都在。目录由 openkal 0.27.6 的 `kal_fs_flush_dir` 落盘（需要 okrun 0.10.4）；加载器没有它时，在目录中建立、落盘并删除一个文件，对整卷只有一份日志的文件系统足够。接口不变，本机程序的行为不变，可建立在 openkal 0.27.4 及以后。CN 是 mcpp-res/os 的同一字节（sha256 e05461ae…，已匿名读回）。mcpplibs/os#50。
+
 - **openkal 0.27.6、openkal-linux 0.28.12、openkal-macos 0.25.9、openkal-windows 0.24.12。** 一个目录中名字的改动可以落盘（`kal_fs_flush_dir`；`KAL_FS_PROP_DURABLE_NAMES` 声明断电后仍在）：先写旁边的文件、再改名的程序，此前没有办法使改名本身持久。另有不跟随链接的目录句柄（`KAL_DIR_NO_RESOLVE`）、替换文件时保留访问权（`KAL_RENAME_KEEP_ACCESS`）、按名字设置是否可写、监视目录、连接的时限，以及发往 IPv4 广播地址的消息的含义。三个实现同时接受 openkal 0.27.4 与 0.27.5，使用它们的工程不需要修改。**openkal-linux** 作为一台机器的第一个程序时，使系统时间与机器自己的时钟保持一致。openkal-image 0.10.4 与下一个 openkal-platform 在此之后，它们的发布以这些版本构建。CN 是 mcpp-res 各仓库的同一字节（已匿名读回）。openkal-org/openkal#9、#10，openkal-linux#14、#17，openkal-macos#13、#15、#16，openkal-windows#14、#17。
 
 - **mcpplibs.cmdline 0.8.0：`agent_skills::options::topics` 与 `App::answer_words`。** 仅增加接口，0.7.0 的使用者不受影响；mcpp 2026.12.28.1 需要它。CN 是 mcpp-res/cmdline 的同一字节（sha256 9c9c7bb4…，已读回）。mcpplibs/cmdline v0.8.0。
