@@ -139,6 +139,9 @@ package = {
         -- the C driver, which adds no libm, and quickjs.c's Math functions then
         -- fail to link. libdl is left out: only quickjs-libc.c calls dlopen.
         linux        = { ldflags = { "-lm" } },
+        -- An ok image names no system library at its link: its C library supplies
+        -- mathematics and threads. `openkal` is read in place of `linux`.
+        openkal      = { ldflags = {} },
         -- `-lpthread` is stated for the Linux rows that have a libpthread, not in the
         -- linux block: an Android row reads that block and bionic ships none (mcpp-index#750:
         -- `ld.lld: unable to find library -lpthread`). `-pthread` would not do: Emscripten reads
