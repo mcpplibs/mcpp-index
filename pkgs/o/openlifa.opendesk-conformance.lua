@@ -20,6 +20,13 @@ package = {
                 },
                 sha256 = "8b6c011bca61e08385c3a360729fa54f683ffc828bcbbe9053d87dee1929d8b7",
             },
+            ["0.1.1"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/opendesk/archive/refs/tags/0.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/opendesk/releases/download/0.1.1/opendesk-0.1.1.tar.gz",
+                },
+                sha256 = "3cb278d0ec4db0ea4a80fed27bb0d85ff426c9353aba1395cdc3e0df2ba69427",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

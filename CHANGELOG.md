@@ -9,7 +9,7 @@
 
 ### Added
 
-- **openlifa.opendesk 0.1.0 与 openlifa.opendesk-conformance 0.1.0。** 桌面对使用者（人与 Agent）的事实、操作与指向：操作以数据给出，另有给实现者的检验。
+- **openlifa.opendesk 0.1.1 与 openlifa.opendesk-conformance 0.1.1（及 0.1.0）。** 桌面对使用者（人与 Agent）的事实、操作与指向：操作以数据给出，另有给实现者的检验。
 - **khronos.vulkan-hpp 1.4.357.2：openkal 构建不带 Vulkan 加载器。** ok 映像的驱动是程序的一部分，模块只需要头文件；Linux、macOS、Windows 不变。
   `compat.freetype`、`compat.harfbuzz`、`compat.libwebp`、`compat.quickjs-ng` 与 `taskflow.taskflow` 增加 `openkal` 块：映像的链接不指名系统库。
 - **openlifa.opensal 0.8.0 与 openlifa.opensal-conformance 0.8.0。** 程序在与别人共用的屏幕上的表面：窗口、焦点、按键与文字、光标、剪贴板、拖放，以及给实现者的检验。图像、共享内存与按键的位置是 openlifa.openhal 0.7.0 的。CN 是 mcpp-res-1/opensal 的同一字节（已匿名读回）。openlifa/opensal#2。

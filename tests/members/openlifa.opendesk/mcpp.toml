@@ -4,8 +4,8 @@ name    = "openlifa-opendesk-tests"
 version = "0.1.0"
 
 [dependencies]
-openlifa.opendesk             = "0.1.0"
-openlifa.opendesk-conformance = "0.1.0"
+openlifa.opendesk             = "0.1.1"
+openlifa.opendesk-conformance = "0.1.1"
 
 [indices]
 openlifa = { path = "../../.." }
