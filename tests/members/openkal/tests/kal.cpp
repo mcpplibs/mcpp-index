@@ -20,7 +20,9 @@
 // and the resource preference; (0.25) where the volume states it, a second name
 // for a file reads as the first, and a name that is taken is refused; (0.27)
 // a handle of every kind is released by kal_close and an interface's
-// properties are kal_props', the converged surface.
+// properties are kal_props', the converged surface; (0.27.6) a directory's
+// names are committed, and a file is made read-only and writable again by its
+// name, each where the volume states it and refused as unsupported elsewhere.
 // The terminal is not observed here,
 // because a test run has none; the implementations observe it on a terminal
 // they make.
@@ -297,6 +299,30 @@ int main() {
         const int pref = kal_env_resources();
         check(pref == KAL_RESOURCES_BALANCED || pref == KAL_RESOURCES_PERFORMANCE || pref == KAL_RESOURCES_ECONOMY,
               "and the resource preference is one of three");
+    }
+
+    if (kal_fs_preopen_count() > 0 && kal_fs_preopen(0, &root, nullptr, 0, nullptr) == kal_ok) {
+        kal_fs_mkdir(root, "okt.n", 5);
+        kal_dir d{};
+        if (kal_fs_open_dir(root, "okt.n", 5, &d) == kal_ok) {
+            kal_file f{};
+            if (kal_fs_open(d, "a", 1, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) kal_close(kal_handle{KAL_KIND_FILE, f.h});
+            const int flushed = kal_fs_flush_dir(d);
+            check((kal_fs_props(d) & KAL_FS_PROP_DURABLE_NAMES) ? flushed == kal_ok : flushed == kal_ok || flushed == kal_err_not_supported,
+                  "a directory's names are committed, or it is said that they cannot be");
+            const bool writable = (kal_fs_props(d) & KAL_FS_PROP_WRITABLE) != 0;
+            const int shut = kal_fs_set_writable_at(d, "a", 1, 0);
+            check(writable ? shut == kal_ok : shut == kal_err_not_supported, "a file is made read-only by its name, where that is stated");
+            if (writable) {
+                check(kal_fs_set_writable_at(d, "a", 1, 1) == kal_ok, "and writable again");
+                const int again = kal_fs_open(d, "a", 1, KAL_OPEN_WRITE, &f);
+                check(again == kal_ok, "and opens for writing then");
+                if (again == kal_ok) kal_close(kal_handle{KAL_KIND_FILE, f.h});
+            }
+            kal_fs_remove(d, "a", 1);
+            kal_close(kal_handle{KAL_KIND_DIR, d.h});
+        }
+        kal_fs_remove(root, "okt.n", 5);
     }
 
     if (failures == 0) kal_stream_write(kal_stdout(), "openkal: held\n", 14);
