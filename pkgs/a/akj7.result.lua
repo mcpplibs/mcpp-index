@@ -38,6 +38,10 @@ package = {
                 url    = "https://github.com/AKJ7/result/archive/refs/tags/v1.5.0.tar.gz",
                 sha256 = "21b1da29bf547a9cfbc755d86db6f833042ef8c20cb0f580569c690d839bc037",
             },
+            ["1.6.0"] = {
+                url = "https://github.com/AKJ7/result/archive/refs/tags/v1.6.0.tar.gz",
+                sha256 = "0c508507df2202a8c1eb4b32b92cb2992d49e54abda880795491a8e9fc9e3c03",
+            },
         },
         macosx  = { ref = "linux" },
         windows = { ref = "linux" },
