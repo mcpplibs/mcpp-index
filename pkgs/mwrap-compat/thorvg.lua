@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: CC0-1.0
 -- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
 -- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
--- compat.thorvg — ThorVG 1.1.3 CPU software rasterizer + Lottie loader (static, MIT).
+-- compat.thorvg — ThorVG 1.1.3 CPU rasterizer, Lottie loader and optional desktop OpenGL (static, MIT).
 --
 -- Form B source-built package targeting ThorVG's CPU engine + raw + Lottie
 -- loader subset (40 translation units). Both `src/renderer/cpu_engine/tvgSwRasterSimd.cpp`
@@ -12,6 +12,7 @@
 --   THORVG_VERSION_STRING "1.1.3"
 --   THORVG_CPU_ENGINE_SUPPORT 1
 --   THORVG_LOTTIE_LOADER_SUPPORT 1
+-- The opengl feature adds the GPU common code and the desktop GL engine. ThorVG loads GL at run time.
 --
 -- `inc/thorvg.h` decorates public APIs with `__declspec(dllimport)` on Windows
 -- unless `TVG_STATIC` is defined, so `TVG_STATIC` must reach both ThorVG's
@@ -28,7 +29,7 @@ package = {
     spec        = "1",
     namespace   = "compat",
     name        = "thorvg",
-    description = "ThorVG 1.1.3 — vector graphics and Lottie rendering engine (CPU rasterizer + Lottie loader), MIT",
+    description = "ThorVG 1.1.3 — vector graphics and Lottie rendering engine (CPU, Lottie and optional OpenGL), MIT",
     licenses    = { "MIT" },
     repo        = "https://github.com/thorvg/thorvg",
     type        = "package",
@@ -44,7 +45,8 @@ package = {
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 -- 2: consumers get the public headers only (mcpp_generated/public), and RapidJSON has its own
                 -- namespace.
-                revision = 2,
+                -- 3: optional desktop OpenGL renderer.
+                revision = 3,
             },
         },
         macosx = { ref = "linux" },
@@ -60,11 +62,27 @@ package = {
         features      = {
             ["default"]   = { implies = { "staticlib" } },
             ["staticlib"] = { defines = { "TVG_STATIC" } },
+            ["opengl"] = {
+                sources = {
+                    "*/src/renderer/gpu_engine/tvgGpuCommon.cpp",
+                    "*/src/renderer/gpu_engine/gl/*.cpp",
+                },
+            },
         },
 
         generated_files = {
             ["mcpp_generated/public/thorvg_lottie.h"] = "#pragma once\n#include \"../../thorvg-1.1.3/src/loaders/lottie/thorvg_lottie.h\"\n",
-            ["mcpp_generated/config.h"] = "#pragma once\n\n#define THORVG_VERSION_STRING \"1.1.3\"\n#define THORVG_CPU_ENGINE_SUPPORT 1\n#define THORVG_LOTTIE_LOADER_SUPPORT 1\n",
+            ["mcpp_generated/config.h"] = [==[
+#pragma once
+
+#define THORVG_VERSION_STRING "1.1.3"
+#define THORVG_CPU_ENGINE_SUPPORT 1
+#define THORVG_LOTTIE_LOADER_SUPPORT 1
+#ifdef MCPP_FEATURE_OPENGL
+#define THORVG_GL_ENGINE_SUPPORT 1
+#define THORVG_GL_TARGET_GL 1
+#endif
+]==],
         },
 
         sources = {
@@ -125,6 +143,8 @@ package = {
                 "*/src/common",
                 "*/src/renderer",
                 "*/src/renderer/cpu_engine",
+                "*/src/renderer/gpu_engine",
+                "*/src/renderer/gpu_engine/gl",
                 "*/src/loaders/raw",
                 "*/src/loaders/lottie",
             },
@@ -133,6 +153,8 @@ package = {
                 "*/src/common",
                 "*/src/renderer",
                 "*/src/renderer/cpu_engine",
+                "*/src/renderer/gpu_engine",
+                "*/src/renderer/gpu_engine/gl",
                 "*/src/loaders/raw",
                 "*/src/loaders/lottie",
             },
@@ -145,6 +167,8 @@ package = {
                 "*/src/common",
                 "*/src/renderer",
                 "*/src/renderer/cpu_engine",
+                "*/src/renderer/gpu_engine",
+                "*/src/renderer/gpu_engine/gl",
                 "*/src/loaders/raw",
                 "*/src/loaders/lottie",
             },
@@ -153,6 +177,8 @@ package = {
                 "*/src/common",
                 "*/src/renderer",
                 "*/src/renderer/cpu_engine",
+                "*/src/renderer/gpu_engine",
+                "*/src/renderer/gpu_engine/gl",
                 "*/src/loaders/raw",
                 "*/src/loaders/lottie",
             },
@@ -165,6 +191,8 @@ package = {
                 "*/src/common",
                 "*/src/renderer",
                 "*/src/renderer/cpu_engine",
+                "*/src/renderer/gpu_engine",
+                "*/src/renderer/gpu_engine/gl",
                 "*/src/loaders/raw",
                 "*/src/loaders/lottie",
             },
@@ -173,6 +201,8 @@ package = {
                 "*/src/common",
                 "*/src/renderer",
                 "*/src/renderer/cpu_engine",
+                "*/src/renderer/gpu_engine",
+                "*/src/renderer/gpu_engine/gl",
                 "*/src/loaders/raw",
                 "*/src/loaders/lottie",
             },
