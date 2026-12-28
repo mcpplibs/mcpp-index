@@ -413,6 +413,7 @@ members = [
     "tests/members/openlifa.openhal",
     "tests/members/openlifa.openidl",
     "tests/members/openlifa.openmui",
+    "tests/members/openlifa.opensal",
     "tests/members/openlifa.openself",
     "tests/members/os",
     "tests/members/oniguruma",
