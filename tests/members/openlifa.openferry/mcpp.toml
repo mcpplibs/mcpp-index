@@ -1,0 +1,10 @@
+# openlifa.openferry test project: the words and bounds of letters and paths, and the vectors that come with the package.
+[package]
+name    = "openlifa-openferry-tests"
+version = "0.1.0"
+
+[dependencies]
+openlifa.openferry = "0.1.0"
+
+[indices]
+openlifa = { path = "../../.." }

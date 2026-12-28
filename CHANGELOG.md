@@ -9,6 +9,8 @@
 
 ### Added
 
+- **OpenLifa 的五份规范：openlifa.openself 0.2.0、openlifa.openas 0.4.0、openlifa.openanet 0.1.0、openlifa.openferry 0.1.0、openlifa.openhal 0.7.0。** 每一份是规范与声明它的 C++ 模块，只用标准库。**openself**：没有人颁发的名字，每一句签名的话的同一种格式，以及 agent 换了程序、模型、机器或名字之后仍是同一个所凭的东西。**openanet**：agent 之间约定什么，一方所做的怎样由别人检验；它的两种插件的接口另为 `openlifa.openanet-criterion` 与 `openlifa.openanet-conversion`，以 openidl 描述。**openferry**：留到被取走为止的信，以及以名字相识的节点之间的路径。**openhal**：系统与桌面使用的设备，另有给实现者的检验 `openlifa.openhal-conformance`。**openas** 的 0.4.0 改变 0.2 的一处含义：授权写的是没有链的执行者时，不论由谁启动，对该名字都成立（5.2）；写明链的授权照旧决定。它另外增加系统的所有者、停止、其他系统的主体、以单位计的额度与令牌。测试成员各自使用其模块，openhal 的成员以它的检验程序检验一个设备来源。CN 是 mcpp-res 与 mcpp-res-1 各仓库的同一字节（已匿名读回）。
+
 - **openkal-image 0.10.4：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface、openkal-plugin。** 绑定 openkal 0.27.6 新增的操作，运行器建立在 openkal-linux 0.28.12、openkal-macos 0.25.9 与 openkal-windows 0.24.12 之上。使用这些操作的映像在较早的 okrun 上也能运行，得到的回答是不支持；已发布的映像照常运行。文件格式与 libokrt 不变。CN 是 mcpp-res/openkal-image 的同一字节（sha256 fd770f47…，已匿名读回）。openkal-org/openkal-image#17、#22。
 - **mcpplibs.os 0.4.27：在 openkal 映像中 `fs::sync` 使文件与名字持久。** 此前它报告成功而什么也不做：`write_atomic` 先落盘再改名，断电后名字可能仍指向旧文件。在 ext4 上于调用返回后立即断电，改名在 15 次中丢失 15 次，现在 15 次都在。目录由 openkal 0.27.6 的 `kal_fs_flush_dir` 落盘（需要 okrun 0.10.4）；加载器没有它时，在目录中建立、落盘并删除一个文件，对整卷只有一份日志的文件系统足够。接口不变，本机程序的行为不变，可建立在 openkal 0.27.4 及以后。CN 是 mcpp-res/os 的同一字节（sha256 e05461ae…，已匿名读回）。mcpplibs/os#50。
 

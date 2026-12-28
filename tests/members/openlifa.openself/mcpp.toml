@@ -1,0 +1,10 @@
+# openlifa.openself test project: the words and bounds of a statement, and the vectors that come with the package.
+[package]
+name    = "openlifa-openself-tests"
+version = "0.1.0"
+
+[dependencies]
+openlifa.openself = "0.2.0"
+
+[indices]
+openlifa = { path = "../../.." }

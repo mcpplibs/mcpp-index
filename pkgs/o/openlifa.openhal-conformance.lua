@@ -1,0 +1,29 @@
+-- openlifa.openhal-conformance --- the conformance suite of openhal, for the tests of an implementation: `openhal.conformance'
+-- and a module for each class of device.
+--
+-- A member of openlifa/openhal (one tag, one archive). It takes openhal from the same archive.
+package = {
+    spec        = "1",
+    namespace   = "openlifa",
+    name        = "openhal-conformance",
+    description = "The checks an implementation of openhal runs against itself.",
+    licenses    = {"Apache-2.0", "CC-BY-SA-4.0"},
+    repo        = "https://github.com/openlifa/openhal",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["0.7.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openhal/archive/refs/tags/0.7.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/openhal/releases/download/0.7.0/openhal-0.7.0.tar.gz",
+                },
+                sha256 = "b619902ede6c5d600818fdadea27c210d4626d8ca6205ff51fdeeb826da44cb5",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/tests/cts/mcpp.toml",
+}
