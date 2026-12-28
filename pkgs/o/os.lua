@@ -31,6 +31,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.4.27"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.27.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/os/releases/download/0.4.27/os-0.4.27.tar.gz",
+                },
+                sha256 = "e05461ae8ba79838518db3c6af1bcfabce6682d9e05f4260d0a2be51c8a376e9",
+            },
             ["0.4.26"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/os/archive/refs/tags/0.4.26.tar.gz",

@@ -26,6 +26,10 @@ int main(int argc, char** argv) {
     check(!os::fs::publish(file, "second").has_value(), "a published name is not replaced");
     check(os::fs::read(file).value_or("") == "first", "and keeps what was published first");
 
+    // 0.4.27: what is written, and the name it has, are made to outlast a loss of power.
+    check(os::fs::sync(file).has_value() && os::fs::sync(dir).has_value(), "a file and its directory are flushed");
+    check(os::fs::read(file).value_or("") == "first" && std::ranges::distance(std::filesystem::directory_iterator(dir)) == 1, "and nothing is left beside it");
+
     // 0.1.1: a name the Windows code page cannot spell, both ways (UTF-8 throughout).
     const std::string name = "\xE4\xB8\xAD\xE6\x96\x87 \xD0\xBA\xD0\xB8\xD1\x80.txt";
     const auto wide = dir / os::fs::from_utf8(name);
