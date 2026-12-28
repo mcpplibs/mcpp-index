@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openlifa.opensal 0.8.0 与 openlifa.opensal-conformance 0.8.0。** 程序在与别人共用的屏幕上的表面：窗口、焦点、按键与文字、光标、剪贴板、拖放，以及给实现者的检验。图像、共享内存与按键的位置是 openlifa.openhal 0.7.0 的。CN 是 mcpp-res-1/opensal 的同一字节（已匿名读回）。openlifa/opensal#2。
 - **openkal-platform 0.34.5：openkal 0.27.6 一组。** openkal-linux 0.28.13、openkal-macos 0.25.9、openkal-windows 0.24.12 与 openkal-image 0.10.4；libokrt、openkal-musl 与 openkal-llvm-runtime 同 0.34.4，映像链接的内容不变（两者的全局符号逐一比较，没有增减）。程序包中的运行器具有 0.27.6 新增的操作：目录中名字的改动可以落盘，目录可以监视，连接有时限；使用它们的映像在较早的 okrun 上也能运行，得到的回答是不支持。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 b2d5f3d6…，已匿名读回）。openkal-org/openkal-platform#22。
 - **OpenLifa 的五份规范：openlifa.openself 0.2.0、openlifa.openas 0.4.0、openlifa.openanet 0.1.0、openlifa.openferry 0.1.0、openlifa.openhal 0.7.0。** 每一份是规范与声明它的 C++ 模块，只用标准库。**openself**：没有人颁发的名字，每一句签名的话的同一种格式，以及 agent 换了程序、模型、机器或名字之后仍是同一个所凭的东西。**openanet**：agent 之间约定什么，一方所做的怎样由别人检验；它的两种插件的接口另为 `openlifa.openanet-criterion` 与 `openlifa.openanet-conversion`，以 openidl 描述。**openferry**：留到被取走为止的信，以及以名字相识的节点之间的路径。**openhal**：系统与桌面使用的设备，另有给实现者的检验 `openlifa.openhal-conformance`。**openas** 的 0.4.0 改变 0.2 的一处含义：授权写的是没有链的执行者时，不论由谁启动，对该名字都成立（5.2）；写明链的授权照旧决定。它另外增加系统的所有者、停止、其他系统的主体、以单位计的额度与令牌。测试成员各自使用其模块，openhal 的成员以它的检验程序检验一个设备来源。CN 是 mcpp-res 与 mcpp-res-1 各仓库的同一字节（已匿名读回）。
 

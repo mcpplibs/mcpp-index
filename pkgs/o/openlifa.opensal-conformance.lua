@@ -1,0 +1,29 @@
+-- openlifa.opensal-conformance --- the conformance suite of opensal, for the tests of an implementation:
+-- `opensal.conformance.surface'.
+--
+-- A member of openlifa/opensal (one tag, one archive). It takes opensal from the same archive.
+package = {
+    spec        = "1",
+    namespace   = "openlifa",
+    name        = "opensal-conformance",
+    description = "The checks an implementation of opensal runs against itself.",
+    licenses    = {"Apache-2.0", "CC-BY-SA-4.0"},
+    repo        = "https://github.com/openlifa/opensal",
+    type        = "package",
+
+    xpm = {
+        linux = {
+            ["0.8.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/opensal/archive/refs/tags/0.8.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/opensal/releases/download/0.8.0/opensal-0.8.0.tar.gz",
+                },
+                sha256 = "cd4a922b5b14a250f4f697dd04a0ec7279c45dc763f0510fabde0f881199cac8",
+            },
+        },
+        macosx = { ref = "linux" },
+        windows = { ref = "linux" },
+    },
+
+    mcpp = "*/tests/cts/mcpp.toml",
+}

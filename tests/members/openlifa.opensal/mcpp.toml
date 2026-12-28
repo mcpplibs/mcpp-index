@@ -1,0 +1,11 @@
+# openlifa.opensal test project: a message of a program written and read back, and openlifa.opensal-conformance built.
+[package]
+name    = "openlifa-opensal-tests"
+version = "0.1.0"
+
+[dependencies]
+openlifa.opensal             = "0.8.0"
+openlifa.opensal-conformance = "0.8.0"
+
+[indices]
+openlifa = { path = "../../.." }
