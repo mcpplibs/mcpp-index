@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- **openkal-image 0.10.5：`.okb` 在运行器存不下准备好的数据时也能启动。** 映像的数据跨过 64 KiB 的倍数，而运行器没有家目录或缓存只读时，`.okb` 一启动就访问越界：加载器把数据的最后一页整页映射，文件里跟在后面的字节成了程序的零初始化数据；单独的 `.oke` 到那里为止，因此没有表现。现在只映射数据填满的页，余下的复制；`okld bundle` 在每个映像后面补零，所以它写出的 `.okb` 由已发布的 okrun 也能启动。运行器建立在 openkal-linux 0.28.13 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 968c91ed…，已读回）。openkal-org/openkal-image#23。
 - **openkal-linux 0.28.13：32 位程序的两项操作不再被拒绝。** 0.28.12 中，32 位的程序取得一个不跟随链接的目录句柄（`KAL_DIR_NO_RESOLVE`），以及把一个描述符交给另一个程序，都以失败告终：前者因内核不接受标志的组合，后者因控制消息多了四个字节。操作只是被拒绝，并没有跟随链接；64 位的程序不受影响，okrun 与已发布的映像不变。它的 CI 自此在 i686 上运行整套检验。CN 是 mcpp-res/openkal-linux 的同一字节（sha256 38227fde…，已匿名读回）。openkal-org/openkal-linux#19。
 
 - **`compat.hiredis` 1.2.0 与 1.5.0 可以编译。** 公开头文件（`mcpp_generated/public`）写死了 1.5.1 归档的目录名，而所有版本共用一个 `mcpp` 段，使用 1.2.0（`compat.redis-plus-plus` 依赖的版本）或 1.5.0 的工程以 `hiredis-1.5.1/hiredis.h: No such file or directory` 失败。现在头文件按解开的版本转发；三个版本的 `revision` 升为 2，归档不变。新增 `tests/standalone/versions/compat.hiredis`，逐版本构建并运行。
