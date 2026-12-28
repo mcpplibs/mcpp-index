@@ -104,6 +104,8 @@ package = {
 #define ZMQ_HAVE_STRLCPY 1
 #endif
 #elif defined(__APPLE__)
+/* src/stream_engine_base.cpp names LOCAL_PEERCRED without the header that has it. */
+#include <sys/un.h>
 #define ZMQ_IOTHREAD_POLLER_USE_KQUEUE 1
 #define ZMQ_HAVE_LOCAL_PEERCRED 1
 #define ZMQ_HAVE_TCP_KEEPALIVE 1

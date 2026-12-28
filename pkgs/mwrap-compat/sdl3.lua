@@ -73,8 +73,9 @@
 --
 -- The enabled set matches what `compat.sdl2` settled on, for the same reasons:
 -- X11 video, evdev input, disk/dummy audio, no dbus (the IME stack does not
--- self-guard and needs headers this index does not package), no wayland (the
--- scanner is a build-time code generator), no ALSA/PulseAudio.
+-- self-guard and needs headers this index does not package), no ALSA/PulseAudio.
+-- Wayland is a switch, `wayland`: what its scanner writes is `compat.sdl3-wayland`,
+-- and three packages of headers stand for the libraries it opens where it runs.
 --
 -- ── The source list is CMake's own answer, not a reading of it ─────────────
 --
@@ -174,7 +175,9 @@ package = {
                 sha256 = "515ee4ad6e910e0ad8d8bbccb24ac52dd16c419e23eea3fb83541d20130c7aaa",
                 -- 1: Windows names its system libraries as runtime libraries, so that cl.exe links
                 -- them; consumers search include/ alone.
-                revision = 1,
+                -- 2: the switch wayland (Linux), read in the generated SDL_build_config.h (installed copies take it).
+                revision = 2,
+                floor    = 2,
             },
             -- No CN mirror yet; plain-string url is the documented fallback
             -- (compat.ftxui does the same for its un-mirrored 7.0.3). Flip to
@@ -194,8 +197,9 @@ package = {
                 -- 4: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 -- 5: Windows names its system libraries as runtime libraries, so that cl.exe links
                 --    them; consumers search include/ alone.
-                revision = 5,
-                floor    = 3,
+                -- 6: the switch wayland (Linux), read in the generated SDL_build_config.h (installed copies take it).
+                revision = 6,
+                floor    = 6,
             },
             ["3.4.20"] = {
                 url = {
@@ -206,7 +210,9 @@ package = {
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 -- 2: Windows names its system libraries as runtime libraries, so that cl.exe links
                 -- them; consumers search include/ alone.
-                revision = 2,
+                -- 3: the switch wayland (Linux), read in the generated SDL_build_config.h (installed copies take it).
+                revision = 3,
+                floor    = 3,
             },
         },
         macosx = { ref = "linux" },
@@ -869,6 +875,32 @@ typedef unsigned int uintptr_t;
 #include "SDL_end_config_private.h"
 #endif
 
+/* The switch `wayland`: the driver beside X11's. Like that one it opens its libraries where it runs. Which of the two
+   is taken SDL decides: Wayland where the compositor has the protocol fifo-v1, or where no X server answers. */
+#ifdef MCPP_FEATURE_WAYLAND
+#define SDL_VIDEO_DRIVER_WAYLAND 1
+#define SDL_VIDEO_DRIVER_WAYLAND_DYNAMIC "libwayland-client.so.0"
+#define SDL_VIDEO_DRIVER_WAYLAND_DYNAMIC_CURSOR "libwayland-cursor.so.0"
+#define SDL_VIDEO_DRIVER_WAYLAND_DYNAMIC_EGL "libwayland-egl.so.1"
+#define SDL_VIDEO_DRIVER_WAYLAND_DYNAMIC_XKBCOMMON "libxkbcommon.so.0"
+#define SDL_VIDEO_DRIVER_WAYLAND_DYNAMIC_LIBDECOR "libdecor-0.so.0"
+#define HAVE_LIBDECOR_H 1
+/* The least that SDL can do with, and not those of the headers it is compiled with: a later one has it ask for what only
+   later libraries hold, and on a system with an older one (xkbcommon before 1.10) there would be no Wayland at all. */
+#undef SDL_XKBCOMMON_VERSION_MAJOR
+#define SDL_XKBCOMMON_VERSION_MAJOR 0
+#undef SDL_XKBCOMMON_VERSION_MINOR
+#define SDL_XKBCOMMON_VERSION_MINOR 5
+#undef SDL_XKBCOMMON_VERSION_PATCH
+#define SDL_XKBCOMMON_VERSION_PATCH 0
+#undef SDL_LIBDECOR_VERSION_MAJOR
+#define SDL_LIBDECOR_VERSION_MAJOR 0
+#undef SDL_LIBDECOR_VERSION_MINOR
+#define SDL_LIBDECOR_VERSION_MINOR 1
+#undef SDL_LIBDECOR_VERSION_PATCH
+#define SDL_LIBDECOR_VERSION_PATCH 0
+#endif
+
 #endif /* platform config */
 
 /* The package's switches (features `no-render`, `no-hidapi`,
@@ -981,13 +1013,29 @@ typedef unsigned int uintptr_t;
         --              one over SDL_GPU): SDL_Renderer keeps its software
         --              back end, presenting through the window's surface;
         --              SDL_GPU itself stays for a program that uses it
+        -- And one it may have besides:
+        --   wayland    windows on a Wayland compositor without Xwayland (Linux);
+        --              X11's driver stays. SDL takes Wayland where the compositor
+        --              has fifo-v1 or no X server answers, and X11 otherwise
         features = {
             ["no-render"] = {},
             ["no-hidapi"] = {},
             ["no-render-accelerated"] = {},
+            ["wayland"] = {},
         },
 
         linux = {
+            features = {
+                ["wayland"] = {
+                    sources = { "*/src/video/wayland/*.c" },
+                    deps = {
+                        ["compat.sdl3-wayland"]      = "3.4.18",
+                        ["compat.wayland-headers"]   = "1.24.0",
+                        ["compat.xkbcommon-headers"] = "1.13.2",
+                        ["compat.libdecor-headers"]  = "0.2.4",
+                    },
+                },
+            },
             sources = {
                 "*/src/core/linux/SDL_evdev.c",
                 "*/src/core/linux/SDL_evdev_capabilities.c",
