@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal 0.27.6、openkal-linux 0.28.12、openkal-macos 0.25.9、openkal-windows 0.24.12。** 一个目录中名字的改动可以落盘（`kal_fs_flush_dir`；`KAL_FS_PROP_DURABLE_NAMES` 声明断电后仍在）：先写旁边的文件、再改名的程序，此前没有办法使改名本身持久。另有不跟随链接的目录句柄（`KAL_DIR_NO_RESOLVE`）、替换文件时保留访问权（`KAL_RENAME_KEEP_ACCESS`）、按名字设置是否可写、监视目录、连接的时限，以及发往 IPv4 广播地址的消息的含义。三个实现同时接受 openkal 0.27.4 与 0.27.5，使用它们的工程不需要修改。**openkal-linux** 作为一台机器的第一个程序时，使系统时间与机器自己的时钟保持一致。openkal-image 0.10.4 与下一个 openkal-platform 在此之后，它们的发布以这些版本构建。CN 是 mcpp-res 各仓库的同一字节（已匿名读回）。openkal-org/openkal#9、#10，openkal-linux#14、#17，openkal-macos#13、#15、#16，openkal-windows#14、#17。
+
 - **mcpplibs.cmdline 0.8.0：`agent_skills::options::topics` 与 `App::answer_words`。** 仅增加接口，0.7.0 的使用者不受影响；mcpp 2026.12.28.1 需要它。CN 是 mcpp-res/cmdline 的同一字节（sha256 9c9c7bb4…，已读回）。mcpplibs/cmdline v0.8.0。
 
 ### Fixed
