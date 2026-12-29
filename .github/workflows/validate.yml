@@ -506,7 +506,10 @@ env:
   #
   # 2026.12.27.1: Clang builds `import std` on Windows on ARM64, and what a
   # descriptor writes (`generated_files`) is compiled again when it changes.
-  MCPP_VERSION: "2026.12.27.1"
+  #
+  # 2026.12.29.1: reads a feature whose rule compiles no source, which
+  # mcpp.plugins 0.33.0 has (`layout-cargo`, `layout-xmake`).
+  MCPP_VERSION: "2026.12.29.1"
   # Every job installs it with mcpp-community/setup-mcpp, which puts `mcpp` on
   # PATH; a step that runs another program of it states MCPP itself.
   MCPP: mcpp

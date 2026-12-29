@@ -159,6 +159,15 @@ package = {
     -- header, loader and bindings repositories together.
     xpm = {
         linux = {
+            -- 1.4.357.2: no loader in a build for openkal (`openkal` below). A new
+            -- version, for an installed copy records the pins it resolved with.
+            ["1.4.357.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/vulkan-headers/releases/download/1.4.357.0/vulkan-headers-1.4.357.0.tar.gz",
+                },
+                sha256 = "e87dce08116151f6b6d7de6b6faf41498e87e6cf848ff16fa3bd5402190ad4a3",
+            },
             -- 1.4.357.1: the same headers, pinned to compat.vulkan 1.4.357.3, whose
             -- Windows artifact carries the loader DLL. A new version rather than a
             -- moved pin, because an installed copy records the pin it resolved
@@ -202,6 +211,14 @@ package = {
         targets = { ["vulkan_hpp"] = { kind = "lib" } },
         -- The loader, for the static dispatcher's direct calls — and, through
         -- it, `compat.vulkan-headers` for the includes these units open.
-        deps    = { ["compat.vulkan"] = "1.4.357.3" },
+        linux   = { deps = { ["compat.vulkan"] = "1.4.357.3" } },
+        macosx  = { deps = { ["compat.vulkan"] = "1.4.357.3" } },
+        windows = { deps = { ["compat.vulkan"] = "1.4.357.3" } },
+        -- An ok image has no system loader to find a driver by: its driver is a
+        -- part of the program, or comes from the host by `vkGetInstanceProcAddr`,
+        -- and every function is asked of that one (a dispatcher of the caller's).
+        -- The headers are all these units need then. `openkal` is read in place
+        -- of `linux` (docs/prebuilt.md).
+        openkal = { deps = { ["compat.vulkan-headers"] = "1.4.357.0" } },
     },
 }

@@ -18,9 +18,9 @@
 -- libraries are in the archive too, but the index states one library path per
 -- platform). A consumer that wants AccessKit there gates its use by platform.
 --
--- install() places the payload's `include/` and `lib/` under
--- `accesskit-c-0.23.1/`, the archive's own wrap layer; mcpp rewrites a
--- relative `-L` to the package's own directory.
+-- install() links the payload as `accesskit-c-0.23.1/`, the name of the
+-- upstream archive's wrap layer (a copy on Windows), so the paths below are
+-- the archive's; mcpp rewrites a relative `-L` to the package's own directory.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -93,18 +93,13 @@ function install()
         log.error("compat.accesskit: the declared xim:accesskit@0.23.1 is not installed (%s)", tostring(sdk))
         return false
     end
-    local prefix = pkginfo.install_dir()
-    os.mkdir(prefix)
-    local root = path.join(prefix, "accesskit-c-0.23.1")
-    os.mkdir(root)
-    for _, name in ipairs({ "include", "lib" }) do
-        local from, to = path.join(sdk, name), path.join(root, name)
-        os.tryrm(to)
-        if os.host() == "windows" then
-            os.cp(from, to)            -- a symlink needs a privilege Windows does not grant by default
-        else
-            os.exec("ln -sfn " .. quote(from) .. " " .. quote(to))
-        end
+    local root = path.join(pkginfo.install_dir(), "accesskit-c-0.23.1")
+    os.mkdir(pkginfo.install_dir())
+    os.tryrm(root)
+    if os.host() == "windows" then
+        os.cp(sdk, root)            -- a symlink needs a privilege Windows does not grant by default
+    else
+        os.exec("ln -sfn " .. quote(sdk) .. " " .. quote(root))
     end
     return true
 end

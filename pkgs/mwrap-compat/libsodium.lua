@@ -33,7 +33,8 @@ package = {
                 },
                 sha256 = "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
-                revision = 1,
+                -- 2: openkal: random numbers by getrandom, threads.
+                revision = 2,
             },
         },
         macosx = { ref = "linux" },
@@ -143,6 +144,17 @@ int         sodium_library_minimal(void);
                 "-DHAVE_NANOSLEEP=1", "-DHAVE_POSIX_MEMALIGN=1", "-DHAVE_PTHREAD=1",
                 "-DHAVE_PTHREAD_PRIO_INHERIT=1", "-DHAVE_RAISE=1", "-DHAVE_SYSCONF=1", "-DHAVE_SYS_MMAN_H=1",
                 "-DHAVE_SYS_PARAM_H=1", "-DHAVE_SYS_RANDOM_H=1",
+            },
+        },
+        -- An ok image (openkal SPEC 12) runs on systems without /dev/urandom, which libsodium opened here for want of
+        -- anything else: sodium_init() ended the program on Windows, silently. openkal-musl has getrandom(), and its
+        -- threads are in the C library.
+        openkal = {
+            cflags = {
+                "-D_GNU_SOURCE=1", "-DTLS=_Thread_local", "-DHAVE_ATOMIC_OPS=1", "-DHAVE_C11_MEMORY_FENCES=1",
+                "-DHAVE_GCC_MEMORY_FENCES=1", "-DHAVE_CLOCK_GETTIME=1", "-DHAVE_GETPID=1",
+                "-DHAVE_LINUX_COMPATIBLE_GETRANDOM=1", "-DHAVE_NANOSLEEP=1", "-DHAVE_POSIX_MEMALIGN=1",
+                "-DHAVE_PTHREAD=1", "-DHAVE_RAISE=1", "-DHAVE_SYS_PARAM_H=1", "-DHAVE_SYS_RANDOM_H=1",
             },
         },
         -- The Universal CRT has no <sys/param.h> (MinGW's does): utils.c includes it only when told to.
