@@ -9,6 +9,9 @@
 -- inter-package dependencies by version. 0.3.0 opens owners 2..15 to user
 -- namespaces and restores relative path dependencies between workspace members;
 -- consuming this archive needs mcpp 2026.12.20.1 or newer for its #1098 path fix.
+-- 0.3.1 updates MICS to 0.1.2 and mtest to 0.11.8, removes the hard-coded
+-- shared cxx_runtime contract (owned by the build root since mcpp
+-- 2026.12.29.1; mcpp#1168), and needs mcpp 2026.12.29.1 or newer.
 package = {
     spec = "1",
     namespace = "skl",
@@ -53,6 +56,10 @@ package = {
                 sha256 = "4c9003d4e2c9de0009e8c4e6fb8e895855d108212cd688a8cb6a03a336f9a5f7",
                 -- 1: added CN mirror (gitcode mcpp-res); payload byte-identical, sha256 unchanged.
                 revision = 1,
+            },
+            ["0.3.1"] = {
+                url = "https://github.com/Sukanle/EPCD/archive/refs/tags/v0.3.1.tar.gz",
+                sha256 = "e87ba71dd584edf335050747a6528e611b5585e694da690750a6fe10f209ce44",
             },
         },
         macosx  = { ref = "linux" },
