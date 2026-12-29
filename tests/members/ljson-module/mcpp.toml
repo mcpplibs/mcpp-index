@@ -9,4 +9,4 @@ name    = "ljson-module-tests"
 version = "0.1.0"
 
 [dependencies.skl]
-ljson = "5.0.6"
+ljson = "5.0.8"
