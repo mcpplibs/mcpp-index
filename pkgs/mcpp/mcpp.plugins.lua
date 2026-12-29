@@ -2,11 +2,23 @@
 -- each member selected by a feature.
 --
 --   [dependencies.mcpp]
---   plugins = { version = "0.31.0", features = ["rules-spirv"], host-module = true }
+--   plugins = { version = "0.33.0", features = ["rules-spirv"], host-module = true }
 --
 --   // build.mcpp
 --   import mcpp;
 --   import mcpp.rules.spirv;
+--
+-- 0.33.0 (package floor mcpp 2026.12.29.1): layout-cargo and layout-xmake
+-- place the products of every build in the directories Cargo and xmake write
+-- them to, beside the engine's own `target/<target>/<profile>/bin/`. The feature
+-- alone is enough; no build.mcpp is needed. The floor is the engine that speaks
+-- protocol 23 (`mcpp::place_products`); 0.32.0 stays for an older one.
+--
+-- 0.32.0 (package floor mcpp 2026.10.30.1): dist-apple takes the signing
+-- identity, the provisioning profile and the entitlements from the machine
+-- (`MCPP_DIST_APPLE_IDENTITY`, `_PROFILE`, `_ENTITLEMENTS`), `mcpp pack
+-- --pkg-format ipa` archives the signed device bundle, and its device runner is
+-- xim:apple-device-tools 0.2.0 (mcpp-community/mcpp-plugins#83).
 --
 -- 0.31.0 (package floor mcpp 2026.10.30.1; a library package needs mcpp
 -- 2026.12.18.1): dist-deb and dist-rpm package a library. `mcpp pack
@@ -733,6 +745,20 @@ package = {
 
     xpm = {
         linux = {
+            ["0.33.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.33.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.33.0/mcpp-plugins-0.33.0.tar.gz",
+                },
+                sha256 = "583e81dcffc360e765f48ce3774d2cf3938b3fc3fade8991963d32bf18a516b5",
+            },
+            ["0.32.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.32.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.32.0/mcpp-plugins-0.32.0.tar.gz",
+                },
+                sha256 = "0d12c98d37892a4167b76de3672ce24161d7460be3d3254c3d4bf28dff944b0e",
+            },
             ["0.31.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.31.0.tar.gz",
@@ -1111,7 +1137,7 @@ package = {
                 },
                 sha256 = "adf1f9d6691a5d05a8a4a94e83c733ea39caee1510ce2c9af4cb23bebabea9f5",
             },
-            ["latest"] = { ref = "0.31.0" },
+            ["latest"] = { ref = "0.33.0" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

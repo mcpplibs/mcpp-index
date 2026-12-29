@@ -15,20 +15,26 @@
 - **openlifa.opensal 0.8.0 与 openlifa.opensal-conformance 0.8.0。** 程序在与别人共用的屏幕上的表面：窗口、焦点、按键与文字、光标、剪贴板、拖放，以及给实现者的检验。图像、共享内存与按键的位置是 openlifa.openhal 0.7.0 的。CN 是 mcpp-res-1/opensal 的同一字节（已匿名读回）。openlifa/opensal#2。
 - **openkal-platform 0.34.5：openkal 0.27.6 一组。** openkal-linux 0.28.13、openkal-macos 0.25.9、openkal-windows 0.24.12 与 openkal-image 0.10.4；libokrt、openkal-musl 与 openkal-llvm-runtime 同 0.34.4，映像链接的内容不变（两者的全局符号逐一比较，没有增减）。程序包中的运行器具有 0.27.6 新增的操作：目录中名字的改动可以落盘，目录可以监视，连接有时限；使用它们的映像在较早的 okrun 上也能运行，得到的回答是不支持。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 b2d5f3d6…，已匿名读回）。openkal-org/openkal-platform#22。
 - **OpenLifa 的五份规范：openlifa.openself 0.2.0、openlifa.openas 0.4.0、openlifa.openanet 0.1.0、openlifa.openferry 0.1.0、openlifa.openhal 0.7.0。** 每一份是规范与声明它的 C++ 模块，只用标准库。**openself**：没有人颁发的名字，每一句签名的话的同一种格式，以及 agent 换了程序、模型、机器或名字之后仍是同一个所凭的东西。**openanet**：agent 之间约定什么，一方所做的怎样由别人检验；它的两种插件的接口另为 `openlifa.openanet-criterion` 与 `openlifa.openanet-conversion`，以 openidl 描述。**openferry**：留到被取走为止的信，以及以名字相识的节点之间的路径。**openhal**：系统与桌面使用的设备，另有给实现者的检验 `openlifa.openhal-conformance`。**openas** 的 0.4.0 改变 0.2 的一处含义：授权写的是没有链的执行者时，不论由谁启动，对该名字都成立（5.2）；写明链的授权照旧决定。它另外增加系统的所有者、停止、其他系统的主体、以单位计的额度与令牌。测试成员各自使用其模块，openhal 的成员以它的检验程序检验一个设备来源。CN 是 mcpp-res 与 mcpp-res-1 各仓库的同一字节（已匿名读回）。
-
+- **mcpp.plugins 0.33.0：`layout-cargo` 与 `layout-xmake`。** 每次构建的产物另外放到 Cargo 或 xmake 的目录
+  （`target/debug/`；`build/<平台>/<架构>/debug/`），引擎自己的 `target/<目标>/<profile>/bin/` 不变；写上 feature 即可，不需要
+  `build.mcpp`。需要 mcpp 2026.12.29.1；更早的 mcpp 使用 0.32.0。CN 是 mcpp-res/mcpp-plugins 的同一归档。
+- **mcpp.plugins 0.32.0：`dist-apple` 由机器给出签名的身份，并写出 `.ipa`。** `MCPP_DIST_APPLE_IDENTITY`、`MCPP_DIST_APPLE_PROFILE`
+  与 `MCPP_DIST_APPLE_ENTITLEMENTS` 代替构建程序中的缺省值；`--format ipa` 归档签名后的设备程序；设备的运行器是 apple-device-tools
+  0.2.0，接有多台设备而没有指明时拒绝并列出。最低 mcpp 不变（2026.10.30.1）。CN 是 mcpp-res/mcpp-plugins 的同一归档。
+- **mtest 0.11.8（mtest、mcpplibs.mtest.capi / doctest / gtest / manifest）。** 库与两个适配器以 `[package] agent_skill_doc` 指明编写测试的说明，`mcpp info mcpplibs.mtest --agent-skill-doc` 输出它，此前输出仓库的 README。源码没有变化。CN 是 mcpp-res/mtest 的同一字节（sha256 4b1936ca…）。
 - **openkal-image 0.10.4：openkal-ld、openkal-run、openkal-tools、openkal-bind、openkal-interface、openkal-plugin。** 绑定 openkal 0.27.6 新增的操作，运行器建立在 openkal-linux 0.28.12、openkal-macos 0.25.9 与 openkal-windows 0.24.12 之上。使用这些操作的映像在较早的 okrun 上也能运行，得到的回答是不支持；已发布的映像照常运行。文件格式与 libokrt 不变。CN 是 mcpp-res/openkal-image 的同一字节（sha256 fd770f47…，已匿名读回）。openkal-org/openkal-image#17、#22。
 - **mcpplibs.os 0.4.27：在 openkal 映像中 `fs::sync` 使文件与名字持久。** 此前它报告成功而什么也不做：`write_atomic` 先落盘再改名，断电后名字可能仍指向旧文件。在 ext4 上于调用返回后立即断电，改名在 15 次中丢失 15 次，现在 15 次都在。目录由 openkal 0.27.6 的 `kal_fs_flush_dir` 落盘（需要 okrun 0.10.4）；加载器没有它时，在目录中建立、落盘并删除一个文件，对整卷只有一份日志的文件系统足够。接口不变，本机程序的行为不变，可建立在 openkal 0.27.4 及以后。CN 是 mcpp-res/os 的同一字节（sha256 e05461ae…，已匿名读回）。mcpplibs/os#50。
 
 - **openkal 0.27.6、openkal-linux 0.28.12、openkal-macos 0.25.9、openkal-windows 0.24.12。** 一个目录中名字的改动可以落盘（`kal_fs_flush_dir`；`KAL_FS_PROP_DURABLE_NAMES` 声明断电后仍在）：先写旁边的文件、再改名的程序，此前没有办法使改名本身持久。另有不跟随链接的目录句柄（`KAL_DIR_NO_RESOLVE`）、替换文件时保留访问权（`KAL_RENAME_KEEP_ACCESS`）、按名字设置是否可写、监视目录、连接的时限，以及发往 IPv4 广播地址的消息的含义。三个实现同时接受 openkal 0.27.4 与 0.27.5，使用它们的工程不需要修改。**openkal-linux** 作为一台机器的第一个程序时，使系统时间与机器自己的时钟保持一致。openkal-image 0.10.4 与下一个 openkal-platform 在此之后，它们的发布以这些版本构建。CN 是 mcpp-res 各仓库的同一字节（已匿名读回）。openkal-org/openkal#9、#10，openkal-linux#14、#17，openkal-macos#13、#15、#16，openkal-windows#14、#17。
-
-- **mcpplibs.cmdline 0.8.0：`agent_skills::options::topics` 与 `App::answer_words`。** 仅增加接口，0.7.0 的使用者不受影响；mcpp 2026.12.28.1 需要它。CN 是 mcpp-res/cmdline 的同一字节（sha256 9c9c7bb4…，已读回）。mcpplibs/cmdline v0.8.0。
+- **mcpplibs.cmdline 0.8.0：`agent_skills::options::topics` 与 `App::answer_words`。** 仅增加接口，0.7.0 的使用者不受影响；mcpp 2026.12.29.1 需要它。CN 是 mcpp-res/cmdline 的同一字节（sha256 9c9c7bb4…，已读回）。mcpplibs/cmdline v0.8.0。
 
 ### Fixed
 
 - **openkal-platform 0.34.6：openkal-image 0.10.5。** 程序包中的运行器在存不下准备好的数据时也能启动 `.okb`，它制作的 `.okb` 由较早的运行器也能启动；其余与 0.34.5 相同，映像链接的内容不变。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 870e6d41…，已读回）。openkal-org/openkal-platform#23。
 - **openkal-image 0.10.5：`.okb` 在运行器存不下准备好的数据时也能启动。** 映像的数据跨过 64 KiB 的倍数，而运行器没有家目录或缓存只读时，`.okb` 一启动就访问越界：加载器把数据的最后一页整页映射，文件里跟在后面的字节成了程序的零初始化数据；单独的 `.oke` 到那里为止，因此没有表现。现在只映射数据填满的页，余下的复制；`okld bundle` 在每个映像后面补零，所以它写出的 `.okb` 由已发布的 okrun 也能启动。运行器建立在 openkal-linux 0.28.13 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 968c91ed…，已读回）。openkal-org/openkal-image#23。
 - **openkal-linux 0.28.13：32 位程序的两项操作不再被拒绝。** 0.28.12 中，32 位的程序取得一个不跟随链接的目录句柄（`KAL_DIR_NO_RESOLVE`），以及把一个描述符交给另一个程序，都以失败告终：前者因内核不接受标志的组合，后者因控制消息多了四个字节。操作只是被拒绝，并没有跟随链接；64 位的程序不受影响，okrun 与已发布的映像不变。它的 CI 自此在 i686 上运行整套检验。CN 是 mcpp-res/openkal-linux 的同一字节（sha256 38227fde…，已匿名读回）。openkal-org/openkal-linux#19。
-
+- **索引的发布按站点各自完成。** 此前先向两个站点上传，再更新两个指针：GitCode 的一次上传停住二十分钟时，所有客户端都读旧索引。
+  现在每个站点依次上传、读回核对、更新自己的指针，GitHub 在前；GitCode 的一次上传以 120 秒为限。
 - **`compat.hiredis` 1.2.0 与 1.5.0 可以编译。** 公开头文件（`mcpp_generated/public`）写死了 1.5.1 归档的目录名，而所有版本共用一个 `mcpp` 段，使用 1.2.0（`compat.redis-plus-plus` 依赖的版本）或 1.5.0 的工程以 `hiredis-1.5.1/hiredis.h: No such file or directory` 失败。现在头文件按解开的版本转发；三个版本的 `revision` 升为 2，归档不变。新增 `tests/standalone/versions/compat.hiredis`，逐版本构建并运行。
 - **openkal-platform 0.34.4：libokrt 1.0.2。** openkal 映像的标准库取自 libokrt 的头文件，0.34.3 提升的运行时版本只用于 `sysroot = "source"` 与本机目标；libokrt 1.0.2 以 openkal-llvm-runtime 0.23.1 构建，由各段拼接出的名字在映像中也保留它的卷。其余与 0.34.3 相同。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 02a40540…，已读回）。openkal-org/openkal-platform#21。
 - **openkal-platform 0.34.3：openkal-llvm-runtime 0.23.1。** 由各段拼接出的名字保留它的卷；其余与 0.34.2 相同。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 801867ab…，已读回）。openkal-org/openkal-platform#20。

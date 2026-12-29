@@ -21,6 +21,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.11.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/mtest/releases/download/v0.11.8/mtest-v0.11.8.tar.gz",
+                },
+                sha256 = "4b1936ca92348c6bf6dc116dda9d3abc7b7ac599c6682ee869407ab911e370b8",
+            },
             ["0.11.7"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/archive/refs/tags/v0.11.7.tar.gz",
