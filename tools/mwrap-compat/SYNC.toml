@@ -2,5 +2,5 @@
 source      = "mcpplibs/mwrap"
 version     = "2026.12.28.1"
 files       = 332
-tree_sha256 = "6abbd1164e9ea4a28f39451693bf2af16026fb6fdeebafd0f65cb5a2f6c38dc9"
+tree_sha256 = "e9c95f8d5eb48524fc5e717806dac03c0424c4b26601128920822d189168504e"
 hotfix      = "ok images: freetype, harfbuzz, libwebp and quickjs-ng name no system library; libarchive: extraction in several threads"
