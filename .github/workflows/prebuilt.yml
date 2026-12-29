@@ -63,7 +63,7 @@ permissions:
   contents: read
 
 env:
-  MCPP_VERSION: ${{ inputs.mcpp_version || '2026.12.27.1' }}
+  MCPP_VERSION: ${{ inputs.mcpp_version || '2026.12.29.1' }}
   MCPP: mcpp
   MCPP_INDEX_MIRROR: GLOBAL
   PACKAGE: ${{ inputs.package }}

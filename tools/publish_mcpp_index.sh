@@ -108,16 +108,11 @@ publish_gtc() {  # <tag>
   fi
   local try
   for try in 1 2 3; do
-    gtc release upload "$REPO" "$OUT/$BASE.tar.gz" --tag "$1" 2>&1 | tail -1 | grep -q uploaded && return 0
+    # An upload of this size takes seconds; one that stands still is given up (2026-12-28: twenty minutes).
+    timeout 120 gtc release upload "$REPO" "$OUT/$BASE.tar.gz" --tag "$1" 2>&1 | tail -1 | grep -q uploaded && return 0
     info "gtc upload ($1) try $try failed, retrying..."; sleep 3
   done
 }
-if [ -n "${GH_TOKEN:-${XLINGS_RES_TOKEN:-}}" ]; then
-  info "GitHub $REPO: latest + v$VER"; publish_gh latest; publish_gh "v$VER"
-fi
-if [ -n "${GITCODE_TOKEN:-}" ] && command -v gtc >/dev/null 2>&1; then
-  info "GitCode $REPO: latest + v$VER"; publish_gtc latest; publish_gtc "v$VER"
-fi
 
 # ── 3. pointer repo file (overwriteable) on both ends; init if empty repo ──
 push_pointer() {  # <auth-url> <label>
@@ -134,13 +129,7 @@ push_pointer() {  # <auth-url> <label>
   if git -C "$tmp" push -q origin HEAD:main 2>/dev/null; then info "$label: pushed"; else info "$label: push failed (non-blocking)"; fi
   rm -rf "$tmp"
 }
-[ -n "${XLINGS_RES_TOKEN:-}" ] && push_pointer "https://x-access-token:${XLINGS_RES_TOKEN}@github.com/${REPO}.git" github
-[ -n "${GITCODE_TOKEN:-}" ]    && push_pointer "https://oauth2:${GITCODE_TOKEN}@gitcode.com/${REPO}.git" gitcode
 
-# ── 4. every forge serves the bytes the pointer names ──
-# A pointer that names a digest one forge does not serve is the failure this
-# script exists to prevent, and nothing downstream reports it except a client's
-# fallback. Read each copy back and compare.
 verify_copy() {  # <label> <url>
   # A replaced GitHub asset reaches its CDN after a delay, so a stale read is
   # retried; a copy that stays different after the last attempt is a failure.
@@ -158,13 +147,29 @@ verify_copy() {  # <label> <url>
   echo "[mcpp-index] FAIL: $1 serves '${got:-nothing}' for $BASE.tar.gz, the pointer names $SHA" >&2
   return 1
 }
-verify_failed=0
+
+# ── 4. each forge by itself: its artifact, read back, then its pointer ──
+# A pointer that names a digest its forge does not serve is the failure this script exists to prevent, and nothing
+# downstream reports it except a client's fallback: the copy is read back before the pointer moves. A client reads the
+# pointer and the artifact of one forge, so an upload that stands still at one holds back its own clients alone;
+# GitHub, which most ask, is first.
+failed=0
 if [ -n "${GH_TOKEN:-${XLINGS_RES_TOKEN:-}}" ]; then
-  verify_copy github "https://github.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz" || verify_failed=1
+  info "GitHub $REPO: latest + v$VER"; publish_gh latest; publish_gh "v$VER"
+  if verify_copy github "https://github.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz"; then
+    [ -z "${XLINGS_RES_TOKEN:-}" ] || push_pointer "https://x-access-token:${XLINGS_RES_TOKEN}@github.com/${REPO}.git" github
+  else
+    failed=1
+  fi
 fi
 if [ -n "${GITCODE_TOKEN:-}" ] && command -v gtc >/dev/null 2>&1; then
-  verify_copy gitcode "https://gitcode.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz" || verify_failed=1
+  info "GitCode $REPO: latest + v$VER"; publish_gtc latest || true; publish_gtc "v$VER" || true
+  if verify_copy gitcode "https://gitcode.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz"; then
+    push_pointer "https://oauth2:${GITCODE_TOKEN}@gitcode.com/${REPO}.git" gitcode
+  else
+    failed=1
+  fi
 fi
-[ "$verify_failed" = 0 ] || exit 1
+[ "$failed" = 0 ] || exit 1
 
 info "published mcpp-index $VER -> $REPO (pointer key 'mcpp')"
