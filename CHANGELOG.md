@@ -30,6 +30,7 @@
 
 ### Fixed
 
+- **compat.libarchive：解包的线程不再改变进程的当前目录与文件权限掩码。** libarchive 每写一个条目，都会改变整个进程的当前目录（配置没有声明 `unlinkat` 时），并把权限掩码暂时设为 0：同时解包几个归档的程序因此报 `Could not chdir`，其他线程此时创建的文件人人可写。版本仍为 3.8.7，接口不变。mcpplibs/mwrap#175。
 - **openkal-platform 0.34.6：openkal-image 0.10.5。** 程序包中的运行器在存不下准备好的数据时也能启动 `.okb`，它制作的 `.okb` 由较早的运行器也能启动；其余与 0.34.5 相同，映像链接的内容不变。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 870e6d41…，已读回）。openkal-org/openkal-platform#23。
 - **openkal-image 0.10.5：`.okb` 在运行器存不下准备好的数据时也能启动。** 映像的数据跨过 64 KiB 的倍数，而运行器没有家目录或缓存只读时，`.okb` 一启动就访问越界：加载器把数据的最后一页整页映射，文件里跟在后面的字节成了程序的零初始化数据；单独的 `.oke` 到那里为止，因此没有表现。现在只映射数据填满的页，余下的复制；`okld bundle` 在每个映像后面补零，所以它写出的 `.okb` 由已发布的 okrun 也能启动。运行器建立在 openkal-linux 0.28.13 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 968c91ed…，已读回）。openkal-org/openkal-image#23。
 - **openkal-linux 0.28.13：32 位程序的两项操作不再被拒绝。** 0.28.12 中，32 位的程序取得一个不跟随链接的目录句柄（`KAL_DIR_NO_RESOLVE`），以及把一个描述符交给另一个程序，都以失败告终：前者因内核不接受标志的组合，后者因控制消息多了四个字节。操作只是被拒绝，并没有跟随链接；64 位的程序不受影响，okrun 与已发布的映像不变。它的 CI 自此在 i686 上运行整套检验。CN 是 mcpp-res/openkal-linux 的同一字节（sha256 38227fde…，已匿名读回）。openkal-org/openkal-linux#19。
