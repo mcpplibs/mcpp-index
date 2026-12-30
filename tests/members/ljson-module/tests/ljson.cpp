@@ -32,7 +32,7 @@ int main() {
 
     if (format_double(9.9) != "9.9") return 10;
     if (format_hex(0xCAFEu) != "0xcafe") return 11;
-    if (JSON_VERSION != 0x050006) return 12;
+    if (JSON_VERSION != 0x050008) return 12;
     if (JSON_SAX_APIS_SUPPORT != 1) return 13;
 
     return 0;

@@ -22,6 +22,13 @@ package = {
                 },
                 sha256 = "2babf49d2a4da62fcf5d5a6cf7c5d69fd5396bbc45846bee48cbae121bb9eef1",
             },
+            ["0.1.1"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openferry/archive/refs/tags/0.1.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/openferry/releases/download/0.1.1/openferry-0.1.1.tar.gz",
+                },
+                sha256 = "1bc019efbba877fec44631211d519bc2100e36b168fe736aac68fca4975bdf1f",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
