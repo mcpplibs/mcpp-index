@@ -2,11 +2,14 @@
 -- each member selected by a feature.
 --
 --   [dependencies.mcpp]
---   plugins = { version = "0.33.0", features = ["rules-spirv"], host-module = true }
+--   plugins = { version = "0.33.1", features = ["rules-spirv"], host-module = true }
 --
 --   // build.mcpp
 --   import mcpp;
 --   import mcpp.rules.spirv;
+--
+-- 0.33.1 (the same floor): dist-deb and dist-rpm install the list of a library's
+-- modules that mcpp 2026.12.31.1 writes, and the `.cps` names it where it is.
 --
 -- 0.33.0 (package floor mcpp 2026.12.29.1): layout-cargo and layout-xmake
 -- place the products of every build in the directories Cargo and xmake write
@@ -745,6 +748,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.33.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.33.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-plugins/releases/download/0.33.1/mcpp-plugins-0.33.1.tar.gz",
+                },
+                sha256 = "f21e8c35bcd6a9674ecfddceae3a9620a197470d673082be5d748e5a1f4f90ea",
+            },
             ["0.33.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-plugins/archive/refs/tags/v0.33.0.tar.gz",
@@ -1137,7 +1147,7 @@ package = {
                 },
                 sha256 = "adf1f9d6691a5d05a8a4a94e83c733ea39caee1510ce2c9af4cb23bebabea9f5",
             },
-            ["latest"] = { ref = "0.33.0" },
+            ["latest"] = { ref = "0.33.1" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
