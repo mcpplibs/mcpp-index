@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal-platform 0.34.7：openkal 0.27.7、openkal-linux 0.28.14、openkal-windows 0.24.13 与 openkal-image 0.10.7。** 映像可以给程序一个自己的根，而不要求边界。在 Linux 不给命名空间的系统上（Android，以及 `okrun --prepare` 之前的 Ubuntu），`okrun` 自己装入 Linux 程序并应答带名字的系统调用，不声称任何边界。Windows 上，在一个队列接受、在另一个队列等待的连接，发送进行时也能收到。映像链接的内容与 0.34.5 相同。CN 是 mcpp-res 下各仓库的同一归档（openkal a37aa371…、openkal-linux 78c7153b…、openkal-windows b5770e8d…、openkal-image 3fd4f044…、openkal-platform dfad1f9d…，已读回）。openkal-org/openkal#11、openkal-linux#21、openkal-windows#18、openkal-image#25、openkal-platform#24。
+
 - **openlifa.opendesk 0.1.0 与 openlifa.opendesk-conformance 0.1.0。** 桌面对使用者（人与 Agent）的事实、操作与指向：操作以数据给出，另有给实现者的检验。
 - **khronos.vulkan-hpp 1.4.357.2：openkal 构建不带 Vulkan 加载器。** ok 映像的驱动是程序的一部分，模块只需要头文件；Linux、macOS、Windows 不变。
   `compat.freetype`、`compat.harfbuzz`、`compat.libwebp`、`compat.quickjs-ng` 与 `taskflow.taskflow` 增加 `openkal` 块：映像的链接不指名系统库。

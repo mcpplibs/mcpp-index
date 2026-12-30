@@ -20,24 +20,24 @@ version = "0.1.0"
 
 # The specification is chosen for the whole graph: a patch release (openkal
 # clause 8) is consumed by implementations written against an earlier patch of
-# its minor version, which is what a candidate for it measures here. 0.27.6: a
-# directory's names are committed, and a node is made writable or not by its
-# name. openkal-linux 0.28.13, openkal-macos 0.25.9 and openkal-windows 0.24.12
-# provide it and answer over 0.27.4 and 0.27.5 as well. A candidate of one of them is measured over it; one that
+# its minor version, which is what a candidate for it measures here. 0.27.7: a program
+# may have a top of its own without a boundary. openkal-linux 0.28.14,
+# openkal-macos 0.25.9 and openkal-windows 0.24.13 are built over it and answer
+# over the earlier patches of 0.27 as well. A candidate of one of them is measured over it; one that
 # names an earlier minor version cannot be built with it, so the family moves
 # here as a whole. A candidate of the specification replaces this version with
 # its own.
 [dependencies]
-mcpplibs.openkal = { version = "0.27.6", override = true }
+mcpplibs.openkal = { version = "0.27.7", override = true }
 
 [target.'cfg(os = "linux")'.dependencies.mcpplibs]
-openkal-linux = "0.28.13"
+openkal-linux = "0.28.14"
 
 [target.'cfg(os = "macos")'.dependencies.mcpplibs]
 openkal-macos = "0.25.9"
 
 [target.'cfg(windows)'.dependencies.mcpplibs]
-openkal-windows = "0.24.12"
+openkal-windows = "0.24.13"
 
 [target.'cfg(all(os = "linux", env = "musl"))'.dependencies.mcpplibs]
 openkal-llvm-runtime = "0.23.1"
