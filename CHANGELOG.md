@@ -9,12 +9,26 @@
 
 ### Added
 
+- **marzer.tomlplusplus 3.5.3：短到三个字符的错误文本不再使程序结束。** 3.4.0 读到 `[}`、`[[[`、`m=[}` 时断言失败；定义了 NDEBUG 的构建中是未定义
+  行为。3.5.3 与其他错误文本一样拒绝它们。模块另外导出 `get_line`、`is_string_like` 与 `format_flags` 的运算符。3.4.0 不变；依赖图中另有包要求 3.4.0
+  时，以 `{ version = "3.5.3", override = true }` 选择它。CN 是 mcpp-res/tomlplusplus 的同一归档。
+- **mcpplibs.tinyhttps 0.3.11：一台主机的多个地址同时尝试，建立连接只有一个时限。** 此前逐个尝试，每个地址各有完整的
+  `connectTimeoutMs`：第一个地址不通的主机要多等十秒，四个地址都不通的要等四十秒。现在前一个失败或过了 250 毫秒就开始下一个，先接通
+  的被采用（RFC 8305）；域名查询、各地址与 TLS 握手共用一个时限。新增 `Socket::connect_any`。CN 是 mcpp-res/tinyhttps 的同一归档。
+- **mcpplibs.xpkg 0.0.80：配方写明钩子在自己的目录之外还需要什么，并向宿主索取文件。** 新的包键 `hook_access`（`"user"`、
+  `"system"`）；`fs.download(url, { sha256 = … })` 与文件列表，由宿主下载并校验；规范增加含多个 openkal 程序的归档。`io.open`、
+  `io.writefile` 写不成时向宿主记录。格式版本不变。CN 是 mcpp-res/xpkg 的同一归档。openxlings/libxpkg#67。
+- **openkal-platform 0.34.7：openkal 0.27.7、openkal-linux 0.28.14、openkal-windows 0.24.13 与 openkal-image 0.10.7。** 映像可以给程序一个自己的根，而不要求边界。在 Linux 不给命名空间的系统上（Android，以及 `okrun --prepare` 之前的 Ubuntu），`okrun` 自己装入 Linux 程序并应答带名字的系统调用，不声称任何边界。Windows 上，在一个队列接受、在另一个队列等待的连接，发送进行时也能收到。映像链接的内容与 0.34.5 相同。CN 是 mcpp-res 下各仓库的同一归档（openkal a37aa371…、openkal-linux 78c7153b…、openkal-windows b5770e8d…、openkal-image 3fd4f044…、openkal-platform dfad1f9d…，已读回）。openkal-org/openkal#11、openkal-linux#21、openkal-windows#18、openkal-image#25、openkal-platform#24。
+
 - **openlifa.opendesk 0.1.0 与 openlifa.opendesk-conformance 0.1.0。** 桌面对使用者（人与 Agent）的事实、操作与指向：操作以数据给出，另有给实现者的检验。
 - **khronos.vulkan-hpp 1.4.357.2：openkal 构建不带 Vulkan 加载器。** ok 映像的驱动是程序的一部分，模块只需要头文件；Linux、macOS、Windows 不变。
   `compat.freetype`、`compat.harfbuzz`、`compat.libwebp`、`compat.quickjs-ng` 与 `taskflow.taskflow` 增加 `openkal` 块：映像的链接不指名系统库。
 - **openlifa.opensal 0.8.0 与 openlifa.opensal-conformance 0.8.0。** 程序在与别人共用的屏幕上的表面：窗口、焦点、按键与文字、光标、剪贴板、拖放，以及给实现者的检验。图像、共享内存与按键的位置是 openlifa.openhal 0.7.0 的。CN 是 mcpp-res-1/opensal 的同一字节（已匿名读回）。openlifa/opensal#2。
 - **openkal-platform 0.34.5：openkal 0.27.6 一组。** openkal-linux 0.28.13、openkal-macos 0.25.9、openkal-windows 0.24.12 与 openkal-image 0.10.4；libokrt、openkal-musl 与 openkal-llvm-runtime 同 0.34.4，映像链接的内容不变（两者的全局符号逐一比较，没有增减）。程序包中的运行器具有 0.27.6 新增的操作：目录中名字的改动可以落盘，目录可以监视，连接有时限；使用它们的映像在较早的 okrun 上也能运行，得到的回答是不支持。需要 mcpp 2026.12.26.1。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 b2d5f3d6…，已匿名读回）。openkal-org/openkal-platform#22。
 - **OpenLifa 的五份规范：openlifa.openself 0.2.0、openlifa.openas 0.4.0、openlifa.openanet 0.1.0、openlifa.openferry 0.1.0、openlifa.openhal 0.7.0。** 每一份是规范与声明它的 C++ 模块，只用标准库。**openself**：没有人颁发的名字，每一句签名的话的同一种格式，以及 agent 换了程序、模型、机器或名字之后仍是同一个所凭的东西。**openanet**：agent 之间约定什么，一方所做的怎样由别人检验；它的两种插件的接口另为 `openlifa.openanet-criterion` 与 `openlifa.openanet-conversion`，以 openidl 描述。**openferry**：留到被取走为止的信，以及以名字相识的节点之间的路径。**openhal**：系统与桌面使用的设备，另有给实现者的检验 `openlifa.openhal-conformance`。**openas** 的 0.4.0 改变 0.2 的一处含义：授权写的是没有链的执行者时，不论由谁启动，对该名字都成立（5.2）；写明链的授权照旧决定。它另外增加系统的所有者、停止、其他系统的主体、以单位计的额度与令牌。测试成员各自使用其模块，openhal 的成员以它的检验程序检验一个设备来源。CN 是 mcpp-res 与 mcpp-res-1 各仓库的同一字节（已匿名读回）。
+- **mcpp.plugins 0.33.1：库的 deb 与 rpm 安装它的模块清单。** mcpp 2026.12.31.1 打包带模块的库时写出清单
+  （`interface/<名>.modules.json`），`dist-deb` 与 `dist-rpm` 把它放在模块接口旁，`.cps` 指向安装后的位置，CMake 4.3
+  及以后由此使用已安装的包的模块。没有清单的包不变，所需的 mcpp 不变。CN 是 mcpp-res/mcpp-plugins 的同一归档。
 - **mcpp.plugins 0.33.0：`layout-cargo` 与 `layout-xmake`。** 每次构建的产物另外放到 Cargo 或 xmake 的目录
   （`target/debug/`；`build/<平台>/<架构>/debug/`），引擎自己的 `target/<目标>/<profile>/bin/` 不变；写上 feature 即可，不需要
   `build.mcpp`。需要 mcpp 2026.12.29.1；更早的 mcpp 使用 0.32.0。CN 是 mcpp-res/mcpp-plugins 的同一归档。
@@ -30,6 +44,9 @@
 
 ### Fixed
 
+- **索引的发布不再受 GitHub 单个 release 1000 个附件的上限影响。** 每次发布都向 `xlings-res/mcpp-index` 的滚动 release `latest` 增加一个归档，
+  2026-12-31 达到上限后发布以 HTTP 422 失败。现在每次发布先移去 `latest` 中较早的归档，保留最新的 50 个；只移去在各自的 `v<version>` release 中
+  有同一文件的，一次至多 100 个。客户端先读取的 `v<version>` 先发布，`latest` 的失败不再阻止 GitHub 的指针与 GitCode 的发布。
 - **compat.libarchive：解包的线程不再改变进程的当前目录与文件权限掩码。** libarchive 每写一个条目，都会改变整个进程的当前目录（配置没有声明 `unlinkat` 时），并把权限掩码暂时设为 0：同时解包几个归档的程序因此报 `Could not chdir`，其他线程此时创建的文件人人可写。版本仍为 3.8.7，接口不变。mcpplibs/mwrap#175。
 - **openkal-platform 0.34.6：openkal-image 0.10.5。** 程序包中的运行器在存不下准备好的数据时也能启动 `.okb`，它制作的 `.okb` 由较早的运行器也能启动；其余与 0.34.5 相同，映像链接的内容不变。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 870e6d41…，已读回）。openkal-org/openkal-platform#23。
 - **openkal-image 0.10.5：`.okb` 在运行器存不下准备好的数据时也能启动。** 映像的数据跨过 64 KiB 的倍数，而运行器没有家目录或缓存只读时，`.okb` 一启动就访问越界：加载器把数据的最后一页整页映射，文件里跟在后面的字节成了程序的零初始化数据；单独的 `.oke` 到那里为止，因此没有表现。现在只映射数据填满的页，余下的复制；`okld bundle` 在每个映像后面补零，所以它写出的 `.okb` 由已发布的 okrun 也能启动。运行器建立在 openkal-linux 0.28.13 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 968c91ed…，已读回）。openkal-org/openkal-image#23。

@@ -13,4 +13,4 @@ version = "0.1.0"
 mcpp = { path = "../../.." }
 
 [build-dependencies.mcpp]
-plugins = { version = "0.33.0", features = ["tools-embed"], host-module = true }
+plugins = { version = "0.33.1", features = ["tools-embed"], host-module = true }

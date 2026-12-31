@@ -14,7 +14,7 @@ sources = []
 probe = { path = "interface" }
 
 [dependencies.mcpplibs]
-openkal-plugin = "0.10.5"
+openkal-plugin = "0.10.7"
 
 [indices]
 mcpplibs = { path = "../../.." }
