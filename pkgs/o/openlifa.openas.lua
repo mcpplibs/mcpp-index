@@ -26,6 +26,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.5.0"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openas/archive/refs/tags/0.5.0.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/openas/releases/download/0.5.0/openas-0.5.0.tar.gz",
+                },
+                sha256 = "599d91947c4d48862fb38d998512d926014bfa26096ca6bef72e39c023ebcb4d",
+            },
             ["0.4.0"] = {
                 url    = {
                     GLOBAL = "https://github.com/openlifa/openas/archive/refs/tags/0.4.0.tar.gz",
