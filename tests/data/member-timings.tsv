@@ -119,7 +119,7 @@ windows	godot-cpp	729
 windows	grpc-tools	599
 windows	harfbuzz-shape	279
 windows	httplib-tls	322
-windows	huxerui-archive	252
+windows	huxerui-archive	306
 windows	imgui-headless	273
 windows	jolt-world	493
 windows	jwt-cpp	376
@@ -208,6 +208,8 @@ linux	vulkan-hpp-module	100
 linux	websocket-tls	167
 linux	wuffs-decode	93
 linux	xxhash-digest	158
+# Windows HuxerUI and mcpp.plugins rows: run 52863129121 (2026-12-31); without them its one shard was
+# cancelled at 120m with every member it had reached passing.
 # mysql-client and mysql-session have not been measured. mysql-client: the
 # client library alone, twice. mysql-session: compat mysql-connector-cpp's 881s, twice
 # (the member, then its installed template check).
@@ -217,3 +219,32 @@ macos	mysql-client	300
 macos	mysql-session	1700
 windows	mysql-client	300
 windows	mysql-session	1700
+windows	huxerui-a2ui	254
+windows	huxerui-charts	231
+windows	huxerui-codeeditor	251
+windows	huxerui-colorpicker	205
+windows	huxerui-css	199
+windows	huxerui-datatable	201
+windows	huxerui-diagram	235
+windows	huxerui-formula	201
+windows	huxerui-icons	240
+windows	huxerui-inapppurchase	204
+windows	huxerui-jsruntime	219
+windows	huxerui-liquidglass	209
+windows	huxerui-localnetwork	232
+windows	huxerui-lottie	237
+windows	huxerui-markdown	207
+windows	huxerui-module	193
+windows	huxerui-mvc	218
+windows	huxerui-nodeeditor	204
+windows	huxerui-pdf	203
+windows	huxerui-push	200
+windows	huxerui-qrcode	268
+windows	huxerui-remoterender	214
+windows	huxerui-skeleton	199
+windows	huxerui-speech	201
+windows	huxerui-sqlite	202
+windows	huxerui-terminal	210
+windows	huxerui-tour	199
+windows	huxerui-webauth	205
+windows	huxerui-websocket	205
