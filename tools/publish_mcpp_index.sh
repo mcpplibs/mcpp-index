@@ -91,6 +91,23 @@ python3 -c "import json; m=json.load(open('$OUT/manifest.json')); json.dump({'fo
 info "built $BASE.tar.gz  sha ${SHA:0:12}  ($SIZE bytes)"
 
 # ── 2. artifact -> release asset (rolling 'latest' + archive 'v<ver>') ──
+# A GitHub release holds at most 1000 assets (HTTP 422 beyond that), and every publication adds one to `latest`, which
+# a client asks only after v<version>. The oldest of its artifacts are removed, each only while a release of its own
+# holds the same file. One run removes at most ROLLING_STEP, so a release that is full comes down over several runs.
+ROLLING_KEEP=50
+ROLLING_STEP=100
+trim_latest() {
+  local rolling id
+  rolling="$(gh api "repos/$REPO/releases/tags/latest" --jq .id 2>/dev/null)" || return 0
+  gh api --paginate "repos/$REPO/releases?per_page=100" \
+    --jq '.[] | select(.tag_name != "latest") | .assets[] | "\(.name) \(.size)"' > "$OUT/archived"
+  gh api --paginate "repos/$REPO/releases/$rolling/assets?per_page=100" \
+    --jq '.[] | "\(.created_at) \(.id) \(.name) \(.size)"' | sort | head -n "-$ROLLING_KEEP" > "$OUT/older"
+  awk -v step="$ROLLING_STEP" 'NR == FNR { held[$0]; next } ($3 " " $4) in held && n++ < step { print $2 }' \
+    "$OUT/archived" "$OUT/older" > "$OUT/removed"
+  while read -r id; do gh api -X DELETE "repos/$REPO/releases/assets/$id" >/dev/null; done < "$OUT/removed"
+  info "GitHub latest: $(wc -l < "$OUT/removed") artifact(s) beyond the newest $ROLLING_KEEP removed"
+}
 publish_gh() {  # <tag>
   gh release view "$1" -R "$REPO" >/dev/null 2>&1 \
     || gh release create "$1" -R "$REPO" --title "$1" --notes "mcpp package index ($VER)"
@@ -153,17 +170,21 @@ verify_copy() {  # <label> <url>
 # downstream reports it except a client's fallback: the copy is read back before the pointer moves. A client reads the
 # pointer and the artifact of one forge, so an upload that stands still at one holds back its own clients alone;
 # GitHub, which most ask, is first.
+# v<version> is what a client asks first and what the pointer names: it is published first. `latest` is the fallback;
+# a failure there fails the run and holds nobody back.
 failed=0
 if [ -n "${GH_TOKEN:-${XLINGS_RES_TOKEN:-}}" ]; then
-  info "GitHub $REPO: latest + v$VER"; publish_gh latest; publish_gh "v$VER"
-  if verify_copy github "https://github.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz"; then
+  info "GitHub $REPO: v$VER + latest"
+  if publish_gh "v$VER" && verify_copy github "https://github.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz"; then
     [ -z "${XLINGS_RES_TOKEN:-}" ] || push_pointer "https://x-access-token:${XLINGS_RES_TOKEN}@github.com/${REPO}.git" github
   else
     failed=1
   fi
+  trim_latest || info "GitHub latest: not trimmed"
+  publish_gh latest || failed=1
 fi
 if [ -n "${GITCODE_TOKEN:-}" ] && command -v gtc >/dev/null 2>&1; then
-  info "GitCode $REPO: latest + v$VER"; publish_gtc latest || true; publish_gtc "v$VER" || true
+  info "GitCode $REPO: v$VER + latest"; publish_gtc "v$VER" || true; publish_gtc latest || true
   if verify_copy gitcode "https://gitcode.com/${REPO}/releases/download/v${VER}/${BASE}.tar.gz"; then
     push_pointer "https://oauth2:${GITCODE_TOKEN}@gitcode.com/${REPO}.git" gitcode
   else
