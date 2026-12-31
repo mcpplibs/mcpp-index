@@ -44,6 +44,9 @@
 
 ### Fixed
 
+- **索引的发布不再受 GitHub 单个 release 1000 个附件的上限影响。** 每次发布都向 `xlings-res/mcpp-index` 的滚动 release `latest` 增加一个归档，
+  2026-12-31 达到上限后发布以 HTTP 422 失败。现在每次发布先移去 `latest` 中较早的归档，保留最新的 50 个；只移去在各自的 `v<version>` release 中
+  有同一文件的，一次至多 100 个。客户端先读取的 `v<version>` 先发布，`latest` 的失败不再阻止 GitHub 的指针与 GitCode 的发布。
 - **compat.libarchive：解包的线程不再改变进程的当前目录与文件权限掩码。** libarchive 每写一个条目，都会改变整个进程的当前目录（配置没有声明 `unlinkat` 时），并把权限掩码暂时设为 0：同时解包几个归档的程序因此报 `Could not chdir`，其他线程此时创建的文件人人可写。版本仍为 3.8.7，接口不变。mcpplibs/mwrap#175。
 - **openkal-platform 0.34.6：openkal-image 0.10.5。** 程序包中的运行器在存不下准备好的数据时也能启动 `.okb`，它制作的 `.okb` 由较早的运行器也能启动；其余与 0.34.5 相同，映像链接的内容不变。CN 是 mcpp-res/openkal-platform 的同一字节（sha256 870e6d41…，已读回）。openkal-org/openkal-platform#23。
 - **openkal-image 0.10.5：`.okb` 在运行器存不下准备好的数据时也能启动。** 映像的数据跨过 64 KiB 的倍数，而运行器没有家目录或缓存只读时，`.okb` 一启动就访问越界：加载器把数据的最后一页整页映射，文件里跟在后面的字节成了程序的零初始化数据；单独的 `.oke` 到那里为止，因此没有表现。现在只映射数据填满的页，余下的复制；`okld bundle` 在每个映像后面补零，所以它写出的 `.okb` 由已发布的 okrun 也能启动。运行器建立在 openkal-linux 0.28.13 之上。CN 是 mcpp-res/openkal-image 的同一字节（sha256 968c91ed…，已读回）。openkal-org/openkal-image#23。
