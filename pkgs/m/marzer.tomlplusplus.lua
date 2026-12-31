@@ -14,27 +14,27 @@
 --     generated_files exists only inside that table — so the manifest is
 --     written by install(), into the unpacked tree, next to upstream's files.
 --
--- Why generated at all: the released v3.4.0 tarball is header-only and ships NO
--- module interface unit. Upstream HAS authored an official one at
--- `src/modules/tomlplusplus.cppm` (`export module tomlplusplus;`), but only on
--- `master` (v3.4.0 404s for that path). install() writes it at that same path,
--- so the payload has the shape a future release will have. The base headers
--- stay pinned to the reproducible v3.4.0 release tag, straight from upstream —
--- no fork in the trust path.
+-- Why generated at all: the v3.4.0 tarball is header-only and ships NO module
+-- interface unit. Upstream's own is at `src/modules/tomlplusplus.cppm`
+-- (`export module tomlplusplus;`), in the releases after it. install() writes the
+-- unit at that same path in every version. The headers stay those of the release
+-- tag, straight from upstream — no fork in the trust path.
 --
--- TWO deviations from upstream master's cppm, deliberate and minimal:
---   * `using TOML_NAMESPACE::get_line;` is dropped: `get_line` was added to
---     `impl/source_region.hpp` AFTER v3.4.0 and does not exist in the pinned
---     headers.
+-- Deviations from upstream's cppm, deliberate and minimal, which is why the one
+-- 3.5.3 ships is replaced too:
 --   * the global module fragment includes `"../../include/toml++/toml.hpp"`
 --     instead of `<toml++/toml.hpp>`: mcpp compiles a host module alone, with
 --     none of the package's include_dirs (mcpp-community/mcpp#797). The
 --     relative path names the same file in every compile, so ordinary
 --     consumers are unaffected.
+--   * no SSE2 path under the MSVC ABI (the comment in the unit says why).
+--   * what 3.4.0 does not have (`get_line`, the operators of `format_flags`,
+--     `is_string_like`) is exported from 3.5.3 on.
 --
--- Evolution: once a toml++ release (>3.4.0) ships src/modules/tomlplusplus.cppm,
--- install() stops writing the unit (keeping only mcpp.toml), and get_line comes
--- back with it; once mcpp#797 lands, the include returns to `<toml++/toml.hpp>`.
+-- 3.4.0 ends the program at texts as short as `[}` and `[[[` (a failed assertion;
+-- with NDEBUG undefined behaviour). 3.5.3 refuses them as any other bad text.
+--
+-- Evolution: once mcpp#797 lands, the include returns to `<toml++/toml.hpp>`.
 package = {
     spec        = "1",
     namespace   = "marzer",
@@ -46,6 +46,13 @@ package = {
 
     xpm = {
         linux = {
+            ["3.5.3"] = {
+                url    = {
+                    GLOBAL = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.5.3.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/tomlplusplus/releases/download/3.5.3/tomlplusplus-3.5.3.tar.gz",
+                },
+                sha256 = "0ba539d97d351fb66484f8331ba5225706d4ec7060dfa544738efa2846675919",
+            },
             ["3.4.0"] = {
                 url    = {
                     GLOBAL = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz",
@@ -92,8 +99,8 @@ include_dirs = ["include"]
 kind = "lib"
 ]==]
 
--- Upstream's official module unit (master @ src/modules/tomlplusplus.cppm),
--- reproduced verbatim apart from the two deviations documented above.
+-- Upstream's official module unit (src/modules/tomlplusplus.cppm), reproduced
+-- verbatim apart from the deviations documented above.
 local MODULE_UNIT = [==[
 /**
  * @file tomlpp.cppm
@@ -197,6 +204,21 @@ export namespace toml {
 }
 ]==]
 
+-- What the unit exports besides, from 3.5.3 on.
+local SINCE_3_5 = [==[
+    using TOML_NAMESPACE::get_line;
+    using TOML_NAMESPACE::is_string_like;
+    using TOML_NAMESPACE::operator&;
+    using TOML_NAMESPACE::operator&=;
+    using TOML_NAMESPACE::operator|;
+    using TOML_NAMESPACE::operator|=;
+    using TOML_NAMESPACE::operator^;
+    using TOML_NAMESPACE::operator^=;
+    using TOML_NAMESPACE::operator~;
+    using TOML_NAMESPACE::operator!;
+}
+]==]
+
 import("xim.libxpkg.pkginfo")
 
 function install()
@@ -223,6 +245,8 @@ function install()
     io.writefile(path.join(layer, "mcpp.toml"),
                  (MCPP_TOML:gsub("@VERSION@", v)))
     os.mkdir(path.join(layer, "src", "modules"))
-    io.writefile(path.join(layer, "src", "modules", "tomlplusplus.cppm"), MODULE_UNIT)
+    local unit = MODULE_UNIT
+    if v ~= "3.4.0" then unit = unit:gsub("}\n$", SINCE_3_5) end
+    io.writefile(path.join(layer, "src", "modules", "tomlplusplus.cppm"), unit)
     return true
 end

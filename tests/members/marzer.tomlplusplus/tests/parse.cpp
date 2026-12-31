@@ -29,5 +29,17 @@ int main() {
     ok = ok && again["server"]["port"].value<int>() == 8080
             && again["server"]["tags"].as_array()->size() == 2;
 
+    // texts that ended the program with 3.4.0 are refused as any other
+    for (const char* bad : {"[}", "[[[", "m=[}", "e=\"\"\n[."}) {
+        bool refused = false;
+        try { (void)toml::parse(bad); } catch (const toml::parse_error&) { refused = true; }
+        ok = ok && refused;
+    }
+
+    // what the later versions add to the exported names
+    const auto flags = toml::format_flags::indentation | toml::format_flags::allow_unicode_strings;
+    ok = ok && (flags & toml::format_flags::indentation) == toml::format_flags::indentation;
+    ok = ok && toml::get_line("a\nb", 2) == std::optional<std::string_view>("b");
+
     return ok ? 0 : 1;
 }
