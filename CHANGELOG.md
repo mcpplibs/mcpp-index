@@ -9,6 +9,12 @@
 
 ### Added
 
+- **mcpplibs.tinyhttps 0.3.11：一台主机的多个地址同时尝试，建立连接只有一个时限。** 此前逐个尝试，每个地址各有完整的
+  `connectTimeoutMs`：第一个地址不通的主机要多等十秒，四个地址都不通的要等四十秒。现在前一个失败或过了 250 毫秒就开始下一个，先接通
+  的被采用（RFC 8305）；域名查询、各地址与 TLS 握手共用一个时限。新增 `Socket::connect_any`。CN 是 mcpp-res/tinyhttps 的同一归档。
+- **mcpplibs.xpkg 0.0.80：配方写明钩子在自己的目录之外还需要什么，并向宿主索取文件。** 新的包键 `hook_access`（`"user"`、
+  `"system"`）；`fs.download(url, { sha256 = … })` 与文件列表，由宿主下载并校验；规范增加含多个 openkal 程序的归档。`io.open`、
+  `io.writefile` 写不成时向宿主记录。格式版本不变。CN 是 mcpp-res/xpkg 的同一归档。openxlings/libxpkg#67。
 - **openkal-platform 0.34.7：openkal 0.27.7、openkal-linux 0.28.14、openkal-windows 0.24.13 与 openkal-image 0.10.7。** 映像可以给程序一个自己的根，而不要求边界。在 Linux 不给命名空间的系统上（Android，以及 `okrun --prepare` 之前的 Ubuntu），`okrun` 自己装入 Linux 程序并应答带名字的系统调用，不声称任何边界。Windows 上，在一个队列接受、在另一个队列等待的连接，发送进行时也能收到。映像链接的内容与 0.34.5 相同。CN 是 mcpp-res 下各仓库的同一归档（openkal a37aa371…、openkal-linux 78c7153b…、openkal-windows b5770e8d…、openkal-image 3fd4f044…、openkal-platform dfad1f9d…，已读回）。openkal-org/openkal#11、openkal-linux#21、openkal-windows#18、openkal-image#25、openkal-platform#24。
 
 - **openlifa.opendesk 0.1.0 与 openlifa.opendesk-conformance 0.1.0。** 桌面对使用者（人与 Agent）的事实、操作与指向：操作以数据给出，另有给实现者的检验。
