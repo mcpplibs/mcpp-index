@@ -29,6 +29,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.34.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.34.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-platform/releases/download/0.34.8/openkal-platform-0.34.8.tar.gz",
+                },
+                sha256 = "9fd3e216aad415925e427f54837816241eec4f899ef6b05b776c6f5b45ed4493",
+            },
             ["0.34.7"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-platform/archive/refs/tags/0.34.7.tar.gz",
