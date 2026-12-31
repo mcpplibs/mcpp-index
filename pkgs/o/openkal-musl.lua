@@ -81,6 +81,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.32.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.3/openkal-musl-0.32.3.tar.gz",
+                },
+                sha256 = "49046f5bafa073261798a8988c829aaff5b53269925a480dac0d6426e98138aa",
+            },
             ["0.32.1"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.1.tar.gz",

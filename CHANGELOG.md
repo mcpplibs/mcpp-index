@@ -9,6 +9,10 @@
 
 ### Added
 
+- **openkal 0.27.8、openkal-linux 0.28.15、openkal-macos 0.25.10、openkal-windows 0.24.14、openkal-musl 0.32.3 与 openkal-image 0.10.8。** 受限的程序在三个系统上都由系统限制在给它的文件、
+  程序与网络之内：macOS 用沙箱，Linux 不给命名空间时用 Landlock（6.2 起），Windows 用 AppContainer。运行中才交给它的目录同样可用。一个 `okb` 可以放几个程序，按启动时的名字进入。映像里的程序能打开的
+  目录不再限于 64 个。openkal-platform 随 libokrt 1.0.3 另行更新。CN 是各自标签的同一归档。
+- **openlifa.opensal 0.8.3 与 openlifa.opensal-conformance 0.8.3：窗口可以经一条字节流显示在另一台设备上**（规范第 10 节）。**openlifa.openas 0.5.0：动作流**（规范第 10 节），由特性 `aflow` 选择。CN 是 mcpp-res-1 的同一归档。
 - **marzer.tomlplusplus 3.5.3：短到三个字符的错误文本不再使程序结束。** 3.4.0 读到 `[}`、`[[[`、`m=[}` 时断言失败；定义了 NDEBUG 的构建中是未定义
   行为。3.5.3 与其他错误文本一样拒绝它们。模块另外导出 `get_line`、`is_string_like` 与 `format_flags` 的运算符。3.4.0 不变；依赖图中另有包要求 3.4.0
   时，以 `{ version = "3.5.3", override = true }` 选择它。CN 是 mcpp-res/tomlplusplus 的同一归档。
