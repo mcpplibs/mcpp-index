@@ -9,6 +9,9 @@
 
 ### Added
 
+- **marzer.tomlplusplus 3.5.3：短到三个字符的错误文本不再使程序结束。** 3.4.0 读到 `[}`、`[[[`、`m=[}` 时断言失败；定义了 NDEBUG 的构建中是未定义
+  行为。3.5.3 与其他错误文本一样拒绝它们。模块另外导出 `get_line`、`is_string_like` 与 `format_flags` 的运算符。3.4.0 不变；依赖图中另有包要求 3.4.0
+  时，以 `{ version = "3.5.3", override = true }` 选择它。CN 是 mcpp-res/tomlplusplus 的同一归档。
 - **mcpplibs.tinyhttps 0.3.11：一台主机的多个地址同时尝试，建立连接只有一个时限。** 此前逐个尝试，每个地址各有完整的
   `connectTimeoutMs`：第一个地址不通的主机要多等十秒，四个地址都不通的要等四十秒。现在前一个失败或过了 250 毫秒就开始下一个，先接通
   的被采用（RFC 8305）；域名查询、各地址与 TLS 握手共用一个时限。新增 `Socket::connect_any`。CN 是 mcpp-res/tinyhttps 的同一归档。
