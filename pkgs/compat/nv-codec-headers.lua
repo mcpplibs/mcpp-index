@@ -27,7 +27,12 @@ package = {
     xpm = {
         linux = {
             ["12.1.14.1"] = {
-                url = "https://github.com/FFmpeg/nv-codec-headers/releases/download/n12.1.14.1/nv-codec-headers-12.1.14.1.tar.gz",
+                -- 1: added CN mirror (gitcode mcpp-res-1); payload byte-identical, sha256 unchanged.
+                revision = 1,
+                url = {
+                    GLOBAL = "https://github.com/FFmpeg/nv-codec-headers/releases/download/n12.1.14.1/nv-codec-headers-12.1.14.1.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res-1/nv-codec-headers/releases/download/12.1.14.1/nv-codec-headers-12.1.14.1.tar.gz",
+                },
                 sha256 = "043e46265517855f13bcb98b3a225b2761b2a83983b1645fa1d05876f1c3a781",
             },
         },

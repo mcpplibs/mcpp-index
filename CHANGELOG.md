@@ -9,6 +9,10 @@
 
 ### Added
 
+- **openkal 0.27.9、openkal-linux 0.28.16、openkal-macos 0.25.11、openkal-windows 0.24.15、openkal-musl 0.32.4 与 openkal-image 0.10.9。** 几个上下文等同一件东西时，各自的时限都成立：此前后来的
+  一个会越过自己的时限一直等。macOS 上把连接交给另一个程序后立即关闭，收到的不再是空的。映像的 C 库接受终止信号的处理函数，`alarm` 可用，文件的权限按惯例给出（0644、0755），内存小的机器上
+  分配器少预留地址。openkal-platform 随新的 libokrt 另行更新。CN 是各自标签的同一归档。
+- **compat.nv-codec-headers 12.1.14.1：** 增加国内镜像（mcpp-res-1），字节相同。
 - **openkal 0.27.8、openkal-linux 0.28.15、openkal-macos 0.25.10、openkal-windows 0.24.14、openkal-musl 0.32.3 与 openkal-image 0.10.8。** 受限的程序在三个系统上都由系统限制在给它的文件、
   程序与网络之内：macOS 用沙箱，Linux 不给命名空间时用 Landlock（6.2 起），Windows 用 AppContainer。运行中才交给它的目录同样可用。一个 `okb` 可以放几个程序，按启动时的名字进入。映像里的程序能打开的
   目录不再限于 64 个。openkal-platform 随 libokrt 1.0.3 另行更新。CN 是各自标签的同一归档。

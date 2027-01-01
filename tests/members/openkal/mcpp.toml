@@ -21,23 +21,23 @@ version = "0.1.0"
 # The specification is chosen for the whole graph: a patch release (openkal
 # clause 8) is consumed by implementations written against an earlier patch of
 # its minor version, which is what a candidate for it measures here. 0.27.8: a program
-# is held to its programs where its grants have no names. openkal-linux 0.28.15,
-# openkal-macos 0.25.10 and openkal-windows 0.24.14 are built over it and answer
+# is held to its programs where its grants have no names. openkal-linux 0.28.16,
+# openkal-macos 0.25.11 and openkal-windows 0.24.15 are built over it and answer
 # over the earlier patches of 0.27 as well. A candidate of one of them is measured over it; one that
 # names an earlier minor version cannot be built with it, so the family moves
 # here as a whole. A candidate of the specification replaces this version with
 # its own.
 [dependencies]
-mcpplibs.openkal = { version = "0.27.8", override = true }
+mcpplibs.openkal = { version = "0.27.9", override = true }
 
 [target.'cfg(os = "linux")'.dependencies.mcpplibs]
-openkal-linux = "0.28.15"
+openkal-linux = "0.28.16"
 
 [target.'cfg(os = "macos")'.dependencies.mcpplibs]
-openkal-macos = "0.25.10"
+openkal-macos = "0.25.11"
 
 [target.'cfg(windows)'.dependencies.mcpplibs]
-openkal-windows = "0.24.14"
+openkal-windows = "0.24.15"
 
 [target.'cfg(all(os = "linux", env = "musl"))'.dependencies.mcpplibs]
 openkal-llvm-runtime = "0.23.1"
