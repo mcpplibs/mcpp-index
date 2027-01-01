@@ -19,6 +19,13 @@ package = {
 
     xpm = {
         linux = {
+            ["0.25.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-macos/releases/download/0.25.12/openkal-macos-0.25.12.tar.gz",
+                },
+                sha256 = "120919b0505340e8436b1f8967f4a607b0bc0af4c20355d58150c294d849a242",
+            },
             ["0.25.11"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-macos/archive/refs/tags/0.25.11.tar.gz",
