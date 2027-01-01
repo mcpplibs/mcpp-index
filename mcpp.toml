@@ -282,6 +282,7 @@ members = [
     "tests/members/libffi",
     "tests/members/expat",
     "tests/members/spirv-headers",
+    "tests/members/nv-codec-headers",
     "tests/members/wayland",
     "tests/members/wayland-egl",
     "tests/members/wayland-cursor",
