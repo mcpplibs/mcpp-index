@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-image 0.10.10：`okld` 与 `okprof` 也作为 ok 映像发布。** 能自己启动映像的环境可以得知每一次启动（`okrun_options::starts_images`）。格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#28、#29。
 - **openkal-linux 0.28.18：受限的启动有自己的主机名空间。** 名字起初与宿主相同，由启动它的一方从外面改；内核没有这一项时照旧启动。接口不变。CN 是标签的同一归档。openkal-org/openkal-linux#25。
 - **openkal-linux 0.28.17：不给命名空间的系统上，构建的开销从 11 % 降到 8 %。** 常用的库的系统调用对一次启动中的所有程序只改写一次，x86_64 也如此；编译一个文件经过的信号从约 100 次降到 4 次。只影响
   特性 `linux-programs`，接口不变。CN 是标签的同一归档。openkal-org/openkal-linux#24。
