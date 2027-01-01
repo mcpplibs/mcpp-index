@@ -45,7 +45,6 @@ Usage: tools/ci/install_every_version.py --mcpp <mcpp> [--base <commit>] <descri
 """
 import argparse
 import json
-import os
 from pathlib import Path
 import platform
 import shutil
