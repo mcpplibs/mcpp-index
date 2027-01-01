@@ -94,7 +94,7 @@ package = {
                     "*/push/src/detail/curl_wrapper.cc",
                     "*/push/src/detail/label_encoder.cc",
                 },
-                deps = { ["compat.curl"] = "8.21.0" },
+                deps = { ["compat.curl"] = "8.24.0" },
             },
         },
         linux = {

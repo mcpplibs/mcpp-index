@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: CC0-1.0
 -- Maintained in mcpplibs/mwrap (mcpp/index) and mirrored into mcpp-index at each mwrap release;
 -- report problems and send changes there. No extensions.autoupdate: the version moves with mwrap's pins.
--- compat.curl — libcurl 8.21.0, built from source as a static library.
+-- compat.curl — libcurl 8.24.0, built from source as a static library.
 --
 -- Full-source direct build (the `compat.ffmpeg` shape), not an install() hook
 -- around autotools/CMake. What makes that practical here is curl's own
@@ -13,18 +13,17 @@
 -- DLL entry point, meaningless in a static build.
 --
 -- THE CONFIG HEADER is the part upstream normally generates. curl_setup.h
--- picks it up as `#include "curl_config.h"` under HAVE_CONFIG_H, and ships
--- ready-made variants for some platforms but not for unix:
+-- picks it up as `#include "curl_config.h"` under HAVE_CONFIG_H. The
+-- `mcpp_generated/curl_config.h` below has a part for each system:
 --
---   * windows — `lib/config-win32.h` is checked in and curl_setup.h selects it
---     automatically when HAVE_CONFIG_H is absent. So Windows gets NO generated
---     config; it just must not define HAVE_CONFIG_H.
---   * linux / macosx — nothing checked in. The `mcpp_generated/curl_config.h`
---     below was produced by running curl's CMake configure against this
---     index's own gcc toolchain, then reduced to the entries that matter and
---     branched on `__linux__` / `__APPLE__`. Anything omitted merely costs curl
---     a fallback path, never correctness — which is why the Apple branch is
---     deliberately the conservative subset.
+--   * windows — what curl's CMake/win32-cache.cmake states. The checked-in
+--     `lib/config-win32.h` refuses every compiler after MSVC 2013.
+--   * linux / macosx — produced by running curl's CMake configure against
+--     this index's own gcc toolchain, then reduced to the entries that matter
+--     and branched on `__linux__` / `__APPLE__`. Anything omitted merely costs
+--     curl a fallback path, never correctness — which is why the Apple branch
+--     is deliberately the conservative subset.
+--   * an ok image — as linux, without a system's paths.
 --
 -- Generating that config against the RIGHT compiler turned out to matter: a
 -- first pass using the host `cc` produced a config claiming `ssize_t` did not
@@ -36,7 +35,8 @@
 -- build, and Schannel is what upstream uses there anyway.
 --
 -- All `mcpp` paths are GLOBS relative to the verdir; the leading `*/` absorbs
--- the GitHub tarball's `curl-curl-8_21_0/` wrap layer.
+-- the `curl-<version>/` wrap layer. The archive is the one upstream publishes with a release: a library built
+-- from the tag's own tree says of itself `8.24.0-DEV`.
 package = {
     spec        = "1",
     namespace   = "compat",
@@ -48,6 +48,14 @@ package = {
 
     xpm = {
         linux = {
+            ["8.24.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.xz",
+                    CN     = "https://gitcode.com/mcpp-res/curl/releases/download/8.24.0/curl-8.24.0.tar.xz",
+                },
+                sha256 = "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174",
+            },
+            -- What released versions of the collection, and others, name by an exact version.
             ["8.21.0"] = {
                 url = {
                     GLOBAL = "https://github.com/curl/curl/archive/refs/tags/curl-8_21_0.tar.gz",
@@ -73,6 +81,7 @@ package = {
             "*/lib/*.c",
             "!*/lib/dllmain.c",   -- DLL entry point; nothing to do in a static lib
             "*/lib/curlx/*.c",
+            "*/lib/vdns/*.c",
             "*/lib/vauth/*.c",
             "*/lib/vquic/*.c",    -- empty TUs without USE_HTTP3
             "*/lib/vssh/*.c",     -- empty TUs without libssh
@@ -119,13 +128,87 @@ package = {
             ["mcpp_generated/curl_config.h"] = [==[
 /* curl_config.h — generated for mcpp-index from curl's CMake configure output.
  *
- * Windows never reaches this file: curl_setup.h selects the checked-in
- * lib/config-win32.h when HAVE_CONFIG_H is undefined, and the Windows profile
- * in the descriptor deliberately leaves it undefined.
+ * Windows has a part of its own: what CMake/win32-cache.cmake states for the
+ * compilers of today. The config-win32.h upstream ships is for the project
+ * files of MSVC 2010 to 2013 alone since 8.22.0.
  *
  * The common block is plain POSIX and holds on both linux and macOS. The
  * per-platform blocks below carry only what genuinely differs. */
 #pragma once
+
+#if defined(_WIN32)
+
+#if defined(_M_ARM64) || defined(__aarch64__)
+#define CURL_OS "aarch64-pc-win32"
+#else
+#define CURL_OS "x86_64-pc-win32"
+#endif
+
+#define HAVE_BOOL_T 1
+#define HAVE_FCNTL_H 1
+#define HAVE_IO_H 1
+#define HAVE_LOCALE_H 1
+#define HAVE_STDBOOL_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_SYS_UTIME_H 1
+
+#define HAVE_CLOSESOCKET 1
+#define HAVE_FREEADDRINFO 1
+#define HAVE_GETADDRINFO 1
+#define HAVE_GETADDRINFO_THREADSAFE 1
+#define HAVE_GETHOSTNAME 1
+#define HAVE_GETPEERNAME 1
+#define HAVE_GETSOCKNAME 1
+#define HAVE_IOCTLSOCKET 1
+#define HAVE_IOCTLSOCKET_FIONBIO 1
+#define HAVE_RECV 1
+#define HAVE_SELECT 1   /* asked for until 8.21 */
+#define HAVE_SEND 1
+#define HAVE_SETLOCALE 1
+#define HAVE_SIGNAL 1
+#define HAVE_SOCKADDR_IN6_SIN6_SCOPE_ID 1
+#define HAVE_SOCKET 1
+#define HAVE_STRUCT_SOCKADDR_STORAGE 1
+#define HAVE_STRUCT_TIMEVAL 1
+#define HAVE_UTIME 1
+#define RECV_TYPE_ARG1 SOCKET
+#define RECV_TYPE_ARG2 char *
+#define RECV_TYPE_ARG3 int
+#define RECV_TYPE_ARG4 int
+#define RECV_TYPE_RETV int
+#define SEND_TYPE_ARG1 SOCKET
+#define SEND_TYPE_ARG2 char *
+#define SEND_TYPE_ARG3 int
+#define SEND_TYPE_ARG4 int
+#define SEND_TYPE_RETV int
+
+#define SIZEOF_INT 4
+#define SIZEOF_LONG 4
+#define SIZEOF_SIZE_T 8
+#define SIZEOF_TIME_T 8
+#define SIZEOF_CURL_OFF_T 8
+#define SIZEOF_CURL_SOCKET_T 8
+#if defined(__MINGW32__)
+#define HAVE_BASENAME 1
+#define HAVE_LIBGEN_H 1
+#define HAVE_STDATOMIC_H 1
+#define HAVE_ATOMIC 1
+#define HAVE_STRINGS_H 1
+#define HAVE_SYS_PARAM_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE_UTIME_H 1
+#define _FILE_OFFSET_BITS 64
+#define SIZEOF_OFF_T 8
+#else
+#define SIZEOF_OFF_T 4
+#define ssize_t __int64
+#endif
+
+#define USE_IPV6 1
+#define USE_RESOLV_THREADED 1
+#define USE_UNIX_SOCKETS 1
+
+#else
 
 #define STDC_HEADERS 1
 #define _FILE_OFFSET_BITS 64
@@ -298,6 +381,14 @@ package = {
 #define CURL_CA_BUNDLE "/etc/ssl/certs/ca-certificates.crt"
 #define CURL_CA_PATH "/etc/ssl/certs"
 
+#elif defined(__OPENKAL__)
+
+/* An ok image: one program for every system openkal is on, over its own C library (musl's interface), and no system's
+ * macro. No path of certificates is one of them all, so none is stated: CURLOPT_CAINFO, SSL_CERT_FILE, or the command's
+ * CURL_CA_BUNDLE names the file. */
+#define CURL_OS "openkal"
+#define HAVE_POSIX_STRERROR_R 1
+
 #elif defined(__APPLE__)
 
 #define CURL_OS "Darwin"
@@ -318,6 +409,8 @@ package = {
 #else
 #error "compat.curl: no curl_config.h branch for this platform"
 #endif
+
+#endif
 ]==],
         },
 
@@ -327,6 +420,13 @@ package = {
             cflags  = { "-DHAVE_CONFIG_H", "-D_GNU_SOURCE" },
             deps    = { ["compat.openssl"] = "~3.5.9" },
             ldflags = { "-lpthread" },
+        },
+
+        -- The threads of an ok image are its C library's.
+        openkal = {
+            cflags  = { "-DHAVE_CONFIG_H", "-D_GNU_SOURCE" },
+            deps    = { ["compat.openssl"] = "~3.5.9" },
+            ldflags = {},
         },
 
         macosx = {
@@ -343,17 +443,17 @@ package = {
         },
 
         windows = {
-            -- No HAVE_CONFIG_H on purpose: that is what makes curl_setup.h
-            -- reach for the checked-in lib/config-win32.h.
             -- Schannel is the OS TLS stack; USE_WINDOWS_SSPI is what turns on
             -- the SSPI-based auth code paths it needs.
-            cflags  = { "-DUSE_SCHANNEL", "-DUSE_WINDOWS_SSPI" },
+            cflags  = { "-DHAVE_CONFIG_H", "-DUSE_SCHANNEL", "-DUSE_WINDOWS_SSPI" },
             -- The system libraries by name: cl.exe's link.exe does not read `-l`.
             runtime = { libraries = {
                 "ws2_32", "crypt32", "bcrypt", "advapi32", "normaliz",
                 -- secur32 carries InitSecurityInterfaceA, which curl_sspi.c
                 -- needs for the SSPI auth Schannel builds on.
                 "secur32",
+                -- if_nametoindex, for the scope of an IPv6 address.
+                "iphlpapi",
             } },
         },
     },
