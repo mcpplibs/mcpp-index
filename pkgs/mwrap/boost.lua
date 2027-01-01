@@ -1,6 +1,14 @@
--- Immutable upstream-aligned mwrap source release (boost-m mwrap-1.92.0.1).
--- GLOBAL only for 1.92.0.1: the CN mirror is a later step; the plain string
--- form is what the lint allows until then (docs/cn-mirror.md).
+-- Immutable upstream-aligned mwrap source release (boost-m mwrap-1.92.0.2).
+-- GLOBAL only for 1.92.0.1 and 1.92.0.2: the CN mirror is a later step; the
+-- plain string form is what the lint allows until then (docs/cn-mirror.md).
+--
+-- 1.92.0.2 (wrapper revision): adds 69 assignable Boost.Asio compile-time
+-- `[defines.*]` macros, optional Linux `asio.io-uring` (`compat.liburing` 2.15)
+-- and `asio.compilation` (header-only vs separate compilation) gated mutex
+-- groups, inline version namespace export macros across Asio/Beast/MQTT5,
+-- `[target.windows.runtime].libraries` propagation, and conditional export and
+-- compatibility fixes across Asio/Beast/Cobalt/MQTT5/Process (requires
+-- mcpp >= 2026.12.20.1). Upstream Boost stays at 1.92.0.
 --
 -- 1.92.0.1 (wrapper revision): drops the default feature set (every feature is
 -- explicit), splits `numeric` into `numeric.{conversion,interval,odeint,ublas}`
@@ -30,6 +38,10 @@ package = {
     },
     xpm = {
         linux = {
+            ["1.92.0.2"] = {
+                url = "https://github.com/mcpplibs/boost-m/releases/download/mwrap-1.92.0.2/boost-m-1.92.0.2.tar.gz",
+                sha256 = "10b35fd04627343166f6ef600b8020725a8e68b418ed18098b005646a03bd43a",
+            },
             ["1.92.0.1"] = {
                 url = "https://github.com/mcpplibs/boost-m/releases/download/mwrap-1.92.0.1/boost-m-1.92.0.1.tar.gz",
                 sha256 = "88cf11602f73ae3b889cd949ba70951f852db38d215ff58bf50d561800c98b7f",
