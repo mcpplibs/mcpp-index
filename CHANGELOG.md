@@ -19,6 +19,9 @@
 - **mcpplibs.tinyhttps 0.3.11：一台主机的多个地址同时尝试，建立连接只有一个时限。** 此前逐个尝试，每个地址各有完整的
   `connectTimeoutMs`：第一个地址不通的主机要多等十秒，四个地址都不通的要等四十秒。现在前一个失败或过了 250 毫秒就开始下一个，先接通
   的被采用（RFC 8305）；域名查询、各地址与 TLS 握手共用一个时限。新增 `Socket::connect_any`。CN 是 mcpp-res/tinyhttps 的同一归档。
+- **mcpplibs.xpkg 0.0.81：平台是与版本并列的属性。** `linux`、`macosx`、`windows` 与 `openkal` 对等。新模块 `mcpplibs.xpkg.platform` 给出环境取包的平台顺序与一次请求由哪个平台回答，
+  `mcpplibs.xpkg.format` 给出文件的格式、到本系统能启动的程序最短的运行器链与启动它的词。`deps = { runner = … }` 是启动一个包的程序的依赖，系统自己能启动该格式时不取。钩子得到
+  `system.platform()`。格式版本不变。CN 是 mcpp-res/xpkg 的同一归档。openxlings/libxpkg#68。
 - **mcpplibs.xpkg 0.0.80：配方写明钩子在自己的目录之外还需要什么，并向宿主索取文件。** 新的包键 `hook_access`（`"user"`、
   `"system"`）；`fs.download(url, { sha256 = … })` 与文件列表，由宿主下载并校验；规范增加含多个 openkal 程序的归档。`io.open`、
   `io.writefile` 写不成时向宿主记录。格式版本不变。CN 是 mcpp-res/xpkg 的同一归档。openxlings/libxpkg#67。

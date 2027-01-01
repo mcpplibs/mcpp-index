@@ -6,6 +6,8 @@ import std;
 import mcpplibs.xpkg;
 import mcpplibs.xpkg.loader;
 import mcpplibs.xpkg.conformance;
+import mcpplibs.xpkg.format;
+import mcpplibs.xpkg.platform;
 
 namespace fs = std::filesystem;
 namespace xpkg = mcpplibs::xpkg;
@@ -36,6 +38,11 @@ int main() {
     }
     check(!xpkg::load_package(dir / "absent.lua").has_value(), "a recipe that is not there is refused");
     check(xpkg::conformance::specification().contains("xpkg"), "the specification is embedded");
+
+    // 0.0.81: the order of platforms of an environment, and one name for a format.
+    const std::vector<std::string> stated{"openkal", "host"}, order{"openkal", "linux"};
+    check(xpkg::platform::effective_order(stated, "linux", [](std::string_view) { return true; }) == order, "the order of platforms is computed");
+    check(xpkg::format::canonical("linux-aarch64") == "linux-arm64", "a format has one name");
 
     // 0.0.69: a recipe in no index reads the libs of the index the host names.
     fs::create_directories(dir / "host" / "libs");
