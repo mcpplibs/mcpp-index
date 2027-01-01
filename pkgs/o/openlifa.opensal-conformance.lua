@@ -41,6 +41,13 @@ package = {
                 },
                 sha256 = "3b28679caf3dd419361be9f1bb5af40d217d98384686d7c246b692d5ac76d9c4",
             },
+            ["0.8.4"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/opensal/archive/refs/tags/0.8.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/opensal/releases/download/0.8.4/opensal-0.8.4.tar.gz",
+                },
+                sha256 = "4d85f9db0d90204aa4f95387045d78ff735c80e4368d8a476aa4bd47444c143e",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

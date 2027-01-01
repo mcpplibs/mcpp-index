@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openlifa.opensal 0.8.4（及 `opensal-conformance`）：流上的消息由 openhal 0.8 说明。** 程序说与听的不变。CN 是标签的同一归档，逐字节核对。openlifa/opensal#6。
 - **openlifa.openhal 0.8.0（及 `openhal-conformance`）与 openlifa.openferry 0.2.0。** openhal：另一台电脑的设备，以及视频的编解码；openferry：两台都在路由器后面的节点之间直连。CN 是标签的同一归档，逐字节核对。openlifa/openhal#7、openlifa/openferry#4。
 - **mwrap 2027.1.1.1：`compat.curl` 8.24.0。** 取上游随发布给出的归档；Windows 有自己的配置（上游的 `config-win32.h` 从 8.22 起只接受 MSVC 2010 至 2013）；可以进入 ok 映像，TLS 由
   OpenSSL 提供，映像中不预设证书路径。8.21.0 保留，两个版本共用一份配置；`compat.eui-neo` 的 `network` 接受 `^8.21.0`。CN 是标签的同一归档。mcpplibs/mwrap#177、#178、#179。
