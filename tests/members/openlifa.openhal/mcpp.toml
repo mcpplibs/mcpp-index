@@ -4,8 +4,8 @@ name    = "openlifa-openhal-tests"
 version = "0.1.0"
 
 [dependencies]
-openlifa.openhal             = "0.7.0"
-openlifa.openhal-conformance = "0.7.0"
+openlifa.openhal             = "0.8.0"
+openlifa.openhal-conformance = "0.8.0"
 
 [indices]
 openlifa = { path = "../../.." }

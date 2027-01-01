@@ -9,8 +9,10 @@
 
 ### Added
 
+- **openlifa.openhal 0.8.0（及 `openhal-conformance`）与 openlifa.openferry 0.2.0。** openhal：另一台电脑的设备，以及视频的编解码；openferry：两台都在路由器后面的节点之间直连。CN 是标签的同一归档，逐字节核对。openlifa/openhal#7、openlifa/openferry#4。
 - **mwrap 2027.1.1.1：`compat.curl` 8.24.0。** 取上游随发布给出的归档；Windows 有自己的配置（上游的 `config-win32.h` 从 8.22 起只接受 MSVC 2010 至 2013）；可以进入 ok 映像，TLS 由
   OpenSSL 提供，映像中不预设证书路径。8.21.0 保留，两个版本共用一份配置；`compat.eui-neo` 的 `network` 接受 `^8.21.0`。CN 是标签的同一归档。mcpplibs/mwrap#177、#178、#179。
+- **openkal-image 0.10.11：结束请求也能到达映像的副本。** 映像写的 shell 里 `kill` 后台任务即结束它；被要求结束的程序不再往标准错误里写各任务在等什么，除非环境里有 `OKRUN_WAITS=1`。格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#30。
 - **openkal 0.27.10、openkal-linux 0.28.19、openkal-macos 0.25.12：结束请求对程序的副本同样有效。** 接管结束请求是一个程序自己的事，它的副本（`kal_space_start`）是另一个程序，在自己询问之前没有接管过。接口不变。CN 是标签的同一归档。openkal-org/openkal#14、openkal-org/openkal-linux#26、openkal-org/openkal-macos#19。
 - **openkal-image 0.10.10：`okld` 与 `okprof` 也作为 ok 映像发布。** 能自己启动映像的环境可以得知每一次启动（`okrun_options::starts_images`）。格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#28、#29。
 - **openkal-linux 0.28.18：受限的启动有自己的主机名空间。** 名字起初与宿主相同，由启动它的一方从外面改；内核没有这一项时照旧启动。接口不变。CN 是标签的同一归档。openkal-org/openkal-linux#25。
