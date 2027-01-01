@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-image 0.10.12：副本刚开始时到达的结束请求不再丢失。** 映像写的 shell 里 `sleep 9 & kill $!` 立即结束后台任务。只需更新 okrun，映像不必重新构建；格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#31。
 - **openkal-musl 0.32.5：结束请求也能到达 `fork` 的副本；带掩码的 futex、`socketpair`、`ioctl(FIONBIO)`；目录可以重读。** `sigaltstack` 的查询如 0.32.4 之前那样答 `ENOSYS`，Rust 的程序因此能到达 `main`。CN 是标签的同一归档。openkal-org/openkal-musl#16。
 - **openlifa.opensal 0.8.4（及 `opensal-conformance`）：流上的消息由 openhal 0.8 说明。** 程序说与听的不变。CN 是标签的同一归档，逐字节核对。openlifa/opensal#6。
 - **openlifa.openhal 0.8.0（及 `openhal-conformance`）与 openlifa.openferry 0.2.0。** openhal：另一台电脑的设备，以及视频的编解码；openferry：两台都在路由器后面的节点之间直连。CN 是标签的同一归档，逐字节核对。openlifa/openhal#7、openlifa/openferry#4。
