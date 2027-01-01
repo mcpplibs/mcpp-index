@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-baidumap-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+baidumap = "0.1.0"
