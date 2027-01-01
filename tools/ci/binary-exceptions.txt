@@ -45,3 +45,4 @@ compat.libsystemd | test/fuzz | fuzzer inputs
 taskflow.taskflow | 3rd-party/tbb/src/test | test inputs of a vendored tree
 compat.libwebsockets | minimal-examples/embedded | an example's build output
 compat.libintl | gettext-tools/m4 | a test program of the build system
+huxerui.pluginkit | prebuilt/hpk | CMake host tools for plugin packaging, unused by the mcpp source build
