@@ -4,7 +4,7 @@ name    = "openlifa-openferry-tests"
 version = "0.1.0"
 
 [dependencies]
-openlifa.openferry = "0.1.0"
+openlifa.openferry = "0.2.0"
 
 [indices]
 openlifa = { path = "../../.." }
