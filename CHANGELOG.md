@@ -9,6 +9,8 @@
 
 ### Added
 
+- **openkal-linux 0.28.17：不给命名空间的系统上，构建的开销从 11 % 降到 8 %。** 常用的库的系统调用对一次启动中的所有程序只改写一次，x86_64 也如此；编译一个文件经过的信号从约 100 次降到 4 次。只影响
+  特性 `linux-programs`，接口不变。CN 是标签的同一归档。openkal-org/openkal-linux#24。
 - **openkal 0.27.9、openkal-linux 0.28.16、openkal-macos 0.25.11、openkal-windows 0.24.15、openkal-musl 0.32.4 与 openkal-image 0.10.9。** 几个上下文等同一件东西时，各自的时限都成立：此前后来的
   一个会越过自己的时限一直等。macOS 上把连接交给另一个程序后立即关闭，收到的不再是空的。映像的 C 库接受终止信号的处理函数，`alarm` 可用，文件的权限按惯例给出（0644、0755），内存小的机器上
   分配器少预留地址。openkal-platform 随新的 libokrt 另行更新。CN 是各自标签的同一归档。
