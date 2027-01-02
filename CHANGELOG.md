@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openlifa.openhal 0.8.4（及 `openhal-conformance`）：人的操作不必等上一幅画面；画面的内存随它的 `shown` 归还。** 两个可选的部分：`ahead` 让用户在上一幅得到回答之前再画一幅，新的取代等着的；`returns` 让一个窗口只需一幅画面的内存。没有消息改变，不认识它们的程序照旧。CN 是标签的同一归档。openlifa/openhal#11。
 - **openlifa.openhal 0.8.3（及 `openhal-conformance`）：电源是一类设备；程序说明它听哪些输入，窗口属于哪个程序。** 新增 `openhal.power`：计算机是否接着外部电源、是否在省电，以及每块电池的电量与状态，两部分分开授予。0.8.2 的 `listens` 与 `program` 一并进入索引：没有人听的手柄不打开，窗口以程序的名字归类。没有消息改变。CN 是标签的同一归档。openlifa/openhal#9、openlifa/openhal#10。
 - **openkal-linux 0.28.22、openkal-windows 0.24.18：AArch64 上的崩溃报告和采样说得出完整的调用栈。** 映像给返回地址加签名（`pac-ret`），此前读调用栈时没有去掉，只有最里面的函数有名字。openkal-linux 同时让没有名字的内存可以由接收的一方封存。x86-64 上没有变化。CN 是各标签的同一归档。openkal-org/openkal-linux#29、openkal-org/openkal-windows#23。
 - **openkal-image 0.10.14：映像可以问处理器允许它用哪些指令（`kal_task_instructions`）；启动只问需要的事实。** 快照的事实是初始化函数问过的那些，一次启动 0.62 ms 中少 0.035 ms。运行器保留帧指针，映像异常结束时 `KAL_REPORTS` 的报告能说出映像里的调用栈。已发布的映像照常运行，格式不变。CN 是标签的同一归档。openkal-org/openkal-image#33。
