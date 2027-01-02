@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-llvm-runtime 0.23.2：x86-64 映像里的 C++ 运行时不再使用栈指针之下的 128 字节。** 从 openkal 0.27.12 起计算中的程序可以被打断，Windows 打断时写到那里。其他不变。CN 是标签的同一归档。openkal-org/openkal-llvm-runtime#8。
 - **llvm.libcxx 23.1.3.1：以 musl 为 C 库的系统。** libc++ 由头文件判断 C 库是不是 musl，OpenHarmony 的 `x86_64-linux-ohos` 与
   `aarch64-linux-ohos` 因此与 musl 的行配置相同，不需要为每一行单独写明。`llvm/` 与 23.1.3 相同。CN 是标签的同一归档。
 - **openkal-musl 0.32.6：正在计算、不调用任何函数的程序也响应 Ctrl-C 与 `alarm`。** 需要 openkal 0.27.12 及各系统实现；在更早的实现上，处理函数仍在下一次调用时执行。映像在 x86-64 上不再使用栈指针之下的 128 字节。CN 是标签的同一归档。openkal-org/openkal-musl#17、openkal-org/openkal-musl#18。
