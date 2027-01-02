@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-image 0.10.14：映像可以问处理器允许它用哪些指令（`kal_task_instructions`）；启动只问需要的事实。** 快照的事实是初始化函数问过的那些，一次启动 0.62 ms 中少 0.035 ms。运行器保留帧指针，映像异常结束时 `KAL_REPORTS` 的报告能说出映像里的调用栈。已发布的映像照常运行，格式不变。CN 是标签的同一归档。openkal-org/openkal-image#33。
 - **openkal-musl 0.32.7：64 位 ARM 上的程序知道可以用哪些指令。** `getauxval` 在每个系统上都按 Linux 的定义回答 `AT_HWCAP` 与 `AT_HWCAP2`（需要 openkal 0.27.13），按它选择算法的库不再走最慢的路：Apple M1 Pro 上映像的 SHA-256 从 199 MB/s 到 2,331 MB/s。在更早的实现或运行器上，回答与之前相同。CN 是标签的同一归档。openkal-org/openkal-musl#19。
 - **openkal 0.27.13、openkal-linux 0.28.21、openkal-macos 0.25.14、openkal-windows 0.24.17：程序可以问处理器允许它用哪些指令；崩溃说得出位置。** openkal 新增可选的 `kal_task_instructions`（AArch64 的标识寄存器），映像据此使用 SHA-2 等指令。三个实现在环境变量 `KAL_REPORTS` 所指的目录里写下程序异常结束的原因、调用栈与内存用量，`abort` 与没有人接的异常也在内；没有设置时行为不变。出错地址紧挨栈指针时报告栈已用完。openkal-linux 同时修复：不能发送的最高信号会让 `kal_task_interrupt` 不成立（qemu-user）。CN 是各标签的同一归档。openkal-org/openkal#17、openkal-org/openkal-linux#28、openkal-org/openkal-macos#21、openkal-org/openkal-windows#22。
 - **mcpp:platforms 0.3.0：OpenHarmony。** `x86_64-linux-ohos` 与 `aarch64-linux-ohos` 以 mcpp 自带的 LLVM 与 OpenHarmony SDK（API 20）的
