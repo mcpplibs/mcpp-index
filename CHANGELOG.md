@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal-image 0.10.15：AArch64 上映像异常结束时，报告说得出完整的调用栈。** 建立在 openkal-linux 0.28.22 与 openkal-windows 0.24.18 之上：它们读调用栈时去掉返回地址的签名。运行器自身与格式都不变。CN 是标签的同一归档。
 - **openlifa.opensal 0.8.7（及 `opensal-conformance`）：人的操作不必等上一幅画面；画面的内存随它的 `shown` 归还。** 两个可选的部分 `ahead` 与 `returns`，与 openhal 0.8.4 对显示的规定相同，用于程序的窗口。0.8.5 的 `pick`、`save`（人为程序选择文件）与 0.8.6 的 `gamepad` 一并进入索引。没有消息改变，不认识它们的程序照旧。CN 是标签的同一归档。openlifa/opensal#7、openlifa/opensal#8、openlifa/opensal#9。
 - **openlifa.openhal 0.8.4（及 `openhal-conformance`）：人的操作不必等上一幅画面；画面的内存随它的 `shown` 归还。** 两个可选的部分：`ahead` 让用户在上一幅得到回答之前再画一幅，新的取代等着的；`returns` 让一个窗口只需一幅画面的内存。没有消息改变，不认识它们的程序照旧。CN 是标签的同一归档。openlifa/openhal#11。
 - **openlifa.openhal 0.8.3（及 `openhal-conformance`）：电源是一类设备；程序说明它听哪些输入，窗口属于哪个程序。** 新增 `openhal.power`：计算机是否接着外部电源、是否在省电，以及每块电池的电量与状态，两部分分开授予。0.8.2 的 `listens` 与 `program` 一并进入索引：没有人听的手柄不打开，窗口以程序的名字归类。没有消息改变。CN 是标签的同一归档。openlifa/openhal#9、openlifa/openhal#10。
