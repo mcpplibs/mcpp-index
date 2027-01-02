@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openkal 0.27.13、openkal-linux 0.28.21、openkal-macos 0.25.14、openkal-windows 0.24.17：程序可以问处理器允许它用哪些指令；崩溃说得出位置。** openkal 新增可选的 `kal_task_instructions`（AArch64 的标识寄存器），映像据此使用 SHA-2 等指令。三个实现在环境变量 `KAL_REPORTS` 所指的目录里写下程序异常结束的原因、调用栈与内存用量，`abort` 与没有人接的异常也在内；没有设置时行为不变。出错地址紧挨栈指针时报告栈已用完。openkal-linux 同时修复：不能发送的最高信号会让 `kal_task_interrupt` 不成立（qemu-user）。CN 是各标签的同一归档。openkal-org/openkal#17、openkal-org/openkal-linux#28、openkal-org/openkal-macos#21、openkal-org/openkal-windows#22。
 - **mcpp:platforms 0.3.0：OpenHarmony。** `x86_64-linux-ohos` 与 `aarch64-linux-ohos` 以 mcpp 自带的 LLVM 与 OpenHarmony SDK（API 20）的
   C 库构建，`import std` 可用；动态库可以由应用经 NAPI 载入；运行器是 QEMU 中的 OpenHarmony 7.0，缺省不启用。需要 mcpp 2027.1.2.1，更早的
   mcpp 取 0.2.1。CN 是标签的同一归档。mcpp-community/mcpp-platforms#7。
