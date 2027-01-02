@@ -9,6 +9,9 @@
 
 ### Added
 
+- **mcpp:platforms 0.3.0：OpenHarmony。** `x86_64-linux-ohos` 与 `aarch64-linux-ohos` 以 mcpp 自带的 LLVM 与 OpenHarmony SDK（API 20）的
+  C 库构建，`import std` 可用；动态库可以由应用经 NAPI 载入；运行器是 QEMU 中的 OpenHarmony 7.0，缺省不启用。需要 mcpp 2027.1.2.1，更早的
+  mcpp 取 0.2.1。CN 是标签的同一归档。mcpp-community/mcpp-platforms#7。
 - **openkal-llvm-runtime 0.23.2：x86-64 映像里的 C++ 运行时不再使用栈指针之下的 128 字节。** 从 openkal 0.27.12 起计算中的程序可以被打断，Windows 打断时写到那里。其他不变。CN 是标签的同一归档。openkal-org/openkal-llvm-runtime#8。
 - **llvm.libcxx 23.1.3.1：以 musl 为 C 库的系统。** libc++ 由头文件判断 C 库是不是 musl，OpenHarmony 的 `x86_64-linux-ohos` 与
   `aarch64-linux-ohos` 因此与 musl 的行配置相同，不需要为每一行单独写明。`llvm/` 与 23.1.3 相同。CN 是标签的同一归档。

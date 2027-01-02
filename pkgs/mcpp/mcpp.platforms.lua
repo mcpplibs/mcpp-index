@@ -29,18 +29,23 @@
 -- aarch64-openbsd-disk-image@8.0 in qemu-system-aarch64's virt machine with the
 -- EDK II firmware of xim's ovmf (translated on an x86_64 host); no row changes
 -- (mcpp-community/mcpp-platforms#6).
+--
+-- 0.3.0 (package floor mcpp 2027.1.2.1): OpenHarmony 6.0 (x86_64-linux-ohos, aarch64-linux-ohos) over the C library of
+-- its SDK (xim's <arch>-linux-ohos-sysroot), with libc++ from source, since the SDK's libc++ 15 has no std module. The
+-- runner is OpenHarmony 7.0 in QEMU through dirun; a shared library is one an application loads. An mcpp below the
+-- floor that selects the package by its series takes 0.2.1 (mcpp-community/mcpp-platforms#7).
 package = {
     spec        = "1",
     namespace   = "mcpp",
     name        = "platforms",
-    description = "Rows for systems the engine does not carry (FreeBSD, NetBSD, OpenBSD, GNU/Hurd, Haiku): their definitions, bases and runners, as one versioned statement mcpp reads",
+    description = "Rows for systems the engine does not carry (FreeBSD, NetBSD, OpenBSD, GNU/Hurd, Haiku, OpenHarmony): their definitions, bases and runners, as one versioned statement mcpp reads",
     licenses    = {"Apache-2.0"},
     repo        = "https://github.com/mcpp-community/mcpp-platforms",
     type        = "package",
 
     -- The rows this platform serves, for mcpp's platform column (SPEC-013 §14): derived
     -- from the newest version's manifest by tools/platform_rows.py, never written by hand.
-    platform_rows = { "aarch64-freebsd", "aarch64-netbsd", "aarch64-openbsd", "x86_64-freebsd", "x86_64-haiku", "x86_64-hurd", "x86_64-netbsd", "x86_64-openbsd" },
+    platform_rows = { "aarch64-freebsd", "aarch64-linux-ohos", "aarch64-netbsd", "aarch64-openbsd", "x86_64-freebsd", "x86_64-haiku", "x86_64-hurd", "x86_64-linux-ohos", "x86_64-netbsd", "x86_64-openbsd" },
     extensions = {
         autoupdate = {
             tag = "${version}",
@@ -53,6 +58,13 @@ package = {
     -- One archive for every host: the package is a statement, not a program.
     xpm = {
         linux = {
+            ["0.3.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.3.0.tar.gz",
+                    CN     = "https://gitcode.com/mcpp-res/mcpp-platforms/releases/download/0.3.0/mcpp-platforms-0.3.0.tar.gz",
+                },
+                sha256 = "47d0af4ad01c5c530c5d21823dbd1655772982420213e28ad099855ac168c237",
+            },
             ["0.2.1"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mcpp-platforms/archive/refs/tags/0.2.1.tar.gz",
@@ -74,7 +86,7 @@ package = {
                 },
                 sha256 = "bd09836f9952af28ede3f9c4568aafd999ace803f2cad21fed0aa4ca495893f3",
             },
-            ["latest"] = { ref = "0.2.1" },
+            ["latest"] = { ref = "0.3.0" },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },
