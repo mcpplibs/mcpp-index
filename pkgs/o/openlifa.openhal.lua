@@ -29,6 +29,13 @@ package = {
                 },
                 sha256 = "0adf1193d06f1be47ae3936d52a3562028b3b53143e8d692e7f5e5e94956d908",
             },
+            ["0.8.1"] = {
+                url    = {
+                    GLOBAL = "https://github.com/openlifa/openhal/archive/refs/tags/0.8.1.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res-1/openhal/releases/download/0.8.1/openhal-0.8.1.tar.gz",
+                },
+                sha256 = "89060b9c9b8ce7b701120d237e1f842997030794d4faca46c8a384fcdb19443f",
+            },
         },
         macosx = { ref = "linux" },
         windows = { ref = "linux" },

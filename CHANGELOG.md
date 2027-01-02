@@ -9,6 +9,7 @@
 
 ### Added
 
+- **openlifa.openhal 0.8.1（及 `openhal-conformance`）：画面的含义可以交给系统的读屏者。** 新增部分 `subject`：用户说明画面按哪种协议、对应哪个节点，有人读时得到一个连接。另存为得到的已有文件保持原内容，直到用户写入；用户为选择文件所用的编号从 2^63 起。CN 是标签的同一归档。openlifa/openhal#8。
 - **openkal 0.27.12、openkal-linux 0.28.20、openkal-macos 0.25.13、openkal-windows 0.24.16：让一个函数在另一个正在运行的上下文里执行。** 新增 `kal_task_interrupt`：C 库据此能让计算中的程序响应 Ctrl-C 与 `alarm`（openkal-musl 0.32.6 起）。Windows 需要 Windows 11 或 Server 2022；更早的系统不声明此能力，行为不变。openkal-macos 同时修复：两个上下文同时创建副本后，程序不再收到结束请求。CN 是各标签的同一归档。openkal-org/openkal#16、openkal-org/openkal-linux#27、openkal-org/openkal-macos#20、openkal-org/openkal-windows#21。
 - **openkal-image 0.10.12：副本刚开始时到达的结束请求不再丢失。** 映像写的 shell 里 `sleep 9 & kill $!` 立即结束后台任务。只需更新 okrun，映像不必重新构建；格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#31。
 - **openkal-musl 0.32.5：结束请求也能到达 `fork` 的副本；带掩码的 futex、`socketpair`、`ioctl(FIONBIO)`；目录可以重读。** `sigaltstack` 的查询如 0.32.4 之前那样答 `ENOSYS`，Rust 的程序因此能到达 `main`。CN 是标签的同一归档。openkal-org/openkal-musl#16。
