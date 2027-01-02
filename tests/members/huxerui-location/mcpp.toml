@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-location-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+location = "0.1.0"

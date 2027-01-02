@@ -21,6 +21,34 @@ package = {
 
     xpm = {
         linux = {
+            ["0.24.17"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-windows/archive/refs/tags/0.24.17.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-windows/releases/download/0.24.17/openkal-windows-0.24.17.tar.gz",
+                },
+                sha256 = "584aba3fa3d2f4fe917c2ee3dc5f94b76790debc371ca1d6d2bcdf1144cfe323",
+            },
+            ["0.24.16"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-windows/archive/refs/tags/0.24.16.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-windows/releases/download/0.24.16/openkal-windows-0.24.16.tar.gz",
+                },
+                sha256 = "0ca8fff4757f5d4a0fd0819f9b4d6278a1f2ea53197c0f76b2fe73d8169adece",
+            },
+            ["0.24.15"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-windows/archive/refs/tags/0.24.15.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-windows/releases/download/0.24.15/openkal-windows-0.24.15.tar.gz",
+                },
+                sha256 = "9ddb3ed5a15c1fccf823bb4f98b64fb3af18db20f2668b72ec6b6585e828e1a9",
+            },
+            ["0.24.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-windows/archive/refs/tags/0.24.14.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-windows/releases/download/0.24.14/openkal-windows-0.24.14.tar.gz",
+                },
+                sha256 = "eaefbaf9ecf6c119ded084f78fd3c60663f32446ad6feb0046af6f53b9071013",
+            },
             ["0.24.13"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-windows/archive/refs/tags/0.24.13.tar.gz",

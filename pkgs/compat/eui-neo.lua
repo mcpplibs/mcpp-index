@@ -681,7 +681,7 @@ inline bool sendX11MoveResizeForWindow(W* window, int direction) {
             -- dependency and a define rather than a translation unit.
             ["network"] = {
                 defines = { "EUI_HAS_CURL=1" },
-                deps    = { ["compat.curl"] = "8.21.0" },
+                deps    = { ["compat.curl"] = "^8.21.0" },
             },
 
             -- Upstream's GLFW entry point, which owns `int main()` and drives

@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-systemcontacts-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+systemcontacts = "0.1.0"

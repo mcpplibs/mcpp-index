@@ -81,6 +81,41 @@ package = {
 
     xpm = {
         linux = {
+            ["0.32.7"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.7.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.7/openkal-musl-0.32.7.tar.gz",
+                },
+                sha256 = "56d911807e0db71a61eed864b052159553b50ddbcfacdf80182f78ce6fb81e3c",
+            },
+            ["0.32.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.6.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.6/openkal-musl-0.32.6.tar.gz",
+                },
+                sha256 = "b0074f6c8caee9fd6b0e06c047bc5c204433db1f8644d077c4937c91c0bc7096",
+            },
+            ["0.32.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.5.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.5/openkal-musl-0.32.5.tar.gz",
+                },
+                sha256 = "ad43befd04abafbc224835fac86b38ddb1d03c34a7a70f49a366303f72d11273",
+            },
+            ["0.32.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.4.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.4/openkal-musl-0.32.4.tar.gz",
+                },
+                sha256 = "dca7f3a62ce0e248ac0c8b8fa62ab3a0b8424d057b44b187af8e5e9b3a9baddf",
+            },
+            ["0.32.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.3.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-musl/releases/download/0.32.3/openkal-musl-0.32.3.tar.gz",
+                },
+                sha256 = "49046f5bafa073261798a8988c829aaff5b53269925a480dac0d6426e98138aa",
+            },
             ["0.32.1"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-musl/archive/refs/tags/0.32.1.tar.gz",

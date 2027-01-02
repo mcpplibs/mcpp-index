@@ -22,6 +22,41 @@ package = {
 
     xpm = {
         linux = {
+            ["0.27.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.13.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.13/openkal-0.27.13.tar.gz",
+                },
+                sha256 = "10a3f3ce22c7020caac8f65feb0587e8586aa22558a2445a4c29ef7936447bff",
+            },
+            ["0.27.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.12/openkal-0.27.12.tar.gz",
+                },
+                sha256 = "b86f1ff5c812a8e85ef5180359fe0ab505166706ed2a805d20eb88133f3c9231",
+            },
+            ["0.27.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.10.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.10/openkal-0.27.10.tar.gz",
+                },
+                sha256 = "0dd97cd32abb7b7b7ad95b9f073e6f7cb0a56ec242d0fc112523d26f0b76a611",
+            },
+            ["0.27.9"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.9/openkal-0.27.9.tar.gz",
+                },
+                sha256 = "05c3e82e711a4b62c6cb9145fbab008c85d1ef5bd57b609177c087c2109a476e",
+            },
+            ["0.27.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal/releases/download/0.27.8/openkal-0.27.8.tar.gz",
+                },
+                sha256 = "16231a2f986ae466e1bd575599631b1de118ed68a834081c74aca3f7098f2ed2",
+            },
             ["0.27.7"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal/archive/refs/tags/0.27.7.tar.gz",

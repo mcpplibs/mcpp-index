@@ -1,0 +1,10 @@
+[indices]
+huxerui = { path = "../../.." }
+
+[package]
+name     = "huxerui-richeditor-tests"
+version  = "0.1.0"
+standard = "c++23"
+
+[dependencies.huxerui]
+richeditor = "0.1.0"

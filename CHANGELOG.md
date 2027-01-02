@@ -9,12 +9,48 @@
 
 ### Added
 
+- **openkal-image 0.10.14：映像可以问处理器允许它用哪些指令（`kal_task_instructions`）；启动只问需要的事实。** 快照的事实是初始化函数问过的那些，一次启动 0.62 ms 中少 0.035 ms。运行器保留帧指针，映像异常结束时 `KAL_REPORTS` 的报告能说出映像里的调用栈。已发布的映像照常运行，格式不变。CN 是标签的同一归档。openkal-org/openkal-image#33。
+- **openkal-musl 0.32.7：64 位 ARM 上的程序知道可以用哪些指令。** `getauxval` 在每个系统上都按 Linux 的定义回答 `AT_HWCAP` 与 `AT_HWCAP2`（需要 openkal 0.27.13），按它选择算法的库不再走最慢的路：Apple M1 Pro 上映像的 SHA-256 从 199 MB/s 到 2,331 MB/s。在更早的实现或运行器上，回答与之前相同。CN 是标签的同一归档。openkal-org/openkal-musl#19。
+- **openkal 0.27.13、openkal-linux 0.28.21、openkal-macos 0.25.14、openkal-windows 0.24.17：程序可以问处理器允许它用哪些指令；崩溃说得出位置。** openkal 新增可选的 `kal_task_instructions`（AArch64 的标识寄存器），映像据此使用 SHA-2 等指令。三个实现在环境变量 `KAL_REPORTS` 所指的目录里写下程序异常结束的原因、调用栈与内存用量，`abort` 与没有人接的异常也在内；没有设置时行为不变。出错地址紧挨栈指针时报告栈已用完。openkal-linux 同时修复：不能发送的最高信号会让 `kal_task_interrupt` 不成立（qemu-user）。CN 是各标签的同一归档。openkal-org/openkal#17、openkal-org/openkal-linux#28、openkal-org/openkal-macos#21、openkal-org/openkal-windows#22。
+- **mcpp:platforms 0.3.0：OpenHarmony。** `x86_64-linux-ohos` 与 `aarch64-linux-ohos` 以 mcpp 自带的 LLVM 与 OpenHarmony SDK（API 20）的
+  C 库构建，`import std` 可用；动态库可以由应用经 NAPI 载入；运行器是 QEMU 中的 OpenHarmony 7.0，缺省不启用。需要 mcpp 2027.1.2.1，更早的
+  mcpp 取 0.2.1。CN 是标签的同一归档。mcpp-community/mcpp-platforms#7。
+- **openkal-llvm-runtime 0.23.2：x86-64 映像里的 C++ 运行时不再使用栈指针之下的 128 字节。** 从 openkal 0.27.12 起计算中的程序可以被打断，Windows 打断时写到那里。其他不变。CN 是标签的同一归档。openkal-org/openkal-llvm-runtime#8。
+- **llvm.libcxx 23.1.3.1：以 musl 为 C 库的系统。** libc++ 由头文件判断 C 库是不是 musl，OpenHarmony 的 `x86_64-linux-ohos` 与
+  `aarch64-linux-ohos` 因此与 musl 的行配置相同，不需要为每一行单独写明。`llvm/` 与 23.1.3 相同。CN 是标签的同一归档。
+- **openkal-musl 0.32.6：正在计算、不调用任何函数的程序也响应 Ctrl-C 与 `alarm`。** 需要 openkal 0.27.12 及各系统实现；在更早的实现上，处理函数仍在下一次调用时执行。映像在 x86-64 上不再使用栈指针之下的 128 字节。CN 是标签的同一归档。openkal-org/openkal-musl#17、openkal-org/openkal-musl#18。
+- **openkal-image 0.10.13：映像能让自己的一个函数在另一个正在运行的上下文里执行（`kal_task_interrupt`）。** 使用它的映像在 x86-64 上以 `-mno-red-zone` 编译：Windows 打断上下文时写到栈指针之下。已发布的映像照常运行，格式不变。CN 是标签的同一归档。openkal-org/openkal-image#32。
+- **openlifa.openhal 0.8.1（及 `openhal-conformance`）：画面的含义可以交给系统的读屏者。** 新增部分 `subject`：用户说明画面按哪种协议、对应哪个节点，有人读时得到一个连接。另存为得到的已有文件保持原内容，直到用户写入；用户为选择文件所用的编号从 2^63 起。CN 是标签的同一归档。openlifa/openhal#8。
+- **openkal 0.27.12、openkal-linux 0.28.20、openkal-macos 0.25.13、openkal-windows 0.24.16：让一个函数在另一个正在运行的上下文里执行。** 新增 `kal_task_interrupt`：C 库据此能让计算中的程序响应 Ctrl-C 与 `alarm`（openkal-musl 0.32.6 起）。Windows 需要 Windows 11 或 Server 2022；更早的系统不声明此能力，行为不变。openkal-macos 同时修复：两个上下文同时创建副本后，程序不再收到结束请求。CN 是各标签的同一归档。openkal-org/openkal#16、openkal-org/openkal-linux#27、openkal-org/openkal-macos#20、openkal-org/openkal-windows#21。
+- **openkal-image 0.10.12：副本刚开始时到达的结束请求不再丢失。** 映像写的 shell 里 `sleep 9 & kill $!` 立即结束后台任务。只需更新 okrun，映像不必重新构建；格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#31。
+- **openkal-musl 0.32.5：结束请求也能到达 `fork` 的副本；带掩码的 futex、`socketpair`、`ioctl(FIONBIO)`；目录可以重读。** `sigaltstack` 的查询如 0.32.4 之前那样答 `ENOSYS`，Rust 的程序因此能到达 `main`。CN 是标签的同一归档。openkal-org/openkal-musl#16。
+- **openlifa.opensal 0.8.4（及 `opensal-conformance`）：流上的消息由 openhal 0.8 说明。** 程序说与听的不变。CN 是标签的同一归档，逐字节核对。openlifa/opensal#6。
+- **openlifa.openhal 0.8.0（及 `openhal-conformance`）与 openlifa.openferry 0.2.0。** openhal：另一台电脑的设备，以及视频的编解码；openferry：两台都在路由器后面的节点之间直连。CN 是标签的同一归档，逐字节核对。openlifa/openhal#7、openlifa/openferry#4。
+- **mwrap 2027.1.1.1：`compat.curl` 8.24.0。** 取上游随发布给出的归档；Windows 有自己的配置（上游的 `config-win32.h` 从 8.22 起只接受 MSVC 2010 至 2013）；可以进入 ok 映像，TLS 由
+  OpenSSL 提供，映像中不预设证书路径。8.21.0 保留，两个版本共用一份配置；`compat.eui-neo` 的 `network` 接受 `^8.21.0`。CN 是标签的同一归档。mcpplibs/mwrap#177、#178、#179。
+- **openkal-image 0.10.11：结束请求也能到达映像的副本。** 映像写的 shell 里 `kill` 后台任务即结束它；被要求结束的程序不再往标准错误里写各任务在等什么，除非环境里有 `OKRUN_WAITS=1`。格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#30。
+- **openkal 0.27.10、openkal-linux 0.28.19、openkal-macos 0.25.12：结束请求对程序的副本同样有效。** 接管结束请求是一个程序自己的事，它的副本（`kal_space_start`）是另一个程序，在自己询问之前没有接管过。接口不变。CN 是标签的同一归档。openkal-org/openkal#14、openkal-org/openkal-linux#26、openkal-org/openkal-macos#19。
+- **openkal-image 0.10.10：`okld` 与 `okprof` 也作为 ok 映像发布。** 能自己启动映像的环境可以得知每一次启动（`okrun_options::starts_images`）。格式与加载器不变。CN 是标签的同一归档。openkal-org/openkal-image#28、#29。
+- **openkal-linux 0.28.18：受限的启动有自己的主机名空间。** 名字起初与宿主相同，由启动它的一方从外面改；内核没有这一项时照旧启动。接口不变。CN 是标签的同一归档。openkal-org/openkal-linux#25。
+- **openkal-linux 0.28.17：不给命名空间的系统上，构建的开销从 11 % 降到 8 %。** 常用的库的系统调用对一次启动中的所有程序只改写一次，x86_64 也如此；编译一个文件经过的信号从约 100 次降到 4 次。只影响
+  特性 `linux-programs`，接口不变。CN 是标签的同一归档。openkal-org/openkal-linux#24。
+- **openkal 0.27.9、openkal-linux 0.28.16、openkal-macos 0.25.11、openkal-windows 0.24.15、openkal-musl 0.32.4 与 openkal-image 0.10.9。** 几个上下文等同一件东西时，各自的时限都成立：此前后来的
+  一个会越过自己的时限一直等。macOS 上把连接交给另一个程序后立即关闭，收到的不再是空的。映像的 C 库接受终止信号的处理函数，`alarm` 可用，文件的权限按惯例给出（0644、0755），内存小的机器上
+  分配器少预留地址。openkal-platform 随新的 libokrt 另行更新。CN 是各自标签的同一归档。
+- **compat.nv-codec-headers 12.1.14.1：** 增加国内镜像（mcpp-res-1），字节相同。
+- **openkal 0.27.8、openkal-linux 0.28.15、openkal-macos 0.25.10、openkal-windows 0.24.14、openkal-musl 0.32.3 与 openkal-image 0.10.8。** 受限的程序在三个系统上都由系统限制在给它的文件、
+  程序与网络之内：macOS 用沙箱，Linux 不给命名空间时用 Landlock（6.2 起），Windows 用 AppContainer。运行中才交给它的目录同样可用。一个 `okb` 可以放几个程序，按启动时的名字进入。映像里的程序能打开的
+  目录不再限于 64 个。openkal-platform 随 libokrt 1.0.3 另行更新。CN 是各自标签的同一归档。
+- **openlifa.opensal 0.8.3 与 openlifa.opensal-conformance 0.8.3：窗口可以经一条字节流显示在另一台设备上**（规范第 10 节）。**openlifa.openas 0.5.0：动作流**（规范第 10 节），由特性 `aflow` 选择。CN 是 mcpp-res-1 的同一归档。
 - **marzer.tomlplusplus 3.5.3：短到三个字符的错误文本不再使程序结束。** 3.4.0 读到 `[}`、`[[[`、`m=[}` 时断言失败；定义了 NDEBUG 的构建中是未定义
   行为。3.5.3 与其他错误文本一样拒绝它们。模块另外导出 `get_line`、`is_string_like` 与 `format_flags` 的运算符。3.4.0 不变；依赖图中另有包要求 3.4.0
   时，以 `{ version = "3.5.3", override = true }` 选择它。CN 是 mcpp-res/tomlplusplus 的同一归档。
 - **mcpplibs.tinyhttps 0.3.11：一台主机的多个地址同时尝试，建立连接只有一个时限。** 此前逐个尝试，每个地址各有完整的
   `connectTimeoutMs`：第一个地址不通的主机要多等十秒，四个地址都不通的要等四十秒。现在前一个失败或过了 250 毫秒就开始下一个，先接通
   的被采用（RFC 8305）；域名查询、各地址与 TLS 握手共用一个时限。新增 `Socket::connect_any`。CN 是 mcpp-res/tinyhttps 的同一归档。
+- **mcpplibs.xpkg 0.0.81：平台是与版本并列的属性。** `linux`、`macosx`、`windows` 与 `openkal` 对等。新模块 `mcpplibs.xpkg.platform` 给出环境取包的平台顺序与一次请求由哪个平台回答，
+  `mcpplibs.xpkg.format` 给出文件的格式、到本系统能启动的程序最短的运行器链与启动它的词。`deps = { runner = … }` 是启动一个包的程序的依赖，系统自己能启动该格式时不取。钩子得到
+  `system.platform()`。格式版本不变。CN 是 mcpp-res/xpkg 的同一归档。openxlings/libxpkg#68。
 - **mcpplibs.xpkg 0.0.80：配方写明钩子在自己的目录之外还需要什么，并向宿主索取文件。** 新的包键 `hook_access`（`"user"`、
   `"system"`）；`fs.download(url, { sha256 = … })` 与文件列表，由宿主下载并校验；规范增加含多个 openkal 程序的归档。`io.open`、
   `io.writefile` 写不成时向宿主记录。格式版本不变。CN 是 mcpp-res/xpkg 的同一归档。openxlings/libxpkg#67。

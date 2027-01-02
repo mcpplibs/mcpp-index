@@ -15,6 +15,55 @@ package = {
 
     xpm = {
         linux = {
+            ["0.10.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.14.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.14/openkal-image-0.10.14.tar.gz",
+                },
+                sha256 = "d3cd79d528d079a02f7ce7a3a655171b1086608a9a04d0d9e321afa947b78f6f",
+            },
+            ["0.10.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.13.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.13/openkal-image-0.10.13.tar.gz",
+                },
+                sha256 = "e778bc1f6faff94133e8ca0b3c77a5b81e25b9791003ba78a0e41ab9d1efb1f9",
+            },
+            ["0.10.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.12.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.12/openkal-image-0.10.12.tar.gz",
+                },
+                sha256 = "da42676bbf559d08e30c9822261fae5b863259fee23d327ccc623bb4df9552b1",
+            },
+            ["0.10.11"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.11.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.11/openkal-image-0.10.11.tar.gz",
+                },
+                sha256 = "a9f8636881b9d419cfd66046071181c22ba4df499cc5b715ffaafcc83aa228a5",
+            },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.10.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.10/openkal-image-0.10.10.tar.gz",
+                },
+                sha256 = "a6b517cf7ff040ad2cfed3e2c419d97379aa1372965bf2c1bc8ab5d3c8f0ed1b",
+            },
+            ["0.10.9"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.9.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.9/openkal-image-0.10.9.tar.gz",
+                },
+                sha256 = "c3ad761ea91e3b237abed861f0ff5bb9fbd9914a046a314848b7678cf73c5c1a",
+            },
+            ["0.10.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.8.tar.gz",
+                    CN = "https://gitcode.com/mcpp-res/openkal-image/releases/download/0.10.8/openkal-image-0.10.8.tar.gz",
+                },
+                sha256 = "19768ef962fc27c70a6d835e1144c9fb2089194beef5838bcb76868b513a7ef5",
+            },
             ["0.10.7"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/archive/refs/tags/0.10.7.tar.gz",
