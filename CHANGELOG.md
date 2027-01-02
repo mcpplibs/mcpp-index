@@ -10,6 +10,8 @@
 ### Added
 
 - **openkal-llvm-runtime 0.23.2：x86-64 映像里的 C++ 运行时不再使用栈指针之下的 128 字节。** 从 openkal 0.27.12 起计算中的程序可以被打断，Windows 打断时写到那里。其他不变。CN 是标签的同一归档。openkal-org/openkal-llvm-runtime#8。
+- **llvm.libcxx 23.1.3.1：以 musl 为 C 库的系统。** libc++ 由头文件判断 C 库是不是 musl，OpenHarmony 的 `x86_64-linux-ohos` 与
+  `aarch64-linux-ohos` 因此与 musl 的行配置相同，不需要为每一行单独写明。`llvm/` 与 23.1.3 相同。CN 是标签的同一归档。
 - **openkal-musl 0.32.6：正在计算、不调用任何函数的程序也响应 Ctrl-C 与 `alarm`。** 需要 openkal 0.27.12 及各系统实现；在更早的实现上，处理函数仍在下一次调用时执行。映像在 x86-64 上不再使用栈指针之下的 128 字节。CN 是标签的同一归档。openkal-org/openkal-musl#17、openkal-org/openkal-musl#18。
 - **openkal-image 0.10.13：映像能让自己的一个函数在另一个正在运行的上下文里执行（`kal_task_interrupt`）。** 使用它的映像在 x86-64 上以 `-mno-red-zone` 编译：Windows 打断上下文时写到栈指针之下。已发布的映像照常运行，格式不变。CN 是标签的同一归档。openkal-org/openkal-image#32。
 - **openlifa.openhal 0.8.1（及 `openhal-conformance`）：画面的含义可以交给系统的读屏者。** 新增部分 `subject`：用户说明画面按哪种协议、对应哪个节点，有人读时得到一个连接。另存为得到的已有文件保持原内容，直到用户写入；用户为选择文件所用的编号从 2^63 起。CN 是标签的同一归档。openlifa/openhal#8。
